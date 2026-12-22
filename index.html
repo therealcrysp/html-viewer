@@ -43,7 +43,7 @@ button:active,.pick:active{opacity:.7}
   <section id="recent-section" hidden><h2>Zuletzt geöffnet</h2><div id="recent"></div></section>
   <h2>Datenschutz</h2>
   <p class="small">Diese Seite lädt deine Dateien nirgendwo hoch. Zuletzt geöffnete Dateien werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
-  <p class="small">Geöffnete Dateien laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust.</p>
+  <p class="small">Geöffnete Dateien laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust. Will eine Datei deinen Standort nutzen, wirst du vorher gefragt.</p>
 </main>
 <div id="viewer" hidden><div id="bar"><button id="close" type="button">Schließen</button><span id="name"></span><button id="reload" type="button">Neu laden</button></div><div id="frame"></div></div>
 <div id="toast" role="status" hidden></div>
@@ -51,7 +51,7 @@ button:active,.pick:active{opacity:.7}
 (() => {
 const $ = id => document.getElementById(id);
 const IS_HTML = /\.(?:html?|xhtml|htmltoapp)$/i, MAX_RECENT = 20;
-let current = null, page = "", data = {}, frame = null, toastTimer;
+let current = null, page = "", data = {}, frame = null, geoAllowed = false, toastTimer;
 function toast(t) { clearTimeout(toastTimer); $("toast").textContent = t; $("toast").hidden = false; toastTimer = setTimeout(() => $("toast").hidden = true, 6000); }
 
 /* Lokaler Speicher: „files“ = zuletzt geöffnet, „data“ = Daten, die eine Datei selbst speichert */
@@ -151,6 +151,20 @@ function bridge(seed) {
   define(window, "localStorage", {value: make(seed, true)});
   define(window, "sessionStorage", {value: make({}, false)});
   define(document, "cookie", {get: () => "", set() {}});
+  // Abgeschottete Dateien dürfen den Standort nicht selbst abfragen. Der Öffner fragt dich und reicht ihn weiter.
+  const waiting = new Map(); let calls = 0;
+  const locate = (ok, no, options) => {
+    const id = ++calls; waiting.set(id, {ok, no});
+    send({viewer: "geo", id, options: {enableHighAccuracy: !!options?.enableHighAccuracy, timeout: options?.timeout, maximumAge: options?.maximumAge}});
+    return id;
+  };
+  define(navigator, "geolocation", {value: {getCurrentPosition: (ok, no, options) => { locate(ok, no, options); }, watchPosition: locate, clearWatch: id => { waiting.delete(id); }}});
+  addEventListener("message", e => {
+    if (e.source !== parent || e.data?.viewer !== "geo") return;
+    e.stopImmediatePropagation();
+    const w = waiting.get(e.data.id); waiting.delete(e.data.id);
+    if (e.data.position) w?.ok(e.data.position); else w?.no?.({code: e.data.code, message: "", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3});
+  });
   addEventListener("click", e => {
     const a = e.target.closest?.("a[href]");
     if (!a || e.defaultPrevented || a.hasAttribute("download")) return;
@@ -165,6 +179,19 @@ function withBridge(html) {
   const script = `<script>(${bridge})(${seed});document.currentScript.remove()<\/script>`;
   const doctype = html.match(/^\uFEFF?\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i)?.[0] || "";
   return doctype + script + html.slice(doctype.length);
+}
+
+function shareLocation(target, {id, options = {}}) {
+  const reply = m => { if (frame?.contentWindow === target) target.postMessage({viewer: "geo", id, ...m}, "*"); };
+  if (!navigator.geolocation) return reply({code: 2});
+  if (!geoAllowed && !confirm(`„${page}“ möchte deinen Standort verwenden. Erlauben?`)) return reply({code: 1});
+  geoAllowed = true;
+  const o = {enableHighAccuracy: options.enableHighAccuracy === true};
+  for (const k of ["timeout", "maximumAge"]) if (Number.isFinite(options[k])) o[k] = options[k];
+  navigator.geolocation.getCurrentPosition(p => {
+    const c = p.coords;
+    reply({position: {timestamp: p.timestamp, coords: {latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy, altitude: c.altitude, altitudeAccuracy: c.altitudeAccuracy, heading: c.heading, speed: c.speed}}});
+  }, e => reply({code: e.code}), o);
 }
 
 /* Anzeigen */
@@ -187,7 +214,7 @@ async function show(file, quiet) {
 async function open(entry) {
   const main = entry.files.find(f => f.name === entry.name);
   try { data = await get("data", entry.name) || {}; } catch (e) { data = {}; }
-  current = entry;
+  current = entry; geoAllowed = false;
   if (!history.state?.viewer) history.pushState({viewer: true}, "");
   await show(main);
   entry.time = Date.now();
@@ -229,6 +256,8 @@ addEventListener("message", e => {
   if (!frame || e.source !== frame.contentWindow || !current) return;
   if (e.data?.viewer === "data" && e.data.data && typeof e.data.data === "object") {
     data = e.data.data; put("data", current.name, data).catch(() => toast("Die Daten der Datei konnten nicht gespeichert werden."));
+  } else if (e.data?.viewer === "geo") {
+    shareLocation(frame.contentWindow, e.data);
   } else if (e.data?.viewer === "open" && typeof e.data.ref === "string") {
     const f = find(e.data.ref);
     if (f && IS_HTML.test(f.name)) show(f); else toast(`„${baseName(e.data.ref) || e.data.ref}“ wurde nicht mit ausgewählt.`);
