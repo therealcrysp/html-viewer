@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="HTML-Öffner">
+<title>HTML-Öffner</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f8;--panel:#fff;--panel2:#e6ebf1;--line:#d5dbe3;--muted:#566172;--text:#14181e;--accent:#1a6fb5;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#101216;--panel:#191d24;--panel2:#262e39;--line:#2c3440;--muted:#9ba6b5;--text:#f2f5f8;--accent:#66c0f4;--on:#07131b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 18px)}
+h1{font-size:32px;line-height:1.15;margin:0 0 8px}h2{font-size:20px;margin:32px 0 10px}p{margin:0 0 16px;color:var(--muted)}.small{font-size:14px}
+button,.pick{font:inherit;font-weight:600;border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:var(--panel2);color:var(--text);cursor:pointer;touch-action:manipulation}
+button:active,.pick:active{opacity:.7}
+.pick{display:flex;align-items:center;justify-content:center;min-height:56px;background:var(--accent);color:var(--on);position:relative}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+:focus-visible,.pick:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.drag .pick{outline:3px dashed var(--accent);outline-offset:5px}
+#recent>div{display:flex;gap:8px;margin-bottom:8px}
+#recent .open{flex:1;min-width:0;text-align:left;background:var(--panel);border:1px solid var(--line);font-weight:600}
+#recent small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+#viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--panel);z-index:2}
+#bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 8px) 4px calc(env(safe-area-inset-left) + 8px);border-bottom:1px solid var(--line)}
+#bar span{flex:1;min-width:0;text-align:center;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar button{font-size:15px}
+#frame{flex:1;min-height:0;background:#fff}#frame iframe{width:100%;height:100%;border:0;display:block}
+#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:auto;padding:14px 16px;border-radius:14px;background:var(--text);color:var(--bg);font-size:15px}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>HTML-Öffner</h1>
+  <p>Wähle eine HTML-Datei aus und sieh sie dir direkt im Browser an.</p>
+  <label class="pick">Datei auswählen<input id="file" type="file" multiple></label>
+  <p class="small" style="margin-top:12px">Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.</p>
+  <section id="recent-section" hidden><h2>Zuletzt geöffnet</h2><div id="recent"></div></section>
+  <h2>Datenschutz</h2>
+  <p class="small">Diese Seite lädt deine Dateien nirgendwo hoch. Zuletzt geöffnete Dateien werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
+  <p class="small">Geöffnete Dateien laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust.</p>
+</main>
+<div id="viewer" hidden><div id="bar"><button id="close" type="button">Schließen</button><span id="name"></span><button id="reload" type="button">Neu laden</button></div><div id="frame"></div></div>
+<div id="toast" role="status" hidden></div>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const IS_HTML = /\.(?:html?|xhtml|htmltoapp)$/i, MAX_RECENT = 20;
+let current = null, page = "", data = {}, frame = null, toastTimer;
+function toast(t) { clearTimeout(toastTimer); $("toast").textContent = t; $("toast").hidden = false; toastTimer = setTimeout(() => $("toast").hidden = true, 6000); }
+
+/* Lokaler Speicher: „files“ = zuletzt geöffnet, „data“ = Daten, die eine Datei selbst speichert */
+const memory = {files: new Map(), data: new Map()};
+const db = new Promise(ok => { try {
+  const r = indexedDB.open("html-viewer", 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore("files"); r.result.createObjectStore("data"); };
+  r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null);
+} catch (e) { ok(null); } });
+async function store(name, mode, action, fallback) {
+  const d = await db;
+  if (!d) return fallback(memory[name]);
+  return new Promise((ok, no) => { const t = d.transaction(name, mode), r = action(t.objectStore(name)); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
+}
+const get = (s, k) => store(s, "readonly", o => o.get(k), m => m.get(k));
+const put = (s, k, v) => store(s, "readwrite", o => o.put(v, k), m => { m.set(k, v); });
+const del = (s, k) => store(s, "readwrite", o => o.delete(k), m => { m.delete(k); });
+const all = s => store(s, "readonly", o => o.getAll(), m => [...m.values()]);
+
+/* Dateien lesen */
+function decode(buffer) {
+  const b = new Uint8Array(buffer);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder("utf-16le").decode(b);
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder("utf-16be").decode(b);
+  try { return new TextDecoder("utf-8", {fatal: true}).decode(b); } catch (e) {}
+  const label = new TextDecoder("windows-1252").decode(b.slice(0, 2048)).match(/charset\s*=\s*["']?([\w-]+)/i)?.[1];
+  try { return new TextDecoder(/^utf-?8$/i.test(label || "") ? "windows-1252" : label || "windows-1252").decode(b); } catch (e) { return new TextDecoder("windows-1252").decode(b); }
+}
+const TYPES = {css:"text/css", js:"text/javascript", mjs:"text/javascript", json:"application/json", svg:"image/svg+xml", png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", gif:"image/gif", webp:"image/webp", avif:"image/avif", ico:"image/x-icon", woff:"font/woff", woff2:"font/woff2", ttf:"font/ttf", otf:"font/otf", mp3:"audio/mpeg", m4a:"audio/mp4", wav:"audio/wav", mp4:"video/mp4", webm:"video/webm"};
+const typeOf = f => TYPES[f.name.split(".").pop().toLowerCase()] || f.type || "application/octet-stream";
+const dataUrl = (content, type) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(new Blob([content], {type})); });
+const isLocal = ref => ref && !/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(ref.trim());
+function baseName(ref) { let n = ref.trim().split(/[?#]/)[0].split("/").pop(); try { n = decodeURIComponent(n); } catch (e) {} return n.normalize("NFC").toLowerCase(); }
+const find = ref => current.files.find(f => f.name.normalize("NFC").toLowerCase() === baseName(ref));
+
+/* Mitgewählte Bilder, Stile und Skripte in die Seite einbetten */
+async function resolve(ref, missing, depth = 0) {
+  if (!isLocal(ref) || !baseName(ref)) return null;
+  const f = find(ref);
+  if (!f) { missing.add(baseName(ref)); return null; }
+  const type = typeOf(f);
+  return dataUrl(type === "text/css" ? await css(decode(f.buffer), missing, depth + 1) : f.buffer, type === "text/css" ? "text/css;charset=utf-8" : type);
+}
+async function css(text, missing, depth = 0) {
+  if (depth > 5) return text;
+  const pattern = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)"'\s]*))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')/gi;
+  let out = "", at = 0;
+  for (const m of text.matchAll(pattern)) {
+    const url = await resolve(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? "", missing, depth);
+    out += text.slice(at, m.index) + (url ? (/^@import/i.test(m[0]) ? "@import " : "") + `url("${url}")` : m[0]);
+    at = m.index + m[0].length;
+  }
+  return out + text.slice(at);
+}
+async function build(file) {
+  const text = decode(file.buffer), doc = new DOMParser().parseFromString(text, "text/html"), missing = new Set();
+  let changed = false;
+  const set = async (el, attr) => { const url = await resolve(el.getAttribute(attr), missing); if (url) { el.setAttribute(attr, url); changed = true; } };
+  for (const el of doc.querySelectorAll("img[src],script[src],source[src],audio[src],video[src],input[src],embed[src]")) await set(el, "src");
+  for (const el of doc.querySelectorAll("video[poster]")) await set(el, "poster");
+  for (const el of doc.querySelectorAll('link[rel~="stylesheet" i][href]')) await set(el, "href");
+  for (const el of doc.querySelectorAll("[srcset]")) {
+    const parts = [];
+    for (const p of el.getAttribute("srcset").startsWith("data:") ? [] : el.getAttribute("srcset").split(",")) { const [ref, ...size] = p.trim().split(/\s+/); parts.push([await resolve(ref, missing) || ref, ...size].join(" ")); }
+    if (parts.some(p => p.startsWith("data:"))) { el.setAttribute("srcset", parts.join(", ")); changed = true; }
+  }
+  for (const el of doc.querySelectorAll("style")) { const s = await css(el.textContent, missing); if (s !== el.textContent) { el.textContent = s; changed = true; } }
+  for (const el of doc.querySelectorAll("[style*='url(' i]")) { const s = await css(el.getAttribute("style"), missing); if (s !== el.getAttribute("style")) { el.setAttribute("style", s); changed = true; } }
+  const html = changed ? (doc.doctype ? "<!doctype html>" : "") + doc.documentElement.outerHTML : text;
+  return {html, missing: [...missing]};
+}
+
+/* Läuft in der geöffneten Datei. Sie hat keinen Zugriff auf diese Seite oder andere Dateien;
+   localStorage wird deshalb nachgebildet und pro Dateiname gespeichert. */
+function bridge(seed) {
+  const send = m => parent.postMessage(m, "*");
+  const make = (init, persist) => {
+    const map = new Map(Object.entries(init)), sync = () => persist && send({viewer: "data", data: Object.fromEntries(map)});
+    const api = {
+      getItem: k => map.has(String(k)) ? map.get(String(k)) : null,
+      setItem: (k, v) => { map.set(String(k), String(v)); sync(); },
+      removeItem: k => { if (map.delete(String(k))) sync(); },
+      clear: () => { map.clear(); sync(); },
+      key: i => [...map.keys()][i] ?? null,
+      get length() { return map.size; }
+    };
+    return new Proxy(Object.create(api), {
+      get: (t, k) => k in api ? api[k] : typeof k === "string" ? map.get(k) : undefined,
+      set: (t, k, v) => { api.setItem(k, v); return true; },
+      has: (t, k) => k in api || map.has(k),
+      deleteProperty: (t, k) => { api.removeItem(k); return true; },
+      ownKeys: () => [...map.keys()],
+      getOwnPropertyDescriptor: (t, k) => map.has(k) ? {value: map.get(k), writable: true, enumerable: true, configurable: true} : undefined
+    });
+  };
+  const define = (o, k, d) => { try { Object.defineProperty(o, k, {configurable: true, ...d}); } catch (e) {} };
+  define(window, "localStorage", {value: make(seed, true)});
+  define(window, "sessionStorage", {value: make({}, false)});
+  define(document, "cookie", {get: () => "", set() {}});
+  addEventListener("click", e => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || e.defaultPrevented || a.hasAttribute("download")) return;
+    const ref = a.getAttribute("href").trim();
+    if (ref[0] === "#") { e.preventDefault(); if (ref === "#") scrollTo(0, 0); else location.hash = ref; }
+    else if (/^(?:https?:)?\/\//i.test(ref)) a.target = "_blank";
+    else if (!/^[a-z][a-z\d+.-]*:/i.test(ref)) { e.preventDefault(); send({viewer: "open", ref}); }
+  });
+}
+function withBridge(html) {
+  const seed = JSON.stringify(data).replace(/</g, "\\u003c");
+  const script = `<script>(${bridge})(${seed});document.currentScript.remove()<\/script>`;
+  const doctype = html.match(/^\uFEFF?\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i)?.[0] || "";
+  return doctype + script + html.slice(doctype.length);
+}
+
+/* Anzeigen */
+async function show(file, quiet) {
+  const run = current;
+  const {html, missing} = await build(file);
+  if (current !== run) return;
+  page = file.name; $("name").textContent = file.name; document.title = file.name;
+  const f = document.createElement("iframe");
+  f.title = file.name;
+  f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads");
+  f.setAttribute("allow", "clipboard-read *; clipboard-write *; web-share *; fullscreen *; autoplay *");
+  f.srcdoc = withBridge(html);
+  let loaded = false; // Lädt sich die Datei selbst neu, wird sie mit den aktuellen Daten neu aufgebaut.
+  f.addEventListener("load", () => { if (loaded && frame === f) show(file, true); loaded = true; });
+  frame = f; $("frame").replaceChildren(f);
+  $("viewer").hidden = false; $("home").hidden = true;
+  if (missing.length && !quiet) toast(`Nicht mit ausgewählt: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? ` und ${missing.length - 4} mehr` : ""}`);
+}
+async function open(entry) {
+  const main = entry.files.find(f => f.name === entry.name);
+  try { data = await get("data", entry.name) || {}; } catch (e) { data = {}; }
+  current = entry;
+  if (!history.state?.viewer) history.pushState({viewer: true}, "");
+  await show(main);
+  entry.time = Date.now();
+  try {
+    await put("files", entry.name, entry);
+    for (const old of (await all("files")).sort((a, b) => b.time - a.time).slice(MAX_RECENT)) await del("files", old.name);
+  } catch (e) { toast("Die Datei ist geöffnet, konnte aber nicht für später gespeichert werden."); }
+}
+function close() {
+  current = frame = null; data = {}; $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false;
+  document.title = "HTML-Öffner"; history.replaceState(null, ""); recent();
+}
+async function pick(list) {
+  if (!list.length) return;
+  try {
+    const files = await Promise.all([...list].map(async f => ({name: f.name, type: f.type, buffer: await f.arrayBuffer()})));
+    const pages = files.filter(f => IS_HTML.test(f.name));
+    const main = pages.find(f => /^index\./i.test(f.name)) || pages[0] || files.find(f => typeOf(f) !== "image/svg+xml" && /^\uFEFF?\s*<(?:!doctype html|!--|html|head|body)/i.test(decode(f.buffer.slice(0, 1024))));
+    if (!main) { toast("Das ist keine HTML-Datei."); return; }
+    await open({name: main.name, files});
+  } catch (e) { toast("Die Datei konnte nicht geöffnet werden."); }
+}
+async function recent() {
+  let list = []; try { list = (await all("files")).sort((a, b) => b.time - a.time); } catch (e) {}
+  $("recent-section").hidden = !list.length;
+  $("recent").replaceChildren(...list.map(entry => {
+    const row = document.createElement("div"), o = document.createElement("button"), x = document.createElement("button"), when = document.createElement("small");
+    when.textContent = new Date(entry.time).toLocaleString("de-DE", {dateStyle: "medium", timeStyle: "short"});
+    o.type = x.type = "button"; o.className = "open"; o.append(entry.name, when); o.onclick = () => open(entry).catch(() => toast("Die Datei konnte nicht geöffnet werden."));
+    let sure = false; x.textContent = "Löschen"; x.setAttribute("aria-label", `${entry.name} löschen`);
+    x.onclick = async () => {
+      if (!sure) { sure = true; x.textContent = "Sicher?"; toast("Löscht die Kopie hier und alles, was die Datei gespeichert hat. Das Original bleibt."); setTimeout(() => { sure = false; x.textContent = "Löschen"; }, 5000); return; }
+      try { await del("files", entry.name); await del("data", entry.name); } catch (e) { toast("Löschen fehlgeschlagen."); } recent();
+    };
+    row.append(o, x); return row;
+  }));
+}
+addEventListener("message", e => {
+  if (!frame || e.source !== frame.contentWindow || !current) return;
+  if (e.data?.viewer === "data" && e.data.data && typeof e.data.data === "object") {
+    data = e.data.data; put("data", current.name, data).catch(() => toast("Die Daten der Datei konnten nicht gespeichert werden."));
+  } else if (e.data?.viewer === "open" && typeof e.data.ref === "string") {
+    const f = find(e.data.ref);
+    if (f && IS_HTML.test(f.name)) show(f); else toast(`„${baseName(e.data.ref) || e.data.ref}“ wurde nicht mit ausgewählt.`);
+  }
+});
+addEventListener("popstate", () => { if (current && !history.state?.viewer) close(); });
+$("file").addEventListener("change", async e => { await pick(e.target.files); e.target.value = ""; });
+$("close").addEventListener("click", close);
+$("reload").addEventListener("click", () => { const f = current.files.find(x => x.name === page); if (f) show(f); });
+addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drag"); });
+addEventListener("dragleave", () => document.body.classList.remove("drag"));
+addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("drag"); pick(e.dataTransfer.files); });
+history.replaceState(null, ""); recent();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
