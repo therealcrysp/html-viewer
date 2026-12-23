@@ -74,6 +74,11 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <div class="stack"><div class="two"><button id="app-cancel" type="button">Abbrechen</button><button class="main" type="submit">Sichern</button></div>
   <button id="app-replace" type="button">Neue Version auswählen</button><button id="app-delete" class="danger" type="button">App löschen</button></div>
 </form></dialog>
+<dialog id="same-dialog" aria-labelledby="same-title"><form method="dialog">
+  <h2 id="same-title" tabindex="-1" autofocus></h2>
+  <p class="muted">Ersetze sie nur, wenn die Datei eine neue Version derselben App ist. Sie erhält dann Zugriff auf alle gespeicherten Daten der App, auch auf Zugangsschlüssel.</p>
+  <div class="stack"><button class="main" value="new">Als neue App hinzufügen</button><button value="replace">Bestehende App ersetzen</button><button value="">Abbrechen</button></div>
+</form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 (() => {
@@ -263,6 +268,12 @@ function close() {
   current = frame = null; data = {}; $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false;
   document.title = "HTML-Öffner"; history.replaceState(null, ""); setEdit(false); renderApps();
 }
+/* Gleicher Dateiname heißt nicht gleiche App: Eine fremde Datei darf nicht ungefragt an gespeicherte Daten kommen. */
+const askSame = app => new Promise(ok => {
+  const d = $("same-dialog");
+  $("same-title").textContent = `„${look(app).title}“ hat denselben Dateinamen`;
+  d.returnValue = ""; d.onclose = () => ok(d.returnValue); d.showModal();
+});
 async function pick(list, target) {
   if (!list.length) return;
   try {
@@ -271,8 +282,11 @@ async function pick(list, target) {
     const main = pages.find(f => /^index\./i.test(f.name)) || pages[0] || files.find(f => typeOf(f) !== "image/svg+xml" && /^\uFEFF?\s*<(?:!doctype html|!--|html|head|body)/i.test(decode(f.buffer.slice(0, 1024))));
     if (!main) { toast("Das ist keine HTML-Datei."); return; }
     // „name“ bleibt die feste Kennung einer App, damit eine neue Version Daten, Name und Symbol behält.
-    const known = target || (await all("files").catch(() => [])).find(a => mainName(a) === main.name || a.name === main.name);
-    const app = known ? {...known, files, main: main.name} : {name: main.name, main: main.name, files};
+    const same = !target && (await all("files").catch(() => [])).find(a => mainName(a) === main.name || a.name === main.name);
+    const choice = same && await askSame(same);
+    if (choice === "") return;
+    const known = target || (choice === "replace" && same);
+    const app = known ? {...known, files, main: main.name} : {name: `${main.name}#${Date.now()}`, main: main.name, files};
     if (target) $("app-dialog").close();
     await open(app);
   } catch (e) { toast("Die Datei konnte nicht geöffnet werden."); }
