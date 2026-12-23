@@ -59,8 +59,8 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-
 .values{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.values dt{font-weight:700;font-variant-numeric:tabular-nums}.values dd{margin:0;letter-spacing:.12em}
 @media (max-width:374px){header{gap:10px}header b{font-size:21px}header small{font-size:13px}.icon{width:40px;margin-right:-8px}}
 @media (prefers-reduced-motion:reduce){.tile,.tile i{transition:none}}
-main{--size:min(100vw - 24px,100dvh - 172px - var(--lanes,2)*var(--lane),600px)}
-:root{--lane:30px}
+/* Je mehr Pferde, desto schmaler die Bahnen: 30px bei zwei, 20px bei sechs */
+main{--lane:calc(35px - 2.5px*var(--lanes,2));--hw:calc(1.3*(var(--lane) - 3px));--size:min(100vw - 24px,100dvh - 172px - var(--lanes,2)*var(--lane),600px)}
 #home,#lobby{width:min(100vw - 32px,520px);margin:auto}
 dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 h1{font-size:32px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.01em}main p{margin:0 0 12px}.muted{color:var(--muted);font-size:15px}
@@ -73,18 +73,18 @@ label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#
 .row{display:flex;align-items:center;gap:12px;min-height:48px}.row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.row .horse{width:44px;height:34px;flex:none}.row button{padding:8px 12px;min-height:44px}
 #requests .card{background:var(--board)}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#requests .second{background:var(--panel)}
 #start-race{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);width:100%;min-height:54px;margin-top:4px}#start-race:disabled{opacity:1;background:var(--board);color:var(--muted)}
-.p0{--p:#2f6bff}.p1{--p:#e2453c}.p2{--p:#1c9a57}.p3{--p:#e08a00}.p4{--p:#a53fd6}
+.p0{--p:#2f6bff}.p1{--p:#e2453c}.p2{--p:#1c9a57}.p3{--p:#e08a00}.p4{--p:#a53fd6}.p5{--p:#7d4a22}
 .horse{display:block;overflow:visible}.horse .coat{fill:var(--p)}.horse .leg{stroke:var(--p);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transform-box:view-box}.horse .far{opacity:.65}.horse .hair{fill:none;stroke:var(--text);stroke-width:4;stroke-linecap:round}
 .run .leg{animation:leg .34s ease-in-out infinite alternate}.run .b{animation-direction:alternate-reverse}.run .body{animation:bob .17s ease-in-out infinite alternate}
 @keyframes leg{from{transform:rotate(-24deg)}to{transform:rotate(26deg)}}@keyframes bob{from{transform:translateY(1px)}to{transform:translateY(-2.5px)}}
-#track{margin:0 0 4px}.lane{display:grid;grid-template-columns:minmax(58px,19%) 1fr 34px;align-items:center;gap:8px;height:var(--lane);font-size:14px}
+#track{margin:0 0 4px}.lane{display:grid;grid-template-columns:minmax(58px,19%) 1fr 34px;align-items:center;gap:8px;height:var(--lane);font-size:min(14px,var(--lane)*.8);line-height:1.1}
 .lane .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.lane.me .name{color:var(--text);font-weight:700}.lane b{text-align:right;font-variant-numeric:tabular-nums}
 .turf{position:relative;height:100%;background:#a9cf9a;border-bottom:1px solid #14233a33}.lane:first-child .turf{border-radius:8px 8px 0 0}.lane:last-child .turf{border-radius:0 0 8px 8px;border:0}.lane:only-child .turf{border-radius:8px}
-.turf::before{content:"";position:absolute;left:36px;top:0;bottom:0;width:2px;background:#fff}
+.turf::before{content:"";position:absolute;left:var(--hw);top:0;bottom:0;width:2px;background:#fff}
 .turf::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;background:repeating-conic-gradient(#14233a 0 25%,#fff 0 50%) 0 0/10px 10px}
-.turf .horse{position:absolute;z-index:1;left:calc(var(--at,0)*(100% - 46px));bottom:1px;width:36px;height:calc(var(--lane) - 3px);transition:left 1.1s cubic-bezier(.3,.1,.4,1)}.turf .hair{stroke:#14233a}
+.turf .horse{position:absolute;z-index:1;left:calc(var(--at,0)*(100% - 10px - var(--hw)));bottom:1px;width:var(--hw);height:calc(var(--lane) - 3px);transition:left 1.1s cubic-bezier(.3,.1,.4,1)}.turf .hair{stroke:#14233a}
 .off .turf,.off .name{opacity:.5}
-@media (prefers-color-scheme:dark){.turf{background:#3e6b45}.p0{--p:#5d8dff}.p1{--p:#ff6b5f}.p2{--p:#3fd286}.p3{--p:#ffb02e}.p4{--p:#d58aff}.turf .hair{stroke:#0f1828}}
+@media (prefers-color-scheme:dark){.turf{background:#3e6b45}.p0{--p:#5d8dff}.p1{--p:#ff6b5f}.p2{--p:#3fd286}.p3{--p:#ffb02e}.p4{--p:#d58aff}.p5{--p:#c99a74}.turf .hair{stroke:#0f1828}}
 .hay i{background:radial-gradient(#e9bd5c 38%,#e9bd5c00 62%),repeating-linear-gradient(62deg,#0000 0 9%,#8a5a1480 9% 11%,#0000 11% 21%),repeating-linear-gradient(-48deg,#0000 0 12%,#fff0b8a0 12% 15%,#0000 15% 27%),#dba540;box-shadow:inset 0 0 0 calc(.6*var(--k)) #8a5a14,0 calc(.5*var(--k)) 0 var(--edge)}
 .hay.on i{background:var(--trail)}.bale{position:absolute;box-shadow:0 0 0 calc(.25*var(--k)) #8a5a14;left:calc(.35*var(--k));top:calc(.35*var(--k));width:calc(2.9*var(--k));height:calc(2.9*var(--k));border-radius:30%;background:#fff6d8}.bale svg{display:block;width:100%;height:100%}
 .flying{position:fixed;z-index:5;width:32px;height:32px;pointer-events:none;border-radius:30%;background:#fff6d8;box-shadow:0 0 0 2px #8a5a14}
@@ -99,15 +99,19 @@ label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#
 .step .name{max-width:100%;padding:2px 4px;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .block{width:100%;display:grid;place-items:center;border-radius:10px 10px 0 0;font-size:30px;font-weight:800;color:#14233a;background:#ffcf4a;height:92px}.s2 .block{background:#c9d3e0;height:62px}.s3 .block{background:#e0a26f;height:40px}
 .confetti{position:absolute;left:50%;top:58px;width:8px;height:12px;border-radius:2px;pointer-events:none}@keyframes rise{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}#result-why{text-align:center;color:var(--muted)}
-@media (max-height:640px){:root{--lane:23px}main{--size:min(100vw - 24px,100dvh - 142px - var(--lanes,2)*var(--lane),600px)}#game #say{height:58px}#game #word{font-size:min(28px,calc(var(--size)/(var(--n,1)*.86)))}#game #info{margin-top:1px;font-size:14px}#game{margin-top:-6px}}
+@media (max-height:640px){main{--lane:calc(26.5px - 1.75px*var(--lanes,2));--size:min(100vw - 24px,100dvh - 142px - var(--lanes,2)*var(--lane),600px)}#game #say{height:58px}#game #word{font-size:min(28px,calc(var(--size)/(var(--n,1)*.86)))}#game #info{margin-top:1px;font-size:14px}#game{margin-top:-6px}}
 @media (prefers-reduced-motion:reduce){.run .leg,.run .body,.step{animation:none}.turf .horse{transition:none}}
+/* Wenig Platz unter dem Feld: small = kleine Karten und Wörter, line = alles in einer Zeile, Rekorde umrandet */
+.small #records{margin-top:8px}.small #records div{border-radius:10px;padding:3px 10px}.small #records dt{font-size:11px;line-height:14px}.small #records b{font-size:12px}.small #records dd{font-size:min(14px,calc((var(--size) - 64px)/(var(--n)*1.56)));line-height:17px}
+.small #last{margin-top:4px;line-height:27px;max-height:calc(27px*var(--rows,1));overflow:hidden}.small #last li,.line #last li{font-size:13px;padding:3px 9px;border-radius:12px}.small #last b,.line #last b{margin-left:4px}
+.line #under{display:flex;gap:5px;margin-top:5px;overflow:hidden;line-height:18px;font-size:13px}.line #records{display:flex;gap:5px;margin:0}.line #records[hidden]{display:none}.line #records div{display:flex;flex-direction:row-reverse;gap:4px;padding:2px 8px;border-radius:12px;border:1px solid var(--accent)}.line #records dt{font-size:0}.line #records b{font-size:13px}.line #records dd{font-size:13px;line-height:18px}.line #last{display:flex;flex:1;flex-wrap:wrap;gap:5px;height:24px;overflow:hidden;margin:0;line-height:18px}.line #records.same div+div{display:none}.line #last li{flex:none;padding:3px 9px}
 </style>
 </head>
 <body>
 <main>
 <div id="home">
   <h1>Wortrennen</h1>
-  <p>Bis zu 5 Personen sammeln gleichzeitig Wörter. Mit jedem Punkt läuft dein Pferd näher ans Ziel.</p>
+  <p>Bis zu 6 Personen sammeln gleichzeitig Wörter. Mit jedem Punkt läuft dein Pferd näher ans Ziel.</p>
   <p><button class="second wide" type="button" data-rules>Spielregeln</button></p>
   <p id="error" class="alert" role="alert" hidden></p>
   <div id="resume" class="card" hidden><h2>Du warst in einem Rennen</h2><button id="resume-go" type="button">Weiterspielen</button></div>
@@ -134,8 +138,8 @@ label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#
 <div id="say" role="status"><div id="word"></div><div id="info"></div></div>
 <div id="board" aria-label="Spielfeld"><div id="field"><svg id="trail" viewBox="0 0 8 8" aria-hidden="true"><polyline id="line"/></svg></div>
   <div id="over" hidden><span id="over-text"></span><button id="shuffle" type="button">Shuffle</button></div></div>
-<dl id="records" hidden><div><dt>Längstes Wort <b id="longest-points"></b></dt><dd id="longest"></dd></div><div><dt>Meiste Punkte <b id="best-points"></b></dt><dd id="best"></dd></div></dl>
-<ul id="last" aria-label="Letzte Wörter"></ul>
+<div id="under"><dl id="records" hidden><div><dt>Längstes Wort <b id="longest-points"></b></dt><dd id="longest"></dd></div><div><dt>Meiste Punkte <b id="best-points"></b></dt><dd id="best"></dd></div></dl>
+<ul id="last" aria-label="Letzte Wörter"></ul></div>
 </div>
 </main>
 <dialog id="result" aria-labelledby="result-title">
@@ -478,7 +482,7 @@ function makeTile(letter) {
 function stats() {
   $("score").textContent = state.score.toLocaleString("de-DE"); $("goal").textContent = ` / ${state.goal}`; renderRace();
   const {longest, best} = state, chip = (tag, l) => { const e = document.createElement(tag), b = document.createElement("b"); b.textContent = l.points; e.append(l.word, b); return e; };
-  $("records").hidden = !longest;
+  $("records").hidden = !longest; $("records").classList.toggle("same", longest?.n === best?.n);
   if (longest) for (const [id, l] of [["longest", longest], ["best", best]]) {
     $(id).textContent = l.word; $(id).style.setProperty("--n", l.word.length); $(`${id}-points`).textContent = l.points;
   }
@@ -669,7 +673,7 @@ $("shuffle").onclick = async () => {
    jede Sekunde den ganzen Stand. Geht eine Nachricht verloren, stimmt spätestens der nächste Stand wieder.
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 3, SEATS = 5, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 4, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
@@ -747,7 +751,7 @@ function openLobby(name, saved) {
     }
   }
   async function welcome(m) {
-    if (peers.size >= 10) return;
+    if (peers.size >= 12) return;
     const pc = new RTCPeerConnection({iceServers: []}), peer = {pc, missed: 0}; peers.add(peer);
     pc.ondatachannel = e => { peer.dc = e.channel; e.channel.onmessage = x => { if (peers.has(peer)) heard(peer, parse(x.data)); }; e.channel.onclose = () => { if (net === self && peers.has(peer)) { drop(peer); share(); apply(); } }; };
     try {
@@ -998,7 +1002,7 @@ let party = null;
 function confetti() {
   if (calm.matches || !$("result").open) return;
   for (let i = 0; i < 44; i++) {
-    const s = make("i", "confetti"), side = i % 2 ? 1 : -1; s.style.background = ["#2f6bff", "#e2453c", "#1c9a57", "#ffb52e", "#a53fd6"][i % 5]; $("podium").append(s);
+    const s = make("i", "confetti"), side = i % 2 ? 1 : -1; s.style.background = ["#2f6bff", "#e2453c", "#1c9a57", "#ffb52e", "#a53fd6", "#7d4a22"][i % 6]; $("podium").append(s);
     const x = side * (20 + Math.random() * 150), up = -40 - Math.random() * 90, turn = Math.random() * 900 - 450;
     s.animate([{transform: "none", opacity: 1}, {transform: `translate(${x * .7}px,${up}px) rotate(${turn / 2}deg)`, opacity: 1, offset: .35, easing: "ease-in"}, {transform: `translate(${x}px,150px) rotate(${turn}deg)`, opacity: 0}], {duration: 1700 + Math.random() * 900, easing: "ease-out"}).onfinish = () => s.remove();
   }
@@ -1020,6 +1024,15 @@ for (const [key, o] of Object.entries(OPTIONS)) {
 }
 for (const id of ["rules"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) $(id).close(); };
 $("rules").onclose = () => { if (race?.dealt && !busy) idle(); };
+/* Wie viel Platz unter dem Feld bleibt, bestimmt die Größe der Wörteranzeige. */
+function fitWords() {
+  if ($("game").hidden) return;
+  const space = innerHeight - $("board").getBoundingClientRect().bottom - scrollY, list = $("game").classList;
+  list.toggle("small", space >= 80 && space < 175); list.toggle("line", space < 80);
+  $("game").style.setProperty("--rows", Math.max(1, Math.floor((space - 52) / 27)));
+}
+addEventListener("resize", fitWords);
+const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
 /* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
 function openRules() {
   wake(); const settings = room?.options || cleanOptions(), inside = !!room && /^(lobby|race|done)$/.test(room.phase);
