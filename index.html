@@ -68,7 +68,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <p class="small">Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch. Sie und die Daten der Apps werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
   <p class="small">Die Seite selbst liegt bei GitHub Pages. Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
   <p class="small">Apps laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust. Will eine App deinen Standort nutzen, wirst du nach jedem Öffnen neu gefragt.</p>
-  <p class="small">Standardapps kommen von dieser Seite. Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.</p>
+  <p class="small">Standardapps kommen von dieser Seite. Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser. Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du Wortrennen, sieht der öffentliche Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse. Namen, Wörter und Punkte gehen direkt an die Geräte deiner Mitspieler.</p>
   <p class="small">Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.</p></details>
 </main>
 <div id="viewer" hidden><div id="bar"><button id="close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Apps</button><span id="name"></span><button id="reload" type="button" aria-label="Neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg></button></div><div id="frame"></div></div>
@@ -268,7 +268,7 @@ async function show(file, quiet) {
   const f = document.createElement("iframe");
   f.title = file.name;
   f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads");
-  f.setAttribute("allow", "clipboard-read *; clipboard-write *; web-share *; fullscreen *; autoplay *");
+  f.setAttribute("allow", "clipboard-read *; clipboard-write *; web-share *; fullscreen *; autoplay *; screen-wake-lock *");
   f.srcdoc = withBridge(html);
   let loaded = false; // Lädt sich die Datei selbst neu, wird sie mit den aktuellen Daten neu aufgebaut.
   f.addEventListener("load", () => { if (loaded && frame === f) show(file, true); loaded = true; });
@@ -344,7 +344,8 @@ function icon(app, l = look(app)) {
 /* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Bei einer neuen Datei „version“ erhöhen,
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, Name und Symbol bleiben erhalten. */
 const STANDARD = [
-  {file: "Wortregen.html", title: "Wortregen", text: "Wörter verbinden und Punkte sammeln", version: 2, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"}
+  {file: "Wortregen.html", title: "Wortregen", text: "Wörter verbinden und Punkte sammeln", version: 2, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"},
+  {file: "Wortrennen.html", title: "Wortrennen", text: "Wortregen für 2 bis 4 Personen", version: 1, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%232c8a4b'/%3E%3Cpath d='M0 96h120v24H0z' fill='%23ffd75e'/%3E%3Cg transform='translate(12 26) scale(1.55)'%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 26l-9 6-4 9M22 27l-6 9 3 8M40 26l9 5 7 7M42 25l3 10 8 5M12 20C6 20 4 24 2 29'/%3E%3C/g%3E%3Cpath fill='%23fff' d='M11 24c0-7 6-9 12-8 5 1 9 1 13-2 3-3 5-7 8-9l1-4 3 3c4 2 8 6 11 10 1 3-1 5-4 4l-7-2c-2 5-3 10-7 13-6 3-15 0-21 2-6 1-9-3-9-7z'/%3E%3C/g%3E%3C/svg%3E"}
 ];
 const isStandard = app => app.standard !== undefined;
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
