@@ -62,6 +62,7 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-
 main{--size:min(100vw - 24px,100dvh - 172px - var(--lanes,2)*var(--lane),600px)}
 :root{--lane:30px}
 #home,#lobby{width:min(100vw - 32px,520px);margin:auto}
+dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 h1{font-size:32px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.01em}main p{margin:0 0 12px}.muted{color:var(--muted);font-size:15px}
 .card{background:var(--panel);border-radius:18px;padding:16px;margin:0 0 12px}.card h2{font-size:20px;margin:0 0 10px}.card>button,.wide{width:100%}
 label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#code{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-radius:14px;padding:10px 14px;font:inherit;background:var(--board);color:var(--text);-webkit-user-select:text;user-select:text}
@@ -107,6 +108,7 @@ label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#
 <div id="home">
   <h1>Wortrennen</h1>
   <p>Bis zu 4 Personen sammeln gleichzeitig Wörter. Mit jedem Punkt läuft dein Pferd näher ans Ziel.</p>
+  <p><button class="second wide" type="button" data-rules>Spielregeln</button></p>
   <p id="error" class="alert" role="alert" hidden></p>
   <div id="resume" class="card" hidden><h2>Du warst in einem Rennen</h2><button id="resume-go" type="button">Weiterspielen</button></div>
   <label class="field">Dein Name<input id="name" type="text" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
@@ -123,6 +125,7 @@ label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#
   <div id="people-card" class="card"><h2>Mitspieler</h2><div id="people"></div></div>
   <div id="options-card" class="card"><h2>Einstellungen</h2><div id="options"></div><p id="summary" style="margin:0"></p></div>
   <button id="start-race" type="button">Rennen starten</button>
+  <p style="margin:10px 0 0"><button class="second wide" type="button" data-rules>Spielregeln</button></p>
   <p style="margin:10px 0 0"><button id="leave-lobby" class="second wide" type="button">Lobby verlassen</button></p>
 </div>
 <div id="game" hidden>
@@ -145,8 +148,17 @@ label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#
 </dialog>
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="top"><h2 id="rules-title">Regeln</h2><button type="button" data-close>Fertig</button></div>
-  <p>Alle spielen gleichzeitig auf ihrem eigenen Feld und beginnen mit denselben Buchstaben. Jeder Punkt bringt dein Pferd näher ans Ziel.</p>
-  <p>Es gewinnt, wer zuerst <b id="rule-goal"></b> Punkte hat. Schafft das in <b id="rule-minutes"></b> Minuten niemand, gewinnen die meisten Punkte.</p>
+  <p>Bildet Wörter und sammelt Punkte. Jeder Punkt bringt dein Pferd näher ans Ziel.</p>
+  <h3>So läuft ein Rennen</h3>
+  <ol>
+    <li>Einer erstellt eine Lobby und gibt den anderen den Code. Er ist der Host und spielt selbst mit.</li>
+    <li>Der Host lässt die Mitspieler zu und stellt Zeit, Ziel und Feld ein.</li>
+    <li>Nach dem Countdown spielen alle gleichzeitig, jeder auf seinem eigenen Feld. Am Anfang sind die Buchstaben bei allen gleich.</li>
+    <li>Oben siehst du die Pferde aller Mitspieler. Deine Reihe ist fett.</li>
+  </ol>
+  <p data-room="yes">Es gewinnt, wer zuerst <b id="rule-goal"></b> Punkte hat. Schafft das in <b id="rule-minutes"></b> Minuten niemand, gewinnen die meisten Punkte.</p>
+  <p data-room="no">Es gewinnt, wer zuerst im Ziel ist. Schafft das niemand, bevor die Zeit um ist, gewinnen die meisten Punkte.</p>
+  <p>Danach gibt es eine Siegerehrung, und der Host kann das nächste Rennen starten. Liest du die Regeln während eines Rennens, läuft die Zeit weiter.</p>
   <h3>Wörter bilden</h3>
   <p>Leg den Finger auf einen Buchstaben und zieh über benachbarte weiter, in alle Richtungen und auch schräg. Jeder Buchstabe zählt pro Wort nur einmal. Ziehst du einen Schritt zurück, wird der letzte wieder abgewählt.</p>
   <p>Das Wort braucht mindestens <b data-rule="MIN_LENGTH"></b> Buchstaben. <span data-if="blue=true">Wird es oben blau, ist es gültig.</span> Lass los, und die Buchstaben eines gültigen Wortes platzen.</p>
@@ -908,6 +920,7 @@ const playing = () => !!race?.dealt && room?.phase === "race" && Date.now() < ro
 const progressNow = () => race?.dealt || race?.kept ? {game: race.id, score: state.score, count: state.count, longest: state.longest} : {};
 function save() { try { localStorage.setItem(FIELD, JSON.stringify({id: race?.id, state})); } catch (e) {} if (race && net) net.report(progressNow()); }
 function enterRace() {
+  if ($("rules").open) $("rules").close(); // Das Rennen beginnt
   settings = room.options; useSize(settings.size); race = {id: room.game.id}; view("game");
   let kept = {}; try { kept = parse(localStorage.getItem(FIELD)); } catch (e) {}
   race.kept = kept.id === race.id && Rules.valid(kept.state);
@@ -918,7 +931,7 @@ function enterRace() {
   document.querySelector("main").style.setProperty("--lanes", room.players.length); $("over").hidden = false; $("shuffle").hidden = true; $("line").setAttribute("points", "");
   stats(); say("", `Wer zuerst ${settings.goal} Punkte hat, gewinnt.`); awake(); scrollTo(0, 0);
 }
-function leaveRace() { if (race) { wake(); path = []; drag = null; } race = null; document.querySelectorAll("#rules[open]").forEach(d => d.close()); }
+function leaveRace() { if (race) { wake(); path = []; drag = null; } race = null; }
 /* Viermal pro Sekunde: Startzählung, Restzeit und Schluss */
 setInterval(async () => {
   if (!race || !room || room.phase !== "race") return;
@@ -1007,11 +1020,14 @@ for (const [key, o] of Object.entries(OPTIONS)) {
 }
 for (const id of ["rules"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) $(id).close(); };
 $("rules").onclose = () => { if (race?.dealt && !busy) idle(); };
-$("help").onclick = () => {
-  wake();
+/* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
+function openRules() {
+  wake(); const settings = room?.options || cleanOptions(), inside = !!room && /^(lobby|race|done)$/.test(room.phase);
+  for (const e of document.querySelectorAll("[data-room]")) e.hidden = (e.dataset.room === "yes") !== inside;
   for (const e of document.querySelectorAll("[data-if]")) { const [key, want] = e.dataset.if.split("="); e.hidden = String(settings[key]) !== want; }
   $("rule-goal").textContent = settings.goal; $("rule-minutes").textContent = settings.minutes; $("rule-wait").textContent = settings.wait; $("rules").showModal(); $("rules").scrollTop = 0;
-};
+}
+for (const b of [$("help"), ...document.querySelectorAll("[data-rules]")]) b.onclick = openRules;
 $("result").addEventListener("cancel", e => e.preventDefault());
 const myName = () => { const n = cleanName($("name").value); $("name").value = n; try { localStorage.setItem("wortrennen-name", n); } catch (e) {} return n; };
 const usable = () => { $("error").hidden = true; if (window.RTCPeerConnection) return true; $("error").textContent = "Dieser Browser unterstützt keine Direktverbindungen."; $("error").hidden = false; return false; };
