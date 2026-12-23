@@ -4,3 +4,7 @@
 https://therealcrysp.github.io/html-viewer/
 
 Die Seite lädt ausgewählte Dateien nicht hoch. Sie laufen in einem abgeschotteten Rahmen (`iframe` mit `sandbox`).
+
+## Mitgelieferte App
+
+`Wortregen.html` erscheint beim ersten Besuch automatisch als App und läuft danach ohne Internet. Für eine neue Fassung die Datei ersetzen und in `index.html` bei `STANDARD` die `version` erhöhen. Quellen und Lizenzen der Wortliste stehen im Kommentar in der Datei.
