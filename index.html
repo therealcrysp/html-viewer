@@ -66,7 +66,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <p class="small">Apps laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust. Will eine App deinen Standort nutzen, wirst du nach jedem Öffnen neu gefragt.</p>
   <p class="small">Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.</p></details>
 </main>
-<div id="viewer" hidden><div id="bar"><button id="close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Apps</button><span id="name"></span><button id="reload" type="button" aria-label="Neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.200M20 5v6h-6"/></svg></button></div><div id="frame"></div></div>
+<div id="viewer" hidden><div id="bar"><button id="close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Apps</button><span id="name"></span><button id="reload" type="button" aria-label="Neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg></button></div><div id="frame"></div></div>
 <dialog id="app-dialog" aria-labelledby="app-title"><form id="app-form" novalidate>
   <div class="who"><div id="app-icon"></div><div><h2 id="app-title" tabindex="-1" autofocus></h2><p id="app-info" class="small"></p></div></div>
   <label class="field"><span>Name</span><input id="app-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
@@ -125,7 +125,7 @@ const typeOf = f => TYPES[f.name.split(".").pop().toLowerCase()] || f.type || "a
 const dataUrl = (content, type) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(new Blob([content], {type})); });
 const isLocal = ref => ref && !/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(ref.trim());
 function baseName(ref) { let n = ref.trim().split(/[?#]/)[0].split("/").pop(); try { n = decodeURIComponent(n); } catch (e) {} return n.normalize("NFC").toLowerCase(); }
-const find = ref => current.files.find(f => f.name.normalize("NFC").toLowerCase() === baseName(ref));
+const find = (ref, files = current.files) => files.find(f => f.name.normalize("NFC").toLowerCase() === baseName(ref));
 
 /* Mitgewählte Bilder, Stile und Skripte in die Seite einbetten */
 async function resolve(ref, missing, depth = 0) {
@@ -133,7 +133,7 @@ async function resolve(ref, missing, depth = 0) {
   const f = find(ref);
   if (!f) { missing.add(baseName(ref)); return null; }
   const type = typeOf(f);
-  return dataUrl(type === "text/css" ? await css(decode(f.buffer), missing, depth + 1) : f.buffer, type === "text/css" ? "text/css;charset=utf-8" : type);
+  return type === "text/css" ? dataUrl(await css(decode(f.buffer), missing, depth + 1), "text/css;charset=utf-8") : dataUrl(f.buffer, type);
 }
 async function css(text, missing, depth = 0) {
   if (depth > 5) return text;
@@ -149,10 +149,8 @@ async function css(text, missing, depth = 0) {
 async function build(file) {
   const text = decode(file.buffer), doc = new DOMParser().parseFromString(text, "text/html"), missing = new Set();
   let changed = false;
-  const set = async (el, attr) => { const url = await resolve(el.getAttribute(attr), missing); if (url) { el.setAttribute(attr, url); changed = true; } };
-  for (const el of doc.querySelectorAll("img[src],script[src],source[src],audio[src],video[src],input[src],embed[src]")) await set(el, "src");
-  for (const el of doc.querySelectorAll("video[poster]")) await set(el, "poster");
-  for (const el of doc.querySelectorAll('link[rel~="stylesheet" i][href]')) await set(el, "href");
+  for (const [attr, selector] of [["src", "img,script,source,audio,video,input,embed"], ["poster", "video"], ["href", 'link[rel~="stylesheet" i]']])
+    for (const el of doc.querySelectorAll(selector)) { const url = await resolve(el.getAttribute(attr), missing); if (url) { el.setAttribute(attr, url); changed = true; } }
   for (const el of doc.querySelectorAll("[srcset]")) {
     const parts = [];
     for (const p of el.getAttribute("srcset").startsWith("data:") ? [] : el.getAttribute("srcset").split(",")) { const [ref, ...size] = p.trim().split(/\s+/); parts.push([await resolve(ref, missing) || ref, ...size].join(" ")); }
@@ -274,7 +272,7 @@ async function pick(list, target) {
     if (!main) { toast("Das ist keine HTML-Datei."); return; }
     // „name“ bleibt die feste Kennung einer App, damit eine neue Version Daten, Name und Symbol behält.
     const known = target || (await all("files").catch(() => [])).find(a => mainName(a) === main.name || a.name === main.name);
-    const app = known ? {...known, files, main: main.name, auto: null} : {name: main.name, main: main.name, files};
+    const app = known ? {...known, files, main: main.name} : {name: main.name, main: main.name, files};
     if (target) $("app-dialog").close();
     await open(app);
   } catch (e) { toast("Die Datei konnte nicht geöffnet werden."); }
@@ -284,18 +282,16 @@ const mainName = app => app.main || app.name;
 const COLORS = [["#4f9df7", "#1457c0"], ["#ff8f5a", "#c93a12"], ["#3fc58a", "#0f7a50"], ["#a98bfa", "#5b35c9"], ["#f56fa1", "#b81f5c"], ["#35bfcf", "#0c6f82"], ["#e8ab2e", "#a26400"], ["#7d8aa3", "#3d4860"]];
 /* Name und Symbol stehen in der Datei selbst; eigene Angaben haben Vorrang. */
 function look(app) {
-  if (!app.auto) {
-    const main = app.files.find(f => f.name === mainName(app)), doc = new DOMParser().parseFromString(decode(main.buffer), "text/html");
-    const icons = [...doc.querySelectorAll('link[rel~="apple-touch-icon" i],link[rel~="icon" i]')].sort((a, b) => /apple/i.test(b.rel) - /apple/i.test(a.rel)).map(l => l.getAttribute("href") || "");
-    let image = null;
-    for (const ref of icons) {
-      const f = isLocal(ref) && app.files.find(x => x.name.normalize("NFC").toLowerCase() === baseName(ref));
-      if (/^data:image\//i.test(ref)) image = ref; else if (f && /^image\//.test(typeOf(f))) image = URL.createObjectURL(new Blob([f.buffer], {type: typeOf(f)}));
-      if (image) break;
-    }
-    app = {...app, auto: {title: doc.title.replace(/\s+/g, " ").trim().slice(0, 60) || mainName(app).replace(IS_HTML, "").replace(/[_-]+/g, " ").trim() || "App", image}};
+  const main = app.files.find(f => f.name === mainName(app)), doc = new DOMParser().parseFromString(decode(main.buffer), "text/html");
+  const icons = [...doc.querySelectorAll('link[rel~="apple-touch-icon" i],link[rel~="icon" i]')].sort((a, b) => /apple/i.test(b.rel) - /apple/i.test(a.rel)).map(l => l.getAttribute("href") || "");
+  let image = null;
+  for (const ref of icons) {
+    const f = isLocal(ref) && find(ref, app.files);
+    if (/^data:image\//i.test(ref)) image = ref; else if (f && /^image\//.test(typeOf(f))) image = URL.createObjectURL(new Blob([f.buffer], {type: typeOf(f)}));
+    if (image) break;
   }
-  return {title: app.title || app.auto.title, emoji: app.emoji || "", image: app.auto.image};
+  const auto = doc.title.replace(/\s+/g, " ").trim().slice(0, 60) || mainName(app).replace(IS_HTML, "").replace(/[_-]+/g, " ").trim() || "App";
+  return {title: app.title || auto, auto, emoji: app.emoji || "", image};
 }
 function icon(app, l = look(app)) {
   const e = document.createElement("div"); e.className = "icon"; e.setAttribute("aria-hidden", "true");
@@ -335,23 +331,23 @@ function openDetails(app) {
 }
 let sure = false;
 function resetDelete() { sure = false; $("app-delete").textContent = "App löschen"; }
-$("app-form").addEventListener("submit", async e => {
+$("app-form").onsubmit = async e => {
   e.preventDefault();
-  const auto = look({...selected, title: "", emoji: ""}).title, title = $("app-name").value.replace(/\s+/g, " ").trim(), emoji = $("app-emoji").value.trim();
+  const auto = look(selected).auto, title = $("app-name").value.replace(/\s+/g, " ").trim(), emoji = $("app-emoji").value.trim();
   const first = emoji && (window.Intl?.Segmenter ? [...new Intl.Segmenter("de").segment(emoji)][0].segment : [...emoji][0]);
-  try { await put("files", selected.name, {...selected, title: title === auto ? "" : title, emoji: first}); $("app-dialog").close(); } catch (err) { $("app-dialog").close(); toast("Die Änderung konnte nicht gespeichert werden."); }
-  renderApps();
-});
-$("app-cancel").addEventListener("click", () => $("app-dialog").close());
-$("app-replace").addEventListener("click", () => choose(selected));
-$("app-delete").addEventListener("click", async () => {
+  try { await put("files", selected.name, {...selected, title: title === auto ? "" : title, emoji: first}); } catch (err) { toast("Die Änderung konnte nicht gespeichert werden."); }
+  $("app-dialog").close(); renderApps();
+};
+$("app-cancel").onclick = () => $("app-dialog").close();
+$("app-replace").onclick = () => choose(selected);
+$("app-delete").onclick = async () => {
   if (!sure) { sure = true; $("app-delete").textContent = "Mit allen App-Daten löschen?"; return; }
   try { await del("files", selected.name); await del("data", selected.name); } catch (e) { toast("Löschen fehlgeschlagen."); }
   $("app-dialog").close(); renderApps();
-});
-$("app-dialog").addEventListener("close", resetDelete);
-$("edit").addEventListener("click", () => setEdit(!editing));
-$("first").addEventListener("click", () => choose());
+};
+$("app-dialog").onclose = resetDelete;
+$("edit").onclick = () => setEdit(!editing);
+$("first").onclick = () => choose();
 addEventListener("message", e => {
   if (!frame || e.source !== frame.contentWindow || !current) return;
   if (e.data?.viewer === "data") {
@@ -366,9 +362,9 @@ addEventListener("message", e => {
   }
 });
 addEventListener("popstate", () => { if (current && !history.state?.viewer) close(); });
-$("file").addEventListener("change", async e => { const app = target; target = null; await pick(e.target.files, app); e.target.value = ""; });
-$("close").addEventListener("click", close);
-$("reload").addEventListener("click", () => { const f = current.files.find(x => x.name === page); if (f) show(f); });
+$("file").onchange = async e => { const app = target; target = null; await pick(e.target.files, app); e.target.value = ""; };
+$("close").onclick = close;
+$("reload").onclick = () => { const f = current.files.find(x => x.name === page); if (f) show(f); };
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drag"); });
 addEventListener("dragleave", () => document.body.classList.remove("drag"));
 addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("drag"); pick(e.dataTransfer.files); });
