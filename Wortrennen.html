@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;--bg:#e4ecf4;--board:#c2d2e4;--text:#14233a;--muted:#4c5d76;--panel:#ffffffb3;--accent:#1f45c4;--on:#fff;--danger:#b3261e;--t1:#fff;--t2:#ffd75e;--t3:#ff9d7a;--t4:#bba2ff;--edge:#14233a2e;--trail:#1f45c4}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1828;--board:#1c2b45;--text:#eef3fa;--muted:#a3b3ca;--panel:#ffffff14;--accent:#8fabff;--on:#0f1828;--danger:#ff9a91;--t1:#dfe8f3;--edge:#0006;--trail:#8fabff}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:17px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 main{--size:min(100vw - 24px,100dvh - 258px,600px);width:max(var(--size),280px);margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 16px)}
 header{display:flex;align-items:center;gap:20px;min-height:52px}
@@ -91,7 +91,7 @@ label.field{display:block;font-weight:600;margin-bottom:14px}label.field input,#
 #game header{min-height:44px}#time.soon{color:var(--danger)}#leave-game{margin-right:0}
 #course{position:relative}#net{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:100%;border-radius:12px;padding:6px 14px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600;text-align:center;pointer-events:none}
 #over-text.count{font-size:96px;line-height:1}
-.podium .row{border-top:1px solid var(--board);padding:6px 0}.podium .row:first-child{border:0}.podium .row b{font-variant-numeric:tabular-nums}.podium small{display:block;color:var(--muted);font-weight:400;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.podium .row{border-top:1px solid var(--board);padding:6px 0}.podium .row:first-child{border:0}.podium .row b{font-variant-numeric:tabular-nums}.podium small{display:block;color:var(--muted);font-weight:400;font-size:14px;white-space:normal;overflow-wrap:anywhere}
 #result h2{text-align:center;font-size:28px;line-height:1.15;text-wrap:balance;margin:22px 0 4px}
 #podium{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:206px;margin:0 0 10px;overflow:hidden}
 .step{flex:0 1 112px;min-width:0;display:flex;flex-direction:column;align-items:center;animation:rise .55s cubic-bezier(.2,1.2,.4,1) var(--wait) both}.step .horse{width:78px;height:58px}.step.s1 .horse{width:96px;height:72px}
@@ -797,7 +797,7 @@ function enterLobby(code, name, token = random()) {
     if (Date.now() - since > 6e5) return quit("Der Host ist nicht mehr erreichbar.");
     self.lost = true; apply(); timer = setTimeout(dial, 1500);
   }
-  const NOT_FOUND = "Die Geräte finden sich nicht. Seid ihr alle im selben WLAN? Gäste-WLANs sperren das oft. Im Hotspot eines iPhones müssen deine mobilen Daten aus sein.";
+  const NOT_FOUND = "Die Geräte finden sich nicht. Seid ihr alle im selben WLAN? Gäste-WLANs sperren das oft. Im Hotspot eines anderen Handys müssen deine mobilen Daten aus sein.";
   function dial() {
     const mine = ++attempt, dst = PREFIX + code, id = `dc_${random()}`, current = () => net === self && mine === attempt && link;
     let opened = false;
@@ -1048,7 +1048,7 @@ try { $("name").value = cleanName(localStorage.getItem("wortrennen-name")); } ca
 for (const b of [$("create"), $("join").lastElementChild, $("resume-go")]) b.disabled = true;
 showHome();
 try { list = await loadWords(); const tips = $("common").textContent.trim().split(" "), common = tips.filter(w => w.length > 4); lex = {all: list, tips, common, long: common.filter(w => w.length >= Rules.STORM_AT)}; }
-catch (e) { $("error").textContent = "Die Wortliste konnte nicht geladen werden. Das Spiel braucht iOS 16.4 oder neuer."; $("error").hidden = false; return; }
+catch (e) { $("error").textContent = "Die Wortliste konnte nicht geladen werden. Das Spiel braucht einen aktuellen Browser, auf dem iPhone mindestens iOS 16.4."; $("error").hidden = false; return; }
 for (const b of [$("create"), $("join").lastElementChild, $("resume-go")]) b.disabled = false;
 })();
 </script>

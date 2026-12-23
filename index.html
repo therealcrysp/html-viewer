@@ -14,7 +14,7 @@
 :root{color-scheme:light dark;--bg:#f2f2f7;--panel:#fff;--fill:#7676801f;--line:#3c3c4329;--muted:#62626a;--text:#111114;--accent:#1267c4;--on:#fff;--danger:#c4231a}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--panel:#1c1c1e;--fill:#7676803d;--line:#54545899;--muted:#a1a1a8;--text:#fff;--accent:#5eb0ff;--on:#001a33;--danger:#ff8a80}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}html:has(dialog[open]){overflow:hidden}
+html{-webkit-text-size-adjust:100%}html:has(dialog[open]){overflow:hidden}html:has(#viewer:not([hidden])){overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;overflow-wrap:anywhere}
 main{max-width:640px;min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px)}
 h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0}h2{font-size:22px;letter-spacing:-.01em;margin:0 0 6px}p{margin:0 0 14px}.muted{color:var(--muted)}.small{color:var(--muted);font-size:14px}
@@ -84,7 +84,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <p>Hier startest du kleine eigene HTML-Programme, die du mit einer KI entwickelt hast, zum Beispiel Spiele, Listen oder Rechner. Sie liegen wie Apps auf dieser Seite.</p>
   <ol><li>Kopiere den Text unten in deine KI und ergänze am Ende deine Idee.</li><li>Speichere die fertige HTML-Datei auf deinem Gerät.</li><li>Füge sie hier als App hinzu.</li></ol>
   <h3 id="prompt-title">Text für die KI</h3>
-  <p id="prompt" tabindex="0" role="region" aria-labelledby="prompt-title">Erstelle eine kleine App als eine einzige HTML-Datei. CSS und JavaScript stehen direkt in dieser Datei, ohne externe Dateien oder Bibliotheken. Die App soll ohne Internet funktionieren und sich auf dem iPhone gut mit dem Finger bedienen lassen. Speichere Daten nur mit localStorage. Gib mir die vollständige Datei zum Herunterladen.
+  <p id="prompt" tabindex="0" role="region" aria-labelledby="prompt-title">Erstelle eine kleine App als eine einzige HTML-Datei. CSS und JavaScript stehen direkt in dieser Datei, ohne externe Dateien oder Bibliotheken. Die App soll ohne Internet funktionieren und sich auf dem Smartphone gut mit dem Finger bedienen lassen. Speichere Daten nur mit localStorage. Gib mir die vollständige Datei zum Herunterladen.
 
 Das soll die App können: </p>
   <div class="stack"><button id="copy" class="main" type="button">Text kopieren</button><button id="about-close" type="button">Schließen</button></div>
@@ -344,8 +344,8 @@ function icon(app, l = look(app)) {
 /* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Bei einer neuen Datei „version“ erhöhen,
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, Name und Symbol bleiben erhalten. */
 const STANDARD = [
-  {file: "Wortregen.html", title: "Wortregen", text: "Wörter verbinden und Punkte sammeln", version: 2, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"},
-  {file: "Wortrennen.html", title: "Wortrennen", text: "Wortregen für 2 bis 4 Personen", version: 2, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%232c8a4b'/%3E%3Cpath d='M0 96h120v24H0z' fill='%23ffd75e'/%3E%3Cg transform='translate(12 26) scale(1.55)'%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 26l-9 6-4 9M22 27l-6 9 3 8M40 26l9 5 7 7M42 25l3 10 8 5M12 20C6 20 4 24 2 29'/%3E%3C/g%3E%3Cpath fill='%23fff' d='M11 24c0-7 6-9 12-8 5 1 9 1 13-2 3-3 5-7 8-9l1-4 3 3c4 2 8 6 11 10 1 3-1 5-4 4l-7-2c-2 5-3 10-7 13-6 3-15 0-21 2-6 1-9-3-9-7z'/%3E%3C/g%3E%3C/svg%3E"}
+  {file: "Wortregen.html", title: "Wortregen", text: "Wörter verbinden und Punkte sammeln", version: 3, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"},
+  {file: "Wortrennen.html", title: "Wortrennen", text: "Wortregen für 2 bis 4 Personen", version: 3, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%232c8a4b'/%3E%3Cpath d='M0 96h120v24H0z' fill='%23ffd75e'/%3E%3Cg transform='translate(12 26) scale(1.55)'%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 26l-9 6-4 9M22 27l-6 9 3 8M40 26l9 5 7 7M42 25l3 10 8 5M12 20C6 20 4 24 2 29'/%3E%3C/g%3E%3Cpath fill='%23fff' d='M11 24c0-7 6-9 12-8 5 1 9 1 13-2 3-3 5-7 8-9l1-4 3 3c4 2 8 6 11 10 1 3-1 5-4 4l-7-2c-2 5-3 10-7 13-6 3-15 0-21 2-6 1-9-3-9-7z'/%3E%3C/g%3E%3C/svg%3E"}
 ];
 const isStandard = app => app.standard !== undefined;
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
@@ -454,7 +454,13 @@ addEventListener("message", e => {
   }
 });
 addEventListener("unhandledrejection", e => toast(`Unerwarteter Fehler: ${e.reason?.message || e.reason}`));
-addEventListener("popstate", () => { if (current && !history.state?.viewer) close(); });
+/* Auf Android löst schon ein Wischen vom Rand „Zurück“ aus, etwa mitten im Spiel. Deshalb schließt dort erst das zweite. */
+let backAt = 0;
+addEventListener("popstate", () => {
+  if (!current || history.state?.viewer) return;
+  if (/Android/i.test(navigator.userAgent) && Date.now() - backAt > 4000) { backAt = Date.now(); history.pushState({viewer: true}, ""); toast("Noch einmal zurück, um die App zu schließen."); return; }
+  backAt = 0; close();
+});
 $("file").onchange = async e => { const app = target; target = null; await pick(e.target.files, app); e.target.value = ""; };
 $("close").onclick = close;
 $("reload").onclick = () => { const f = current.files.find(x => x.name === page); if (f) show(f); };
