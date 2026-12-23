@@ -60,7 +60,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <input id="file" class="vh" type="file" multiple tabindex="-1" aria-label="HTML-Datei auswählen">
   <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>Öffne deine erste App</h2><p class="muted">Wähle eine HTML-Datei aus. Sie erscheint danach hier als App.</p><button id="first" class="main" type="button">Datei auswählen</button></div>
   <div id="apps" hidden></div>
-  <button id="restore" class="plain" type="button" hidden>Wortregen wieder hinzufügen</button>
+  <button id="standard" type="button">Standardapps anzeigen</button>
   <details><summary>Datenschutz und Hinweise</summary>
   <p class="small">Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch. Sie und die Daten der Apps werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
   <p class="small">Die Seite selbst liegt bei GitHub Pages. Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
@@ -289,6 +289,7 @@ async function pick(list, target) {
     if (choice === "") return;
     const known = target || (choice === "replace" && same);
     const app = known ? {...known, files, main: main.name} : {name: `${main.name}#${Date.now()}`, main: main.name, files};
+    if (known && isStandard(known)) setShown(true); // Eben geöffnet, also nicht versteckt lassen
     if (target) $("app-dialog").close();
     await open(app);
   } catch (e) { toast("Die Datei konnte nicht geöffnet werden."); }
@@ -320,30 +321,44 @@ function icon(app, l = look(app)) {
   if (l.image && !l.emoji) { const i = new Image(); i.alt = ""; i.draggable = false; i.onerror = () => e.replaceChildren(letter); i.src = l.image; e.append(i); } else e.append(letter);
   return e;
 }
-/* Mitgelieferte App. Bei einer neuen Wortregen.html „version“ erhöhen, dann wird sie überall einmal aktualisiert.
-   Daten, Name und Symbol bleiben dabei erhalten. Wer sie löscht, bekommt sie nur auf Wunsch zurück. */
-const STANDARD = {file: "Wortregen.html", title: "Wortregen", version: 1}, REMOVED = "html-viewer-standard-removed";
-const isStandard = app => app.standard !== undefined || mainName(app) === STANDARD.file && look(app).auto === STANDARD.title;
-const removed = value => { try { if (value === undefined) return localStorage.getItem(REMOVED) === "1"; if (value) localStorage.setItem(REMOVED, "1"); else localStorage.removeItem(REMOVED); } catch (e) {} return false; };
-async function installStandard() {
-  const find = async () => (await all("files")).find(isStandard), before = await find();
-  if (before ? before.standard === STANDARD.version : removed()) return;
+/* Mitgelieferte App, erscheint erst über „Standardapps anzeigen“. Ausblenden löscht nichts.
+   Bei einer neuen Wortregen.html „version“ erhöhen, dann wird sie einmal aktualisiert. Daten, Name und Symbol bleiben erhalten. */
+const STANDARD = {file: "Wortregen.html", title: "Wortregen", version: 1}, SHOWN = "html-viewer-standard-shown";
+let shown = false; try { shown = localStorage.getItem(SHOWN) === "1"; } catch (e) {}
+function setShown(on) { shown = on; try { localStorage.setItem(SHOWN, on ? "1" : "0"); } catch (e) {} }
+const isStandard = app => app.standard !== undefined;
+/* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */
+async function findStandard() {
+  const list = await all("files");
+  return list.find(isStandard) || list.find(a => mainName(a) === STANDARD.file && look(a).auto === STANDARD.title);
+}
+async function updateStandard() {
+  if ((await findStandard())?.standard === STANDARD.version) return;
   const r = await fetch(`${STANDARD.file}?v=${STANDARD.version}`);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const files = [{name: STANDARD.file, type: "text/html", buffer: await r.arrayBuffer()}], app = await find();
-  if (!app && before) return; // Während des Ladens gelöscht
+  const files = [{name: STANDARD.file, type: "text/html", buffer: await r.arrayBuffer()}], app = await findStandard();
+  if (!shown) return; // Während des Ladens ausgeblendet oder gelöscht
   await put("files", app?.name || STANDARD.file, {name: STANDARD.file, added: Date.now(), time: 0, ...app, main: STANDARD.file, files, standard: STANDARD.version});
-  removed(false);
   if (!current) await renderApps();
+}
+async function toggleStandard() {
+  setShown(!shown); await renderApps();
+  if (!shown) return;
+  $("standard").disabled = true;
+  try { await updateStandard(); }
+  catch (e) {
+    if (!(await all("files").catch(() => [])).some(isStandard)) { setShown(false); renderApps(); toast("Die Standardapps konnten nicht geladen werden. Prüfe deine Internetverbindung."); }
+  }
+  $("standard").disabled = false;
 }
 
 let editing = false, selected = null, target = null;
 function setEdit(on) { editing = on; $("apps").classList.toggle("edit", on); $("edit").textContent = on ? "Fertig" : "Bearbeiten"; $("edit").setAttribute("aria-pressed", String(on)); }
 function choose(app = null) { target = app; $("file").click(); }
 async function renderApps() {
-  let list = []; try { list = (await all("files")).sort((a, b) => (a.added || a.time) - (b.added || b.time)); } catch (e) {}
+  let list = []; try { list = (await all("files")).filter(a => shown || !isStandard(a)).sort((a, b) => (a.added || a.time) - (b.added || b.time)); } catch (e) {}
   $("empty").hidden = list.length > 0; $("apps").hidden = $("edit").hidden = !list.length;
-  $("restore").hidden = !removed() || list.some(isStandard);
+  $("standard").textContent = shown ? "Standardapps ausblenden" : "Standardapps anzeigen";
   if (!list.length) setEdit(false);
   const tile = (iconNode, name, className) => { const b = document.createElement("button"), n = document.createElement("span"); b.type = "button"; b.className = className; n.className = "name"; n.textContent = name; b.append(iconNode, n); return b; };
   const tiles = list.map(app => {
@@ -379,13 +394,13 @@ $("app-cancel").onclick = () => $("app-dialog").close();
 $("app-replace").onclick = () => choose(selected);
 $("app-delete").onclick = async () => {
   if (!sure) { sure = true; $("app-delete").textContent = "Mit allen App-Daten löschen?"; return; }
-  try { await del("files", selected.name); await del("data", selected.name); if (isStandard(selected)) removed(true); } catch (e) { toast("Löschen fehlgeschlagen."); }
+  try { await del("files", selected.name); await del("data", selected.name); if (isStandard(selected)) setShown(false); } catch (e) { toast("Löschen fehlgeschlagen."); }
   $("app-dialog").close(); renderApps();
 };
 $("app-dialog").onclose = resetDelete;
 $("edit").onclick = () => setEdit(!editing);
 $("first").onclick = () => choose();
-$("restore").onclick = () => { removed(false); installStandard().catch(() => { removed(true); toast("Wortregen konnte nicht geladen werden. Prüfe deine Internetverbindung."); }); };
+$("standard").onclick = toggleStandard;
 addEventListener("message", e => {
   if (!frame || e.source !== frame.contentWindow || !current) return;
   if (e.data?.viewer === "data") {
@@ -407,7 +422,7 @@ $("reload").onclick = () => { const f = current.files.find(x => x.name === page)
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drag"); });
 addEventListener("dragleave", () => document.body.classList.remove("drag"));
 addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("drag"); pick(e.dataTransfer.files); });
-history.replaceState(null, ""); renderApps().then(installStandard).catch(() => {}); // Ohne Netz beim nächsten Start
+history.replaceState(null, ""); renderApps().then(() => shown && updateStandard()).catch(() => {}); // Ohne Netz beim nächsten Start
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
