@@ -37,7 +37,7 @@ button:active,.pick:active{opacity:.65}
 .edit .app:not(.add)::after{content:"•••";position:absolute;top:-7px;left:calc(50% + 17px);width:28px;height:22px;border-radius:11px;background:var(--text);color:var(--bg);font-size:9px;letter-spacing:1px;display:grid;place-items:center}
 .edit .add{visibility:hidden}
 .drag{outline:4px dashed var(--accent);outline-offset:-10px}
-details{margin-top:36px}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 #viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--panel);z-index:2;animation:open .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes open{from{transform:scale(.94);opacity:0}}@keyframes up{from{transform:translateY(100%)}}
 #bar{display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px);border-bottom:1px solid var(--line)}
@@ -61,8 +61,9 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>Öffne deine erste App</h2><p class="muted">Wähle eine HTML-Datei aus. Sie erscheint danach hier als App.</p><button id="first" class="main" type="button">Datei auswählen</button></div>
   <div id="apps" hidden></div>
   <details><summary>Datenschutz und Hinweise</summary>
-  <p class="small">Diese Seite lädt deine Dateien nirgendwo hoch. Apps und ihre Daten werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
-  <p class="small">Apps laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust. Will eine App deinen Standort nutzen, wirst du vorher gefragt.</p>
+  <p class="small">Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch. Sie und die Daten der Apps werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
+  <p class="small">Die Seite selbst liegt bei GitHub Pages. Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
+  <p class="small">Apps laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust. Will eine App deinen Standort nutzen, wirst du nach jedem Öffnen neu gefragt.</p>
   <p class="small">Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.</p></details>
 </main>
 <div id="viewer" hidden><div id="bar"><button id="close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Apps</button><span id="name"></span><button id="reload" type="button" aria-label="Neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.200M20 5v6h-6"/></svg></button></div><div id="frame"></div></div>
@@ -97,6 +98,18 @@ const get = (s, k) => store(s, "readonly", o => o.get(k), m => m.get(k));
 const put = (s, k, v) => store(s, "readwrite", o => o.put(v, k), m => { m.set(k, v); });
 const del = (s, k) => store(s, "readwrite", o => o.delete(k), m => { m.delete(k); });
 const all = s => store(s, "readonly", o => o.getAll(), m => [...m.values()]);
+
+/* Nur die einzelne Änderung speichern: Lesen und Schreiben laufen in einer Transaktion,
+   damit zwei Tabs mit derselben App sich nicht gegenseitig alles überschreiben. */
+function applyChange(values, {key, value, clear}) {
+  if (clear) for (const k of Object.keys(values)) delete values[k];
+  else if (typeof value === "string") Object.defineProperty(values, key, {value, writable: true, enumerable: true, configurable: true});
+  else delete values[key];
+  return values;
+}
+const saveChange = (name, change) => store("data", "readwrite", o => {
+  const r = o.get(name); r.onsuccess = () => o.put(applyChange(r.result || {}, change), name); return r;
+}, m => { m.set(name, applyChange(m.get(name) || {}, change)); });
 
 /* Dateien lesen */
 function decode(buffer) {
@@ -156,12 +169,12 @@ async function build(file) {
 function bridge(seed) {
   const send = m => parent.postMessage(m, "*");
   const make = (init, persist) => {
-    const map = new Map(Object.entries(init)), sync = () => persist && send({viewer: "data", data: Object.fromEntries(map)});
+    const map = new Map(Object.entries(init)), sync = change => { if (persist) send({viewer: "data", ...change}); };
     const api = {
       getItem: k => map.has(String(k)) ? map.get(String(k)) : null,
-      setItem: (k, v) => { map.set(String(k), String(v)); sync(); },
-      removeItem: k => { if (map.delete(String(k))) sync(); },
-      clear: () => { map.clear(); sync(); },
+      setItem: (k, v) => { map.set(String(k), String(v)); sync({key: String(k), value: String(v)}); },
+      removeItem: k => { if (map.delete(String(k))) sync({key: String(k)}); },
+      clear: () => { map.clear(); sync({clear: true}); },
       key: i => [...map.keys()][i] ?? null,
       get length() { return map.size; }
     };
@@ -341,8 +354,10 @@ $("edit").addEventListener("click", () => setEdit(!editing));
 $("first").addEventListener("click", () => choose());
 addEventListener("message", e => {
   if (!frame || e.source !== frame.contentWindow || !current) return;
-  if (e.data?.viewer === "data" && e.data.data && typeof e.data.data === "object") {
-    data = e.data.data; put("data", current.name, data).catch(() => toast("Die Daten der Datei konnten nicht gespeichert werden."));
+  if (e.data?.viewer === "data") {
+    const change = e.data;
+    applyChange(data, change);
+    saveChange(current.name, change).catch(() => toast("Die Daten der App konnten nicht gespeichert werden."));
   } else if (e.data?.viewer === "geo") {
     shareLocation(frame.contentWindow, e.data);
   } else if (e.data?.viewer === "open" && typeof e.data.ref === "string") {
