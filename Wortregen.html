@@ -107,7 +107,7 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-
 /* ---------- Spielregeln, unabhängig von der Anzeige ----------
    Alles Zufällige kommt aus state.seed. Gleicher Stand und gleiche Züge ergeben auf jedem Gerät dasselbe Feld. */
 const createRules = SIZE => {
-  const CELLS = SIZE * SIZE, MIN_LENGTH = 3, BOMB_AT = 5, ROCKET_AT = 7, STORM_AT = 9, DOUBLE_AT = 10;
+  const CELLS = SIZE * SIZE, MIN_LENGTH = 3, ROCKET_AT = 5, BOMB_AT = 7, STORM_AT = 9, DOUBLE_AT = 10;
   const BOMB = "*", ROCKET = "^", STORM = "!", isExtra = l => l === BOMB || l === ROCKET || l === STORM; // Extras liegen wie Buchstaben im Feld, passen aber in kein Wort
   const VALUES = {E:1,N:1,S:1,I:1,R:1,T:1,U:1,A:1,D:1,H:2,G:2,L:2,O:2,M:3,B:3,W:3,Z:3,C:4,F:4,K:4,P:4,"Ä":6,J:6,"Ü":6,V:6,"Ö":8,X:8,Q:10,Y:10};
   const WEIGHTS = {E:15,N:9,S:7,I:6,R:6,T:6,U:5,A:6,D:4,H:4,G:3,L:4,O:3,M:3,B:2,W:1.5,Z:1.2,C:1.5,F:2,K:2,P:1.2,"Ä":.8,J:.5,"Ü":.8,V:.8,"Ö":.5,X:.2,Q:.15,Y:.2};
@@ -243,7 +243,7 @@ const createRules = SIZE => {
     fill(lex, state);
     return state;
   }
-  const extraFor = (state, length) => !state.extras || length < BOMB_AT ? null : length < ROCKET_AT ? BOMB : length < STORM_AT ? ROCKET : STORM;
+  const extraFor = (state, length) => !state.extras || length < ROCKET_AT ? null : length < BOMB_AT ? ROCKET : length < STORM_AT ? BOMB : STORM;
   /* Entfernt Felder, lässt alles darüber nachrutschen und füllt auf. moves: {from, to}, from < 0 heißt: fällt neu von oben herein. */
   function collapse(lex, state, gone) {
     const old = state.cells, moves = [], open = [];
@@ -270,7 +270,7 @@ const createRules = SIZE => {
     }
     return state;
   }
-  /* Spielt einen Weg aus Feldnummern. Ab BOMB_AT Buchstaben bleibt am letzten Feld ein Extra liegen. */
+  /* Spielt einen Weg aus Feldnummern. Ab ROCKET_AT Buchstaben bleibt am letzten Feld ein Extra liegen. */
   const won = state => state.score >= state.goal;
   function play(lex, state, path) {
     if (won(state)) return {ok: false, letters: []};
@@ -581,8 +581,8 @@ for (const v of [...new Set(Object.values(Rules.VALUES))].sort((a, b) => a - b))
 }
 const {BOMB_AT, ROCKET_AT, STORM_AT} = Rules; // in jeder Feldgröße gleich
 for (const [kind, from, text] of [
-  [Rules.BOMB, `${BOMB_AT} bis ${ROCKET_AT - 1} Buchstaben`, "Alle Buchstaben direkt ringsum platzen."],
-  [Rules.ROCKET, `${ROCKET_AT} bis ${STORM_AT - 1} Buchstaben`, "Fliegt nach oben, alles darüber platzt."],
+  [Rules.ROCKET, `${ROCKET_AT} bis ${BOMB_AT - 1} Buchstaben`, "Fliegt nach oben, alles darüber platzt."],
+  [Rules.BOMB, `${BOMB_AT} bis ${STORM_AT - 1} Buchstaben`, "Alle Buchstaben direkt ringsum platzen."],
   [Rules.STORM, `ab ${STORM_AT} Buchstaben`, "Blitze schlagen in alle acht Richtungen bis zum Rand ein."]
 ]) {
   const row = document.createElement("div"), p = document.createElement("p"), b = document.createElement("b");
