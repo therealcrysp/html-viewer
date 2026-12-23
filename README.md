@@ -7,4 +7,4 @@ Die Seite lädt ausgewählte Dateien nicht hoch. Sie laufen in einem abgeschotte
 
 ## Mitgelieferte App
 
-`Wortregen.html` erscheint über den Knopf „Standardapps anzeigen“ als App und läuft danach ohne Internet. Ausblenden behält die App-Daten. Für eine neue Fassung die Datei ersetzen und in `index.html` bei `STANDARD` die `version` erhöhen. Quellen und Lizenzen der Wortliste stehen im Kommentar in der Datei.
+`Wortregen.html` lässt sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen und läuft danach ohne Internet. Für eine neue Fassung die Datei ersetzen und in `index.html` bei `STANDARD` die `version` erhöhen. Quellen und Lizenzen der Wortliste stehen im Kommentar in der Datei.

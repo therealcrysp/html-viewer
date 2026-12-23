@@ -37,6 +37,8 @@ button:active,.pick:active{opacity:.65}
 .edit .app:not(.add)::after{content:"•••";position:absolute;top:-7px;left:calc(50% + 17px);width:28px;height:22px;border-radius:11px;background:var(--text);color:var(--bg);font-size:9px;letter-spacing:1px;display:grid;place-items:center}
 .edit .add{visibility:hidden}
 .drag{outline:4px dashed var(--accent);outline-offset:-10px}
+h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}#standards{display:grid;gap:8px;margin:12px 0 18px}
+.standard{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;text-align:left}.standard .icon{width:48px;height:48px;border-radius:12px;font-size:22px;flex:none}.standard span span,.standard b{display:block}.standard:disabled{opacity:.6}
 details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 #viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--panel);z-index:2;animation:open .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes open{from{transform:scale(.94);opacity:0}}@keyframes up{from{transform:translateY(100%)}}
@@ -58,9 +60,8 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
 <main id="home">
   <div class="head"><h1>Apps</h1><button id="edit" class="plain" type="button" aria-pressed="false" hidden>Bearbeiten</button></div>
   <input id="file" class="vh" type="file" multiple tabindex="-1" aria-label="HTML-Datei auswählen">
-  <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>Öffne deine erste App</h2><p class="muted">Wähle eine HTML-Datei aus. Sie erscheint danach hier als App.</p><button id="first" class="main" type="button">Datei auswählen</button></div>
+  <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>Öffne deine erste App</h2><p class="muted">Wähle eine HTML-Datei aus. Sie erscheint danach hier als App.</p><div class="stack"><button id="first" class="main" type="button">Datei auswählen</button><button id="first-standard" type="button">Standardapp hinzufügen</button></div></div>
   <div id="apps" hidden></div>
-  <button id="standard" type="button">Standardapps anzeigen</button>
   <details><summary>Datenschutz und Hinweise</summary>
   <p class="small">Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch. Sie und die Daten der Apps werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
   <p class="small">Die Seite selbst liegt bei GitHub Pages. Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
@@ -75,6 +76,13 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <div class="stack"><div class="two"><button id="app-cancel" type="button">Abbrechen</button><button class="main" type="submit">Sichern</button></div>
   <button id="app-replace" type="button">Neue Version auswählen</button><button id="app-delete" class="danger" type="button">App löschen</button></div>
 </form></dialog>
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <h2 id="add-title" tabindex="-1" autofocus></h2>
+  <div class="stack"><button id="add-file" class="main" type="button">Eigene Datei auswählen</button></div>
+  <h3 id="add-heading">Standardapps</h3>
+  <div id="standards"></div>
+  <div class="stack"><button id="add-cancel" type="button">Abbrechen</button></div>
+</dialog>
 <dialog id="same-dialog" aria-labelledby="same-title"><form method="dialog">
   <h2 id="same-title" tabindex="-1" autofocus></h2>
   <p class="muted">Ersetze sie nur, wenn die Datei eine neue Version derselben App ist. Sie erhält dann Zugriff auf alle gespeicherten Daten der App, auch auf Zugangsschlüssel.</p>
@@ -289,7 +297,6 @@ async function pick(list, target) {
     if (choice === "") return;
     const known = target || (choice === "replace" && same);
     const app = known ? {...known, files, main: main.name} : {name: `${main.name}#${Date.now()}`, main: main.name, files};
-    if (known && isStandard(known)) setShown(true); // Eben geöffnet, also nicht versteckt lassen
     if (target) $("app-dialog").close();
     await open(app);
   } catch (e) { toast("Die Datei konnte nicht geöffnet werden."); }
@@ -321,44 +328,53 @@ function icon(app, l = look(app)) {
   if (l.image && !l.emoji) { const i = new Image(); i.alt = ""; i.draggable = false; i.onerror = () => e.replaceChildren(letter); i.src = l.image; e.append(i); } else e.append(letter);
   return e;
 }
-/* Mitgelieferte App, erscheint erst über „Standardapps anzeigen“. Ausblenden löscht nichts.
-   Bei einer neuen Wortregen.html „version“ erhöhen, dann wird sie einmal aktualisiert. Daten, Name und Symbol bleiben erhalten. */
-const STANDARD = {file: "Wortregen.html", title: "Wortregen", version: 1}, SHOWN = "html-viewer-standard-shown";
-let shown = false; try { shown = localStorage.getItem(SHOWN) === "1"; } catch (e) {}
-function setShown(on) { shown = on; try { localStorage.setItem(SHOWN, on ? "1" : "0"); } catch (e) {} }
+/* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Bei einer neuen Datei „version“ erhöhen,
+   dann wird eine hinzugefügte App einmal aktualisiert. Daten, Name und Symbol bleiben erhalten. */
+const STANDARD = [
+  {file: "Wortregen.html", title: "Wortregen", text: "Wörter verbinden und Punkte sammeln", version: 1, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"}
+];
 const isStandard = app => app.standard !== undefined;
+const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
 /* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */
-async function findStandard() {
-  const list = await all("files");
-  return list.find(isStandard) || list.find(a => mainName(a) === STANDARD.file && look(a).auto === STANDARD.title);
-}
-async function updateStandard() {
-  if ((await findStandard())?.standard === STANDARD.version) return;
-  const r = await fetch(`${STANDARD.file}?v=${STANDARD.version}`);
+const own = (list, s) => list.find(a => !isStandard(a) && mainName(a) === s.file && look(a).auto === s.title);
+async function loadStandard(s, update) {
+  const r = await fetch(`${s.file}?v=${s.version}`);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const files = [{name: STANDARD.file, type: "text/html", buffer: await r.arrayBuffer()}], app = await findStandard();
-  if (!shown) return; // Während des Ladens ausgeblendet oder gelöscht
-  await put("files", app?.name || STANDARD.file, {name: STANDARD.file, added: Date.now(), time: 0, ...app, main: STANDARD.file, files, standard: STANDARD.version});
+  const files = [{name: s.file, type: "text/html", buffer: await r.arrayBuffer()}], list = await all("files");
+  const app = added(list, s) || !update && own(list, s);
+  if (update && !app) return; // Während des Ladens entfernt
+  await put("files", app?.name || s.file, {name: s.file, added: Date.now(), time: 0, ...app, main: s.file, files, standard: s.version});
   if (!current) await renderApps();
 }
-async function toggleStandard() {
-  setShown(!shown); await renderApps();
-  if (!shown) return;
-  $("standard").disabled = true;
-  try { await updateStandard(); }
-  catch (e) {
-    if (!(await all("files").catch(() => [])).some(isStandard)) { setShown(false); renderApps(); toast("Die Standardapps konnten nicht geladen werden. Prüfe deine Internetverbindung."); }
-  }
-  $("standard").disabled = false;
+async function updateStandards() {
+  const list = await all("files");
+  for (const s of STANDARD) { const app = added(list, s); if (app && app.standard !== s.version) await loadStandard(s, true).catch(() => {}); } // Ohne Netz beim nächsten Start
+}
+async function openAdd(withFile) {
+  const list = await all("files").catch(() => []);
+  $("add-title").textContent = withFile ? "App hinzufügen" : "Standardapp hinzufügen";
+  $("add-file").parentElement.hidden = $("add-heading").hidden = !withFile;
+  $("standards").replaceChildren(...STANDARD.map(s => {
+    const b = document.createElement("button"), text = document.createElement("span"), title = document.createElement("b"), info = document.createElement("span");
+    b.type = "button"; b.className = "standard"; title.textContent = s.title; info.className = "small";
+    b.disabled = !!added(list, s); info.textContent = b.disabled ? "Schon hinzugefügt" : own(list, s) ? "Aktualisiert deine vorhandene App, ihre Daten bleiben" : s.text;
+    text.append(title, info); b.append(icon({name: s.file}, {title: s.title, image: s.image}), text);
+    b.onclick = async () => {
+      const before = info.textContent; b.disabled = true; info.textContent = "Wird geladen …";
+      try { await loadStandard(s); $("add-dialog").close(); }
+      catch (e) { b.disabled = false; info.textContent = before; toast(`„${s.title}“ konnte nicht geladen werden. Prüfe deine Internetverbindung.`); }
+    };
+    return b;
+  }));
+  if (!$("add-dialog").open) $("add-dialog").showModal();
 }
 
 let editing = false, selected = null, target = null;
 function setEdit(on) { editing = on; $("apps").classList.toggle("edit", on); $("edit").textContent = on ? "Fertig" : "Bearbeiten"; $("edit").setAttribute("aria-pressed", String(on)); }
 function choose(app = null) { target = app; $("file").click(); }
 async function renderApps() {
-  let list = []; try { list = (await all("files")).filter(a => shown || !isStandard(a)).sort((a, b) => (a.added || a.time) - (b.added || b.time)); } catch (e) {}
+  let list = []; try { list = (await all("files")).sort((a, b) => (a.added || a.time) - (b.added || b.time)); } catch (e) {}
   $("empty").hidden = list.length > 0; $("apps").hidden = $("edit").hidden = !list.length;
-  $("standard").textContent = shown ? "Standardapps ausblenden" : "Standardapps anzeigen";
   if (!list.length) setEdit(false);
   const tile = (iconNode, name, className) => { const b = document.createElement("button"), n = document.createElement("span"); b.type = "button"; b.className = className; n.className = "name"; n.textContent = name; b.append(iconNode, n); return b; };
   const tiles = list.map(app => {
@@ -371,7 +387,7 @@ async function renderApps() {
     return b;
   });
   const plus = document.createElement("div"); plus.className = "icon"; plus.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  const add = tile(plus, "Hinzufügen", "app add"); add.addEventListener("click", () => choose());
+  const add = tile(plus, "Hinzufügen", "app add"); add.addEventListener("click", () => openAdd(true));
   $("apps").replaceChildren(...tiles, add);
 }
 function openDetails(app) {
@@ -379,10 +395,11 @@ function openDetails(app) {
   selected = app; const l = look(app);
   $("app-icon").replaceChildren(icon(app, l)); $("app-title").textContent = l.title; $("app-name").value = l.title; $("app-emoji").value = l.emoji;
   $("app-info").textContent = `${mainName(app)} · ${app.time ? `zuletzt geöffnet am ${new Date(app.time).toLocaleDateString("de-DE", {dateStyle: "medium"})}` : "noch nicht geöffnet"}`;
+  $("app-replace").hidden = isStandard(app); // Aktualisiert sich selbst
   resetDelete(); $("app-dialog").showModal();
 }
 let sure = false;
-function resetDelete() { sure = false; $("app-delete").textContent = "App löschen"; }
+function resetDelete() { sure = false; $("app-delete").textContent = selected && isStandard(selected) ? "App entfernen" : "App löschen"; }
 $("app-form").onsubmit = async e => {
   e.preventDefault();
   const auto = look(selected).auto, title = $("app-name").value.replace(/\s+/g, " ").trim(), emoji = $("app-emoji").value.trim();
@@ -393,14 +410,16 @@ $("app-form").onsubmit = async e => {
 $("app-cancel").onclick = () => $("app-dialog").close();
 $("app-replace").onclick = () => choose(selected);
 $("app-delete").onclick = async () => {
-  if (!sure) { sure = true; $("app-delete").textContent = "Mit allen App-Daten löschen?"; return; }
-  try { await del("files", selected.name); await del("data", selected.name); if (isStandard(selected)) setShown(false); } catch (e) { toast("Löschen fehlgeschlagen."); }
+  if (!sure) { sure = true; $("app-delete").textContent = `Mit allen App-Daten ${isStandard(selected) ? "entfernen" : "löschen"}?`; return; }
+  try { await del("files", selected.name); await del("data", selected.name); } catch (e) { toast("Löschen fehlgeschlagen."); }
   $("app-dialog").close(); renderApps();
 };
 $("app-dialog").onclose = resetDelete;
 $("edit").onclick = () => setEdit(!editing);
 $("first").onclick = () => choose();
-$("standard").onclick = toggleStandard;
+$("first-standard").onclick = () => openAdd(false);
+$("add-file").onclick = () => { $("add-dialog").close(); choose(); };
+$("add-cancel").onclick = () => $("add-dialog").close();
 addEventListener("message", e => {
   if (!frame || e.source !== frame.contentWindow || !current) return;
   if (e.data?.viewer === "data") {
@@ -422,7 +441,7 @@ $("reload").onclick = () => { const f = current.files.find(x => x.name === page)
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drag"); });
 addEventListener("dragleave", () => document.body.classList.remove("drag"));
 addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("drag"); pick(e.dataTransfer.files); });
-history.replaceState(null, ""); renderApps().then(() => shown && updateStandard()).catch(() => {}); // Ohne Netz beim nächsten Start
+history.replaceState(null, ""); renderApps().then(updateStandards).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
