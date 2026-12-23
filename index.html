@@ -263,6 +263,7 @@ async function open(entry) {
   entry.time = Date.now(); entry.added ||= entry.time;
   try { await put("files", entry.name, entry); }
   catch (e) { toast("Die App ist geöffnet, konnte aber nicht für später gespeichert werden."); }
+  if (!current) renderApps(); // Schon vor dem Speichern geschlossen: Kachel nachholen.
 }
 function close() {
   current = frame = null; data = {}; $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false;
@@ -296,15 +297,18 @@ const mainName = app => app.main || app.name;
 const COLORS = [["#4f9df7", "#1457c0"], ["#ff8f5a", "#c93a12"], ["#3fc58a", "#0f7a50"], ["#a98bfa", "#5b35c9"], ["#f56fa1", "#b81f5c"], ["#35bfcf", "#0c6f82"], ["#e8ab2e", "#a26400"], ["#7d8aa3", "#3d4860"]];
 /* Name und Symbol stehen in der Datei selbst; eigene Angaben haben Vorrang. */
 function look(app) {
-  const main = app.files.find(f => f.name === mainName(app)), doc = new DOMParser().parseFromString(decode(main.buffer), "text/html");
-  const icons = [...doc.querySelectorAll('link[rel~="apple-touch-icon" i],link[rel~="icon" i]')].sort((a, b) => /apple/i.test(b.rel) - /apple/i.test(a.rel)).map(l => l.getAttribute("href") || "");
-  let image = null;
-  for (const ref of icons) {
-    const f = isLocal(ref) && find(ref, app.files);
-    if (/^data:image\//i.test(ref)) image = ref; else if (f && /^image\//.test(typeOf(f))) image = URL.createObjectURL(new Blob([f.buffer], {type: typeOf(f)}));
-    if (image) break;
-  }
-  const auto = doc.title.replace(/\s+/g, " ").trim().slice(0, 60) || mainName(app).replace(IS_HTML, "").replace(/[_-]+/g, " ").trim() || "App";
+  let image = null, name = "";
+  try { // Eine unlesbare Datei darf nicht die ganze Startseite leeren.
+    const main = app.files.find(f => f.name === mainName(app)), doc = new DOMParser().parseFromString(decode(main.buffer), "text/html");
+    name = doc.title.replace(/\s+/g, " ").trim().slice(0, 60);
+    const icons = [...doc.querySelectorAll('link[rel~="apple-touch-icon" i],link[rel~="icon" i]')].sort((a, b) => /apple/i.test(b.rel) - /apple/i.test(a.rel)).map(l => l.getAttribute("href") || "");
+    for (const ref of icons) {
+      const f = isLocal(ref) && find(ref, app.files);
+      if (/^data:image\//i.test(ref)) image = ref; else if (f && /^image\//.test(typeOf(f))) image = URL.createObjectURL(new Blob([f.buffer], {type: typeOf(f)}));
+      if (image) break;
+    }
+  } catch (e) { toast(`„${mainName(app)}“ konnte nicht gelesen werden: ${e.message}`); }
+  const auto = name || mainName(app).replace(IS_HTML, "").replace(/[_-]+/g, " ").trim() || "App";
   return {title: app.title || auto, auto, emoji: app.emoji || "", image};
 }
 function icon(app, l = look(app)) {
@@ -375,6 +379,7 @@ addEventListener("message", e => {
     if (f && IS_HTML.test(f.name)) show(f); else toast(`„${baseName(e.data.ref) || e.data.ref}“ wurde nicht mit ausgewählt.`);
   }
 });
+addEventListener("unhandledrejection", e => toast(`Unerwarteter Fehler: ${e.reason?.message || e.reason}`));
 addEventListener("popstate", () => { if (current && !history.state?.viewer) close(); });
 $("file").onchange = async e => { const app = target; target = null; await pick(e.target.files, app); e.target.value = ""; };
 $("close").onclick = close;
