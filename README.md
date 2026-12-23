@@ -11,6 +11,6 @@ Die Seite lädt ausgewählte Dateien nicht hoch. Sie laufen in einem abgeschotte
 
 ## Lizenz
 
-Kostenlos nutzen, verändern und weitergeben ist erlaubt, aber nur mit Nennung dieses Repositorys, unter denselben Bedingungen und nicht, um damit Geld zu verdienen. Die Nutzung geschieht auf eigene Gefahr, ohne jede Garantie. Es gilt der vollständige Text in [LICENSE.md](LICENSE.md).
+„HTML-Öffner“ mit „Wortregen“ und „Wortrennen“ von [therealcrysp](https://github.com/therealcrysp/html-viewer) ist lizenziert unter [Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Einzelheiten stehen in [LIZENZ.md](LIZENZ.md), der vollständige Text in [LICENSE](LICENSE).
 
 Ausgenommen ist die Wortliste der beiden Spiele. Sie stammt aus freien Wörterbüchern und steht unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt).

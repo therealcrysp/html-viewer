@@ -1,4 +1,4 @@
-/* HTML-Öffner, Copyright (c) 2026 therealcrysp. Lizenz: https://github.com/therealcrysp/html-viewer/blob/main/LICENSE.md */
+/* HTML-Öffner, Copyright (c) 2026 therealcrysp. CC BY-NC-SA 4.0, https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md */
 // Netz zuerst, damit Updates sofort ankommen; ohne Verbindung hilft die gespeicherte Kopie.
 const CACHE = "html-viewer-v1";
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "icon.png"]))); });

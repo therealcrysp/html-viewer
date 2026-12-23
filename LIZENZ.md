@@ -1,0 +1,35 @@
+# Lizenz
+
+„HTML-Öffner“ mit den Spielen „Wortregen“ und „Wortrennen“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
+
+**[Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de)**
+
+Es gilt der vollständige Lizenztext: [amtliche deutsche Fassung](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.de), englische Fassung auch in der Datei [LICENSE](LICENSE). Die folgende Übersicht fasst ihn nur zusammen und ersetzt ihn nicht.
+
+## Sie dürfen
+
+- **Teilen** — das Material in jedwedem Format oder Medium vervielfältigen und weiterverbreiten
+- **Bearbeiten** — das Material remixen, verändern und darauf aufbauen
+
+## Unter folgenden Bedingungen
+
+- **Namensnennung** — Sie müssen angemessene Urheber- und Rechteangaben machen, einen Link zur Lizenz beifügen und angeben, ob Änderungen vorgenommen wurden.
+- **Nicht kommerziell** — Sie dürfen das Material nicht für kommerzielle Zwecke nutzen.
+- **Weitergabe unter gleichen Bedingungen** — Wenn Sie das Material remixen, verändern oder anderweitig direkt darauf aufbauen, dürfen Sie Ihre Beiträge nur unter derselben Lizenz wie das Original verbreiten.
+- **Keine weiteren Einschränkungen** — Sie dürfen keine zusätzlichen Klauseln oder technischen Verfahren einsetzen, die anderen rechtlich irgendetwas untersagen, was die Lizenz erlaubt.
+
+## Keine Garantie
+
+Das Material wird so bereitgestellt, wie es ist. Es werden keine Garantien gegeben, und die Haftung ist beschränkt, soweit das Gesetz es zulässt (Abschnitt 5 der Lizenz).
+
+## So wird das Repository genannt
+
+> „HTML-Öffner“ von therealcrysp, https://github.com/therealcrysp/html-viewer, lizenziert unter CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+
+Bei Änderungen kommt ein Hinweis dazu, zum Beispiel „verändert“.
+
+## Ausgenommen: die Wortliste
+
+Die Wortliste in `Wortregen.html` und `Wortrennen.html` (die Blöcke `id="words"` und `id="common"`) steht nicht unter CC BY-NC-SA 4.0. Sie ist abgeleitet aus igerman98/Hunspell de_DE (GPL-2.0 oder GPL-3.0), german-pos-dict von LanguageTool (CC BY-SA 4.0), wordfreq (CC BY-SA 4.0) und all-the-german-words (MIT). Als zusammengeführte Liste steht sie unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt), für sie gelten nur deren Bedingungen.
+
+Dateien, die jemand mit dem HTML-Öffner öffnet, sind von dieser Lizenz nicht betroffen.
