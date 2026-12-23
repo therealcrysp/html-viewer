@@ -39,6 +39,8 @@ button:active,.pick:active{opacity:.65}
 .drag{outline:4px dashed var(--accent);outline-offset:-10px}
 h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}#standards{display:grid;gap:8px;margin:12px 0 18px}
 .standard{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;text-align:left}.standard .icon{width:48px;height:48px;border-radius:12px;font-size:22px;flex:none}.standard span span,.standard b{display:block}.standard:disabled{opacity:.6}
+#about{display:grid;place-items:center;width:44px;padding:0;margin:0 auto 0 4px}#about svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:4px}#prompt{background:var(--fill);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;-webkit-user-select:text;user-select:text}
 details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 #viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--panel);z-index:2;animation:open .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes open{from{transform:scale(.94);opacity:0}}@keyframes up{from{transform:translateY(100%)}}
@@ -58,7 +60,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
 </head>
 <body>
 <main id="home">
-  <div class="head"><h1>Apps</h1><button id="edit" class="plain" type="button" aria-pressed="false" hidden>Bearbeiten</button></div>
+  <div class="head"><h1>Apps</h1><button id="about" class="plain" type="button" aria-label="Wofür ist diese App?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button><button id="edit" class="plain" type="button" aria-pressed="false" hidden>Bearbeiten</button></div>
   <input id="file" class="vh" type="file" multiple tabindex="-1" aria-label="HTML-Datei auswählen">
   <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>Öffne deine erste App</h2><p class="muted">Wähle eine HTML-Datei aus. Sie erscheint danach hier als App.</p><div class="stack"><button id="first" class="main" type="button">Datei auswählen</button><button id="first-standard" type="button">Standardapp hinzufügen</button></div></div>
   <div id="apps" hidden></div>
@@ -77,6 +79,16 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <div class="stack"><div class="two"><button id="app-cancel" type="button">Abbrechen</button><button class="main" type="submit">Sichern</button></div>
   <button id="app-replace" type="button">Neue Version auswählen</button><button id="app-delete" class="danger" type="button">App löschen</button></div>
 </form></dialog>
+<dialog id="about-dialog" aria-labelledby="about-title">
+  <h2 id="about-title" tabindex="-1" autofocus>Wofür ist diese App?</h2>
+  <p>Hier startest du kleine eigene HTML-Programme, die du mit einer KI entwickelt hast, zum Beispiel Spiele, Listen oder Rechner. Sie liegen wie Apps auf dieser Seite.</p>
+  <ol><li>Kopiere den Text unten in deine KI und ergänze am Ende deine Idee.</li><li>Speichere die fertige HTML-Datei auf deinem Gerät.</li><li>Füge sie hier als App hinzu.</li></ol>
+  <h3 id="prompt-title">Text für die KI</h3>
+  <p id="prompt" tabindex="0" role="region" aria-labelledby="prompt-title">Erstelle eine kleine App als eine einzige HTML-Datei. CSS und JavaScript stehen direkt in dieser Datei, ohne externe Dateien oder Bibliotheken. Die App soll ohne Internet funktionieren und sich auf dem iPhone gut mit dem Finger bedienen lassen. Speichere Daten nur mit localStorage. Gib mir die vollständige Datei zum Herunterladen.
+
+Das soll die App können: </p>
+  <div class="stack"><button id="copy" class="main" type="button">Text kopieren</button><button id="about-close" type="button">Schließen</button></div>
+</dialog>
 <dialog id="add-dialog" aria-labelledby="add-title">
   <h2 id="add-title" tabindex="-1" autofocus></h2>
   <div class="stack"><button id="add-file" class="main" type="button">Eigene Datei auswählen</button></div>
@@ -418,6 +430,12 @@ $("app-delete").onclick = async () => {
 $("app-dialog").onclose = resetDelete;
 $("edit").onclick = () => setEdit(!editing);
 $("first").onclick = () => choose();
+$("about").onclick = () => { $("copy").textContent = "Text kopieren"; $("about-dialog").showModal(); $("about-dialog").scrollTop = 0; };
+$("about-close").onclick = () => $("about-dialog").close();
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("prompt").textContent); $("copy").textContent = "Kopiert"; }
+  catch (e) { getSelection().selectAllChildren($("prompt")); $("copy").textContent = "Text ist markiert, bitte selbst kopieren"; }
+};
 $("first-standard").onclick = () => openAdd(false);
 $("add-file").onclick = () => { $("add-dialog").close(); choose(); };
 $("add-cancel").onclick = () => $("add-dialog").close();
