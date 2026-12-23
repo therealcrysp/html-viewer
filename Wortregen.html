@@ -59,9 +59,49 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-
 .values{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.values dt{font-weight:700;font-variant-numeric:tabular-nums}.values dd{margin:0;letter-spacing:.12em}
 @media (max-width:374px){header{gap:10px}header b{font-size:21px}header small{font-size:13px}.icon{width:40px;margin-right:-8px}}
 @media (prefers-reduced-motion:reduce){.tile,.tile i{transition:none}}
+/* Farben: Sommerwiese am Tag, Nacht im dunklen Modus. Knöpfe sind große Spielsteine. */
+:root{--bg:#cfeaf8;--board:#b9d9ea;--meadow:#86c46b;--panel:#fff;--muted:#3f5570;--sun:#ffc93c;--sun-edge:#cf9210;--on-sun:#14233a;--paper-edge:#9dbccd;--far:#b5dba0;--mid:#98cd7f;--near:#79b95f;--fence:#fff;--cloud:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#101b33;--board:#263a5c;--meadow:#2f5a3f;--panel:#1b2a48;--muted:#b3c2da;--paper-edge:#0a1224;--far:#1d3a3c;--mid:#234a3d;--near:#2c5a40;--fence:#6f86a8;--cloud:#24365a}}
+#scene{position:fixed;left:0;right:0;bottom:0;z-index:-1;width:100%;height:min(46vh,340px)}
+.far{fill:var(--far)}.mid{fill:var(--mid)}.near{fill:var(--near)}.cloud{fill:var(--cloud)}.fence{stroke:var(--fence);stroke-width:4;stroke-linecap:round}
+#board{background:var(--meadow)}#over{background:color-mix(in srgb,var(--meadow) 92%,transparent)}
+button{background:var(--sun);color:var(--on-sun);border-radius:16px;font-weight:800;box-shadow:0 5px 0 var(--sun-edge);transition:transform .08s,box-shadow .08s}button:active{opacity:1;transform:translateY(4px);box-shadow:0 1px 0 var(--sun-edge)}button:disabled{opacity:.55;cursor:default}
+.icon,.icon:active{background:none;color:var(--text);box-shadow:none}
+#new{background:var(--panel);color:var(--text);font-size:16px;font-weight:800;box-shadow:0 5px 0 var(--paper-edge)}#new:active{box-shadow:0 1px 0 var(--paper-edge)}#records div{box-shadow:0 4px 0 var(--paper-edge)}
+.choice{gap:8px;background:none;padding:0 0 5px}.choice span{min-height:48px;border-radius:14px;font-weight:800;background:var(--board);box-shadow:0 4px 0 var(--paper-edge)}.choice input:checked+span{background:var(--sun);color:var(--on-sun);box-shadow:0 4px 0 var(--sun-edge)}.choice input:active+span{transform:translateY(3px);box-shadow:none}legend{font-weight:700}
+/* Drei Darstellungen. Normal steht oben, die anderen tauschen vor allem Farben aus. */
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}.looks label{position:relative;cursor:pointer}.looks input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.looks label>span{display:block;border-radius:18px;padding:7px 5px 10px;font-size:14px;text-align:center;font-weight:800;box-shadow:inset 0 0 0 2px var(--muted)}.looks input:checked+span{box-shadow:inset 0 0 0 4px var(--accent)}.looks input:focus-visible+span{outline:3px solid var(--text);outline-offset:2px}
+.pv{display:flex;justify-content:center;gap:3px;border-radius:11px;padding:16px 4px;margin-bottom:8px}.pv i{display:grid;place-items:center;width:20px;height:21px;border-radius:5px;font-style:normal;font-size:13px;font-weight:800;line-height:1;color:#14233a}
+.pv.normal{background:linear-gradient(#cfeaf8 60%,#86c46b 0)}.pv.normal i{background:#fff;box-shadow:0 3px 0 #14233a40}.pv.normal i:nth-child(2){background:#ffd75e}.pv.normal i:nth-child(3){background:#ff9d7a}.pv.normal i:nth-child(4){background:#bba2ff}
+.pv.classic{background:#c2d2e4}.pv.classic i{background:#fff}.pv.classic i:nth-child(2){background:#ffd75e}.pv.classic i:nth-child(3){background:#ff9d7a}.pv.classic i:nth-child(4){background:#bba2ff}
+.pv.mono{background:#fff}.pv.mono i{color:#111;background:#fff;box-shadow:inset 0 0 0 1px #777}.pv.mono i:nth-child(2){background:#dedede}.pv.mono i:nth-child(3){background:#bcbcbc}.pv.mono i:nth-child(4){background:#111;color:#fff}
+:root:not([data-look=normal]) #scene{display:none}
+@media (max-width:374px){.looks{gap:6px}.looks label>span{padding:5px 3px 8px;font-size:13px;letter-spacing:-.02em}.pv{gap:2px;padding:14px 2px}.pv i{width:17px;height:18px;font-size:11px}}
+[data-look=classic]{--bg:#e4ecf4;--board:#c2d2e4;--meadow:#c2d2e4;--panel:#f6f9fc;--muted:#4c5d76;--sun:#1f45c4;--on-sun:#fff;--sun-edge:#0000;--paper-edge:#0000}
+[data-look=mono]{--bg:#fff;--text:#111;--muted:#555;--accent:#111;--on:#fff;--danger:#111;--trail:#111;--edge:#0000;--line:#777;--board:#e6e6e6;--panel:#fff;--sun:#111;--on-sun:#fff;--sun-edge:#0000;--paper-edge:#0000;--t1:#fff;--t2:#dedede;--t3:#bcbcbc;--t4:#969696}
+@media (prefers-color-scheme:dark){
+[data-look=classic]{--bg:#0f1828;--board:#1c2b45;--meadow:#1c2b45;--panel:#212a38;--muted:#a3b3ca;--sun:#8fabff;--on-sun:#0f1828}
+[data-look=mono]{--bg:#0d0d0d;--text:#f4f4f4;--muted:#b0b0b0;--accent:#f4f4f4;--on:#111;--danger:#f4f4f4;--trail:#f4f4f4;--line:#8a8a8a;--board:#2b2b2b;--panel:#0d0d0d;--sun:#f4f4f4;--on-sun:#111;--t1:#fff;--t2:#d2d2d2;--t3:#aeaeae;--t4:#888}}
+[data-look=mono]{--meadow:var(--bg)}
+[data-look=mono] :is(#records div,#last li,#new,#new:active,#pending,.choice span){box-shadow:inset 0 0 0 2px var(--line)}[data-look=mono] dialog{box-shadow:0 0 0 2px var(--line)}[data-look=mono] .choice input:checked+span{box-shadow:none}
+[data-look=mono] .tile i{box-shadow:inset 0 0 0 max(1px,calc(.25*var(--k))) #777;color:#111}[data-look=mono] .on i{color:#fff;background:#111;box-shadow:inset 0 0 0 calc(.5*var(--k)) #111,inset 0 0 0 calc(.8*var(--k)) #fff}[data-look=mono] .extra i{background:#fff;box-shadow:inset 0 0 0 calc(.7*var(--k)) #111}
+[data-look=mono] :is(.extra svg,.effect,.shard,.gift svg){filter:grayscale(1)}
+[data-look=mono] .good #word{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}[data-look=mono] .bad #word{text-decoration:line-through}
+/* Weiße Steine: nur Buchstabe, Wert und Symbol */
+[data-plain] #field{--t2:var(--t1);--t3:var(--t1);--t4:var(--t1)}[data-plain] .extra i{background:var(--t1);box-shadow:0 calc(.5*var(--k)) 0 var(--edge)}
+[data-plain][data-look=mono] .extra i{box-shadow:inset 0 0 0 max(1px,calc(.25*var(--k))) #777}
 </style>
 </head>
 <body>
+<script>try { document.documentElement.dataset.look = /^(classic|mono)$/.exec(localStorage.getItem("wortregen-darstellung"))?.[0] || "normal"; if (localStorage.getItem("wortregen-steine") === "weiss") document.documentElement.dataset.plain = ""; } catch (e) { document.documentElement.dataset.look = "normal"; }</script>
+<svg id="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="cloud"><path d="M30 46a13 13 0 0 1 4-25 19 19 0 0 1 36-3 15 15 0 0 1 9 28z"/><path d="M292 66a10 10 0 0 1 3-19 15 15 0 0 1 28-2 11 11 0 0 1 7 21z"/></g>
+  <path class="far" d="M0 128c60-34 112-34 170-14 80 26 150-24 230 10v96H0z"/>
+  <path class="mid" d="M0 162c90-30 170-22 240-4 60-16 110-14 160 0v62H0z"/>
+  <g class="fence"><path d="M-4 170h408M-4 183h408"/><path d="M18 160v36M68 160v36M118 160v36M168 160v36M218 160v36M268 160v36M318 160v36M368 160v36"/></g>
+  <path class="near" d="M0 194c120-10 280-10 400 0v26H0z"/>
+</svg>
 <main>
 <header><div><span>Punkte</span><b><span id="score">0</span><small id="goal"></small></b></div><div><span>Wörter</span><b id="count">0</b></div><button id="help" class="icon" type="button" aria-label="Regeln">?</button><button id="settings-open" class="icon" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button><button id="new" type="button" aria-label="Neues Spiel">Neu</button></header>
 <div id="say" role="status"><div id="word"></div><div id="info">Wortliste wird geladen …</div></div>
@@ -77,6 +117,9 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-
   <div id="pending" role="status" hidden><p>Diese Änderungen gelten ab dem nächsten Spiel. Startest du jetzt neu, endet dein laufendes Spiel.</p><button id="restart" type="button">Jetzt neu starten</button></div>
   <h3>Hilfe</h3>
   <div id="view-options"></div>
+  <h3>Darstellung</h3>
+  <div class="looks"></div>
+  <fieldset><legend>Steine</legend><div class="choice"><label><input type="radio" name="stones" value="bunt"><span>Farbig</span></label><label><input type="radio" name="stones" value="weiss"><span>Weiß</span></label></div></fieldset>
 </dialog>
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="top"><h2 id="rules-title">Regeln</h2><button type="button" data-close>Fertig</button></div>
@@ -625,6 +668,19 @@ for (const [key, o] of Object.entries(OPTIONS)) {
     label.append(input, span); row.append(label);
   }
   set.append(legend, row); $(o.game ? "game-options" : "view-options").append(set);
+}
+/* Darstellung: gilt sofort und bleibt auf dem Gerät. */
+const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
+const bricks = text => [...text].map(l => make("i", "", l));
+for (const [look, text] of [["normal", "Normal"], ["classic", "Classic"], ["mono", "Monochrom"]]) {
+  const label = make("label"), input = make("input"), box = make("span"), sample = make("span", `pv ${look}`);
+  input.type = "radio"; input.name = "look"; input.value = look; input.checked = document.documentElement.dataset.look === look; sample.setAttribute("aria-hidden", "true"); sample.append(...bricks("WORT")); box.append(sample, text);
+  input.onchange = () => { document.documentElement.dataset.look = look; try { localStorage.setItem("wortregen-darstellung", look); } catch (e) {} };
+  label.append(input, box); document.querySelector(".looks").append(label);
+}
+for (const i of document.querySelectorAll('[name="stones"]')) {
+  i.checked = (i.value === "weiss") === ("plain" in document.documentElement.dataset);
+  i.onchange = () => { document.documentElement.toggleAttribute("data-plain", i.value === "weiss"); try { localStorage.setItem("wortregen-steine", i.value); } catch (e) {} };
 }
 $("settings-open").onclick = () => { if (busy || drag) return; refresh(); openDialog("settings"); };
 $("settings").onclose = () => { if (busy) return; if (changed() && untouched()) start(); else idle(); };
