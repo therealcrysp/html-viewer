@@ -344,9 +344,9 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <p>Trifft ein Extra ein anderes, zündet das mit. So entstehen Kettenreaktionen. Für jeden getroffenen Buchstaben gibt es den halben Buchstabenwert, die Summe wird aufgerundet.</p>
   <p>Extras passen in kein Wort und belegen ihren Platz, bis du sie zündest.</p></div>
   <h3 id="star-title"></h3>
-  <div class="gift"><span id="star-icon"></span><p>In jedem Spiel gibt es einmal einen besonderen Stein. Es ist immer ein schwerer Buchstabe, und er zählt <b data-rule="STAR"></b> statt seines eigenen Werts. Trifft ihn ein Extra, gibt es wie bei jedem Buchstaben die Hälfte.</p></div>
+  <div class="gift"><span id="star-icon"></span><p>Von Anfang an liegt ein besonderer Stein auf dem Feld. Es ist immer ein schwerer Buchstabe, und er zählt <b data-rule="STAR"></b> statt seines eigenen Werts. Trifft ihn ein Extra, gibt es wie bei jedem Buchstaben die Hälfte. Ist er weg, kommt der nächste nach <b data-rule="STAR_EVERY"></b> neuen Steinen.</p></div>
   <div data-for="multi"><h3 data-pet-text="title"></h3>
-  <p>Ein oder zwei Buchstaben <span data-pet-text="lies"></span>. Verwendest du sie in einem Wort, <span data-pet-text="eats"></span> und läuft weiter: Jeder bringt <b data-rule="HAY"></b> Punkte extra. Trifft ein Extra <span data-pet-text="hit"></span>, sind es <b data-rule="HAY_HIT"></b>. Welche Figur du wählst, ändert nur die Bilder.</p>
+  <p>Ein oder zwei Buchstaben <span data-pet-text="lies"></span>. Verwendest du sie in einem Wort, <span data-pet-text="eats"></span> und läuft weiter: Jeder bringt <b data-rule="HAY"></b> Punkte extra. Trifft ein Extra <span data-pet-text="hit"></span>, sind es <b data-rule="HAY_HIT"></b>. Neues Futter kommt, wenn <b data-rule="HAY_EVERY"></b> neue Steine gefallen sind. Welche Figur du wählst, ändert nur die Bilder.</p>
   </div>
   <h3>Wenn es hakt</h3>
   <p data-if="tips=true">Nach <span id="rule-wait"></span> Sekunden ohne Eingabe hüpft ein kurzes Wort als Tipp, danach nach und nach ein längeres.</p>
@@ -543,30 +543,37 @@ const createRules = SIZE => {
     return state;
   }
   /* Spielt einen Weg aus Feldnummern. Ab ROCKET_AT Buchstaben bleibt am letzten Feld ein Extra liegen. */
-  /* Heu: Auf dem Feld liegen immer ein oder zwei Buchstaben mit Heu, möglichst dort, wo gerade ein gut lesbares Wort liegt.
+  /* Heu: Zu Beginn liegen ein oder zwei Buchstaben mit Heu auf dem Feld. Verbrauchtes wächst nach HAY_EVERY neuen Steinen nach, möglichst dort, wo gerade ein gut lesbares Wort liegt.
      state.hay enthält ihre Felder. Das Heu fällt mit seinem Buchstaben mit. */
-  const HAY = 10, HAY_HIT = 5;
-  function grow(lex, state, moves) {
+  const HAY = 10, HAY_HIT = 5, HAY_EVERY = 12, fallen = moves => moves.filter(m => m.from < 0).length;
+  function grow(lex, state, moves, eaten = false) {
     if (state.solo) return; // Allein gibt es kein Futter
     const at = new Map(moves.map(m => [m.from, m.to]));
     state.hay = state.hay.filter(c => at.has(c)).map(c => at.get(c)); // Verbrauchtes Heu ist weg
-    const goal = state.hay.length ? state.hay.length + (state.hay.length < 2 && random(state) < .5) : random(state) < .5 ? 1 : 2;
+    // hayNew zählt die neuen Steine, seit zuletzt Heu verbraucht wurde oder nachgewachsen ist
+    state.hayNew = eaten || state.hay.length > 1 ? 0 : (state.hayNew ?? 0) + fallen(moves);
+    const due = state.hayNew >= HAY_EVERY, goal = !moves.length ? random(state) < .5 ? 1 : 2 : state.hay.length + due; if (due) state.hayNew = 0;
     const free = c => !isExtra(state.cells[c]) && !state.hay.includes(c), useful = state.hay.length < goal ? [...new Set(readable(lex.tips, state.cells).flat())].filter(free).sort((a, b) => a - b) : [];
     while (state.hay.length < goal) {
       const from = useful.length ? useful : state.cells.map((_, c) => c).filter(free); if (!from.length) break;
       const c = from[Math.floor(random(state) * from.length)]; state.hay.push(c); if (useful.length) useful.splice(useful.indexOf(c), 1);
     }
   }
-  /* Besonderer Stein: ein schwerer Buchstabe, einmal je Spiel. state.star ist sein Feld, -1 solange noch keiner da ist und null, wenn er verbraucht ist.
+  /* Besonderer Stein: ein schwerer Buchstabe. state.star ist sein Feld, null nach dem Verbrauchen, bis STAR_EVERY neue Steine gefallen sind, und -1, solange dann noch kein schwerer Buchstabe da ist.
      Er nutzt den gemeinsamen Zufall nur lesend, damit alle Felder gleich bleiben. */
-  const STAR = 25;
+  const STAR = 25, STAR_EVERY = 2 * HAY_EVERY;
   function shine(lex, state) {
     if (state.star === null || state.star >= 0 && HARD.has(state.cells[state.star])) return;
     const hard = state.cells.map((_, c) => c).filter(c => HARD.has(state.cells[c])), good = new Set(readable(lex.tips, state.cells).flat());
     const best = [c => good.has(c) && !state.hay.includes(c), c => good.has(c), c => true].map(f => hard.filter(f)).find(l => l.length); // Am liebsten dort, wo gerade ein gut lesbares Wort liegt
     state.star = best ? best[(state.seed >>> 0) % best.length] : -1;
   }
-  function follow(lex, state, moves) { if (state.star !== null && state.star >= 0) state.star = moves.find(m => m.from === state.star)?.to ?? null; shine(lex, state); }
+  function follow(lex, state, moves, used) {
+    if (used) { state.star = null; state.starNew = 0; }
+    else if (state.star === null) { state.starNew = (state.starNew ?? 0) + fallen(moves); if (state.starNew >= STAR_EVERY) state.star = -1; }
+    else if (state.star >= 0) state.star = moves.find(m => m.from === state.star).to;
+    shine(lex, state);
+  }
   /* So viel zählt der besondere Stein mehr als sein Buchstabe, falls er unter den Feldern ist */
   const bonus = (state, cells) => state.star !== null && cells.includes(state.star) ? STAR - VALUES[state.cells[state.star]] : 0;
   const fodder = (state, cells) => cells.filter(c => state.hay.includes(c)).length;
@@ -578,10 +585,9 @@ const createRules = SIZE => {
     if (!isWord(lex.all, letters)) return {ok: false, letters};
     const p = points(letters, bonus(state, path)); p.hay = fodder(state, path) * HAY; p.total += p.hay;
     const extra = extraFor(state, path.length), last = path[path.length - 1], gone = new Set(path);
-    if (path.includes(state.star)) state.star = null;
     if (extra) { state.cells[last] = extra; gone.delete(last); }
     state.hay = state.hay.filter(c => !path.includes(c));
-    const moves = collapse(lex, state, gone); grow(lex, state, moves); follow(lex, state, moves);
+    const moves = collapse(lex, state, gone); grow(lex, state, moves, p.hay > 0); follow(lex, state, moves, p.star > 0);
     state.score += p.total; state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
@@ -606,9 +612,9 @@ const createRules = SIZE => {
         if (isExtra(state.cells[c])) { const n = node(c); b.next.push(n); queue.push(n); } else { b.cells.push(c); values += VALUES[state.cells[c]]; }
       }
     }
-    values += bonus(state, [...gone]);
+    const lit = bonus(state, [...gone]); values += lit;
     const hay = fodder(state, [...gone]) * HAY_HIT, total = Math.ceil(values / 2) + hay, moves = collapse(lex, state, gone); // Halber Buchstabenwert, aufgerundet
-    grow(lex, state, moves); follow(lex, state, moves);
+    grow(lex, state, moves, hay > 0); follow(lex, state, moves, lit > 0);
     state.score += total;
     return {ok: true, blast, chain: queue.length, hay, points: total, moves};
   }
@@ -623,7 +629,7 @@ const createRules = SIZE => {
     }
   }
   const valid = s => s && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
-  return {SIZE, CELLS, lexicon, HAY, HAY_HIT, fodder, STAR, shine, bonus, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
+  return {SIZE, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
 };
 
 /* ---------- Anzeige ---------- */
@@ -1240,7 +1246,7 @@ function showStar() {
   tiles.forEach((t, c) => {
     const on = state?.star === c, was = t.classList.contains("special"); if (!on && !was) return;
     t.classList.toggle("special", on); t.querySelector(".star")?.remove(); t.querySelector("small").textContent = on ? Rules.STAR : Rules.VALUES[state.cells[c]];
-    if (on) { const e = make("span", "star"); e.innerHTML = art; t.firstChild.append(e); }
+    if (on) { const e = make("span", "star"); e.innerHTML = art; t.firstChild.append(e); if (!was && !calm.matches) e.animate([{transform: "scale(0)"}, {transform: "scale(1.25)", offset: .7}, {transform: "none"}], {duration: 420, easing: "ease-out"}); }
   });
 }
 function showHay() {
