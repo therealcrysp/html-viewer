@@ -223,7 +223,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 .logo .cloudy{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}#home:not([class=""]) #logo-cloud,#home[class=""] #logo-pet{display:none}
 @media (prefers-color-scheme:dark){.logo .cloudy .puff{fill:#5d8dff}.logo .cloudy .drop{stroke:#5d8dff}[data-look=mono] .logo .cloudy .puff{fill:var(--text)}[data-look=mono] .logo .cloudy .drop{stroke:var(--text)}}
 [data-season=weihnachten] .cloudy .drop{stroke-dasharray:.1 6;stroke-width:5}
-.level-note{margin:8px 2px 0;font-size:15px;color:var(--muted)}.choice input:disabled+span{opacity:.55;cursor:default}
+
 </style>
 </head>
 <body>
@@ -995,7 +995,8 @@ $("shuffle").onclick = async () => {
    jede Sekunde den ganzen Stand. Geht eine Nachricht verloren, stimmt spätestens der nächste Stand wieder.
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 4, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+/* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 12, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
@@ -1041,7 +1042,7 @@ function openLobby(name, saved) {
     now: Date.now(), startsAt: room.startsAt, endsAt: room.endsAt, players: room.players.map(({token, ...p}) => p)});
   const share = () => { for (const p of peers) if (p.player) post(p.dc, snapshot(p.player.id)); };
   const change = () => { remember({role: "host", code: room.code, token, room}); share(); apply(); };
-  const dismiss = (peer, reason) => { post(peer.dc, {type: "no", reason}); peer.player = null; asking = asking.filter(a => a !== peer); setTimeout(() => drop(peer), 600); };
+  const dismiss = (peer, reason) => { post(peer.dc, {type: "no", reason, version: VERSION}); peer.player = null; asking = asking.filter(a => a !== peer); setTimeout(() => drop(peer), 600); };
   function drop(peer) {
     peers.delete(peer); asking = asking.filter(a => a !== peer); peer.dc?.close(); peer.pc.close();
     if (peer.player && ![...peers].some(p => p.player === peer.player)) peer.player.online = false;
@@ -1063,15 +1064,14 @@ function openLobby(name, saved) {
     if (player.score < room.options.goal || player.finish) return renderRace();
     player.finish = 1 + room.players.filter(p => p.finish).length; if (!decided()) change();
   }
-  function fair() { if (room.phase !== "race" && outdated()) room.options = {...room.options, level: "mittel"}; }
   function heard(peer, m) {
     if (net !== self) return; // Nachzügler nach dem Schließen
     peer.missed = 0;
     if (m.type === "hello" && !peer.token) {
-      peer.token = String(m.token); peer.name = cleanName(m.name); peer.pet = cleanPet(m.pet); peer.levels = m.levels === true;
+      peer.token = String(m.token); peer.name = cleanName(m.name); peer.pet = cleanPet(m.pet);
       const known = room.players.find(p => p.id && p.token === peer.token);
       if (m.version !== VERSION) return dismiss(peer, "version");
-      if (known) { known.pet = peer.pet; known.levels = peer.levels; fair(); return seated(peer, known); }
+      if (known) { known.pet = peer.pet; return seated(peer, known); }
       if (room.phase === "race") return dismiss(peer, "running");
       if (seat() === undefined) return dismiss(peer, "full");
       asking.push(peer); post(peer.dc, {type: "ask"}); apply();
@@ -1117,13 +1117,12 @@ function openLobby(name, saved) {
     admit(peer) {
       asking = asking.filter(a => a !== peer); const id = seat();
       if (id === undefined) return dismiss(peer, "full");
-      const player = {id, token: peer.token, name: peer.name || `Spieler ${id + 1}`, pet: peer.pet, levels: peer.levels, score: 0, count: 0, longest: null};
-      room.players.push(player); fair(); room.players.sort((a, b) => a.id - b.id); seated(peer, player);
+      const player = {id, token: peer.token, name: peer.name || `Spieler ${id + 1}`, pet: peer.pet, score: 0, count: 0, longest: null};
+      room.players.push(player); room.players.sort((a, b) => a.id - b.id); seated(peer, player);
     },
     refuse(peer) { dismiss(peer, "refused"); apply(); },
     remove(player) { const peer = [...peers].find(p => p.player === player); room.players = room.players.filter(p => p !== player); if (peer) dismiss(peer, "removed"); change(); },
     start() {
-      fair();
       for (const p of [...asking]) dismiss(p, "running");
       room.players = room.players.filter(p => !p.gone); room.players.forEach(p => Object.assign(p, {score: 0, count: 0, longest: null, finish: 0}));
       room.game = {id: random(), seed: crypto.getRandomValues(new Int32Array(1))[0]}; room.winners = [];
@@ -1137,9 +1136,9 @@ function openLobby(name, saved) {
   listen(); apply();
 }
 
-/* Ältere Fassungen des Spiels kennen keine Schwierigkeit und spielen immer Mittel. Damit es fair bleibt, spielen dann alle Mittel. */
-const outdated = () => room?.players.find(p => p.id && !p.gone && !p.levels);
-const REASONS = {refused: "Der Spielleiter hat dich nicht zugelassen.", removed: "Der Spielleiter hat dich aus der Lobby entfernt.", running: "Dieses Rennen läuft schon. Versuch es danach noch einmal.", full: "Die Lobby ist schon voll.", version: "Ihr habt verschiedene Versionen des Spiels. Ladet den HTML-Öffner auf allen Geräten mit Internet neu."};
+const REASONS = {refused: "Der Spielleiter hat dich nicht zugelassen.", removed: "Der Spielleiter hat dich aus der Lobby entfernt.", running: "Dieses Rennen läuft schon. Versuch es danach noch einmal.", full: "Die Lobby ist schon voll.",
+  old: "Deine Version von Wortregen ist veraltet. Schließ den HTML-Öffner ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.",
+  oldHost: "Der Spielleiter hat eine veraltete Version von Wortregen. Dort muss der HTML-Öffner ganz geschlossen und mit Internet neu gestartet werden, danach das Rennen neu eröffnen."};
 function enterLobby(code, name, token = random()) {
   let link, pc, dc, missed = 0, admitted = false, timer, limit, since = Date.now(), attempt = 0, clock = null;
   room = {phase: "connect", code, players: [], options: cleanOptions(), winners: []}; me = -1;
@@ -1160,7 +1159,7 @@ function enterLobby(code, name, token = random()) {
       if (m.type === "OPEN") {
         opened = true; pc = new RTCPeerConnection({iceServers: []}); dc = pc.createDataChannel("rennen"); const channel = dc;
         pc.onconnectionstatechange = () => { if (current() && pc?.connectionState === "failed") failed(NOT_FOUND); };
-        dc.onopen = () => { clearTimeout(limit); missed = 0; post(channel, {type: "hello", name, pet, token, version: VERSION, levels: true}); };
+        dc.onopen = () => { clearTimeout(limit); missed = 0; post(channel, {type: "hello", name, pet, token, version: VERSION}); };
         dc.onmessage = e => { if (current()) heard(parse(e.data)); };
         dc.onclose = () => { if (current()) failed("Die Verbindung zum Spielleiter ist abgebrochen."); };
         try { const sdp = await describe(pc, await pc.createOffer()); if (current()) link.send("OFFER", dst, sdp, id); } catch (e) { if (current()) failed("Die Verbindung ist fehlgeschlagen."); }
@@ -1179,7 +1178,7 @@ function enterLobby(code, name, token = random()) {
     missed = 0; since = Date.now();
     if (m.type === "clock") return setClock(m);
     if (m.type === "ask") { room.phase = "ask"; apply(); }
-    else if (m.type === "no") quit(REASONS[m.reason] || "Du kannst dieser Lobby nicht beitreten.");
+    else if (m.type === "no") quit(REASONS[m.reason === "version" ? m.version > VERSION ? "old" : "oldHost" : m.reason] || "Du kannst dieser Lobby nicht beitreten.");
     else if (m.type === "bye") quit("Der Spielleiter hat die Lobby geschlossen.");
     else if (m.type === "state" && Array.isArray(m.players) && ["lobby", "race", "done"].includes(m.phase)) {
       const now = Date.now(), fixed = room.startsAt && room.game?.id === m.game?.id, own = t => t - (clock ? clock.offset : m.now - now); // Einmal umgerechnet bleibt der Zeitpunkt fest
@@ -1285,8 +1284,6 @@ function renderLobby() {
     return stall;
   }));
   $("options").hidden = !net.host; $("summary").hidden = net.host;
-  const old = net.host && outdated(); $("level-note").hidden = !old; if (old) $("level-note").textContent = `${old.name} hat eine ältere Fassung des Spiels, die nur Mittel kennt. Nach einem Update könnt ihr wieder wählen.`;
-  for (const i of document.querySelectorAll('#options [name="level"]')) i.disabled = !!old;
   const o = room.options;
   $("summary").textContent = `${minutes(o.minutes)} oder bis ${o.goal} Punkte. Schwierigkeit ${OPTIONS.level.values.find(([v]) => v === o.level)?.[1] || "Mittel"}. Feld ${o.size} × ${o.size}, ${o.extras ? "mit" : "ohne"} Extras, ${o.tips ? `Hilfe nach ${o.wait} Sekunden` : "ohne Hilfe"}${o.blue ? "" : ", gültige Wörter werden nicht blau"}.`;
   if (net.host) for (const [k, v] of Object.entries(o)) for (const i of document.querySelectorAll(`#options [name="${k}"]`)) i.checked = i.value === String(v);
@@ -1467,7 +1464,7 @@ for (const [key, o] of Object.entries(OPTIONS)) {
     input.onchange = () => { if (!net?.host || room.phase !== "lobby") return; settings = room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (e) {} net.change(); };
     label.append(input, make("span", "", text)); row.append(label);
   }
-  set.append(make("legend", "", o.label), row); if (key === "level") { const note = make("p", "level-note"); note.id = "level-note"; note.hidden = true; set.append(note); }
+  set.append(make("legend", "", o.label), row);
   if (["minutes", "goal", "level"].includes(key)) $("more").before(set); else $("more").append(set);
 }
 for (const id of ["rules", "looks"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) $(id).close(); };
