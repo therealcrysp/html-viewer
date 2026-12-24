@@ -335,15 +335,13 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <p>Alle starten mit denselben Buchstaben. <span data-room="yes">Wer zuerst <b id="rule-goal"></b> Punkte hat, gewinnt. Schluss ist, wenn drei im Ziel sind, spätestens nach <b id="rule-minutes"></b>.</span><span data-room="no">Wer zuerst im Ziel ist, gewinnt. Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.</span></p>
   <p><span data-pet-text="food"></span> im Wort bringt <b data-rule="HAY"></b> Punkte extra.</p></div>
   <h3>Wörter</h3>
-  <p>Mindestens <b id="rule-min"></b> Buchstaben, auch schräg und um die Ecke. ß legst du als SS. Geläufige Namen zählen auch. Wackelt das Wort, geht es mit diesem Buchstaben nicht weiter.</p>
-  <p>Das Spiel merkt sich, welche Wörter du gern findest, und lässt passende Buchstaben fallen. Das bleibt auf deinem Gerät.</p>
+  <p>Zieh auch schräg und um die Ecke. ß legst du als SS. Geläufige Namen zählen auch. Wackelt das Wort, geht es mit diesem Buchstaben nicht weiter.</p>
   <h3>Punkte</h3>
   <p>1 Punkt je Buchstabe plus die Zahl auf dem Stein. Ab <b data-rule="DOUBLE_AT"></b> Buchstaben zählt alles doppelt.</p>
   <div data-if="extras=true"><h3>Extras</h3>
+  <p>Lange Wörter hinterlassen ein Extra. Je länger, desto stärker.</p>
   <div id="gifts"></div>
   <p><b>Kettenreaktion:</b> Trifft ein Extra ein anderes, zündet das mit. Das erste bringt den halben Wert der getroffenen Buchstaben, das zweite den ganzen, das dritte das Anderthalbfache und so weiter. Sammeln lohnt sich also.</p></div>
-  <h3>Wenn nichts mehr geht</h3>
-  <p>Gibt es kein Wort und kein Extra mehr, mischt „Shuffle“ das Feld neu.</p>
   <div data-for="multi">
   <h3 id="connect-help">Verbinden</h3>
   <p>Alle müssen im selben WLAN oder Hotspot sein, mit Internet beim Beitreten. Gäste-WLANs klappen oft nicht. Beim Hotspot schalten die anderen ihre mobilen Daten aus. Reißt die Verbindung ab, spiel einfach weiter, sie kommt von selbst zurück.</p>
@@ -1567,26 +1565,13 @@ function fitWords() {
 }
 addEventListener("resize", fitWords);
 const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
-/* Welches Extra es ab wie vielen Buchstaben gibt, hängt von der Stufe ab */
-function showGifts(level) {
-  const [rocket, bomb] = LEVELS[level].gifts, storm = Rules.STORM_AT;
-  $("gifts").replaceChildren(...[
-    [Rules.ROCKET, `${rocket} Buchstaben`, "Trifft die ganze Reihe und Spalte."],
-    [Rules.BOMB, `${bomb} bis ${storm - 1} Buchstaben`, "Trifft alles ringsum."],
-    [Rules.STORM, `ab ${storm} Buchstaben`, "Trifft in alle acht Richtungen bis zum Rand."],
-    [Rules.MINI, "von selbst", "Liegt dort, wo sich kaum ein Wort findet. Bringt halb so viel wie die richtige."]
-  ].map(([kind, from, text]) => {
-    const row = make("div", "gift"), p = document.createElement("p");
-    row.innerHTML = ICON[kind]; p.append(make("b", "", `${NAME[kind]}, ${from}`), document.createElement("br"), text); row.append(p); return row;
-  }));
-}
 /* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
 function openRules(e) {
   wake(); const settings = solo ? {...soloSettings, extras: state.extras, goal: state.goal, level: Rules.LEVEL} : room?.options || cleanOptions(), inside = !!room && /^(lobby|race|done)$/.test(room.phase);
   for (const e of document.querySelectorAll("[data-room]")) e.hidden = (e.dataset.room === "yes") !== inside;
   for (const e of document.querySelectorAll("[data-if]")) { const [key, want] = e.dataset.if.split("="); e.hidden = String(settings[key]) !== want; }
   for (const e of document.querySelectorAll("[data-for]")) e.hidden = solo ? e.dataset.for !== "solo" : (!!room || !!step) && e.dataset.for !== "multi"; // Im Menü beides
-  showGifts(settings.level || "mittel"); $("rule-goal").textContent = settings.goal; $("rule-minutes").textContent = minutes(settings.minutes); $("rule-min").textContent = LEVELS[settings.level || "mittel"].min; $("rules").showModal(); $("rules").scrollTop = 0;
+  $("rule-goal").textContent = settings.goal; $("rule-minutes").textContent = minutes(settings.minutes); $("rules").showModal(); $("rules").scrollTop = 0;
   if (e.currentTarget.dataset.help !== undefined) $("connect-help").scrollIntoView();
 }
 for (const b of [$("help"), ...document.querySelectorAll("[data-rules],[data-help]")]) b.onclick = openRules;
@@ -1649,6 +1634,10 @@ $("leave-game").onclick = () => { if (confirm(net.host ? "Rennen für alle beend
 useSize(8);
 /* Zahlen kommen aus den Spielregeln, damit der Text immer dazu passt */
 document.querySelectorAll("[data-rule]").forEach(e => { e.textContent = Rules[e.dataset.rule]; });
+for (const [kind, text] of [[Rules.ROCKET, "Trifft die ganze Reihe und Spalte."], [Rules.BOMB, "Trifft alles ringsum."], [Rules.STORM, "Trifft in alle acht Richtungen bis zum Rand."], [Rules.MINI, "Trifft alles ringsum, bringt aber nur halb so viel."]]) {
+  const row = make("div", "gift"), p = document.createElement("p");
+  row.innerHTML = ICON[kind]; p.append(make("b", "", NAME[kind]), document.createElement("br"), text); row.append(p); $("gifts").append(row);
+}
 
 try { $("name").value = cleanName(localStorage.getItem("wortrennen-name")); } catch (e) {}
 for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = true;
