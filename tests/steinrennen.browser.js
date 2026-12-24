@@ -1,7 +1,8 @@
-/* Steinrennen im echten Browser prüfen: node tests/steinrennen.browser.js [Ordner für Bilder]
+/* Steinrennen im echten Browser prüfen: node tests/steinrennen.browser.js [Ordner für Bilder] [allein|zusammen]
+   Ohne den zweiten Wert läuft beides nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
 const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), http = require("node:http"), path = require("node:path");
-const root = path.join(__dirname, ".."), shots = process.argv[2], html = fs.readFileSync(path.join(root, "Steinrennen.html"), "utf8");
+const root = path.join(__dirname, ".."), shots = process.argv[2], part = process.argv[3], html = fs.readFileSync(path.join(root, "Steinrennen.html"), "utf8");
 const {createRules} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules}`)();
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function until(test, what, ms = 15000) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
@@ -32,6 +33,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
   const step = async (name, run) => { const t = Date.now(); await run(); assert.deepEqual(problems, [], name); console.log(`ok  ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); };
 
   try {
+    if (part !== "zusammen") {
     const page = await device({}, "allein");
     await step("Startseite und Einzelspiel", async () => {
       await page.goto(`${url}Steinrennen.html`); await wait(700); await shot(page, "start"); await page.click("#solo-go"); const s = await calm(page, solo); assert.equal(s.count, 0); await shot(page, "allein");
@@ -76,7 +78,15 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       await page.click("#menu"); await wait(450); const R = createRules(8, "mittel"), stuck = Array.from({length: 64}, (_, i) => "abcdef"[(i % 8 + 2 * (i >> 3)) % 6]); assert.ok(!R.matches(stuck).length && !R.options(stuck).length);
       await put(stuck, {hay: []}); await page.click("#solo-go"); await until(async () => (await solo(page)).cells.join() !== stuck.join(), "Mischen"); assert.ok(!R.stuck(await calm(page, solo)));
     });
+    await step("Teilchen: bunt, räumen sich auf, bei reduzierter Bewegung keine", async () => {
+      const colors = p => p.evaluate(() => { const c = document.querySelector("#glitter"), d = c.width ? c.getContext("2d").getImageData(0, 0, c.width, c.height).data : [], found = new Set(); for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) found.add(`${d[i] >> 6}${d[i + 1] >> 6}${d[i + 2] >> 6}`); return found.size; });
+      await page.evaluate(() => document.querySelector('[name="look"][value="normal"]').click());
+      await best(page, solo); await until(async () => await colors(page) >= 8, "bunte Teilchen", 1500); await calm(page, solo); await until(async () => await colors(page) === 0, "leere Zeichenfläche", 4000);
+      const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(`${url}Steinrennen.html`); await still.click("#solo-go"); await best(still, solo); for (let i = 0; i < 6; i++) { assert.equal(await colors(still), 0); await wait(50); } await still.context().close();
+    });
     await page.context().close();
+    }
+    if (part !== "allein") {
 
     const names = ["Anna", "Ben", "Cleo"], [host, ben, cleo] = await Promise.all(names.map((n, i) => device(i === 1 ? {colorScheme: "dark"} : i === 2 ? {viewport: {width: 320, height: 568}} : {}, n))), all = [host, ben, cleo];
     await step("Lobby: eröffnen, beitreten, zulassen", async () => {
@@ -107,6 +117,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       await p.click("#close"); await p.locator(".app", {hasText: "Steinrennen"}).click(); await app.locator("#solo-go").click(); await wait(600); assert.equal(await app.locator("#field .tile").count(), 64);
       const v = html.match(/VERSION = (\d+)/)[1], index = fs.readFileSync(path.join(root, "index.html"), "utf8"); assert.equal(index.match(/file: "Steinrennen\.html".*?version: (\d+)/)[1], v, "Fassung in beiden Dateien gleich");
     });
+    }
     console.log("Alles bestanden");
   } catch (e) { console.error(e, problems); process.exitCode = 1; }
   await browser.close(); server.close();

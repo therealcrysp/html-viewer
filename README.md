@@ -14,7 +14,7 @@ Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN od
 
 ## Tests
 
-`node --test tests/*.test.js` prüft die Spielregeln von Steinrennen. `node tests/steinrennen.browser.js` spielt es im Browser durch, auch als Rennen mit drei Geräten, und braucht Playwright mit Chromium.
+`node --test tests/*.test.js` prüft die Spielregeln von Steinrennen. `node tests/steinrennen.browser.js` spielt es im Browser durch, auch als Rennen mit drei Geräten, und braucht Playwright mit Chromium. Mit einem Bilderordner und danach `allein` oder `zusammen` läuft nur dieser Teil, so gehen beide auch gleichzeitig.
 
 ## Lizenz
 
