@@ -345,7 +345,7 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <div data-if="extras=true"><h3>Extras</h3>
   <p>Für lange Wörter bleibt am letzten Buchstaben ein Extra liegen. Heb es auf, solange du willst, und tippe es an, um es zu zünden.</p>
   <div id="gifts"></div>
-  <p>Trifft ein Extra ein anderes, zündet das mit. So entstehen Kettenreaktionen, und die lohnen sich: Das erste Extra bringt für jeden getroffenen Buchstaben den halben Buchstabenwert, das zweite den ganzen, das dritte das Anderthalbfache und so weiter. Die Summe wird aufgerundet.</p>
+  <p>Trifft ein Extra ein anderes, zündet das mit. So entstehen Kettenreaktionen, und die lohnen sich: Das erste Extra bringt für jeden getroffenen Buchstaben den halben Buchstabenwert, das zweite den ganzen, das dritte das Anderthalbfache und so weiter. Bruchteile zählen im Hintergrund mit, angezeigt wird abgerundet.</p>
   <p>Extras passen in kein Wort und belegen ihren Platz, bis du sie zündest.</p></div>
   <h3 id="star-title"></h3>
   <div class="gift"><span id="star-icon"></span><p>Von Anfang an liegt ein besonderer Stein auf dem Feld. Es ist immer ein schwerer Buchstabe, und er zählt <b data-rule="STAR"></b> statt seines eigenen Werts. Trifft ihn ein Extra, zählen seine Punkte wie bei jedem getroffenen Buchstaben. Ist er weg, kommt der nächste nach <b data-rule="STAR_EVERY"></b> neuen Steinen.</p></div>
@@ -599,6 +599,8 @@ const createRules = (SIZE, level) => {
   const bonus = (state, cells) => state.star !== null && cells.includes(state.star) ? STAR - VALUES[state.cells[state.star]] : 0;
   const fodder = (state, cells) => cells.filter(c => state.hay.includes(c)).length;
   const won = state => state.score >= state.goal;
+  /* Der Punktestand zählt Bruchteile mit, sichtbar ist er immer abgerundet. Liefert, um wie viel der sichtbare Stand steigt. */
+  const after = (state, points) => Math.round((state.score + points) * 100) / 100, gain = (state, points) => Math.floor(after(state, points)) - Math.floor(state.score);
   function play(lex, state, path, help) {
     if (won(state)) return {ok: false, letters: []};
     if (!Array.isArray(path) || new Set(path).size !== path.length || path.some((c, i) => !NEAR[c] || i && !near(path[i - 1], c))) return {ok: false, letters: []};
@@ -610,7 +612,7 @@ const createRules = (SIZE, level) => {
     state.hay = state.hay.filter(c => !path.includes(c));
     state.recent = [encode(letters), ...(state.recent || [])].slice(0, RECENT);
     const moves = collapse(lex, state, gone); grow(lex, state, moves, p.hay > 0); follow(lex, state, moves, p.star > 0);
-    state.score += p.total; state.count++; 
+    p.total = gain(state, p.exact = p.total); state.score = after(state, p.exact); state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
     return {ok: true, letters, points: p, extra, moves};
@@ -639,9 +641,9 @@ const createRules = (SIZE, level) => {
   function trigger(lex, state, cell) {
     if (won(state) || !isExtra(state.cells[cell])) return {ok: false};
     const {blast, queue, gone, worth} = reach(state, cell);
-    const lit = bonus(state, [...gone]), hay = fodder(state, [...gone]) * HAY_HIT, total = Math.ceil(worth), moves = collapse(lex, state, gone);
+    const lit = bonus(state, [...gone]), hay = fodder(state, [...gone]) * HAY_HIT, total = gain(state, worth), moves = collapse(lex, state, gone);
     grow(lex, state, moves, hay > 0); follow(lex, state, moves, lit > 0);
-    state.score += total;
+    state.score = after(state, worth);
     return {ok: true, blast, chain: queue.length, hay, points: total, moves};
   }
   /* Toter Fleck: ein Bereich von 3 × 3 Steinen, in dem kein geläufiges Wort beginnt oder kein Stein zu einem gut lesbaren Wort gehört.
@@ -668,7 +670,7 @@ const createRules = (SIZE, level) => {
     }
   }
   const valid = s => s && (s.recent === undefined || Array.isArray(s.recent)) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
-  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, reach, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
+  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, reach, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, gain, shuffle, valid};
 };
 
 /* ---------- Anzeige ---------- */
@@ -734,7 +736,7 @@ function makeTile(letter) {
   return tile;
 }
 function stats() {
-  $("score").textContent = state.score.toLocaleString("de-DE"); $("goal").textContent = ` / ${state.goal}`; $("count").textContent = state.count; renderRace();
+  $("score").textContent = Math.floor(state.score).toLocaleString("de-DE"); $("goal").textContent = ` / ${state.goal}`; $("count").textContent = state.count; renderRace();
   const {longest, best} = state, chip = (tag, l) => { const e = document.createElement(tag), b = document.createElement("b"); b.textContent = l.points; e.append(l.word, b); return e; };
   $("records").hidden = !longest; $("records").classList.toggle("same", longest?.n === best?.n);
   if (longest) for (const [id, l] of [["longest", longest], ["best", best]]) {
@@ -794,7 +796,7 @@ function settle() {
   const on = playing();
   $("over").hidden = on && (state.cells.some(Rules.isExtra) || !!Rules.findWord(list, state.cells)); // Ein Extra ist immer noch ein Zug
   $("shuffle").hidden = !on; $("solo-again").hidden = !solo || on;
-  $("over-text").textContent = on ? "Hier steckt kein Wort mehr." : solo ? `Geschafft! ${state.score} Punkte mit ${state.count} Wörtern.` : Rules.won(state) ? homeText() : "Die Zeit ist um.";
+  $("over-text").textContent = on ? "Hier steckt kein Wort mehr." : solo ? `Geschafft! ${Math.floor(state.score)} Punkte mit ${state.count} Wörtern.` : Rules.won(state) ? homeText() : "Die Zeit ist um.";
   busy = frozen = false; tip = easy = null; idle();
 }
 /* Nach der eingestellten Zeit ohne Eingabe hüpft ein kurzes Wort, dann jedes Mal ein um einen Buchstaben längeres,
@@ -897,7 +899,8 @@ async function ignite(tile) {
 function help(points) {
   if (solo || !race || !room?.players) return 0;
   const others = room.players.filter(p => p.id !== me && !p.gone).map(p => p.score), ahead = others.filter(s => s > state.score).length;
-  return ahead > 1 ? Math.max(0, Math.min(ahead - 1, Math.max(...others) - state.score - points)) : 0;
+  const gap = Math.max(...others) - state.score;
+  return ahead > 1 ? Math.max(0, Math.min(gap / 10, 20, gap - points)) : 0;
 }
 function mark() {
   tiles.forEach((t, i) => t.classList.toggle("on", path.includes(i)));
@@ -905,7 +908,7 @@ function mark() {
   const letters = path.map(c => state.cells[c]), hay = Rules.fodder(state, path) * Rules.HAY;
   if (!letters.length) return;
   const good = settings.blue && Rules.isWord(list, letters), gift = good && NAME[Rules.extraFor(state, letters.length)];
-  const p = Rules.points(letters, Rules.bonus(state, path)); p.hay = hay; p.total += hay; p.help = help(p.total); p.total += p.help;
+  const p = Rules.points(letters, Rules.bonus(state, path)); p.hay = hay; p.total += hay; p.help = help(p.total); p.total = Rules.gain(state, p.total + p.help);
   say(letters.join(""), sum(p, gift || hay) + (gift ? ` und ${gift}` : ""), good ? "good" : "");
 }
 async function submit() {
@@ -1179,7 +1182,7 @@ function enterLobby(code, name, token = random()) {
   const beat = setInterval(() => {
     if (admitted && !self.lost) askClock();
     // Der Host schweigt nach dem Ablauf: Ergebnis selbst aus dem letzten bekannten Stand bilden, bis er wieder da ist
-    if (room.phase === "race" && Date.now() > room.endsAt + ALONE) { const mine = room.players.find(p => p.id === me); if (mine) Object.assign(mine, {score: state.score, count: state.count, longest: state.longest}); room = {...room, phase: "done", winners: best(room.players), why: "alone"}; apply(); }
+    if (room.phase === "race" && Date.now() > room.endsAt + ALONE) { const mine = room.players.find(p => p.id === me); if (mine) Object.assign(mine, {score: Math.floor(state.score), count: state.count, longest: state.longest}); room = {...room, phase: "done", winners: best(room.players), why: "alone"}; apply(); }
     if (admitted && !self.lost && dc && ++missed > MISSED) failed(); else if (room.phase === "ask") { post(dc, {type: "wait"}); if (++missed > MISSED * 2) missed = 0; } }, 1000);
   const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), pet: () => post(dc, {type: "pet", pet}), close() { clearInterval(beat); clearTimeout(timer); post(dc, {type: "bye"}); const old = pc; attempt++; clearTimeout(limit); link?.close(); setTimeout(() => old?.close(), 400); }};
   dial(); apply();
@@ -1285,7 +1288,7 @@ const minutes = n => n === 1 ? "1 Minute" : `${n} Minuten`;
 /* Das eigene Feld. race.id gehört zum laufenden Rennen, der Stand wird gespeichert und übersteht ein Neuladen. */
 let race = null; const FIELD = "wortrennen-feld";
 const playing = () => solo ? !Rules.won(state) : !!race?.dealt && room?.phase === "race" && Date.now() < room.endsAt && !Rules.won(state);
-const progressNow = () => race?.dealt || race?.kept ? {game: race.id, score: state.score, count: state.count, longest: state.longest} : {};
+const progressNow = () => race?.dealt || race?.kept ? {game: race.id, score: Math.floor(state.score), count: state.count, longest: state.longest} : {};
 function save() { if (solo) return saveSolo(); try { localStorage.setItem(FIELD, JSON.stringify({id: race?.id, state})); } catch (e) {} if (race && net) net.report(progressNow()); }
 function enterRace() {
   for (const id of ["rules", "looks"]) if ($(id).open) $(id).close(); // Das Rennen beginnt
@@ -1321,7 +1324,7 @@ function renderRace() {
     turf.append(horse(p.id, petOf(p))); lane.append(make("span", "name", p.name), turf, make("b", "", "0")); return lane;
   }));
   for (const p of room.players) {
-    const lane = document.querySelector(`.lane[data-id="${p.id}"]`), h = lane.querySelector(".horse"), score = p.id === me && state && race?.id === room.game.id && room.phase === "race" ? Math.max(p.score, state.score) : p.score;
+    const lane = document.querySelector(`.lane[data-id="${p.id}"]`), h = lane.querySelector(".horse"), score = p.id === me && state && race?.id === room.game.id && room.phase === "race" ? Math.max(p.score, Math.floor(state.score)) : p.score;
     const at = String(Math.min(1, score / goal)); lane.classList.toggle("off", !online(p)); lane.lastChild.textContent = score;
     if (h.style.getPropertyValue("--at") !== at) { h.style.setProperty("--at", at); h.classList.add("run"); clearTimeout(h.rest); h.rest = setTimeout(() => h.classList.remove("run"), 1200); }
   }
@@ -1412,7 +1415,7 @@ function savedSolo() {
 }
 function noteSolo() {
   const s = savedSolo(), done = s && s.score >= (s.goal ?? 500);
-  $("solo-note").textContent = s?.count && !done ? `Weiter mit ${s.score} von ${s.goal ?? 500} Punkten.` : `Sammle ${soloSettings.goal} Punkte, ohne Zeitdruck und ohne Internet.`;
+  $("solo-note").textContent = s?.count && !done ? `Weiter mit ${Math.floor(s.score)} von ${s.goal ?? 500} Punkten.` : `Sammle ${soloSettings.goal} Punkte, ohne Zeitdruck und ohne Internet.`;
 }
 const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(lex, crypto.getRandomValues(new Int32Array(1))[0], {goal, extras, solo: true}); };
 function dealSolo() { save(); stats(); hint(); deal(); }
