@@ -352,7 +352,7 @@ function icon(app, l = look(app)) {
 /* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Bei einer neuen Datei „version“ erhöhen,
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, Name und Symbol bleiben erhalten. */
 const STANDARD = [
-  {file: "Wortregen.html", title: "Wortregen", text: "Allein oder zusammen Wörter verbinden", version: 14, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"}
+  {file: "Wortregen.html", title: "Wortregen", text: "Allein oder zusammen Wörter verbinden", version: 15, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"}
 ];
 const isStandard = app => app.standard !== undefined;
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);

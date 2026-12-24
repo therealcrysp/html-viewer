@@ -30,6 +30,6 @@ Bei Änderungen kommt ein Hinweis dazu, zum Beispiel „verändert“.
 
 ## Ausgenommen: die Wortliste
 
-Die Wortliste in `Wortregen.html` (die Blöcke `id="words"`, `id="common"` und `id="hard"`) steht nicht unter CC BY-NC-SA 4.0. Sie ist abgeleitet aus igerman98/Hunspell de_DE (GPL-2.0 oder GPL-3.0), german-pos-dict von LanguageTool (CC BY-SA 4.0), wordfreq (CC BY-SA 4.0) und all-the-german-words (MIT). Dazu kommen geläufige Namen aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt), für sie gelten nur deren Bedingungen.
+Die Wortliste in `Wortregen.html` (die Blöcke `id="words"`, `id="easy"`, `id="common"` und `id="hard"`) steht nicht unter CC BY-NC-SA 4.0. Sie ist abgeleitet aus igerman98/Hunspell de_DE (GPL-2.0 oder GPL-3.0), german-pos-dict von LanguageTool (CC BY-SA 4.0), wordfreq (CC BY-SA 4.0) und all-the-german-words (MIT). Dazu kommen geläufige Namen aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt), für sie gelten nur deren Bedingungen.
 
 Dateien, die jemand mit dem HTML-Öffner öffnet, sind von dieser Lizenz nicht betroffen.
