@@ -20,13 +20,14 @@
 <style>
 :root{--rainbow:#ff4d4d,#ff922b,#ffc91f,#35c759,#1fb6dd,#3d7bff,#a05bff;color-scheme:light dark;--bg:#e4ecf4;--board:#c2d2e4;--text:#14233a;--muted:#4c5d76;--panel:#ffffffb3;--accent:#1f45c4;--on:#fff;--danger:#b3261e;--t1:#fff;--t2:#ffd75e;--t3:#ff9d7a;--t4:#bba2ff;--edge:#14233a2e;--trail:#1f45c4}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1828;--board:#1c2b45;--text:#eef3fa;--muted:#a3b3ca;--panel:#ffffff14;--accent:#8fabff;--on:#0f1828;--danger:#ff9a91;--t1:#dfe8f3;--edge:#0006;--trail:#8fabff}}
+:root{--coin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='21.5' r='17' fill='%23a86400'/%3E%3Ccircle cx='20' cy='19' r='17' fill='%23ffc61f'/%3E%3Ccircle cx='20' cy='19' r='12.5' fill='%23ffdf5e' stroke='%23e09a00' stroke-width='2'/%3E%3Cpath d='M20 11l2.500 5.300 5.800.7-4.300 4 1.100 5.700L20 23.900l-5.100 2.800 1.100-5.700-4.300-4 5.800-.7z' fill='%23e09a00'/%3E%3Cpath d='M8 14q3-6 9-7.500' fill='none' stroke='%23fff' stroke-width='2.500' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 .center .link:not(:active){box-shadow:0 var(--h) 0 var(--side)}
 /* Knöpfe stehen ab: --h ist die Höhe der Seitenwand, ein dunklerer Ton der eigenen Farbe --face. Gedrückt oder ausgewählt fahren sie ganz ein. */
 button,.choice span,.pets label>span,.looks label>span{--h:4px;--side:color-mix(in srgb,var(--face) 76%,#0b1424)}
 @media (prefers-color-scheme:dark){button,.choice span,.pets label>span,.looks label>span{--side:color-mix(in srgb,var(--face) 48%,#000)}}
-html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
-body{overflow-x:clip;margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:500 17px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{overflow-x:clip;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{overflow:clip;margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:500 17px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 main{--size:min(100vw - 24px,100dvh - 258px,600px);width:max(var(--size),280px);margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 16px)}
 header{display:flex;align-items:center;gap:20px;min-height:52px}
 header div{line-height:1.15}header div>span{display:block;font-size:14px;color:var(--muted)}header small{font-size:16px;font-weight:600;color:var(--muted)}header b{font-size:26px;font-variant-numeric:tabular-nums}
@@ -231,18 +232,27 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 .logo .cloudy{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}#home:not([class=""]) #logo-cloud,#home[class=""] #logo-pet{display:none}
 @media (prefers-color-scheme:dark){.logo .cloudy .puff{fill:#5d8dff}.logo .cloudy .drop{stroke:#5d8dff}[data-look=mono] .logo .cloudy .puff{fill:var(--text)}[data-look=mono] .logo .cloudy .drop{stroke:var(--text)}}
 [data-season=weihnachten] .cloudy .drop{stroke-dasharray:.1 6;stroke-width:5}
-/* Weg: drei Gärten auf schwebenden Inseln, die Wolke zieht nach oben. Eine Zeile ist ein Drittel der Höhe. Bewusst ruhig, bunt wird es erst, wenn ein Garten aufblüht. */
+/* Weg: drei Gärten, die Wolke zieht nach oben von Tor zu Tor. Eine Zeile ist ein Drittel der Höhe. Bewusst ruhig, bunt wird es erst, wenn ein Garten aufblüht. */
+:root{--haze:#dcefd3;--g1:#a5d587;--g2:#97cb79;--g3:#b1db92;--mow:#ffffff2b;--hedge:#5aa354;--hedge2:#3f8242;--hedge3:#6fb566;--leaf:#62ad58;--leaf2:#4a9148;--sprout:#7cc069;--sand:#f3e3bd;--sand2:#d9c08f;--water:#86cdee;--water2:#c4e8f8;--roof:#d9705c;--roof2:#e88a74;--snow:#0000;--soil:#8a6142}
+[data-season=fruehling]{--haze:#e6f3d6;--g1:#badf94;--g2:#acd685;--g3:#c6e6a2;--leaf:#ffbfd6;--leaf2:#f7a3c2;--hedge:#76b765;--hedge2:#579650;--hedge3:#8cc97a}[data-season=halloween]{--haze:#f1e2c2;--g1:#cdbd74;--g2:#c0ae65;--g3:#d6c884;--leaf:#e59142;--leaf2:#cc7230;--hedge:#a98a3f;--hedge2:#87692c;--hedge3:#bd9f53;--sprout:#8fa04c;--sand:#ecd9b0;--sand2:#cfb27c}[data-season=weihnachten]{--haze:#e3eef7;--g1:#edf4fa;--g2:#e1ecf5;--g3:#f4f9fc;--mow:#c8dbeb52;--leaf:#4f9a7c;--leaf2:#3b8067;--hedge:#5b9b80;--hedge2:#417d66;--hedge3:#6fae92;--sprout:#7fb39b;--sand:#d8e2ea;--sand2:#b9c9d7;--water:#bfe2f4;--water2:#fff;--snow:#fff;--soil:#a58d7c}
+@media (prefers-color-scheme:dark){:root{--haze:#13241f;--g1:#3d7252;--g2:#366849;--g3:#447c5a;--mow:#ffffff0d;--hedge:#2f6b45;--hedge2:#225236;--hedge3:#3a7a50;--leaf:#3f8453;--leaf2:#306b43;--sprout:#569a5f;--sand:#a59a7c;--sand2:#7d7459;--water:#3f86b4;--water2:#7fb6d6;--roof:#a5503f;--roof2:#bb6451;--soil:#5e4331}[data-season=fruehling]{--haze:#16271f;--leaf:#c9829f;--leaf2:#a96583;--g1:#47794f;--g2:#3f6f47;--g3:#4f8358;--hedge:#37724a;--hedge2:#28583a;--hedge3:#438056}[data-season=halloween]{--haze:#241b14;--g1:#6b5d34;--g2:#61532d;--g3:#75663c;--leaf:#b56a2c;--leaf2:#964f22;--hedge:#66532a;--hedge2:#4d3d1f;--hedge3:#766234;--sprout:#7a8240;--sand:#a08a64;--sand2:#78664a}[data-season=weihnachten]{--haze:#17233c;--g1:#56708f;--g2:#4d6685;--g3:#5f7a99;--mow:#ffffff0f;--leaf:#2f6f5d;--leaf2:#245a4c;--hedge:#356f60;--hedge2:#28574b;--hedge3:#40806e;--sprout:#4f8a78;--sand:#8595ab;--sand2:#667790;--water:#6ea5c6;--water2:#cfe3f0;--snow:#d9e6f2;--soil:#5e5049}}
+[data-look=mono]{--haze:#fff}@media (prefers-color-scheme:dark){[data-look=mono]{--haze:#111}}
+[data-view=path]{background:var(--haze)!important}[data-view=path] :is(#sky,#scene),[data-view=path]~#scene{display:none!important}
+#land{position:absolute;z-index:-1;pointer-events:none}#mist{position:fixed;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(var(--haze) env(safe-area-inset-top),color-mix(in srgb,var(--haze) 64%,#0000) calc(env(safe-area-inset-top) + 74px),color-mix(in srgb,var(--haze) 26%,#0000) 42%,#0000 62%)}@media (prefers-color-scheme:dark){#mist{background-color:#0a142452}}[data-look=mono] #land{filter:grayscale(1) contrast(.7) brightness(1.15)}@media (prefers-color-scheme:dark){[data-look=mono] #land{filter:grayscale(1) contrast(.8) brightness(.6)}}
+:where(#land,.isle) [class]:not([fill],g){fill:var(--c)}#land .l{fill:none;stroke:var(--c);stroke-linecap:round;stroke-linejoin:round}
+.lawn1{--c:var(--g1)}.lawn2{--c:var(--g2)}.lawn3{--c:var(--g3)}.mow{--c:var(--mow)}.hedge{--c:var(--hedge)}.hedge2{--c:var(--hedge2)}.hedge3{--c:var(--hedge3)}.leaf{--c:var(--leaf)}.leaf2{--c:var(--leaf2)}.sprout{--c:var(--sprout)}.tuft{--c:var(--hedge3)}.sand{--c:var(--sand)}.sand2{--c:var(--sand2)}.pebble{--c:var(--sand2)}.water{--c:var(--water)}.water2{--c:var(--water2)}.water3{--c:#eaf8ff}.roof{--c:var(--roof)}.roof2{--c:var(--roof2)}.cap{--c:var(--snow)}.soil{--c:var(--soil)}.trunk{--c:#8a6243}.wood{--c:#b98a5c}.wood2{--c:#94683f}.picket{--c:#fffdf6}.picket2{--c:#d9d3c2}.stone{--c:#d3d0c8}.stone2{--c:#a9a69e}.iron{--c:#4a5468}.lantern{--c:#ffe08a}.glow{--c:#ffe27a66}.pane{--c:#dff3fbb0}.hive{--c:#f0c463}.hive2{--c:#d3a03c}.wall{--c:#f7ead2}.heart{--c:#ffd75e}.shade{--c:#0b142424}.shine{--c:#ffffff38}.isle .rim{fill:none;stroke:#c9c3b6;stroke-width:6;stroke-dasharray:9 2.500}.isle .turf{fill:var(--g1);opacity:0;transition:opacity .8s}.isle.bloom .turf{opacity:1}
+.grown{transform:scale(0)}.bloom .grown{animation:grow .55s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*70ms) both}.bloom.still .grown{animation:none;transform:none}.bloom:not(.still):not(.walked) .trace .grown{animation:none;transform:scale(0)}@media (prefers-reduced-motion:reduce){.bloom .grown{animation:none;transform:none}}
 #path{width:min(100vw - 32px,400px);margin:auto;display:flex;flex-direction:column;min-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}.bar{display:flex;align-items:center;justify-content:space-between;min-height:48px}.bar .icon{margin:0}.bar .icon svg{stroke-width:3}#rank{display:flex;align-items:baseline;gap:8px;padding:4px 22px;border-radius:99px;background:var(--panel);font-size:17px;font-weight:800;box-shadow:0 4px 14px -6px #0b142455}#rank b{font-size:26px;font-weight:900;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
-#road{position:relative;margin-block:auto;height:calc(100dvh - 142px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:360px;max-height:560px;overflow-y:clip}#hill{position:absolute;inset:0}#lane,.bowlane{position:absolute;left:0;top:-33.333%;width:100%;height:166.667%;overflow:visible}:is(#lane,.bowlane) path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.way1{stroke:var(--cloud);stroke-width:5;stroke-dasharray:1 12}@media (prefers-color-scheme:dark){.way1{stroke:#6f8cc0}}:root:not([data-look=normal]) .way1{stroke:var(--muted)}.bow1{stroke:var(--c);stroke-width:3}[data-look=mono] .bow1{stroke:var(--text)}
+#road{position:relative;margin-block:auto;height:calc(100dvh - 154px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:360px;max-height:690px}#hill{position:absolute;inset:0}
 .stop{position:absolute;left:0;right:0;height:33.333%;display:flex;align-items:center;gap:10px}.stop.right{flex-direction:row-reverse}.plot{position:relative;flex:none;width:92px;height:84px;margin-left:calc(25% - 46px)}.right .plot{margin-left:0;margin-right:calc(25% - 46px)}.now .plot{width:116px;height:106px;margin-left:calc(25% - 58px)}.now.right .plot{margin-left:0;margin-right:calc(25% - 58px)}
-.isle{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 5px #0b142426)}.plot b{--face:var(--brick);position:absolute;left:50%;top:56%;translate:-50% 0;min-width:32px;height:32px;padding:0 7px 3px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(#ffffff73,#fff0 52%),var(--face);color:#14233a;font-size:17px;font-weight:900;line-height:1;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--face) 80%,#24386b),0 2px 4px #0b142447;font-variant-numeric:tabular-nums}.now .plot b{min-width:38px;height:38px;font-size:21px;border-radius:12px;--face:var(--t2)}.plot .badge{position:absolute;right:4px;bottom:0;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--panel);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.storm{position:absolute;top:-16px;right:-6px;width:34px;height:34px}.storm+.storm{right:auto;left:-6px;top:-10px}.storm svg{display:block;width:100%;height:100%}[data-look=mono] :is(.isle,.storm){filter:grayscale(1)}
-.stop .tell{position:relative;z-index:1;flex:1;min-width:0;display:grid;justify-items:start;align-content:center;gap:7px;padding:11px 13px 13px;border-radius:22px;color:var(--text)}.now .tell{background:var(--panel);box-shadow:0 10px 24px -14px #0b142480}[data-look=mono] .now .tell,[data-look=mono] #rank{box-shadow:inset 0 0 0 2px var(--line)}.stop:not(.now) :is(.tell,.plot){opacity:.82}.tell>div{display:flex;align-items:center;gap:10px;max-width:100%}.mini{flex:none;width:36px;height:36px;overflow:visible}.now .mini{width:44px;height:44px}.tell strong{display:block;font-size:15px;font-weight:900;line-height:1.15}.tell strong.hard1{color:#b25200}.tell strong.hard2{color:var(--danger)}@media (prefers-color-scheme:dark){.tell strong.hard1{color:#ffc46b}}[data-look=mono] .tell strong{color:var(--text)}.tell small{display:block;font-size:13px;line-height:1.25;color:var(--muted);font-weight:700}.tell .chips{flex-wrap:wrap;gap:5px 10px;font-size:15px;font-weight:900}.chips>span{display:inline-flex;align-items:center;gap:4px}.now .tell button{width:100%;min-height:46px;margin:0 0 4px;font-size:18px}
+.isle{display:block;width:100%;height:100%;overflow:visible}.stop{pointer-events:none}.stop button{pointer-events:auto}.stop[data-later]{opacity:0}.plot b{--face:var(--brick);position:absolute;left:50%;top:56%;translate:-50% 0;min-width:32px;height:32px;padding:0 7px 3px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(#ffffff73,#fff0 52%),var(--face);color:#14233a;font-size:17px;font-weight:900;line-height:1;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--face) 80%,#24386b),0 2px 4px #0b142447;font-variant-numeric:tabular-nums}.now .plot b{min-width:38px;height:38px;font-size:21px;border-radius:12px;--face:var(--t2)}.plot .badge{position:absolute;right:4px;bottom:0;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--panel);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}.storm{position:absolute;top:-16px;right:-6px;width:34px;height:34px}.storm+.storm{right:auto;left:-6px;top:-10px}.storm svg{display:block;width:100%;height:100%}[data-look=mono] :is(.isle,.storm){filter:grayscale(1)}
+.stop .tell{position:relative;z-index:1;flex:1;min-width:0;display:grid;justify-items:start;align-content:center;gap:7px;padding:11px 13px 13px;border-radius:22px;color:var(--text)}.tell{background:color-mix(in srgb,var(--panel) 86%,#0000)}.stop .tell{align-self:flex-end;margin-bottom:clamp(6px,2.200vh,20px)}#path .center{flex-wrap:nowrap;gap:8px}#path .center button{margin:0 0 6px;padding:10px 12px;font-size:15px;white-space:nowrap}@media (max-width:374px){#path .center{gap:6px}#path .center button{padding:10px 9px;font-size:14px;letter-spacing:-.01em}}.stop:not(.now) .tell{flex:0 1 auto;margin-left:auto;padding:8px 13px 9px 9px;border-radius:18px;gap:5px}.stop.right:not(.now) .tell{margin-left:0;margin-right:auto;padding:8px 13px 9px 9px;border-radius:18px;gap:5px}.now .tell{background:var(--panel);box-shadow:0 10px 24px -14px #0b142480}[data-look=mono] .now .tell,[data-look=mono] #rank{box-shadow:inset 0 0 0 2px var(--line)}.tell>div{display:flex;align-items:center;gap:10px;max-width:100%}.mini{flex:none;width:36px;height:36px;overflow:visible}.now .mini{width:44px;height:44px}.tell strong{display:block;font-size:15px;font-weight:900;line-height:1.15}.tell strong.hard1{color:#b25200}.tell strong.hard2{color:var(--danger)}@media (prefers-color-scheme:dark){.tell strong.hard1{color:#ffc46b}}[data-look=mono] .tell strong{color:var(--text)}.tell small{display:block;font-size:13px;line-height:1.25;color:var(--muted);font-weight:700}.tell .chips{flex-wrap:wrap;gap:5px 10px;font-size:15px;font-weight:900}.chips>span{display:inline-flex;align-items:center;gap:4px}.now .tell button{width:100%;min-height:46px;margin:0 0 4px;font-size:18px}
 #rover{position:absolute;z-index:2;width:58px;height:44px;margin:-88px 0 0 -29px;pointer-events:none}#rover .cloudy{width:100%;height:100%}#rover:not(.rain) .drops{opacity:0}.mini .on{fill:color-mix(in srgb,var(--text) 26%,#0000)}.mini :is(.m1,.m2,.m3){fill:#4fa8e8}.mini .mw{fill:#4d8a3a}.mini .ms{fill:#d08a3c}[data-look=mono] .mini rect:not(.on){fill:var(--text)}
 /* Pflanzen einer Insel: vertrocknet, bis das Level geschafft ist */
-.isle .fresh{transform:scale(0);transform-box:fill-box;transform-origin:50% 100%}.isle .dry{transition:opacity .3s}.isle.bloom .dry{opacity:0}.isle.bloom .fresh{animation:grow .55s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*90ms) both}.isle .lawn{transition:fill .8s}@keyframes grow{from{transform:scale(0)}to{transform:none}}@media (prefers-reduced-motion:reduce){.isle.bloom .fresh{animation:none;transform:none}}
+.isle .fresh{transform:scale(0);transform-box:fill-box;transform-origin:50% 100%}.isle .dry{transition:opacity .3s}.isle.bloom .dry{opacity:0}.isle.bloom .fresh{animation:grow .55s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*90ms) both}@keyframes grow{from{transform:scale(0)}to{transform:none}}@media (prefers-reduced-motion:reduce){.isle.bloom .fresh{animation:none;transform:none}}
 /* Level: Tropfen, Aufgaben, Feldform und Hindernisse */
 body:not(.level) #game:not(.level) .for-level,.level .for-free,#game.level .for-free{display:none!important}.level main{--size:min(100vw - 24px,(100dvh - 252px)/1.02,600px)}
-#tank{position:relative;padding-left:58px;min-width:112px}#tank .cloudy{position:absolute;left:0;top:2px;width:50px;height:38px;transform-origin:50% 60%;transform:scale(calc(.72 + .36*var(--full,1)));transition:transform .4s cubic-bezier(.3,1.6,.5,1)}#tank .drops{opacity:0}#tank.few b{color:var(--danger)}#tank.few .cloudy .body{animation:shiver .28s linear infinite alternate}@keyframes shiver{from{transform:translateX(-1px)}to{transform:translateX(1px)}}.level .records,.level #records{display:none}
+#tank{position:relative;padding-left:58px;min-width:112px}#tank .cloudy{position:absolute;left:0;top:2px;width:50px;height:38px;transform-origin:50% 60%;transform:scale(calc(.72 + .36*var(--full,1)));transition:transform .4s cubic-bezier(.3,1.6,.5,1)}#tank .drops{opacity:0}#tank.few b{color:var(--danger)}#tank.few .cloudy .body{animation:shiver .28s linear infinite alternate}@keyframes shiver{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
 #goals{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 7px;min-height:42px;margin:6px 0 0;padding:0;list-style:none}#goals li{display:flex;align-items:center;gap:6px;min-width:0;height:40px;padding:0 13px 0 7px;border-radius:99px;background:var(--panel);font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 4px 12px -6px #0b142455;transition:background .3s}#goals li.listed{padding:0 9px}#goals .done{background:#2f9e5b;color:#fff}#goals .near{box-shadow:0 0 0 2.500px var(--sun)}[data-look=mono] #goals li{box-shadow:inset 0 0 0 2px var(--line)}[data-look=mono] #goals .done{background:var(--text);color:var(--bg)}
 .pic{display:flex;align-items:center;gap:2px;flex:none}.pic svg{display:block;width:28px;height:28px;overflow:visible}.chips .pic svg{width:21px;height:21px}.pic i{--face:var(--t2);display:grid;place-items:center;min-width:27px;height:27px;padding:0 4px 2px;border-radius:8px;background:linear-gradient(#ffffff73,#fff0 52%),var(--face);color:#14233a;font-style:normal;font-size:17px;font-weight:900;line-height:1;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--face) 80%,#24386b)}.pic.list i{--face:#fff;min-width:22px;height:25px;padding:0 2px 2px;font-size:15px}.pic.long i{min-width:19px;height:22px;font-size:13px;border-radius:6px}.pic.list i.got{--face:#3ecf5b;color:#0b3318}.chips .pic i{min-width:21px;height:21px;font-size:13px;border-radius:6px}.chips .pic.list i{min-width:17px;height:19px;font-size:12px;padding:0 1px 1px}[data-look=mono] .pic i{background:#fff;box-shadow:inset 0 0 0 1px #777}[data-look=mono] .pic.list i.got{background:#111;color:#fff}[data-look=mono] .pic svg{filter:grayscale(1)}
 #ground .dent{fill:var(--slot)}#ground .floor{fill:url(#gr)}#ground .rim{fill:color-mix(in srgb,#fff 46%,var(--b1))}[data-look=mono] #ground .rim{fill:var(--line)}[data-look=mono] #ground .floor{fill:var(--bg)}#board.shaped{background:none;box-shadow:none;border-radius:0}.shaped .tile[aria-hidden]{visibility:hidden}#board.shaped #over{border-radius:26px}.shaped:has(#over:not([hidden])) .rim{opacity:0}
@@ -258,6 +268,15 @@ body:not(.level) #game:not(.level) .for-level,.level .for-free,#game.level .for-
 .level #over{gap:10px;background:color-mix(in srgb,var(--b2) 76%,transparent)}#over-text{white-space:pre-line}#over-text::first-line{font-size:27px;font-weight:900}#over-text.count::first-line{font-size:inherit}.level #over button{min-width:190px;min-height:54px;font-size:20px;margin-top:6px}
 @media (max-height:640px){.level main{--size:min(100vw - 24px,(100dvh - 218px)/1.02,600px)}#goals{min-height:34px;margin-top:3px}#goals li{height:33px;font-size:16px}#goals .pic svg{width:24px;height:24px}#goals .pic i{height:23px;min-width:23px;font-size:15px}.now .plot{width:92px;height:84px;margin-left:calc(25% - 46px)}.now.right .plot{margin-right:calc(25% - 46px)}.stop .tell{gap:4px;padding:7px 10px 9px}.now .mini{width:32px;height:32px}.now .tell button{min-height:36px;margin-bottom:3px;padding:3px 12px;font-size:16px}.tell .chips{gap:3px 8px;font-size:14px}#rover{margin-top:-74px;width:48px;height:36px;margin-left:-24px}}
 @media (max-width:374px){#tank{padding-left:0;min-width:64px}#tank .cloudy{display:none}.stop{gap:6px}.stop .tell{padding-left:9px;padding-right:9px}.stop:not(.now) .plot{width:76px;height:70px;margin-left:calc(25% - 38px)}.stop:not(.now).right .plot{margin-left:0;margin-right:calc(25% - 38px)}}
+/* Unter dem Feld im Einzelspiel: das längste Wort, die Münzen, die Extras zum Einsetzen und so viele Wörter, wie noch hinpassen */
+.solo #under{padding-top:18px}.solo #strip{display:flex;gap:8px}.solo #records{display:flex;flex:1;min-width:0;margin:0}.solo #records div{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:42px;padding:0 14px;border-radius:99px}.solo #records dt{display:contents;font-size:13px;white-space:nowrap}.solo #records dd{order:1;margin-left:auto;font-weight:900;letter-spacing:.02em;font-size:min(17px,calc((var(--size) - 255px)/(var(--n,1)*.7)))}.solo #records b{display:none}.solo #last .best{box-shadow:inset 0 0 0 2px var(--sun)}.solo #last .best::before{content:"★ ";color:var(--accent)}
+.coin{display:flex;align-items:center;gap:6px}.coin::before{content:"";flex:none;width:22px;height:22px;background:var(--coin) center/contain no-repeat}#coins{--h:3px;--face:var(--panel);flex:none;min-height:39px;margin-bottom:3px;padding:0 14px 0 9px;border-radius:99px;font-size:15px;color:var(--text)}#coins b{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+#items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;padding-bottom:4px}#items button{--face:var(--panel);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:0;height:54px;padding:0;border-radius:16px;color:var(--text);font-size:12px;line-height:15px;transition:transform .16s cubic-bezier(.3,1.7,.5,1),box-shadow .12s}#items svg{display:block;flex:none;width:30px;height:30px}#items b{position:absolute;right:-3px;top:-6px;min-width:22px;padding:0 5px;border-radius:99px;font-size:13px;line-height:22px;text-align:center;background:var(--accent);color:var(--on)}#items .empty :is(svg,span){opacity:.55}#items .empty b{background:var(--board);color:var(--text)}#items [aria-pressed=true]{--face:var(--sun);color:var(--on-sun);transform:translateY(-6px) scale(1.05)}
+.aim .tile:is(.v1,.v2,.v3,.v4):not([aria-hidden]) i{animation:offer .5s ease-in-out infinite alternate}@keyframes offer{from{transform:scale(.9)}to{transform:scale(1.03)}}.aim #field .tile:not(.v1,.v2,.v3,.v4){opacity:.4}#board.aim{cursor:crosshair}@media (prefers-reduced-motion:reduce){.aim .tile i{animation:none!important}}
+.solo.solo #last{margin-top:9px;line-height:29px;max-height:calc(29px*var(--rows,1));overflow:hidden}.solo #last li{font-size:13px;padding:4px 10px;border-radius:13px}.solo .wordless #last,.solo .low #strip,.solo .none #under{display:none}.solo .low #under{padding-top:12px}.solo .low #items{margin-top:0}
+.purse{display:flex;margin-left:auto;margin-right:16px;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.good-row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;margin:0 0 10px;padding:11px 12px;border-radius:22px;background:var(--panel)}.good-row svg{display:block;width:44px;height:44px}.good-row p{margin:0;line-height:1.25;font-size:15px}.good-row p b{font-size:17px;font-weight:900}.good-row small{display:block;margin-top:2px;color:var(--accent);font-weight:800;font-size:13px}.good-row small:empty{display:none}.good-row button{min-width:84px;min-height:46px;margin-bottom:4px;padding:4px 14px 6px 10px;font-size:18px;font-weight:900;justify-content:center}.glass{z-index:4;padding:0}.glass svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px #0b142466)}[data-look=mono] .glass{filter:grayscale(1)}.good-row.wanted{box-shadow:inset 0 0 0 2.500px var(--sun)}[data-look=mono] :is(.good-row,#items button,#coins){box-shadow:inset 0 0 0 2px var(--line)}[data-look=mono] :is(#items svg,.good-row svg,.coin::before,.money){filter:grayscale(1)}
+#earned{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:900}#earned::before{width:30px;height:30px}#result-coins{justify-content:center;margin:0 0 6px;font-weight:900}.flying.money{width:28px;height:28px;background:var(--coin) center/contain no-repeat;box-shadow:none;border-radius:0;z-index:7}#path .center .coin{padding-left:12px}.center .coin{display:inline-flex}.bump{display:inline-block;animation:bump .34s ease-out}@keyframes bump{40%{transform:scale(1.22)}}
+@media (max-width:374px){.solo #records dt{font-size:12px}#coins span{display:none}#coins{padding-right:12px}.solo #records dd{font-size:min(16px,calc((var(--size) - 200px)/(var(--n,1)*.7)))}}@media (min-height:641px) and (max-height:700px){.level main{--size:min(100vw - 24px,(100dvh - 304px - env(safe-area-inset-top))/1.02,600px)}}@media (max-height:700px){.solo #under{padding-top:12px}#items{margin-top:8px}#items button{height:51px}.level #game #say{height:64px}.level #game #word{font-size:min(30px,calc(var(--size)/(var(--n,1)*.82)))}}@media (max-height:640px){.solo #under{padding-top:9px}.solo #records div{height:38px}#coins{min-height:35px}#items{margin-top:7px}#items button{height:43px;font-size:11px;line-height:13px}#items svg{width:25px;height:25px}.level #game #say{height:56px}}
 /* Einrichten beim ersten Start */
 [data-fresh] #home{display:none}
 main:has(#setup:not([hidden])){width:min(100vw - 24px,440px);--size:min(100vw - 24px,440px,(100dvh - 254px)/1.02)}
@@ -274,9 +293,9 @@ const SEASONS = {fruehling: "Frühling", sommer: "Sommer", halloween: "Halloween
 const seasonOf = (d = new Date()) => { const day = (d.getMonth() + 1) * 100 + d.getDate(); return day < 201 || day > 1115 ? "weihnachten" : day < 601 ? "fruehling" : day < 1001 ? "sommer" : "halloween"; };
 const chosenSeason = () => { try { const v = localStorage.getItem("wortregen-thema"); return Object.hasOwn(SEASONS, v) ? v : ""; } catch (e) { return ""; } };
 document.documentElement.dataset.season = chosenSeason() || seasonOf();
-/* Oben schließt die Statusleiste mit der Farbe des Himmels an */
-{ const metas = [...document.querySelectorAll('meta[name="theme-color"]')], tint = () => { const c = getComputedStyle(document.documentElement).getPropertyValue(document.documentElement.dataset.look === "normal" ? "--sky1" : "--bg").trim(); metas.forEach(m => { m.content = c; }); };
-  tint(); new MutationObserver(tint).observe(document.documentElement, {attributes: true, attributeFilter: ["data-look", "data-season"]}); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", tint); }
+/* Oben schließt die Statusleiste mit der Farbe des Himmels an, über den Gärten mit der des Dunstes */
+{ const metas = [...document.querySelectorAll('meta[name="theme-color"]')], tint = () => { const c = getComputedStyle(document.documentElement).getPropertyValue(document.body.dataset.view === "path" ? "--haze" : document.documentElement.dataset.look === "normal" ? "--sky1" : "--bg").trim(); metas.forEach(m => { m.content = c; }); };
+  tint(); const look = new MutationObserver(tint); look.observe(document.documentElement, {attributes: true, attributeFilter: ["data-look", "data-season"]}); look.observe(document.body, {attributes: true, attributeFilter: ["data-view"]}); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", tint); }
 </script>
 <div id="sky" aria-hidden="true"><i class="orb"></i><svg class="drift" viewBox="0 0 400 200"><path d="M36 60a15 15 0 0 1 5-29 22 22 0 0 1 42-3 17 17 0 0 1 10 32z"/><path d="M268 96a11 11 0 0 1 4-21 17 17 0 0 1 31-2 12 12 0 0 1 8 23z"/><path d="M150 168a9 9 0 0 1 3-17 13 13 0 0 1 25-2 10 10 0 0 1 6 19z"/></svg><div id="weather"></div></div>
 <svg id="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -329,8 +348,8 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
 </div>
 <div id="path" hidden>
   <div class="bar"><button id="path-back" class="icon" type="button" aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="rank" role="status">Stufe <b></b></div><button class="icon" type="button" data-rules aria-label="Regeln">?</button></div>
-  <div id="road"><div id="hill"></div></div>
-  <p class="center"><button id="free-go" class="link" type="button">Freies Spiel</button><button class="link" type="button" data-looks>Darstellung</button></p>
+  <div id="road"><svg id="land" aria-hidden="true"></svg><div id="mist"></div><div id="hill"></div></div>
+  <p class="center"><button id="free-go" class="link" type="button">Freies Spiel</button><button class="link coin" type="button" data-shop><b data-coins>0</b> Shop</button><button class="link" type="button" data-looks>Darstellung</button></p>
 </div>
 <div id="lobby" hidden>
   <h1 id="lobby-title" role="status"></h1>
@@ -349,8 +368,9 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
 <ul id="goals" class="for-level" aria-label="Aufgaben"></ul>
 <div id="say" role="status"><div id="word"></div><div id="info"></div></div>
 <div id="board" aria-label="Spielfeld"><div id="field"><svg id="ground" viewBox="0 0 8 8" aria-hidden="true"></svg><svg id="trail" viewBox="0 0 8 8" aria-hidden="true"><g id="line"></g></svg></div>
-  <div id="over" hidden><span id="over-text"></span><button id="shuffle" type="button">Shuffle</button><button id="solo-again" type="button" hidden>Neues Spiel</button></div></div>
-<div id="under"><dl id="records" hidden><div><dt>Längstes Wort <b id="longest-points"></b></dt><dd id="longest"></dd></div><div><dt>Meiste Punkte <b id="best-points"></b></dt><dd id="best"></dd></div></dl>
+  <div id="over" hidden><span id="over-text"></span><span id="earned" class="coin" hidden></span><button id="shuffle" type="button">Shuffle</button><button id="solo-again" type="button" hidden>Neues Spiel</button></div></div>
+<div id="under"><div id="strip"><dl id="records" hidden><div><dt>Längstes Wort <b id="longest-points"></b></dt><dd id="longest"></dd></div><div class="for-multi"><dt>Meiste Punkte <b id="best-points"></b></dt><dd id="best"></dd></div></dl><button id="coins" class="for-solo coin" type="button" data-shop><b data-coins>0</b><span>Shop</span></button></div>
+<div id="items" class="for-solo" role="group" aria-label="Deine Extras"></div>
 <ul id="last" aria-label="Letzte Wörter"></ul></div>
 </div>
 </main>
@@ -372,8 +392,14 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <fieldset><legend>Steine</legend><div class="choice"><label><input type="radio" name="stones" value="bunt"><span>Farbig</span></label><label><input type="radio" name="stones" value="weiss"><span>Weiß</span></label></div></fieldset>
   <fieldset><legend>Töne</legend><div class="choice"><label><input type="radio" name="sounds" value="an"><span>An</span></label><label><input type="radio" name="sounds" value="aus"><span>Aus</span></label></div></fieldset>
 </dialog>
+<dialog id="shop" aria-labelledby="shop-title">
+  <div class="top"><h2 id="shop-title">Shop</h2><span class="purse coin" role="status"><b data-coins>0</b></span><button type="button" data-close>Fertig</button></div>
+  <p>Je 100 Punkte bekommst du eine Goldmünze, egal in welchem Spiel. Echtes Geld kostet hier nichts.</p>
+  <div id="goods"></div>
+  <p>Einsetzen: Tippe das Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll. Die Lupe zieht sofort das längste Wort. Tippe dann nur noch auf die Kette. Bringt ein anderes Wort mehr Punkte, wechselst du mit der Lupe dorthin.</p>
+</dialog>
 <dialog id="result" aria-labelledby="result-title">
-  <h2 id="result-title" tabindex="-1" autofocus></h2><p id="result-why"></p>
+  <h2 id="result-title" tabindex="-1" autofocus></h2><p id="result-why"></p><p id="result-coins" class="coin" hidden></p>
   <div id="podium" aria-hidden="true"></div>
   <div id="ranking" class="podium"></div>
   <p id="result-wait" class="muted" style="text-align:center;margin:12px 0">Der Spielleiter startet das nächste Rennen.</p>
@@ -387,7 +413,10 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <p><b>Tropfen:</b> Jedes Wort kostet einen. Steht ein Tautropfen auf einem Buchstaben, bekommst du für ihn einen Tropfen zurück. Ein Wort ab <b data-rule="RAINBOW_AT"></b> Buchstaben ist ein Regenbogen und kostet nichts. Extras zünden kostet auch nichts. Tippst du eine Aufgabe an, steht darunter, was zu tun ist.</p>
   <div id="hurdles"></div>
   <h3>Freies Spiel</h3>
-  <p>Erreiche das Punkteziel mit möglichst wenigen Wörtern. Dein Spielstand bleibt gespeichert.</p></div>
+  <p>Erreiche das Punkteziel mit möglichst wenigen Wörtern. Dein Spielstand bleibt gespeichert.</p>
+  <h3>Münzen und Shop</h3>
+  <p>Je 100 Punkte bekommst du eine Goldmünze, auch im Wettrennen. Im Shop tauschst du sie gegen Extras.</p>
+  <p>Tippe ein Extra unter dem Feld an und dann einen Buchstaben: Dort kommt es hin. Der Buchstabe verschwindet ohne Punkte, einen Tropfen kostet das nicht. Nur die Lupe wirkt sofort: Sie zieht für dich das längste Wort, und du tippst nur noch auf die Kette. Bringt ein anderes Wort mehr Punkte, wechselst du mit der Lupe dorthin. Im Wettrennen gibt es keine gekauften Extras.</p></div>
   <div data-for="multi"><h3>Zusammen spielen</h3>
   <p>Alle starten mit denselben Buchstaben. <span data-room="yes">Wer zuerst <b id="rule-goal"></b> Punkte hat, gewinnt. Schluss ist, wenn drei im Ziel sind, spätestens nach <b id="rule-minutes"></b>.</span><span data-room="no">Wer zuerst im Ziel ist, gewinnt. Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.</span></p>
   <p><span data-pet-text="food"></span> im Wort bringt <b data-rule="HAY"></b> Punkte extra.</p></div>
@@ -398,7 +427,8 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <div data-if="extras=true"><h3>Extras</h3>
   <p>Lange Wörter hinterlassen ein Extra. Je länger, desto stärker.</p>
   <div id="gifts"></div>
-  <p><b>Kettenreaktion:</b> Trifft ein Extra ein anderes, zündet das mit. Das erste bringt den halben Wert der getroffenen Buchstaben, das zweite den ganzen, das dritte das Anderthalbfache und so weiter. Sammeln lohnt sich also.</p></div>
+  <p><b>Kettenreaktion:</b> Trifft ein Extra ein anderes, zündet das mit. Das erste bringt den halben Wert der getroffenen Buchstaben, das zweite den ganzen, das dritte das Anderthalbfache und so weiter. Sammeln lohnt sich also.</p>
+  <p><b>Ende:</b> Liegen am Schluss noch Extras im Feld, zünden sie von selbst. Das zählt noch mit und kann ein Level retten.</p></div>
   <div data-for="multi">
   <h3 id="connect-help">Verbinden</h3>
   <p>Alle müssen im selben WLAN oder Hotspot sein, mit Internet beim Beitreten. Gäste-WLANs klappen oft nicht. Beim Hotspot schalten die anderen ihre mobilen Daten aus. Reißt die Verbindung ab, spiel einfach weiter, sie kommt von selbst zurück.</p>
@@ -486,6 +516,21 @@ const createRules = (SIZE, level) => {
     };
     for (let i = 0; i < CELLS; i++) { const path = walk(i, "", 0); if (path) return path; }
     return null;
+  }
+  /* Die Lupe: geht alle Wörter durch, die gerade im Feld stecken, und liefert die Wege zum längsten und zu dem mit den meisten Punkten. Oft ist es dasselbe. */
+  function search(list, state) {
+    const {cells} = state, path = []; let longest = null, best = null;
+    const walk = (cell, prefix, from) => {
+      prefix += CODE[cells[cell]]; const at = lower(list, prefix, from); if (at >= list.length || !list[at].startsWith(prefix)) return;
+      path.push(cell);
+      if (list[at] === prefix && path.length >= MIN_LENGTH) {
+        const word = {path: [...path], points: points(path.map(c => cells[c]), bonus(state, path)).total + (state.goals ? 0 : fodder(state, path) * HAY)}, more = (a, b) => a.path.length - b.path.length || a.points - b.points;
+        if (!longest || more(word, longest) > 0) longest = word; if (!best || word.points > best.points || word.points === best.points && more(word, best) > 0) best = word;
+      }
+      for (const next of NEAR[cell]) if (!path.includes(next)) walk(next, prefix, at); path.pop();
+    };
+    for (let i = 0; i < CELLS; i++) walk(i, "", 0);
+    return longest && {longest, best: best.points > longest.points ? best : longest};
   }
   const points = (letters, star = 0) => {
     const length = letters.length, values = letters.reduce((n, l) => n + VALUES[l], star), factor = length < DOUBLE_AT ? 1 : 2;
@@ -728,7 +773,7 @@ const createRules = (SIZE, level) => {
   const bonus = (state, cells) => state.star !== null && cells.includes(state.star) ? STAR - VALUES[state.cells[state.star]] : 0;
   const fodder = (state, cells) => cells.filter(c => state.hay.includes(c)).length;
   const won = state => state.goals ? state.goals.every(g => g.have >= g.need) : state.score >= state.goal;
-  const over = state => won(state) || !!state.goals && state.fuel <= 0 && !state.cells.some(isExtra); // Ein Extra ist immer noch ein Zug
+  const over = state => won(state) || !!state.goals && state.fuel <= 0; // Was dann noch an Extras liegt, zündet in finale() von selbst
   /* Der Punktestand zählt Bruchteile mit, sichtbar ist er immer abgerundet. Liefert, um wie viel der sichtbare Stand steigt. */
   const after = (state, points) => Math.round((state.score + points) * 100) / 100, gain = (state, points) => Math.floor(after(state, points)) - Math.floor(state.score);
   function play(lex, state, path, help, ms = 0) { // ms: so lange hat der Spieler gesucht
@@ -752,8 +797,8 @@ const createRules = (SIZE, level) => {
   /* Zündet ein Extra. Die Bombe trifft alle Nachbarn, die Rakete alles in ihrer Reihe und Spalte,
      das Gewitter alles in den acht Richtungen bis zum Rand. Getroffene Extras zünden mit.
      blast ist ein Baum: {kind, cell, cells, next}, next enthält die Extras, die dieses ausgelöst hat. */
-  function reach(state, cell) {
-    const node = c => ({kind: state.cells[c], cell: c, cells: [], next: [], hits: []}), blast = node(cell), queue = [blast], gone = new Set([cell]), hits = new Set();
+  function reach(state, ...roots) {
+    const node = c => ({kind: state.cells[c], cell: c, cells: [], next: [], hits: []}), blasts = roots.map(node), queue = [...blasts], gone = new Set(roots), hits = new Set();
     let worth = 0, step = 0;
     for (const b of queue) {
       const share = .5 * ++step * (b.kind === MINI ? .5 : 1); // Das erste Extra zählt halb, jedes weitere der Kette einen halben Buchstabenwert mehr. Die kleine Bombe bringt davon die Hälfte
@@ -770,15 +815,24 @@ const createRules = (SIZE, level) => {
         if (isExtra(state.cells[c])) { const n = node(c); b.next.push(n); queue.push(n); } else { b.cells.push(c); worth += share * (VALUES[state.cells[c]] + bonus(state, [c]) + (state.goals ? 0 : fodder(state, [c]) * HAY)); }
       }
     }
-    return {blast, queue, gone, hits, worth};
+    return {blasts, queue, gone, hits, worth};
   }
-  function trigger(lex, state, cell) {
-    if (won(state) || !isExtra(state.cells[cell])) return {ok: false};
-    const {blast, queue, gone, hits, worth} = reach(state, cell), letters = [...gone].map(c => state.cells[c]).filter(l => VALUES[l]), dew = state.goals ? fodder(state, [...gone]) : 0;
+  const trigger = (lex, state, cell) => over(state) || !isExtra(state.cells[cell]) ? {ok: false} : light(lex, state, [cell]);
+  /* Ist das Spiel zu Ende, zünden alle übrigen Extras von selbst und umsonst. Das zählt noch für Punkte und Aufgaben: So kann auf den letzten Drücker noch alles gut werden, oder ein Tautropfen bringt das Spiel wieder in Gang. */
+  function finale(lex, state) {
+    const last = over(state) ? state.cells.flatMap((l, c) => isExtra(l) ? [c] : []) : []; return last.length ? light(lex, state, last) : {ok: false};
+  }
+  /* Setzt ein gekauftes Extra an die Stelle eines Buchstabens. Der verschwindet samt Tau und bringt nichts. Einen Tropfen kostet das nicht. */
+  function put(state, cell, kind) {
+    if (over(state) || !state.extras || !VALUES[state.cells[cell]] || !isExtra(kind)) return false;
+    state.cells[cell] = kind; state.hay = state.hay.filter(c => c !== cell); if (state.star === cell) { state.star = null; state.starNew = 0; } state.bought = (state.bought || 0) + 1; return true;
+  }
+  function light(lex, state, roots) {
+    const {blasts, queue, gone, hits, worth} = reach(state, ...roots), letters = [...gone].map(c => state.cells[c]).filter(l => VALUES[l]), dew = state.goals ? fodder(state, [...gone]) : 0;
     const lit = bonus(state, [...gone]), hay = state.goals ? 0 : fodder(state, [...gone]) * HAY_HIT, hit = state.goals && strike(state, hits, gone), total = gain(state, worth), moves = collapse(lex, state, gone);
     grow(lex, state, moves, hay + dew > 0); follow(lex, state, moves, lit > 0);
     state.score = after(state, worth); if (state.goals) { state.fuel += dew; tally(state, {letters, score: total, seed: bloom(state), boom: queue.length, ...hit}); }
-    return {ok: true, blast, chain: queue.length, hay, dew, points: total, moves, hits: hit ? hit.hits : [], picked: hit ? hit.picked : []};
+    return {ok: true, blasts, chain: queue.length, hay, dew, points: total, moves, hits: hit ? hit.hits : [], picked: hit ? hit.picked : []};
   }
   /* Toter Fleck: ein Bereich von 3 × 3 Steinen, in dem kein geläufiges Wort beginnt oder kein Stein zu einem gut lesbaren Wort gehört.
      Dort sucht man lange vergeblich, darum wird sein mittlerer Stein zur kleinen Bombe.
@@ -806,8 +860,8 @@ const createRules = (SIZE, level) => {
   const count = n => Number.isInteger(n) && n >= 0, thing = l => l === HOLE || l === SEED || l === BLOOM || isFixed(l);
   const WHAT = {letter: l => VALUES[l] > 0, long: n => count(n) && n > 2, start: (w, n) => typeof w === "string" && w.length === n && [...w].every(l => VALUES[l]), ladder: (w, n) => Array.isArray(w) && w.length === n && w.every(x => count(x) && x > 2)};
   const staged = s => count(s.fuel) && count(s.tank) && count(s.stage) && s.goals.length > 0 && s.goals.every(g => g && Object.hasOwn(GOALS, g.type) && count(g.need) && count(g.have) && g.have <= g.need && (!WHAT[g.type] || WHAT[g.type](g.what, g.need)) && (!LISTED.has(g.type) || Array.isArray(g.done) && g.done.length === g.need && g.done.filter(Boolean).length === g.have));
-  const valid = s => s && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && thing(l)));
-  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, reach, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, over, promise, ground, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
+  const valid = s => s && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && [s.bought, s.gold].every(n => n === undefined || count(n)) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && thing(l)));
+  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, reach, isExtra, extraFor, trigger, finale, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, promise, ground, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
 };
 
 /* ---------- Level für den Weg ----------
@@ -931,6 +985,9 @@ let SIZE, Rules, lex, list, state, settings, tiles = [], path = [], refused = -1
    tiles[Feld] ist der Stein, der dort hingehört, tile.at das Feld, auf dem man ihn sieht. busy gilt, bis alles liegt, frozen nur beim Austeilen und Mischen. */
 let frozen = true, moving = 0, holds = [], round = 0, falls = 0;
 const armed = new Set(); // Angetippte Extras, die noch auf fallende Steine warten
+const whole = n => Number.isInteger(n) && n >= 0 && n < 1e6 ? n : 0;
+const parse = text => { try { return JSON.parse(text) || {}; } catch (e) { return {}; } };
+const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
 let solo = false, trail = false; // solo: das Einzelspiel liegt auf dem Feld, trail: davon ein Level auf dem Weg
 
 /* Der Host stellt sie vor dem Rennen ein, sie gelten für alle. */
@@ -965,14 +1022,15 @@ function say(word = "", info = "", kind = "") {
   clearTimeout(sayTimer); $("word").textContent = word; $("info").textContent = info;
   $("word").style.setProperty("--n", Math.max(word.length, 1)); $("say").className = kind;
 }
-const hint = () => say("", state.goals ? state.fuel > 0 ? sentence(state.goals.filter(g => g.have < g.need)) : "Keine Tropfen mehr. Zünde noch dein Extra!" : state.count ? "" : `${solo ? `Sammle ${state.goal} Punkte. ` : ""}Zieh über benachbarte Buchstaben, auch schräg.`);
+const hint = () => lens ? caption() : say("", state.goals ? sentence(state.goals.filter(g => g.have < g.need)) : state.count ? "" : `${solo ? `Sammle ${state.goal} Punkte. ` : ""}Zieh über benachbarte Buchstaben, auch schräg.`);
 const shake = () => { if (!calm.matches) $("word").animate([0, -8, 7, -5, 3, 0].map(x => ({transform: `translateX(${x}px)`})), 280); };
 const sum = (p, short) => state.goals ? `${p.total} ${p.total === 1 ? "Punkt" : "Punkte"}` : p.help ? `${p.total} Punkte` : p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : short ? `${p.length} + ${p.values}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : `${p.length} Buchstaben + ${p.values} Buchstabenwert = ${p.total} Punkte`;
-const NAME = {"%": "Kleine Bombe", "*": "Bombe", "^": "Rakete", "!": "Gewitter"};
+const NAME = {"%": "Kleine Bombe", "*": "Bombe", "^": "Rakete", "!": "Gewitter", "?": "Lupe"};
 const ICON = {
   "%": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',  "*": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',
   "^": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 29h8l-4 11z" fill="#ffb52e"/><path d="M13 19l-5 10 6-1zM27 19l5 10-6-1z" fill="#b3261e"/><path d="M20 1c6 5 8 11 8 17v11H12V18c0-6 2-12 8-17z" fill="#1f45c4" stroke="#fff" stroke-width="1.500"/><circle cx="20" cy="15" r="3.500" fill="#ffd75e"/></svg>',
-  "!": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 25a8 8 0 0 1-1-16 11 11 0 0 1 20-1 8.500 8.500 0 0 1 0 17z" fill="#4c5d86"/><path d="M22 15l-9 13h6l-3 11 11-15h-6l4-9z" fill="#ffc42e" stroke="#fff" stroke-width="1.200" stroke-linejoin="round"/></svg>'
+  "!": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 25a8 8 0 0 1-1-16 11 11 0 0 1 20-1 8.500 8.500 0 0 1 0 17z" fill="#4c5d86"/><path d="M22 15l-9 13h6l-3 11 11-15h-6l4-9z" fill="#ffc42e" stroke="#fff" stroke-width="1.200" stroke-linejoin="round"/></svg>',
+  "?": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M26 26l10 10" stroke="#a8713a" stroke-width="7" stroke-linecap="round"/><path d="M25 25l3.500 3.500" stroke="#ffc42e" stroke-width="5"/><circle cx="16" cy="16" r="12.500" fill="#cfeeff" fill-opacity=".62" stroke="#3d5688" stroke-width="4"/><path d="M8.500 15a8 8 0 0 1 6-6.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
 };
 /* Hindernisse und Zeichen der Level */
 const ice = (...lines) => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.500" y="1.500" width="37" height="37" rx="10" fill="#8fd2f7"/><rect x="1.500" y="1.500" width="37" height="33" rx="10" fill="#c9ecff"/><path d="M8 13l7-7M8 21L23 6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="${lines.join("")}" fill="none" stroke="#3f8fc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1043,15 +1101,16 @@ function countUp(to) {
 function stats() {
   countUp(Math.floor(state.score)); if (state.goals) countGoals(); $("goal").textContent = ` / ${state.goal}`; $("count").textContent = state.count; renderRace();
   const {longest, best} = state, chip = (tag, l) => { const e = document.createElement(tag), b = document.createElement("b"); b.textContent = l.points; e.append(l.word, b); return e; };
-  $("records").hidden = !longest; $("records").classList.toggle("same", longest?.n === best?.n);
+  $("records").hidden = !longest && !solo; $("records").classList.toggle("same", longest?.n === best?.n); if (!longest) { $("longest").textContent = "–"; $("longest").style.setProperty("--n", 1); $("longest-points").textContent = $("best").textContent = $("best-points").textContent = ""; }
   if (longest) for (const [id, l] of [["longest", longest], ["best", best]]) {
+    if (id === "longest" && solo && lively && $(id).textContent !== l.word && !calm.matches) $(id).animate([{transform: "none"}, {transform: "scale(1.5)"}, {transform: "none"}], {duration: 520, delay: 300, easing: "ease-out"});
     $(id).textContent = l.word; $(id).style.setProperty("--n", l.word.length); $(`${id}-points`).textContent = l.points;
   }
-  const rest = state.last.filter(l => state.goals || l.n !== longest?.n && l.n !== best?.n).slice(0, 10);
-  $("last").replaceChildren(...rest.flatMap(l => [chip("li", l), " "])); // Leerzeichen für den Blocksatz
+  const rest = state.last.filter(l => l.n !== longest?.n && l.n !== best?.n).slice(0, 10); if (solo && best && best.n !== longest.n) rest.unshift(best);
+  $("last").replaceChildren(...rest.flatMap(l => { const e = chip("li", l); if (l === best) { e.className = "best"; e.setAttribute("aria-label", `Meiste Punkte: ${l.word}, ${l.points}`); } return [e, " "]; })); // Leerzeichen für den Blocksatz
 }
 const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
-function clearField() { round++; moving = 0; holds = Array(SIZE).fill(0); armed.clear(); [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.arch,.plus,.flying").forEach(e => e.remove()); }
+function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.arch,.plus,.flying").forEach(e => e.remove()); }
 /* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Der unterste neue Stein einer Spalte ist der, der schon über dem Feld wartet,
    die übrigen bleiben unsichtbar, bis sie an der Reihe sind. */
 function shift(moves) {
@@ -1079,7 +1138,7 @@ function layGround() {
 }
 /* Hält Spalten an, bis alles in ihnen geplatzt ist. Erst wenn die letzte Sperre weg ist, fällt die Spalte. */
 const columns = cells => [...new Set(cells.map(c => c % SIZE))], topRow = col => { let n = 0; while (n < SIZE && state.cells[n * SIZE + col] === HOLE) n++; return n; }; // Oberste Zeile, die zum Feld gehört
-function hold(cols) { busy = true; moving++; for (const c of cols) holds[c]++; }
+function hold(cols) { dim(); busy = true; moving++; for (const c of cols) holds[c]++; }
 function release(cols) { moving--; drop(cols.filter(c => !--holds[c])); rest(); }
 /* Je weiter der Weg, desto länger der Fall. */
 function drop(cols) {
@@ -1115,6 +1174,7 @@ function rest() {
   polish(); if (drag) return;
   if (!playing()) armed.clear();
   for (const t of [...armed]) ignite(t);
+  if (wish) { const {tile, kind} = wish, cell = tiles.indexOf(tile); if (cell < 0 || !playing()) wish = null; else if (lies(cell)) { wish = null; insert(cell, kind); } }
   if (busy && !moving) settle();
 }
 /* Der Stein in der Mitte eines toten Flecks dreht sich um, auf der Rückseite ist die kleine Bombe. */
@@ -1135,9 +1195,10 @@ function settle() {
   showHay();
   const dead = playing() ? Rules.mend(lex, state) : -1;
   if (dead >= 0) { save(); frozen = false; turn(dead); return; } // Danach ist settle noch einmal dran
-  const on = playing(); if (state.goals) { tide++; have = state.goals.map(g => g.have); gauge = state.fuel; countGoals(); } if (solo && !on) return finale();
+  if (Rules.over(state) && state.cells.some(Rules.isExtra)) return outro();
+  const on = playing(); if (!on && chosen) equip(""); if (state.goals) { tide++; have = state.goals.map(g => g.have); gauge = state.fuel; countGoals(); } if (solo && !on) return finale();
   $("over").hidden = on && (state.cells.some(Rules.isExtra) || !!Rules.findWord(list, state.cells)); // Ein Extra ist immer noch ein Zug
-  $("shuffle").hidden = !on; $("solo-again").hidden = true;
+  $("shuffle").hidden = !on; $("solo-again").hidden = $("earned").hidden = true; if (chosen) $("over").hidden = true;
   $("over-text").textContent = on ? "Hier steckt kein Wort mehr." : Rules.won(state) ? homeText() : "Die Zeit ist um.";
   if (frozen) freeAt = performance.now();
   busy = frozen = false; tip = easy = null; idle();
@@ -1146,7 +1207,7 @@ function settle() {
    solange es eins gibt, das gerade verläuft oder nur einmal abknickt. */
 let leaps = 0; // So oft ist der aktuelle Tipp schon gehüpft
 function wake() { leaps = 0; clearTimeout(idleTimer); hops.forEach(h => h.cancel()); hops = []; }
-function idle() { wake(); if (settings.tips && playing() && $("over").hidden) idleTimer = setTimeout(nudge, settings.wait * 1000); }
+function idle() { wake(); if (state?.lens && playing() && !busy) return magnify(); if (settings.tips && playing() && !chosen && $("over").hidden) idleTimer = setTimeout(nudge, settings.wait * 1000); }
 /* Vorwärts lesbare Wörter zuerst, davon am liebsten gerade. Math.random, weil der Tipp den gemeinsamen Zufall des Spiels nicht verändern darf. */
 function pickTip(length) {
   const prefer = (paths, test) => { const some = paths.filter(test); return some.length ? some : paths; };
@@ -1165,6 +1226,90 @@ function nudge() {
   const frames = calm.matches ? [{opacity: 1}, {opacity: .45}, {opacity: 1}] : [{transform: "none"}, {transform: "translateY(-26%)", offset: .42}, {transform: "translateY(4%)", offset: .82}, {transform: "none"}];
   hops = tip.map((c, i) => tiles[c].firstChild.animate(frames, {duration: 420, delay: i * 170, easing: "ease-in-out"})); // Der nächste springt los, wenn der vorige oben ist
   leaps = (leaps + 1) % 3; idleTimer = setTimeout(nudge, leaps ? tip.length * 170 + 3000 + Math.random() * 2000 : settings.wait * 1000);
+}
+
+/* ---------- Münzen und Extras zum Einsetzen ----------
+   Je 100 Punkte gibt es eine Goldmünze, der Rest bleibt stehen, bis wieder 100 zusammen sind. Die Preise richten sich danach, wie viele Felder ein Extra im Schnitt trifft. Ein Level bringt ungefähr 3 Münzen.
+   Die Lupe ist am stärksten: Ihr Wort hat im Schnitt zehn Buchstaben und lässt noch ein Gewitter da. */
+const BAG = "wortregen-beutel", LENS = "?", PER_COIN = 100, GOODS = [
+  {kind: "*", price: 5, text: "Räumt alle acht Nachbarn ab."}, {kind: "^", price: 10, text: "Räumt ihre ganze Reihe und Spalte ab."}, {kind: "!", price: 15, text: "Räumt in alle acht Richtungen bis zum Rand ab."},
+  {kind: LENS, price: 20, text: "Zieht für dich das längste und beste Wort."}
+];
+const bag = {coins: 0, rest: 0, items: {}}, stock = kind => bag.items[kind] || 0;
+{ let b = {}; try { b = parse(localStorage.getItem(BAG)); } catch (e) {} bag.coins = whole(b.coins); bag.rest = Math.min(PER_COIN - 1, whole(b.rest)); for (const {kind} of GOODS) bag.items[kind] = whole(b.items?.[kind]); }
+const storeBag = () => { try { localStorage.setItem(BAG, JSON.stringify(bag)); } catch (e) {} };
+let purse = bag.coins, pot = bag.rest, chosen = "", wish = null; // purse und pot: Münzen und Rest, wie man sie gerade sieht. chosen: Dieses Extra kommt auf den nächsten angetippten Stein. wish: Der Stein fällt noch, es wartet auf ihn
+function earn(points) { bag.rest += points; const n = Math.floor(bag.rest / PER_COIN); bag.rest -= n * PER_COIN; bag.coins += n; if (n) state.gold = (state.gold || 0) + n; storeBag(); }
+let clinked = 0; const clink = () => { const now = performance.now(); if (now - clinked > 60) { clinked = now; sound.coin(); } };
+const bump = e => { if (calm.matches) return; e.classList.remove("bump"); e.offsetWidth; e.classList.add("bump"); };
+function showCoins(jump) { for (const e of document.querySelectorAll("[data-coins]")) { e.textContent = purse.toLocaleString("de-DE"); if (jump) bump(e); } $("coins").setAttribute("aria-label", `Shop, ${many(purse, "Goldmünze", "Goldmünzen")}`); }
+/* Zeigt Punkte an, die gerade verdient wurden. Sind 100 voll, fliegt eine Münze von dort in den Beutel. */
+function drip(points, cell) {
+  pot += points; const n = Math.floor(pot / PER_COIN); pot -= n * PER_COIN; const own = round, land = () => { if (own !== round) return; purse = Math.min(bag.coins, purse + 1); showCoins(true); };
+  for (let i = 0; i < n; i++) if (calm.matches || !solo || !$("coins").offsetWidth) land(); else {
+    const f = $("field").getBoundingClientRect(), w = f.width / SIZE, b = $("coins").getBoundingClientRect(), e = make("div", "flying money"), x = f.left + (cell % SIZE + .5) * w - 14, y = f.top + ((cell / SIZE | 0) + .5) * w - 14, dx = b.left + 6 - x, dy = b.top + 6 - y; e.style.cssText = `left:${x}px;top:${y}px`; $("game").append(e);
+    e.animate([{transform: "scale(0)", opacity: 0}, {transform: `translate(${around(-26, 26)}px,-46px) scale(1.7) rotateY(180deg)`, opacity: 1, offset: .35, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.8) rotateY(540deg)`, opacity: 1}], {duration: 900, delay: 220 + i * 110, easing: "ease-out", fill: "backwards"}).onfinish = () => { e.remove(); land(); clink(); };
+  }
+}
+/* Die Münzen dieses Spiels zählen im Schlussbild hoch */
+function countCoins(n) { const e = $("earned"), own = round, most = Math.min(n, 12); if (calm.matches) return void (e.textContent = `+${n}`); e.textContent = "+0"; for (let i = 1; i <= most; i++) setTimeout(() => { if (own !== round) return; e.textContent = `+${Math.round(n * i / most)}`; clink(); bump(e); }, 260 + i * 75); }
+function showItems() {
+  const box = $("items"); box.hidden = $("coins").hidden = !state?.extras;
+  if (!box.children.length) for (const {kind} of GOODS) { const b = make("button"); b.type = "button"; b.dataset.kind = kind; b.innerHTML = `${ICON[kind]}<span>${NAME[kind]}</span><b></b>`; b.onclick = () => take(kind); box.append(b); }
+  for (const b of box.children) { const {kind} = b.dataset, n = stock(kind); b.lastChild.textContent = n || "+"; b.classList.toggle("empty", !n && !(kind === LENS && state?.lens)); b.setAttribute("aria-pressed", kind === LENS ? !!state?.lens : chosen === kind); b.setAttribute("aria-label", n ? `${NAME[kind]} ${kind === LENS ? "benutzen" : "einsetzen"}, ${n} übrig` : `${NAME[kind]} im Shop kaufen`); }
+  $("board").classList.toggle("aim", !!chosen);
+}
+/* Ein Extra unter dem Feld antippen: Es ist gewählt. Beim zweiten Mal ist es wieder abgelegt. */
+function take(kind) { if (frozen || drag || !playing()) return; if (kind === LENS && state.lens) { if (lens) pick((lens.i + 1) % lens.all.length); return; } if (!stock(kind)) return openShop(kind); if (kind === LENS) return seek(); equip(chosen === kind ? "" : kind); }
+function equip(kind) {
+  chosen = kind; wish = null; path = []; mark(); showItems(); if (!kind) { hint(); if (!busy && playing()) settle(); return; }
+  wake(); $("over").hidden = true; sound.arm(); clearTimeout(sayTimer); say("", `Tippe auf einen Buchstaben: Dort kommt ${kind === "!" ? "das" : "die"} ${NAME[kind]} hin.`);
+}
+/* Das gewählte Extra landet auf dem Stein. Er verpufft, Punkte gibt es dafür nicht. */
+async function insert(cell, kind) {
+  const own = round, old = tiles[cell], cols = [cell % SIZE], x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5;
+  if (!stock(kind) || !Rules.put(state, cell, kind)) { sound.no(); if (old && !calm.matches) old.firstChild.animate([0, -7, 6, -4, 0].map(x => ({transform: `translateX(${x}%)`})), 220); return say("", "Das geht nur auf einem Buchstaben."); }
+  bag.items[kind]--; storeBag(); save(); hold(cols); chosen = ""; tip = easy = null; showItems(); wake(); sound.put();
+  if (calm.matches) old.remove(); else old.firstChild.animate([{transform: "none", opacity: 1}, {transform: "scale(.2)", opacity: 0}], {duration: 170, easing: "ease-in", fill: "forwards"}).onfinish = () => old.remove();
+  spray(x, y, 9, ["#fff", "#c9d6e6"], {speed: 2.4, size: .09, life: 420, kinds: ["dot"]}); const t = tiles[cell] = makeTile(kind); t.at = cell; t.lock = true; place(t, cell); showHay(); say(NAME[kind], `Zünde ${kind === "!" ? "es" : "sie"} durch Antippen, wann du willst.`, "good"); sayTimer = setTimeout(hint, 2600);
+  if (!calm.matches) { t.style.zIndex = 3; const from = document.querySelector(`#items [data-kind="${kind}"]`).getBoundingClientRect(), to = t.getBoundingClientRect(); await t.firstChild.animate([{transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(.9)`}, {transform: "translate(0,-55%) scale(1.7)", offset: .7, easing: "ease-in"}, {transform: "scale(1.15,.8)", offset: .9}, {transform: "none"}], {duration: 460, easing: "ease-out"}).finished; if (own !== round) return; t.style.zIndex = ""; sparks(cell); }
+  t.lock = false; release(cols);
+}
+/* Die Lupe zieht das längste Wort selbst, als täte es der Finger. Ein Tipp auf die Kette löst es aus. Bringt ein anderes Wort mehr Punkte, wechselt noch ein Tipp auf die Lupe dorthin.
+   state.lens: Sie ist an, bis ein Wort gelegt ist, auch nach dem Neuladen. */
+let lens = null, lensTimer = 0; // lens: {all: [Wort], i, way: Weg des gezeigten Worts, drawn: Es liegt schon da}
+function seek() {
+  if (chosen) equip(""); if (!Rules.findWord(list, state.cells)) return say("", "Hier steckt gerade kein Wort."); // Dann bleibt sie im Beutel
+  bag.items[LENS]--; storeBag(); state.bought = (state.bought || 0) + 1; state.lens = 1; save(); showItems(); sound.seek(); if (!busy) idle();
+}
+function pick(i) { clearTimeout(lensTimer); document.querySelector(".glass")?.remove(); lens.i = i; lens.way = lens.all[i].path; lens.drawn = false; path = []; mark(); magnify(); }
+function dim() { clearTimeout(lensTimer); if (!lens) return; lens = null; document.querySelector(".glass")?.remove(); if (path.length && !drag) { path = []; mark(); } }
+function caption() {
+  const w = lens.all[lens.i], other = lens.all[1 - lens.i], plus = x => `+${Rules.gain(state, x.points)}`;
+  say(w.path.map(c => state.cells[c]).join(""), !other ? `Längstes Wort, ${plus(w)} Punkte. Tippe die Kette an!` : lens.i ? `Bestes Wort: ${plus(w)}. Lupe: längstes mit ${plus(other)}` : `Längstes Wort: ${plus(w)}. Lupe: bestes mit ${plus(other)}`, `good${w.path.length >= Rules.RAINBOW_AT ? " bow" : ""}`);
+}
+function magnify() {
+  clearTimeout(lensTimer); if (!state?.lens || busy || drag || chosen || !playing()) return;
+  if (!lens) { const f = Rules.search(list, state); if (!f) return; lens = {all: [...new Set([f.longest, f.best])], i: 0, way: f.longest.path, drawn: false}; }
+  const {way} = lens, step = 150, ready = () => { lens.drawn = true; path = [...way]; mark(); caption(); lensTimer = setTimeout(wave, 1500); }; if (lens.drawn || calm.matches) return ready();
+  const x = c => c % SIZE, y = c => c / SIZE | 0, e = effect("glass", way[0]), at = c => `translate(${(x(c) - x(way[0])) * 100}%,${(y(c) - y(way[0])) * 100}%)`; e.innerHTML = ICON[LENS]; path = [];
+  e.animate([{transform: `${at(way[0])} scale(.3)`, opacity: 0}, ...way.map(c => ({transform: `${at(c)} scale(1.35)`, opacity: 1})), {transform: `${at(way.at(-1))} scale(.3)`, opacity: 0}], {duration: (way.length + 1) * step, easing: "linear", fill: "both"}).onfinish = () => e.remove();
+  const pull = () => { if (drag || chosen) return; path.push(way[path.length]); linked(way[path.length - 1]); mark(); lensTimer = setTimeout(path.length < way.length ? pull : ready, step); }; lensTimer = setTimeout(pull, step);
+}
+/* Eine Welle durch die fertige Kette erinnert daran, dass man sie nur noch antippen muss */
+function wave() { if (!lens?.drawn || drag || chosen) return; if (!calm.matches) lens.way.forEach((c, i) => tiles[c].firstChild.animate([{transform: "scale(1.1)"}, {transform: "translateY(-16%) scale(1.2)"}, {transform: "scale(1.1)"}], {duration: 360, delay: i * 55, easing: "ease-in-out"})); lensTimer = setTimeout(wave, 3200); }
+/* Ton und Funken zu jedem Buchstaben, der an die Kette kommt */
+function linked(cell) { const n = path.length - 1, x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5; sound.pick(n); if (calm.matches) return; bit("ring", x, y, RAINBOW[n % 7], {size: .85, life: 320}); spray(x, y, 4, [RAINBOW[n % 7]], {speed: 3.500, size: .08, life: 460, kinds: ["drop"]}); }
+function openShop(kind) { wake(); if (chosen) equip(""); wake(); drawShop(kind); $("shop").showModal(); $("shop").scrollTop = 0; }
+function drawShop(wanted) {
+  $("goods").replaceChildren(...GOODS.map(({kind, price, text}) => {
+    const row = make("div", `good-row${kind === wanted ? " wanted" : ""}`), p = make("p"), go = make("button", "coin", price), n = stock(kind); row.innerHTML = ICON[kind]; go.type = "button"; go.disabled = bag.coins < price; go.setAttribute("aria-label", `${NAME[kind]} für ${price} Goldmünzen kaufen`);
+    p.append(make("b", "", NAME[kind]), make("br"), text, make("small", "", n ? `Du hast ${n}` : "")); go.onclick = () => buy(kind, price); row.append(p, go); return row;
+  }));
+}
+function buy(kind, price) {
+  if (bag.coins < price) return; bag.coins -= price; bag.items[kind]++; purse = bag.coins; pot = bag.rest; storeBag(); sound.buy(); drawShop(); showCoins(true); if (state) showItems(); if (calm.matches) return;
+  const row = $("goods").children[GOODS.findIndex(g => g.kind === kind)]; row.firstChild.animate([{transform: "none"}, {transform: "scale(1.45) rotate(-10deg)", offset: .35}, {transform: "none"}], {duration: 460, easing: "ease-out"}); row.querySelector("small").animate([{transform: "scale(1)"}, {transform: "scale(1.3)"}, {transform: "scale(1)"}], 360);
 }
 
 /* ---------- Effekte ----------
@@ -1231,7 +1376,7 @@ function fireworks(n = 9) { for (let i = 0; i < n; i++) { const x = around(.5, S
 const PRAISE = {5: "Stark!", 6: "Super!", 7: "Regenbogen!", 8: "Wahnsinn!", 9: "Unglaublich!", 10: "Legendär!"};
 function cheer(text, note = "", long = 1150, white = false) {
   if (calm.matches) return; document.querySelector(".cheer")?.remove(); const e = make("div", "cheer"), line = make("span"); e.setAttribute("aria-hidden", "true"); line.style.setProperty("--big", Math.min(17, 128 / text.length));
-  [...text].forEach((l, i) => { const s = make("i", "", l); s.style.setProperty("--c", white ? "#fff" : RAINBOW[i % 7]); line.append(s); s.animate([{transform: "translateY(60%) scale(0) rotate(-25deg)", opacity: 0}, {transform: "translateY(-14%) scale(1.25) rotate(6deg)", opacity: 1, offset: .6}, {transform: "none", opacity: 1}], {duration: 340, delay: i * 30, easing: "ease-out", fill: "backwards"}); });
+  [...text].forEach((l, i) => { const s = make("i", "", l === " " ? "\u00a0" : l); s.style.setProperty("--c", white ? "#fff" : RAINBOW[i % 7]); line.append(s); s.animate([{transform: "translateY(60%) scale(0) rotate(-25deg)", opacity: 0}, {transform: "translateY(-14%) scale(1.25) rotate(6deg)", opacity: 1, offset: .6}, {transform: "none", opacity: 1}], {duration: 340, delay: i * 30, easing: "ease-out", fill: "backwards"}); });
   e.append(line); if (note) e.append(make("small", "", note)); $("board").append(e); e.animate([{opacity: 1, transform: "none"}, {opacity: 1, transform: "none", offset: .78}, {opacity: 0, transform: "translateY(-6%) scale(1.15)"}], {duration: long}).onfinish = () => e.remove();
 }
 /* Ein Regenbogen spannt sich über das Feld */
@@ -1267,10 +1412,13 @@ function rush(from, to, {at = 0, long = .3, volume = .25, type = "bandpass"} = {
 const note = n => 330 * 2 ** ((Math.floor(n / 5) * 12 + [0, 2, 4, 7, 9][(n % 5 + 5) % 5]) / 12);
 const chime = (n, at = 0, volume = .16) => { tone(note(n), {at, long: .34, volume}); tone(note(n) * 2, {at, long: .16, volume: volume * .35}); };
 const sound = {
+  seek: () => [0, 4, 7, 9, 12].forEach((n, i) => tone(note(n + 3), {at: i * .07, long: .16, volume: .1, type: "triangle"})),
   pick: n => { tone(note(n) * .97, {to: note(n), long: .2, volume: .2, type: "triangle"}); tone(note(n) * 2, {long: .1, volume: .06}); }, back: n => tone(note(n), {to: note(n) * .8, long: .12, volume: .1, type: "triangle"}), ready: () => { tone(note(14), {long: .3, volume: .07}); tone(note(16), {at: .05, long: .35, volume: .07}); },
   no: () => tone(190, {to: 130, long: .16, volume: .13, type: "triangle"}), pop: (n, at = 0) => { tone(note(n), {at, long: .16, volume: .15}); rush(1800, 700, {at, long: .06, volume: .07}); }, praise: n => { for (let i = 0; i < n; i++) chime(5 + i * 2 % 13, i * .07, .15); },
   bomb: () => { tone(150, {to: 38, long: .5, volume: .5}); rush(1200, 90, {long: .45, volume: .4, type: "lowpass"}); }, rocket: () => rush(500, 3600, {long: .5, volume: .2}), storm: () => { rush(3000, 120, {long: .8, volume: .35, type: "lowpass"}); tone(90, {to: 40, long: .7, volume: .35}); },
   ice: gone => { rush(gone ? 5200 : 3600, 2400, {long: gone ? .22 : .1, volume: .16, type: "highpass"}); tone(gone ? 2100 : 1500, {to: gone ? 2800 : 1300, long: .14, volume: .06}); }, weed: () => rush(700, 1900, {long: .16, volume: .16}), drop: n => tone(note(10 + n), {to: note(12 + n), long: .14, volume: .17}),
+  coin: () => { tone(1865, {long: .08, volume: .09}); tone(2490, {at: .06, long: .3, volume: .1}); }, buy: () => { sound.coin(); [7, 9, 12].forEach((n, i) => chime(n, .1 + i * .07, .13)); }, arm: () => tone(note(6), {to: note(9), long: .1, volume: .12, type: "triangle"}),
+  put: () => { rush(3200, 500, {long: .16, volume: .1}); tone(210, {at: .16, to: 70, long: .2, volume: .34}); chime(8, .2, .12); chime(11, .27, .12); }, last: () => { rush(180, 3200, {long: .7, volume: .16}); tone(110, {to: 440, long: .7, volume: .12, type: "triangle"}); }, count: last => tone(last ? 880 : 440, {long: last ? .5 : .14, volume: .16, type: "triangle"}),
   win: () => [0, 2, 4, 5, 7, 9, 10].forEach((n, i) => chime(5 + n, i * .1, .19)), lose: () => [4, 3, 1, 0].forEach((n, i) => tone(note(n), {at: i * .18, long: .4, volume: .14, type: "triangle"}))
 };
 /* Lässt getroffene Buchstaben nach time(Feld) platzen und zündet getroffene Extras. Fertig, wenn die ganze Kette fertig ist. */
@@ -1316,19 +1464,31 @@ async function thunder(b) {
 }
 /* Trifft das Extra Steine, die noch fallen, wartet es, bis sie liegen. */
 async function ignite(tile) {
-  const cell = tiles.indexOf(tile), own = round; armed.delete(tile); tile.classList.remove("armed");
+  const cell = tiles.indexOf(tile); armed.delete(tile); tile.classList.remove("armed");
   if (cell < 0 || !playing()) return;
-  const cells = [...Rules.reach(state, cell).gone];
-  if (!cells.every(lies)) { armed.add(tile); tile.classList.add("armed"); return; }
-  const old = state.goals?.map(g => g.have), letters = {...state.cells}, before = tiles, bales = state.hay.filter(c => cells.includes(c)).map(c => tiles[c]), result = Rules.trigger(lex, state, cell);
-  if (!result.ok) return; lively = true;
-  const walk = b => { b.tile = before[b.cell]; b.tiles = b.cells.map(c => before[c]); b.struck = b.hits.map(c => before[c]); b.gone = gone; b.next.forEach(walk); }, gone = new Set(result.hits.filter(c => letters[c] === WEED || letters[c] === "1")); walk(result.blast);
-  const cols = columns([...cells, ...result.hits, ...result.picked]); hold(cols); wake(); tip = easy = null; shift(result.moves); save(); stats();
-  say(`+${result.points}`, result.chain > 1 ? `Kettenreaktion mit ${result.chain} Extras` : NAME[result.blast.kind], "good"); sayTimer = setTimeout(hint, 2200);
-  plus(`+${result.points}`, [cell]); if (result.chain > 1) cheer(`Kette ×${result.chain}!`); result.picked.forEach(c => burst(before[c], 200, "#ff6b9d"));
-  if (state.goals) { collect(old, {letters, cells, hits: result.hits, before: cells.concat(result.hits).reduce((all, c) => (all[c] = {kind: letters[c]}, all), {}), last: cell, time: () => 350}); refill(bales, result.dew, 400); } else bales.forEach(feed);
-  await fire(result.blast); if (own === round) release(cols);
+  if (![...Rules.reach(state, cell).gone].every(lies)) { armed.add(tile); tile.classList.add("armed"); return; }
+  return blaze([cell], () => Rules.trigger(lex, state, cell));
 }
+/* Zündet die Extras auf roots. run rechnet es aus, mehrere zünden kurz nacheinander. */
+async function blaze(roots, run) {
+  const own = round, cells = [...Rules.reach(state, ...roots).gone], old = state.goals?.map(g => g.have), letters = {...state.cells}, before = tiles, bales = state.hay.filter(c => cells.includes(c)).map(c => tiles[c]), result = run();
+  if (!result.ok) return; lively = true; earn(result.points);
+  const walk = b => { b.tile = before[b.cell]; b.tiles = b.cells.map(c => before[c]); b.struck = b.hits.map(c => before[c]); b.gone = gone; b.next.forEach(walk); }, gone = new Set(result.hits.filter(c => letters[c] === WEED || letters[c] === "1")); result.blasts.forEach(walk);
+  const cols = columns([...cells, ...result.hits, ...result.picked]); hold(cols); wake(); tip = easy = null; shift(result.moves); save(); stats();
+  say(`+${result.points}`, result.chain > 1 ? `${roots.length > 1 ? "Zum Schluss" : "Kettenreaktion mit"} ${result.chain} Extras` : NAME[result.blasts[0].kind], "good"); sayTimer = setTimeout(hint, 2200);
+  plus(`+${result.points}`, roots); drip(result.points, roots[0]); if (roots.length < 2 && result.chain > 1) cheer(`Kette ×${result.chain}!`); result.picked.forEach(c => burst(before[c], 200, "#ff6b9d"));
+  if (state.goals) { collect(old, {letters, cells, hits: result.hits, before: cells.concat(result.hits).reduce((all, c) => (all[c] = {kind: letters[c]}, all), {}), last: roots[0], time: () => 350}); refill(bales, result.dew, 400); } else bales.forEach(feed);
+  await Promise.all(result.blasts.map(async (b, i) => { if (i) await pause(Math.min(i * 150, 900)); if (own === round) await fire(b); })); if (own === round) release(cols);
+}
+/* Das Spiel ist zu Ende, aber es liegen noch Extras: Sie zünden alle. Danach ist settle noch einmal dran, vielleicht hat das den Tag gerettet. */
+async function outro() {
+  const own = round, won = Rules.won(state); busy = frozen = true; wake(); clearTimeout(sayTimer); say("", won ? "Und zum Schluss alle Extras!" : "Keine Tropfen mehr. Letzte Chance: alle Extras!"); cheer(won ? "Finale!" : "Alles raus!"); sound.last();
+  if (!calm.matches) for (const t of tiles) if (t && Rules.isExtra(t.kind)) t.firstChild.animate([{transform: "none"}, {transform: "scale(1.3) rotate(-9deg)"}, {transform: "scale(1.15) rotate(9deg)"}, {transform: "scale(1.35) rotate(-9deg)"}, {transform: "scale(1.1)"}], {duration: 720, easing: "ease-in-out"});
+  await pause(760); if (own !== round) return; await blaze(state.cells.flatMap((l, c) => Rules.isExtra(l) ? [c] : []), () => Rules.finale(lex, state));
+  if (own === round && playing()) { cheer("Weiter geht’s!"); sound.praise(4); say("", "Ein Tautropfen! Du bist wieder im Spiel."); sayTimer = setTimeout(hint, 2600); }
+}
+/* Verlässt man das Spiel, bevor sie gezündet haben, zählen sie trotzdem. */
+function wrapUp() { if (!Rules.over(state)) return; const r = Rules.finale(lex, state); if (r.ok) earn(r.points); }
 /* Tau fliegt zur Wolke zurück */
 function refill(dew, more, wait) { gauge = Math.max(0, state.fuel - more); countGoals(); dew.forEach((t, i) => { const [x, y] = spotOf(t); carry(Math.min(SIZE * SIZE - 1, Math.max(0, Math.floor(y) * SIZE + Math.floor(x))), $("tank").firstChild, DROP, wait + i * 90, () => { gauge = Math.min(state.fuel, gauge + 1); sound.drop(i); }); }); }
 function help(points) {
@@ -1355,7 +1515,7 @@ async function submit() {
   const used = tried.map(c => tiles[c]), star = tried.find(c => c === state.star), bales = tried.filter(c => state.hay.includes(c)).map(c => tiles[c]);
   const old = state.goals?.map(g => g.have), letters = {...state.cells}, before = tiles, result = Rules.play(lex, state, tried, help, Math.min(6e4, drawnAt - freeAt)), word = result.letters.join("");
   if (!result.ok) { mark(); say(word, tried.length < Rules.MIN_LENGTH ? `Ein Wort braucht mindestens ${Rules.MIN_LENGTH} Buchstaben` : "ist noch kein ganzes Wort", "bad"); shake(); sound.no(); streak = 0; sayTimer = setTimeout(hint, 1800); idle(); return rest(); }
-  freeAt = performance.now(); lively = true;
+  freeAt = performance.now(); lively = true; state.lens = 0; showItems(); earn(result.points.total);
   const {extra} = result, last = tried[tried.length - 1], step = Math.min(45, 330 / tried.length), time = tried.length * step + 150, {hits = [], picked = []} = result, cols = columns([...tried, ...hits, ...picked]), size = tried.length; let gift = null;
   if (extra) { gift = tiles[last] = makeTile(extra); gift.at = last; gift.lock = true; place(gift, last); }
   hold(cols); wake(); tip = easy = null; shift(result.moves); save(); stats();
@@ -1365,7 +1525,7 @@ async function submit() {
   hits.forEach(c => crack(before[c], letters[c] === WEED || letters[c] === "1", Math.max(0, ...tried.map((t, i) => Rules.near(t, c) ? i * step + 90 : 0)))); picked.forEach(c => burst(before[c], 60, "#ff6b9d"));
   if (state.goals) { collect(old, {letters, cells: tried, hits, before: hits.reduce((all, c) => (all[c] = {kind: letters[c]}, all), {}), last, time: c => 80 + Math.max(0, tried.indexOf(c)) * step}); refill(bales, result.points.dew, 120); } else bales.forEach(feed);
   /* Je länger das Wort, desto größer die Freude */
-  streak = size >= 5 ? streak + 1 : 0; plus(`+${result.points.total}`, tried); const lob = PRAISE[Math.min(10, size)], line = streak > 1 ? `${streak} lange Wörter in Folge` : "";
+  streak = size >= 5 ? streak + 1 : 0; plus(`+${result.points.total}`, tried); drip(result.points.total, last); const lob = PRAISE[Math.min(10, size)], line = streak > 1 ? `${streak} lange Wörter in Folge` : "";
   if (lob) setTimeout(() => { if (own !== round) return; cheer(lob, line, size >= Rules.RAINBOW_AT ? 1500 : 1150, size >= Rules.RAINBOW_AT); sound.praise(Math.min(9, size - 2 + Math.min(3, streak))); if (size >= Rules.RAINBOW_AT) { arch(); for (const x of [.2, .5, .8]) spray(SIZE * x, SIZE / 2, 26, RAINBOW, {speed: 10, size: .12, life: 1100}); } else spray(SIZE / 2, SIZE / 2, 10 + 6 * Math.min(5, streak), RAINBOW, {speed: 7 + streak, size: .1, life: 900}); }, calm.matches ? 0 : time - 60);
   if (gift && !calm.matches) await gift.firstChild.animate([{transform: "scale(0)"}, {transform: "scale(1.2)", offset: .7}, {transform: "none"}], {delay: time, duration: 260, easing: "ease-out", fill: "backwards"}).finished;
   else await pause(time);
@@ -1385,7 +1545,7 @@ function visit(x, y) {
   refused = -1;
   if (cell === path[path.length - 2]) { path.pop(); sound.back(path.length); }
   else if (path.includes(cell) || path.length && !Rules.near(path[path.length - 1], cell)) return;
-  else if (Rules.canStart(list, [...path, cell].map(c => state.cells[c]))) { path.push(cell); sound.pick(path.length - 1); if (!calm.matches) { const n = (path.length - 1) % 7; bit("ring", c + .5, r + .5, RAINBOW[n], {size: .85, life: 320}); spray(c + .5, r + .5, 4, [RAINBOW[n]], {speed: 3.500, size: .08, life: 460, kinds: ["drop"]}); } }
+  else if (Rules.canStart(list, [...path, cell].map(c => state.cells[c]))) { path.push(cell); linked(cell); }
   else { refused = cell; sound.no(); return shake(); } // Führt zu keinem Wort: nicht verbinden, der Zug geht vom letzten Buchstaben weiter
   mark();
 }
@@ -1396,17 +1556,24 @@ board.addEventListener("pointerdown", e => {
   if (frozen || drag || !playing() || !$("over").hidden || e.button) return;
   try { board.setPointerCapture(e.pointerId); } catch (err) {}
   wake(); const at = spot(e); drag = {id: e.pointerId, at}; path = []; refused = -1;
-  drawnAt = performance.now(); const cell = cellAt(at); if (lies(cell) && Rules.isExtra(state.cells[cell])) drag.tap = cell; else if (state.goals && state.fuel <= 0) { drag.tap = -1; hint(); shake(); sound.no(); } else visit(...at);
+  drawnAt = performance.now(); const cell = cellAt(at);
+  if (lens && !chosen && !busy && lens.way.includes(cell)) { Object.assign(drag, {tap: -1, chain: cell}); lens.drawn = true; path = [...lens.way]; mark(); caption(); document.querySelector(".glass")?.remove(); return; } // Ein Tipp auf die Kette der Lupe
+  if (lens) mark();
+  if (chosen) { drag.tap = -1; if (cell >= 0 && tiles[cell]) { if (lies(cell)) insert(cell, chosen); else wish = {tile: tiles[cell], kind: chosen}; } } else if (lies(cell) && Rules.isExtra(state.cells[cell])) drag.tap = cell; else visit(...at);
 });
 function move(e) {
   const to = spot(e), [x, y] = drag.at, steps = Math.max(1, Math.ceil(Math.hypot(to[0] - x, to[1] - y) / .15));
   for (let i = 1; i <= steps; i++) visit(x + (to[0] - x) * i / steps, y + (to[1] - y) * i / steps); // Schnelle Züge überspringen sonst Steine
   drag.at = to;
 }
-board.addEventListener("pointermove", e => { if (drag?.id === e.pointerId && drag.tap === undefined) move(e); });
+board.addEventListener("pointermove", e => {
+  if (drag?.id !== e.pointerId) return; const {chain} = drag, at = spot(e);
+  if (chain >= 0 && Math.hypot(at[0] - drag.at[0], at[1] - drag.at[1]) > .8 && !lens.way.includes(cellAt(at))) { delete drag.chain; delete drag.tap; path = []; mark(); drag.at = [chain % SIZE + .5, (chain / SIZE | 0) + .5]; visit(...drag.at); } // Der Finger will ein anderes Wort
+  if (drag.tap === undefined) move(e);
+});
 board.addEventListener("pointerup", e => {
   if (drag?.id !== e.pointerId) return;
-  if (drag.tap === undefined) { move(e); submit(); return; }
+  if (drag.tap === undefined) { move(e); submit(); return; } if (drag.chain >= 0) { freeAt = drawnAt; submit(); return; } // Was die Lupe findet, sagt nichts über das Tempo
   const cell = drag.tap; drag = null; idle(); if (cell >= 0 && cellAt(spot(e)) === cell) ignite(tiles[cell]); rest();
 });
 board.addEventListener("pointercancel", e => { if (drag?.id === e.pointerId) { path = []; drag = null; mark(); hint(); idle(); rest(); } });
@@ -1429,14 +1596,12 @@ $("shuffle").onclick = async () => {
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
 /* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 17, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 18, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
 const cleanPet = p => typeof p === "string" && Object.hasOwn(PETS, p) ? p : "pferd";
-const whole = n => Number.isInteger(n) && n >= 0 && n < 1e6 ? n : 0;
 const cleanWord = l => l && typeof l.word === "string" ? {word: l.word.slice(0, 64), points: whole(l.points)} : null;
-const parse = text => { try { return JSON.parse(text) || {}; } catch (e) { return {}; } };
 
 function signal(id, on) {
   const ws = new WebSocket(`${SERVER}?key=peerjs&id=${id}&token=${random()}&version=1.5.5`); let beat;
@@ -1665,7 +1830,6 @@ function horse(id, kind = pet) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 62 46"); s.setAttribute("class", `horse p${id}`); s.setAttribute("aria-hidden", "true");
   s.innerHTML = PETS[kind].body; return s;
 }
-const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
 const button = (text, className, action) => { const b = make("button", className, text); b.type = "button"; b.onclick = action; return b; };
 /* Wechselt der Bildschirm, fliegt der neue herein und der alte zur anderen Seite hinaus. Der alte bleibt dafür kurz sichtbar an seiner Stelle stehen. */
 let landed = null, gliding = [];
@@ -1797,7 +1961,7 @@ setInterval(() => {
   if (!race || !room || room.phase !== "race") return;
   const now = Date.now(), left = Math.max(0, Math.ceil((Math.min(room.endsAt - now, room.endsAt - room.startsAt)) / 1000));
   $("time").textContent = `${left / 60 | 0}:${String(left % 60).padStart(2, "0")}`; $("time").className = left <= 30 ? "soon" : "";
-  if (!race.dealt && now < room.startsAt) { $("over-text").className = "count"; $("over-text").textContent = Math.min(5, Math.ceil((room.startsAt - now) / 1000)); }
+  if (!race.dealt && now < room.startsAt) { $("over-text").className = "count"; const n = Math.min(5, Math.ceil((room.startsAt - now) / 1000)); if (n < 4 && $("over-text").textContent !== String(n)) sound.count(); $("over-text").textContent = n; }
   else if (!race.dealt) { race.dealt = true; $("over-text").className = ""; $("over").hidden = true; hint(); save(); deal(); }
   else if (now >= room.endsAt && !race.over) { race.over = true; if (drag) { path = []; drag = null; mark(); } wake(); if (busy) rest(); else settle(); }
 }, 250);
@@ -1824,6 +1988,7 @@ function showResult() {
   const mine = winners.includes(me), several = winners.length > 1;
   $("result-title").textContent = several ? `Gleichstand: ${names.join(" und ")}` : mine ? "Du hast gewonnen!" : `${names[0] || "Niemand"} hat gewonnen`;
   $("result-why").textContent = room.why === "goal" ? `Als Erstes ${room.options.goal} Punkte erreicht.` : room.why === "alone" ? "Die Zeit ist um. Der Spielleiter ist nicht erreichbar, das Ergebnis ist vorläufig." : "Die Zeit ist um, die meisten Punkte zählen.";
+  const gold = race?.id === room.game?.id && state?.gold || 0; if (gold) $("result-coins").textContent = `+${gold} für den Shop`; $("result-coins").hidden = !gold && !$("result").open; if (!d.open) (mine ? sound.win : () => sound.praise(4))();
   const order = [...players].sort((a, b) => (a.finish || 9) - (b.finish || 9) || winners.includes(b.id) - winners.includes(a.id) || a.gone - b.gone || b.score - a.score);
   const place = p => p.finish ? p.finish : winners.includes(p.id) ? 1 : 1 + order.filter(q => q.finish || winners.includes(q.id) || !p.gone && !q.gone && q.score > p.score || p.gone && (!q.gone || q.score > p.score)).length;
   redraw("podium", [room.game?.id, order.map(p => [p.id, place(p), petOf(p)])], () => [1, 0, 2].filter(i => order[i]).map(i => {
@@ -1838,7 +2003,7 @@ function showResult() {
   }));
   $("again").hidden = !net.host; $("result-wait").hidden = net.host;
   if (party !== room.game?.id) { party = room.game?.id; setTimeout(confetti, 1900); }
-  if (!d.open) { wake(); document.querySelectorAll("#rules[open],#looks[open]").forEach(x => x.close()); d.showModal(); d.scrollTop = 0; }
+  if (!d.open) { wake(); document.querySelectorAll("#rules[open],#looks[open],#shop[open]").forEach(x => x.close()); d.showModal(); d.scrollTop = 0; }
 }
 
 /* Futter: Aussehen der Steine und der Flug zur eigenen Figur */
@@ -1906,12 +2071,12 @@ const noteSolo = () => { $("solo-note").textContent = way.stage > 1 || way.game 
 const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(lex, dice32(), {goal, extras, solo: true}); };
 const dice32 = () => crypto.getRandomValues(new Int32Array(1))[0];
 let lively = false; // Es wurde schon gespielt, seit das Feld liegt. Nur dann wird am Ende gefeiert
-function dealSolo() { lively = false; $("over").hidden = true; save(); showGoals(); stats(); hint(); deal(); }
+function dealSolo() { lively = false; $("over").hidden = $("earned").hidden = true; purse = bag.coins; pot = bag.rest; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(`Stufe ${state.stage}`); } }
 function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; view("game"); scrollTo(0, 0); dealSolo(); }
 function openSolo() {
   if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshSolo(); enterSolo();
 }
-function closeSolo() { if (drag) return; const from = trail && Rules.won(state) ? state.stage : 0; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("shuffle").hidden = $("solo-again").hidden = true; $("error").hidden = true; step = null; showPath(from); scrollTo(0, 0); }
+function closeSolo() { if (drag) return; wrapUp(); const from = trail && Rules.won(state) ? state.stage : 0; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("shuffle").hidden = $("solo-again").hidden = $("earned").hidden = true; $("error").hidden = true; purse = bag.coins; showCoins(); step = null; showPath(from); scrollTo(0, 0); }
 function startSolo() { wake(); freshSolo(); return dealSolo(); }
 /* Das Ende eines Spiels: erst feiern, dann das Schlussbild. Antippen überspringt die Feier. */
 async function finale() {
@@ -1927,7 +2092,7 @@ async function finale() {
   } else if (lively) { sound.lose(); await wait(700); }
   if (own !== round) return; const open = trail ? state.goals.filter(g => g.have < g.need) : [], near = open.length === 1 && open[0].have && (open[0].need - open[0].have) / open[0].need <= .25;
   $("over-text").textContent = !trail ? `Geschafft!\n${Math.floor(state.score)} Punkte mit ${state.count} Wörtern.` : won ? `Stufe ${state.stage} geschafft!\n${state.fuel > 1 ? `Du hast noch ${state.fuel} Tropfen übrig.` : state.fuel ? "Du hast noch einen Tropfen übrig." : "Mit dem allerletzten Tropfen!"}` : `${near ? "Ganz knapp!" : "Keine Tropfen mehr"}\nEs fehlt noch: ${row(open.map(missing))}.`;
-  $("solo-again").textContent = !trail ? "Neues Spiel" : won ? "Weiter" : "Noch einmal"; $("shuffle").hidden = true; $("solo-again").hidden = $("over").hidden = false; if (!calm.matches) $("over").animate([{opacity: 0}, {opacity: 1}], 260);
+  $("solo-again").textContent = !trail ? "Neues Spiel" : won ? "Weiter" : "Noch einmal"; $("shuffle").hidden = true; $("solo-again").hidden = $("over").hidden = false; $("earned").hidden = !state.gold; if (state.gold) countCoins(state.gold); if (!calm.matches) $("over").animate([{opacity: 0}, {opacity: 1}], 260);
 }
 const missing = g => { const left = g.need - g.have, open = LIST.has(g.type) ? [...g.what].filter((_, i) => !g.done[i]) : []; return {score: () => `${left} ${left === 1 ? "Punkt" : "Punkte"}`, letter: () => `${left} × ${g.what}`, block: () => many(left, "Eisblock", "Eisblöcke"), weed: () => "Unkraut jäten", start: () => `${open.length > 1 ? "Wörter" : "ein Wort"} mit ${row(open)} am Anfang`, long: () => `${many(left, "Wort", "Wörter")} ab ${g.what} Buchstaben`, ladder: () => `${open.length > 1 ? "Wörter" : "ein Wort"} mit ${row(open)} Buchstaben`, seed: () => many(left, "Samen", "Samen"), boom: () => many(left, "Extra", "Extras")}[g.type](); };
 /* ---------- Weg ----------
@@ -1936,14 +2101,14 @@ const WAY = "wortregen-weg", way = {stage: 1, base: 0, tries: 0, game: null}, pl
 {
   let w = {}; try { w = parse(localStorage.getItem(WAY)); } catch (e) {}
   way.stage = natural(w.stage) || 1; way.base = Number.isInteger(w.base) ? w.base : dice32(); way.tries = natural(w.tries);
-  try { const g = w.game, rules = g && createRules(Math.sqrt(g.cells.length), g.level); if (g?.goals && g.stage === way.stage && rules.valid(g) && !rules.over(g)) way.game = g; } catch (e) {}
+  try { const g = w.game, rules = g && createRules(Math.sqrt(g.cells.length), g.level); if (g?.goals && g.stage === way.stage && rules.valid(g) && !(rules.over(g) && !g.cells.some(rules.isExtra))) way.game = g; } catch (e) {}
 }
 const storeWay = () => { try { localStorage.setItem(WAY, JSON.stringify(way)); } catch (e) {} };
 function planOf(stage) { if (!plans.has(stage)) plans.set(stage, makeStage(lex, way.base, stage)); return plans.get(stage); }
 const planNow = () => softer(planOf(way.stage), way.tries); // Das aktuelle Level, nach verlorenen Versuchen leichter. Angezeigt wird das nirgends
 let counted = null; // Dieses Level ist schon gewertet
 function saveLevel() {
-  if (!Rules.over(state)) way.game = state;
+  if (!Rules.over(state) || state.cells.some(Rules.isExtra)) way.game = state; // Übrige Extras zünden noch, erst danach steht das Ergebnis fest
   else if (counted !== state) { counted = state; way.game = null; if (Rules.won(state)) { way.stage = state.stage + 1; way.tries = 0; } else way.tries++; }
   storeWay();
 }
@@ -1965,7 +2130,7 @@ async function sow() {
 /* Kleines Bild vom Feld eines Levels */
 const mini = ({size, cells}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${l === null ? "on" : l === SEED ? "ms" : l === WEED ? "mw" : `m${l}`}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}</svg>`;
 const LOCK = '<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>', TICK = '<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg>';
-/* Jeder Garten ist eine kleine Insel, ausgelost aus Startzahl und Stufe. dry sieht man, bis das Level geschafft ist, fresh danach. Pflanzen je Thema: erst die großen hinten, dann die kleinen vorn. */
+/* In der Mitte jedes Gartens liegt ein Beet auf einem kleinen Platz, ausgelost aus Startzahl und Stufe. dry sieht man, bis das Level geschafft ist, fresh danach. Pflanzen je Thema: erst die großen hinten, dann die kleinen vorn. */
 const stem = (h, bend = 0, c = "#4f9a45") => `<path d="M0 0q${bend} ${-h / 2} ${bend / 2} ${-h}" fill="none" stroke="${c}" stroke-width="2.200" stroke-linecap="round"/>`, bare = '<path d="M0 0v-15M0-11l-7-8M0-14l6-9M-4-15.500l-5-1" fill="none" stroke="#8a6a4c" stroke-width="2.600" stroke-linecap="round"/>', twig = '<path d="M0 0q1-6-1-10M-.500-6l4-4" fill="none" stroke="#a3835c" stroke-width="1.800" stroke-linecap="round"/>', heap = '<path d="M-8 0q1-7 8-7t8 7z" fill="#fff" stroke="#b9cadb" stroke-width="1"/>';
 const crown = (c, dots) => `<path d="M-2.500 0h5l-1-14h-3z" fill="#8a5f3c"/><circle cx="-8" cy="-19" r="8.500" fill="${c}"/><circle cx="8" cy="-19" r="8.500" fill="${c}"/><circle cy="-27" r="10" fill="${c}"/><circle cy="-17" r="8" fill="${c}"/>${dots.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="2.200" fill="${["#ff4d4d", "#ffc91f", "#fff"][i % 3]}"/>`).join("")}`;
 const bloomAt = (h, c, heart) => `${stem(h)}<g transform="translate(0 ${-h}) scale(.36) translate(-20 -20)">${blossom(c, heart)}</g>`, fir = lit => `<path d="M-2.500 0h5v-6h-5z" fill="#8a5f3c"/><path d="M0-40l10 14h-5l8 11h-5l7 11h-30l7-11h-5l8-11h-5z" fill="${lit ? "#2f8f5b" : "#8fb0a4"}"/><path d="M0-40l5 7q-2.500 2.500-5 0t-5 0z" fill="#fff"/>${lit ? '<path d="M0-47l2 4 4.500.600-3.200 3.100.800 4.400L0-37l-4.100 2.100.800-4.400-3.200-3.100 4.500-.600z" fill="#ffc91f"/>' + [[-5, -25, 0], [4, -21, 2], [-8, -13, 3], [1, -12, 5], [8, -9, 1], [-3, -7, 6]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="2" fill="${["#ff4d4d", "#ffc91f", "#ffe27a", "#3d7bff", "", "#ff922b", "#ff6b9d"][n]}"/>`).join("") : ""}`;
@@ -1978,40 +2143,96 @@ const PLANTS = {
   weihnachten: {big: [[fir(false), fir(true)]], small: [[heap, gift3("#d8323c")], [heap, gift3("#3d7bff")], [heap, snowman], [heap, gift3("#a05bff")], [heap, '<path d="M0 0v-15q0-6 5-6t5 5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M0 0v-15q0-6 5-6t5 5" fill="none" stroke="#d8323c" stroke-width="4" stroke-dasharray="3 3.500"/>']]}
 };
 function isle(stage) {
-  const dice = diceOf(way.base, stage, 4711), between = (a, b) => +(a + roll(dice) * (b - a)).toFixed(1), {big, small} = PLANTS[document.documentElement.dataset.season], some = mingle(dice, small), earth = oneOf(dice, [["#9a6f4b", "#7d5637"], ["#8b7464", "#6e5a4c"], ["#a3764f", "#85593a"]]), flip = roll(dice) < .5 ? -1 : 1, plants = [];
+  const dice = diceOf(way.base, stage, 4711), between = (a, b) => +(a + roll(dice) * (b - a)).toFixed(1), {big, small} = PLANTS[document.documentElement.dataset.season], some = mingle(dice, small), flip = roll(dice) < .5 ? -1 : 1, plants = [];
   const put = ([dry, fresh], x, y, size) => plants.push(`<g transform="translate(${+(60 + flip * x).toFixed(1)} ${y}) scale(${size})"><g class="dry">${dry}</g><g class="fresh" style="--i:${plants.length}">${fresh}</g></g>`);
   put(big[0], between(-30, -20), 43, between(.95, 1.2)); if (roll(dice) < .55) put(big[0], between(20, 30), 42, between(.6, .85)); else put(some[3], between(16, 28), 43, 1.1); put(some[0], between(-4, 6), 45, 1.15); put(some[1], between(-40, -30), 51, 1); put(some[2], between(28, 38), 50, 1.1);
-  return `<svg class="isle" viewBox="0 0 120 108" aria-hidden="true"><path d="M9 49q3 21 25 25 7 20 25 26 21-7 27-25 20-6 25-26z" fill="${earth[0]}"/><path d="M59 100q21-7 27-25 20-6 25-26l-34 2q4 32-18 49z" fill="${earth[1]}"/><ellipse class="lawn" cx="60" cy="48" rx="52" ry="12.500"/>${plants.join("")}</svg>`;
+  return `<svg class="isle" viewBox="0 0 120 108" aria-hidden="true"><ellipse class="sand2" cx="60" cy="59" rx="62" ry="29"/><ellipse class="sand" cx="60" cy="57" rx="60" ry="27"/><ellipse class="rim" cx="60" cy="54" rx="50" ry="20"/><ellipse class="soil" cx="60" cy="52" rx="45" ry="16"/><ellipse class="turf" cx="60" cy="52" rx="45" ry="16"/>${plants.join("")}</svg>`;
 }
+/* ---------- Die Landschaft hinter dem Weg ----------
+   Jede Zeile ist ein Garten mit eigenem Rasen, eigener Einfriedung und eigenem Motiv, der Weg führt von Tor zu Tor. Alles ist aus Startzahl und Stufe ausgelost, gespeichert wird nichts.
+   Gerechnet wird in Punkten ab der linken oberen Ecke von #hill. Die Farben sind Klassen und stehen im CSS, so passen sie zu Thema und Tageszeit. .grown ist erst da, wenn ein Garten blüht. */
+const BLOSSOMS = {sommer: ["#ff6b6b", "#ffd23f", "#fff", "#b07bff", "#ff8fc0"], fruehling: ["#ff8fc0", "#fff", "#ffd23f", "#c79bff", "#ff6f91"], halloween: ["#ff9a3d", "#ffd23f", "#b07bff", "#e2574c", "#fff3d6"], weihnachten: ["#ff5a5a", "#ffd23f", "#6fa8ff", "#7fdc8c", "#ff9ecb"]};
+const theme = () => document.documentElement.dataset.season, short = n => +n.toFixed(1), oval = (x, y, rx, ry, c) => `<ellipse cx="${short(x)}" cy="${short(y)}" rx="${rx}" ry="${ry}" class="${c}"/>`, shape = (d, c) => `<path d="${d}" class="${c}"/>`, line = (d, c, w, dash = "") => `<path d="${d}" class="l ${c}" stroke-width="${w}"${dash && ` stroke-dasharray="${dash}"`}/>`, group = (x, y, s, inner) => `<g transform="translate(${short(x)} ${short(y)}) scale(${short(s * 100) / 100})">${inner}</g>`;
+const grown = (i, inner) => `<g class="grown" style="--i:${i % 15}">${inner}</g>`, flower = (x, y, size, color, i) => group(x, y, size, grown(i, `<circle r="1.100" fill="none" stroke="${color}" stroke-width="1.700" stroke-dasharray=".01 1.718" stroke-linecap="round"/><circle r=".75" class="heart"/>`)), light = (x, y, color, i) => `<circle cx="${x}" cy="${y}" r="2.600" fill="${color}" class="lamp" style="--i:${i}"/>`;
+const TREE = shape("M-3.500 0h8l-2-20h-4z", "trunk") + '<circle cx="-11" cy="-26" r="12" class="leaf2"/><circle cx="11" cy="-26" r="12" class="leaf2"/><circle cy="-37" r="14" class="leaf"/><circle cy="-25" r="12" class="leaf"/>' + oval(-5, -42, 6, 4.5, "shine") + oval(0, -48, 9, 3.5, "cap"), FIR = shape("M-3 0h6v-9h-6z", "trunk") + shape("M0-56l13 20h-7l11 15h-8l11 15h-40l11-15h-8l11-15h-7z", "leaf2") + shape("M0-56l3 10-4 40h-19l11-15h-8l11-15h-7z", "leaf") + shape("M0-56l7 11q-3.500 3.500-7 0t-7 0zM6-36l7 0-3-4zM-6-36l-7 0 3-4zM9-21h8l-3-4zM-9-21h-8l3-4z", "cap");
+const tree = (x, y, s, dots = []) => { const fir = theme() === "weihnachten", c = BLOSSOMS[theme()]; return group(x, y, s, oval(0, 1, 18, 5, "shade") + (fir ? FIR : TREE) + dots.map(([dx, dy], i) => fir ? grown(i, light(short(dx * .8), dy, c[i % 5], i)) : flower(dx, dy, 1.6, c[i % 5], i)).join("")); };
+const DOTS = [[-9, -28], [5, -38], [10, -24], [-3, -45], [1, -18], [-13, -20]], bush = (x, y, s, colors, i) => group(x, y, s, oval(0, 0, 18, 5, "shade") + '<circle cx="-9" cy="-8" r="9" class="leaf2"/><circle cx="9" cy="-8" r="9" class="leaf2"/><circle cy="-13" r="11" class="leaf"/>' + oval(0, -22, 8, 3, "cap") + [[-9, -9], [0, -17], [9, -9], [1, -6], [-4, -12]].map(([a, b], n) => flower(a, b, 2, colors[n % colors.length], i + n)).join(""));
+/* Die Motive reichen etwa von -58 bis 58 und stehen auf der Null. Name und Zeichnung wechseln mit dem Thema. */
+const MOTIFS = [
+  () => ["Teichgarten", oval(0, -11, 58, 18, "stone2") + oval(0, -12, 53, 14.5, "water") + line("M-30-17h22M8-8h26", "water2", 2.2) + ["M-50-12v-24M-44-10v-19M-55-10v-15"].map(d => line(d, "leaf2", 2.4) + line("M-50-33v-6M-44-26v-5", "trunk", 4.5)).join("") + (theme() === "weihnachten" ? "" : oval(14, -14, 9, 3.4, "sprout") + oval(33, -10, 7, 2.8, "sprout") + oval(-14, -7, 8, 3, "sprout")) + flower(14, -17, 2.2, BLOSSOMS[theme()][4], 3) + flower(33, -13, 1.8, "#fff", 6) + flower(-14, -10, 1.8, BLOSSOMS[theme()][0], 8)],
+  () => ["Gemüsegarten", [0, 1, 2].map(r => shape(`M${-54 + r * 5} ${-26 + r * 12}h${96 - r * -3}l5 9h${-106 - r * 3}z`, "soil") + [0, 1, 2, 3, 4, 5].map(n => { const x = -44 + r * 3 + n * 17.5, y = -21 + r * 12; return `<circle cx="${x}" cy="${y - 2}" r="4.500" class="${n % 2 ? "sprout" : "leaf"}"/>` + grown(n * 2 + r, `<circle cx="${x}" cy="${y - 1}" r="${r === 1 ? 3.400 : 2.800}" fill="${["#ff8a3c", "#ff5a4d", "#ffd23f"][r]}"/>`); }).join("")).join("")],
+  () => ["Rosengarten", bush(-38, -4, 1.05, ["#ff5c7a", "#ff8fb0"], 0) + bush(38, -5, 1.05, ["#ffb3c7", "#fff"], 6) + bush(0, 1, 1.25, ["#ff4d6a", "#ff9ab5", "#fff"], 3)],
+  () => [{sommer: "Apfelgarten", fruehling: "Kirschgarten", halloween: "Apfelgarten", weihnachten: "Tannengarten"}[theme()], tree(-36, -4, .92, DOTS) + tree(36, -5, .92, DOTS) + tree(0, 1, 1.05, DOTS)],
+  () => ["Brunnengarten", oval(0, -7, 38, 13, "stone2") + oval(0, -12, 38, 13, "stone") + oval(0, -13, 32, 9.5, "water") + shape("M-4-13h8l-2-20h-4z", "stone2") + oval(0, -33, 14, 4.5, "stone") + oval(0, -34, 11, 3, "water") + grown(1, line("M0-36v-13M-1-48q-13 0-17 32M1-48q13 0 17 32M-1-46q-7 3-9 12M1-46q7 3 9 12", "water3", 2.6)) + bush(-52, -1, .55, [BLOSSOMS[theme()][0]], 4) + bush(52, -1, .55, [BLOSSOMS[theme()][1]], 7)],
+  () => ["Laubengarten", oval(0, -2, 38, 9, "stone") + line("M-28-4v-28M28-4v-28M-11-1v-31M11-1v-31", "picket", 4) + line("M-28-13h17M11-13h17", "picket", 3) + shape("M0-62l40 30q-40 11-80 0z", "roof") + shape("M0-62l14 34q-14 2.500-28 0z", "roof2") + `<circle cy="-62" r="3.500" class="heart"/>` + shape("M0-62l17 12q-17 7-34 0z", "cap") + [-32, -16, 0, 16, 32].map((x, i) => flower(x, -29 + (Math.abs(x) < 20 ? 2 : 0), 2.4, BLOSSOMS[theme()][i], i)).join("") + bush(-50, 1, .55, [BLOSSOMS[theme()][4]], 5) + bush(50, 1, .55, [BLOSSOMS[theme()][3]], 8)],
+  () => ["Palmengarten", shape("M-46-2v-26l23-17h46l23 17v26z", "pane") + shape("M-26-3q-2-18 1-24M22-3q3-20-1-28M0-3q-2-16 0-26", "l leaf2") + line("M-26-27q-8-4-13 2M-26-27q8-5 13 1M22-31q-9-4-14 3M22-31q9-4 14 3M0-29q-8-5-13 0M0-29q8-5 13 0", "sprout", 4) + line("M-46-2v-26l23-17h46l23 17v26zM-46-28h92M-23-45v43M23-45v43M0-45v43", "picket", 2.600) + shape("M-46-28l23-17h46l23 17q-6-5-12-3-24-8-46-4-20-3-34 7z", "cap") + [-36, -13, 13, 36].map((x, i) => flower(x, -6, 2.6, BLOSSOMS[theme()][i], i * 2)).join("")],
+  () => ["Bienengarten", [[-36, -3], [36, -4], [0, 1]].map(([x, y], i) => group(x, y, 1, oval(0, 1, 17, 4, "shade") + line("M-11 0v-5M11 0v-5", "wood", 4) + `<rect x="-15" y="-32" width="30" height="27" rx="4" class="hive"/>` + line("M-15-19h30", "hive2", 2) + shape("M-18-32h36l-4-8h-28z", "roof") + shape("M-17-34h34l-3-7h-28z", "cap") + `<rect x="-6" y="-11" width="12" height="3.500" rx="1.700" class="trunk"/>` + grown(i * 3 + 2, `<g transform="translate(${[-14, 15, 18][i]} ${[-46, -47, -44][i]})"><ellipse cx="0" cy="-3" rx="3" ry="2" fill="#fff" opacity=".9"/><ellipse rx="4" ry="2.700" fill="#ffc91f"/><path d="M-.800-2.500v5M1.600-2.200v4.400" stroke="#3a2a12" stroke-width="1.200"/></g>`))).join("") + flower(-18, 2, 2.2, BLOSSOMS[theme()][3], 5) + flower(18, 2, 2.2, BLOSSOMS[theme()][0], 9)],
+  () => theme() === "weihnachten" ? ["Schneegarten", group(-30, 0, 1.35, snowman) + group(24, 1, 1.7, snowman) + tree(56, -3, .62, DOTS)] : theme() === "halloween" ? ["Kürbisgarten", oval(0, -2, 55, 10, "soil") + [[-38, 1, 1], [-14, -5, .8], [10, 2, 1.25], [38, -1, 1]].map(([x, y, s]) => group(x, y, s, pumpkin)).join("")] : [theme() === "sommer" ? "Sonnengarten" : "Tulpengarten", oval(0, -3, 56, 10, "soil") + [-45, -30, -15, 0, 15, 30, 45].map((x, i) => { const tall = theme() === "sommer" ? 34 + i % 2 * 8 : 20 + i % 2 * 5; return line(`M${x} ${-1 + i % 2 * 3}v${-tall}`, "sprout", 2.600) + oval(x - 4, -tall * .4, 4.5, 2.2, "sprout") + (theme() === "sommer" ? group(x, -tall, 1, `<circle r="4" class="trunk"/>` + grown(i * 2, '<circle r="6.500" fill="none" stroke="#ffc91f" stroke-width="4.500" stroke-dasharray="3 1.080"/><circle r="4.800" fill="#8a5526"/>')) : group(x, -tall, 1, shape("M-3 1q0-7 3-8 3 1 3 8z", "sprout") + grown(i * 2, `<path d="M-6-7q4 3.500 6-2 2 5.500 6 2l-1 8q-5 4-10 0z" fill="${["#ff5c8a", "#ffc91f", "#a05bff", "#fff"][i % 4]}"/>`))); }).join("")],
+  () => ["Lichtergarten", line("M-20-2v-12M20-2v-12", "wood2", 4) + shape("M-30-20h60v6h-60z", "wood") + shape("M-28-36h56v5h-56zM-28-28h56v5h-56z", "wood") + line("M-26-14v-22M26-14v-22", "wood2", 3.4) + [-48, 48].map((x, i) => grown(i * 4, `<circle cx="${x}" cy="-45" r="17" class="glow"/>`) + line(`M${x} 0v-38`, "iron", 3.4) + shape(`M${x - 6}-39h12l2-13h-16z`, "lantern") + line(`M${x - 8}-53h16M${x}-54v-3`, "iron", 3)).join("") + bush(0, 4, .5, [BLOSSOMS[theme()][2], BLOSSOMS[theme()][4]], 6)]
+];
+const motifOf = stage => MOTIFS[((diceOf(way.base, 1, 77).seed >>> 0) + stage * 3) % 10](), gardenOf = stage => motifOf(stage)[0];
+/* Die Einfriedung am oberen Rand eines Gartens, in der Mitte bleibt das Tor frei. at(x): Höhe des Rands */
+function border(kind, W, at, dice) {
+  const gap = 27, mid = W / 2, runs = [[-12, mid - gap], [mid + gap, W + 12]], colors = BLOSSOMS[theme()], along = (dy, step = 14) => runs.map(([a, b]) => { let d = ""; for (let x = a; x < b; x += step) d += `${d ? "L" : "M"}${short(x)} ${short(at(x) + dy)}`; return `${d}L${short(b)} ${short(at(b) + dy)}`; }).join(""), posts = (step, draw) => runs.map(([a, b]) => { const n = Math.round((b - a) / step); return Array.from({length: n + 1}, (_, i) => { const x = a + (b - a) * i / n; return draw(short(x), short(at(x))); }).join(""); }).join("");
+  if (kind === "hedge") return line(along(2), "hedge2", 22) + line(along(-4), "hedge", 19) + line(along(-7), "hedge3", 13, ".1 15") + line(along(-13), "cap", 5, "17 9") + runs.flatMap(([a, b], n) => [.18, .42, .66, .88].map((t, i) => { const x = a + (b - a) * t; return flower(x, at(x) - 6 + i % 2 * 7, 2.200, colors[(i + n) % 5], i * 2 + n); })).join("");
+  if (kind === "wall") return line(along(1), "stone2", 19) + line(along(-4), "stone", 6.5, "13 11") + line(along(4), "stone", 6.5, "9 14") + line(along(-10), "stone", 5) + line(along(-12), "cap", 4.5, "22 8");
+  if (kind === "picket") return line(along(-4) + along(-13), "picket2", 3) + shape(posts(10.5, (x, y) => `M${short(x - 3.2)} ${y + 3}v-19l3.200-4.500 3.200 4.500v19z`), "picket") + line(along(-18), "cap", 3.5, "10 11");
+  return line(along(-4) + along(-13), "wood", 4) + shape(posts(34, (x, y) => `M${short(x - 3)} ${y + 4}v-24q3-3 6 0v24z`), "wood2") + line(along(-15), "cap", 3, "20 10");
+}
+function gate(W, y, stage) {
+  const mid = W / 2, g = 27, colors = BLOSSOMS[theme()];
+  if (stage % 3 === 0) return [-g, g].map(d => shape(`M${mid + d - 5} ${y + 5}v-27h10v27z`, "stone2") + shape(`M${mid + d - 7} ${y - 22}h14v-5h-14z`, "stone") + `<circle cx="${mid + d}" cy="${y - 32}" r="6" class="stone"/>` + oval(mid + d, y - 36, 5, 2.5, "cap")).join("");
+  const d = `M${mid - g} ${y + 4}V${y - 20}Q${mid - g} ${y - 40} ${mid} ${y - 41}Q${mid + g} ${y - 40} ${mid + g} ${y - 20}V${y + 4}`; return line(d, "wood2", 5) + line(d, "hedge", 9, ".1 10") + [[-g, -4], [-g, -20], [-17, -36], [0, -41], [17, -36], [g, -20], [g, -4]].map(([dx, dy], i) => flower(mid + dx, y + dy, 2.500, colors[(i + stage) % 5], i)).join("");
+}
+/* Zeichnet die Gärten um die Stufe stage: ein paar geschaffte unter dem Bildschirmrand, die nächsten darüber und einen mehr zum Nachrücken */
+function layLand(stage) {
+  const road = $("road"), wide = road.offsetWidth, tall = road.offsetHeight; let left = 0, top = 0; for (let e = road; e; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }
+  const W = document.documentElement.clientWidth, h = tall / 3, most = Math.ceil((top + 30) / h) + 3, least = -Math.ceil((Math.max(innerHeight, document.documentElement.scrollHeight) - top - tall) / h) - 1;
+  const seat = s => left + wide * sideOf(s) / 100, floor = k => (3 - k) * h, from = floor(most + 1), size = floor(least - 1) - from, lawns = [], ways = [], things = [];
+  for (let k = most; k >= least; k--) {
+    const s = stage + k, y = floor(k + 1), dice = diceOf(way.base, s, 815), between = (a, b) => a + roll(dice) * (b - a), sag = between(-7, 7), at = x => { const t = Math.max(0, Math.min(1, x / W)); return 4 * t * (1 - t) * sag; }, colors = BLOSSOMS[theme()], bed = seat(s), side = bed < W / 2 ? 1 : -1, open = W / 2 + side * W * .245, small = Math.min(1, h / 215), done = k < 0, state = done ? "bloom still" : "";
+    const slant = [0, 46, -46][(s % 3 + 3) % 3], strip = 30, mow = []; for (let x = -60; x < W + 60; x += strip * 2) mow.push(`M${short(x + slant)} 0h${strip}l${-slant} ${short(h + 12)}h${-strip}z`);
+    lawns.push(`<g transform="translate(0 ${short(y)})">${shape(`M0 0Q${W / 2} ${short(2 * sag)} ${W} 0V${short(h + 14)}H0z`, `lawn${(s % 3 + 3) % 3 + 1}`)}${shape(mow.join(""), "mow")}</g>`);
+    const a = [bed, y + h / 2], b = [seat(s + 1), y - h / 2], point = t => { const u = 1 - t; return [a[0] * (u ** 3 + 3 * u * u * t) + b[0] * (3 * u * t * t + t ** 3), a[1] - h * (1.650 * u * u * t + 1.650 * u * t * t + t ** 3)]; };
+    if (s >= 0) ways.push(`M${short(a[0])} ${short(a[1])}C${short(a[0])} ${short(a[1] - .55 * h)} ${short(b[0])} ${short(a[1] - .45 * h)} ${short(b[0])} ${short(b[1])}`);
+    let yard = border(["hedge", "picket", "wall", "rail"][((s + (s >> 2)) % 4 + 4) % 4], W, at, dice) + tree(between(2, 16), between(22, 34) * small + 6, between(.8, 1.1) * small, DOTS.slice(0, 4)) + tree(W - between(2, 16), between(22, 34) * small + 6, between(.75, 1) * small, DOTS.slice(1, 5));
+    const tufts = Array.from({length: 7}, () => [between(8, W - 8), between(h * .34, h * .92)]).filter(([x, ty]) => Math.abs(x - bed) > 70 || ty > h * .74); yard += shape(tufts.map(([x, ty]) => `M${short(x - 4)} ${short(ty - 5)}l3 5 1-8 1 8 3-5-1 6h-6z`).join(""), "tuft");
+    yard += s > 0 ? group(open, Math.min(64, h * .33) + (h < 165 ? 2 : 0), small * (h < 165 ? .72 : 1), motifOf(s)[1]) : s ? tree(open, h * .5, 1, DOTS) + tree(bed, h * .6, 1.1, DOTS) + bush(open + side * 42, h * .62, 1, colors, 0) : group(bed, h * .56, 1.1, HOUSE) + tree(open, h * .42, 1, DOTS) + bush(open + side * 30, h * .7, .9, colors, 0);
+    if (k <= 0) yard += Array.from({length: 11}, (_, i) => { const x = i % 2 ? between(6, W - 6) : bed + between(-74, 74), fy = i % 2 ? between(h * .45, h * .93) : h / 2 + between(38, 56) * small; return flower(x, fy, between(2, 2.800), colors[i % 5], i); }).join("");
+    if (k <= 0 && s > 0) yard += `<g class="trace">${Array.from({length: 15}, (_, i) => { const t = .16 + i * .052, [x, py] = point(t), [x2, y2] = point(t + .02), l = Math.hypot(x2 - x, y2 - py), off = (i % 2 ? 1 : -1) * 18; return flower(x - (y2 - py) / l * off, py + (x2 - x) / l * off - y, 2.700, colors[i % 5], i); }).join("")}</g>`;
+    things.push(`<g class="yard ${state}" data-yard="${s}" transform="translate(0 ${short(y)})">${yard}${gate(W, short(at(W / 2)), s)}</g>`);
+  }
+  $("land").innerHTML = lawns.join("") + line(ways.join(""), "sand2", 31) + line(ways.join(""), "sand", 25) + line(ways.join(""), "pebble", 3, ".1 21") + things.join(""); const e = $("land"); e.setAttribute("viewBox", `0 ${short(from)} ${W} ${short(size)}`); Object.assign(e.style, {left: `${-left}px`, top: `${from}px`, width: `${W}px`, height: `${size}px`});
+}
+/* Hier beginnt der Weg */
+const HOUSE = oval(0, 1, 44, 9, "shade") + shape("M-30 0v-32h60v32z", "wall") + shape("M-38-29l38-30 38 30-5 5h-66z", "roof") + shape("M-34-32l34-27 34 27q-9-5-15-1-19-7-36-1-11-3-17 2z", "cap") + shape("M-7 0v-19q7-6 14 0v19z", "wood2") + shape("M-24-23h11v11h-11zM13-23h11v11h-11z", "lantern") + shape("M14-50h8v14h-8z", "stone2");
 /* Zeile k: 0 ist das aktuelle Level ganz unten. Ungerade Stufen liegen links, gerade rechts. */
 const sideOf = stage => stage % 2 ? 25 : 75, rowOf = k => (2.5 - k) * 100 / 3;
-const curve = (stage, k, dx = 0, dy = 0) => { const y = 350 - 100 * k + dy, a = sideOf(stage + k) + dx, b = sideOf(stage + k + 1) + dx; return `M${a} ${y}C${a} ${y - 55} ${b} ${y - 45} ${b} ${y - 100}`; };
-const ribbon = (stage, k) => RAINBOW.map((c, i) => `<path class="bow1" style="--c:${c}" d="${curve(stage, k, (i - 3) * .75, (i - 3) * (stage + k) % 2 ? .5 : -.5)}"/>`).join("");
 function stop(stage, k, plan) {
-  const e = make("div", `stop${sideOf(stage) > 50 ? " right" : ""}${k ? "" : " now"}`), plot = make("div", "plot"), tell = make("div", "tell"), rank = hardOf(stage); e.style.top = `${(2 - k) * 100 / 3}%`; e.dataset.stage = stage;
-  plot.innerHTML = `${isle(stage)}${`<span class="storm">${ICON["!"]}</span>`.repeat(rank)}<b>${stage}</b>${k ? LOCK : ""}`; e.append(plot, tell); if (!plan) { tell.innerHTML = "<small>Garten entsteht …</small>"; return e; }
+  const e = make("div", `stop${sideOf(stage) > 50 ? " right" : ""}${k ? "" : " now"}`), plot = make("div", "plot"), tell = make("div", "tell"), rank = hardOf(stage); e.style.top = `${(2 - k) * 100 / 3}%`; e.dataset.stage = stage; if (k >= VIEWED) e.dataset.later = "";
+  plot.innerHTML = `${isle(stage)}${`<span class="storm">${ICON["!"]}</span>`.repeat(rank)}<b>${stage}</b>${k ? LOCK : ""}`; e.append(plot, tell); if (!plan) { tell.innerHTML = `<small>${gardenOf(stage)}</small>`; return e; }
   if (!k) plan = planNow(); const running = !k && way.game, goals = running ? way.game.goals : plan.goals, fuel = running ? way.game.fuel : plan.fuel, hard = ["", "Schwer", "Sehr schwer"][rank];
-  const info = hard ? `${fuel} Tropfen` : running ? "übrig" : `${plan.cells.filter(l => l !== HOLE).length} Felder`;
+  const info = hard ? `${fuel} Tropfen` : running ? "übrig" : gardenOf(stage);
   tell.innerHTML = `<div>${mini(plan)}<span><strong${hard && ` class="hard${rank}"`}>${hard || `${fuel} Tropfen`}</strong><small>${info}</small></span></div><div class="chips">${goals.map(g => `<span>${goalArt(g)}${LIST.has(g.type) ? "" : g.need}</span>`).join("")}</div>`;
   tell.lastChild.setAttribute("aria-label", sentence(goals.map(g => ({...g, have: 0})))); if (!k) { const go = make("button", "", running ? "Weiter" : "Los!"); go.type = "button"; go.id = "level-go"; go.onclick = openLevel; tell.append(go); }
   return e;
 }
 let walking = 0, shownStage = 1; // walking zählt mit, damit nur der letzte Aufbau weiterläuft. shownStage ist die Stufe ganz unten
 function drawPath(stage) {
-  shownStage = stage; $("rank").lastChild.textContent = stage; const ways = [-1, 0, 1, 2, 3].map(k => curve(stage, k)).join(""), rover = make("div"); rover.id = "rover"; rover.append(document.querySelector("#solo-go .cloudy").cloneNode(true)); rover.style.left = `${sideOf(stage)}%`; rover.style.top = `${rowOf(0)}%`;
-  $("hill").innerHTML = `<svg id="lane" viewBox="0 0 100 500" preserveAspectRatio="none" aria-hidden="true"><path class="way1" d="${ways}"/>${stage > 1 ? ribbon(stage, -1) : ""}</svg>`;
-  for (let k = 0; k <= VIEWED; k++) $("hill").append(stop(stage + k, k, plans.get(stage + k))); $("hill").append(rover);
+  shownStage = stage; $("rank").lastChild.textContent = stage; const rover = make("div"); rover.id = "rover"; rover.append(document.querySelector("#solo-go .cloudy").cloneNode(true)); rover.style.left = `${sideOf(stage)}%`; rover.style.top = `${rowOf(0)}%`;
+  layLand(stage); $("hill").replaceChildren(...Array.from({length: VIEWED + 1}, (_, k) => stop(stage + k, k, plans.get(stage + k))), rover);
 }
 async function showPath(from) {
   const own = ++walking, gone = () => own !== walking || $("path").hidden; storeWay(); view("path"); drawPath(from || way.stage); if (!from) { await pause(360); return sow(); }
-  /* Geschafft: Die Wolke gießt den Garten, er blüht auf. Dann zieht sie über einen Regenbogen zum nächsten, und der Weg rückt eine Zeile nach unten. */
-  const hill = $("hill"), rover = $("rover"), first = hill.querySelector(".stop.now"); $("level-go")?.remove(); first.querySelector(".plot").insertAdjacentHTML("beforeend", TICK); first.querySelectorAll(".storm").forEach(e => e.remove()); first.querySelector(".tell").innerHTML = "<strong>Geschafft!</strong><small>Der Garten blüht auf.</small>";
-  rover.classList.add("rain"); await pause(700); if (gone()) return; first.querySelector(".isle").classList.add("bloom"); [0, 2, 4, 5, 7].forEach((n, i) => chime(5 + n, .1 + i * .09)); glitz(first.querySelector(".plot"), 34); await pause(1150); if (gone()) return; rover.classList.remove("rain");
+  /* Geschafft: Die Wolke gießt den Garten, er blüht auf. Dann zieht sie durch das Tor zum nächsten, hinter ihr sprießen Blumen am Weg, und alles rückt eine Zeile nach unten. */
+  const hill = $("hill"), rover = $("rover"), first = hill.querySelector(".stop.now"); $("level-go")?.remove(); first.querySelector(".plot").insertAdjacentHTML("beforeend", TICK); first.querySelectorAll(".storm").forEach(e => e.remove()); first.querySelector(".tell").innerHTML = `<strong>Geschafft!</strong><small>Der ${gardenOf(from)} blüht auf.</small>`;
+  rover.classList.add("rain"); await pause(700); if (gone()) return; first.querySelector(".isle").classList.add("bloom"); const yard = document.querySelector(`[data-yard="${from}"]`); yard?.classList.add("bloom"); [0, 2, 4, 5, 7].forEach((n, i) => chime(5 + n, .1 + i * .09)); glitz(first.querySelector(".plot"), 34); await pause(1150); if (gone()) return; rover.classList.remove("rain");
   if (!calm.matches) {
-    $("lane").insertAdjacentHTML("afterend", `<svg class="bowlane" viewBox="0 0 100 500" preserveAspectRatio="none" aria-hidden="true">${ribbon(from, 0)}</svg>`); sound.rocket(); hill.querySelector(".bowlane").animate([{clipPath: "inset(71% -10% 0 -10%)"}, {clipPath: "inset(49% -10% 0 -10%)"}], {duration: 1100, easing: "ease-in-out", fill: "both"}); const a = sideOf(from), b = sideOf(from + 1);
+    yard.classList.add("walked"); sound.rocket(); const a = sideOf(from), b = sideOf(from + 1);
     await rover.animate(Array.from({length: 21}, (_, i) => { const t = i / 20, u = 1 - t, x = a * (u ** 3 + 3 * u * u * t) + b * (3 * u * t * t + t ** 3), y = 165 * u * u * t + 165 * u * t * t + 100 * t ** 3; return {left: `${x}%`, top: `${rowOf(0) - y / 3}%`}; }), {duration: 1100, easing: "ease-in-out", fill: "forwards"}).finished; if (gone()) return;
     glitz(rover, 20, 0); chime(14); $("rank").lastChild.textContent = way.stage; $("rank").animate([{transform: "none"}, {transform: "scale(1.35) rotate(-4deg)"}, {transform: "none"}], {duration: 520, easing: "ease-out"});
-    await hill.animate([{transform: "none"}, {transform: "translateY(33.333%)"}], {duration: 620, delay: 180, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards"}).finished; if (gone()) return; hill.getAnimations().forEach(x => x.cancel());
+    const go = {duration: 720, delay: 180, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards"}, down = [{transform: "none"}, {transform: `translateY(${hill.clientHeight / 3}px)`}], fade = [{opacity: 0}, {opacity: 1}];
+    $("land").animate(down, go); first.animate([...fade].reverse(), go); hill.querySelector(`[data-stage="${from + VIEWED}"]`)?.animate(fade, go); await hill.animate(down, go).finished; if (gone()) return; [hill, $("land")].forEach(e => e.getAnimations().forEach(x => x.cancel()));
   }
   drawPath(way.stage); return sow();
 }
@@ -2020,7 +2241,7 @@ function glitz(at, n, glow = 2.200) { const a = $("hill").getBoundingClientRect(
 $("path-back").onclick = () => { walking++; clearBits(); $("error").hidden = true; step = null; showHome(); scrollTo(0, 0); };
 
 /* Wurde noch kein Wort gespielt, wird nach einer Änderung sofort neu ausgeteilt. */
-const changedSolo = () => soloSettings.size !== SIZE || soloSettings.level !== Rules.LEVEL || soloSettings.goal !== state.goal || soloSettings.extras !== state.extras, untouched = () => !state.count && !state.score;
+const changedSolo = () => soloSettings.size !== SIZE || soloSettings.level !== Rules.LEVEL || soloSettings.goal !== state.goal || soloSettings.extras !== state.extras, untouched = () => !state.count && !state.score && !state.bought;
 function refreshSolo() { document.querySelector('#settings [data-option="wait"]').hidden = !soloSettings.tips; $("pending").hidden = !changedSolo() || untouched(); }
 for (const [key, o] of Object.entries(SOLO)) {
   const set = make("fieldset"), row = make("div", "choice"); set.dataset.option = key;
@@ -2033,13 +2254,13 @@ for (const [key, o] of Object.entries(SOLO)) {
 }
 $("solo-go").onclick = () => { showPath(); scrollTo(0, 0); }; $("free-go").onclick = openSolo; $("menu").onclick = closeSolo;
 $("new").onclick = $("solo-again").onclick = () => {
-  if (drag || !solo) return;
+  if (drag || !solo) return; wrapUp();
   if (trail) {
-    if (Rules.won(state)) return closeSolo(); if (state.count && !Rules.over(state) && !confirm("Dieses Level neu beginnen?")) return;
+    if (Rules.won(state)) return closeSolo(); if ((state.count || state.bought) && !Rules.over(state) && !confirm(state.bought ? "Dieses Level neu beginnen? Eingesetzte Extras sind dann weg." : "Dieses Level neu beginnen?")) return;
     if (!Rules.over(state) && state.count * 2 >= state.tank) way.tries++; // Wer nach der Hälfte aufgibt, hat den Versuch auch verloren
     wake(); freshLevel(); return dealSolo();
   }
-  if (state.count && !Rules.won(state) && !confirm("Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.")) return; startSolo();
+  if ((state.count || state.bought) && !Rules.won(state) && !confirm("Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.")) return; startSolo();
 };
 $("settings-open").onclick = () => { if (drag) return; wake(); refreshSolo(); $("settings").showModal(); $("settings").scrollTop = 0; };
 $("settings").onclick = e => { if (e.target === $("settings") || e.target.closest("[data-close]")) shut($("settings")); };
@@ -2061,16 +2282,21 @@ for (const [key, o] of Object.entries(OPTIONS)) {
   set.append(make("legend", "", o.label), row);
   if (["minutes", "goal", "level"].includes(key)) $("more").before(set); else $("more").append(set);
 }
-for (const id of ["rules", "looks"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
-$("rules").onclose = $("looks").onclose = () => { if ((solo || race?.dealt) && !busy) idle(); };
-/* Wie viel Platz unter dem Feld bleibt, bestimmt die Größe der Wörteranzeige. */
+for (const id of ["rules", "looks", "shop"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
+$("rules").onclose = $("looks").onclose = $("shop").onclose = () => { if ((solo || race?.dealt) && !busy) idle(); };
+/* Wie viel Platz unter dem Feld bleibt, bestimmt die Größe der Wörteranzeige. Allein weichen erst die Wörter, dann das längste Wort. Die Extras bleiben bis zuletzt. */
 function fitWords() {
-  if ($("game").hidden) return;
+  if ($("game").hidden) return; $("under").style.marginTop = ""; $("game").classList.remove("wordless", "low", "none");
+  if (solo) {
+    const list = $("game").classList, u = $("under"), space = innerHeight - $("board").getBoundingClientRect().bottom - scrollY - parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom); list.remove("small", "line"); list.add("wordless");
+    for (const name of ["low", "none"]) { if (u.offsetHeight <= space + 6) break; list.add(name); } if (list.contains("low")) return;
+    const rows = Math.min(4, Math.floor((space - u.offsetHeight - 9) / 29)); if (rows > 0) { list.remove("wordless"); $("game").style.setProperty("--rows", rows); } u.style.marginTop = `${Math.max(0, Math.min(26, (space - u.offsetHeight - (rows > 0 ? 9 + 29 * rows - $("last").offsetHeight : 0)) * .4))}px`; return;
+  }
   const space = innerHeight - $("board").getBoundingClientRect().bottom - scrollY, list = $("game").classList;
   list.toggle("small", space >= 80 && space < 175); list.toggle("line", space < 80);
   $("game").style.setProperty("--rows", Math.max(1, Math.floor((space - 52) / 27)));
 }
-addEventListener("resize", fitWords);
+addEventListener("resize", () => { fitWords(); if (!$("path").hidden) layLand(shownStage); });
 const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
 /* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
 function openRules(e) {
@@ -2101,6 +2327,7 @@ for (const i of document.querySelectorAll('[name="stones"]')) {
 }
 for (const i of document.querySelectorAll('[name="sounds"]')) { i.checked = (i.value === "an") === loud; i.onchange = () => { loud = i.value === "an"; try { localStorage.setItem(SOUNDS, i.value); } catch (e) {} if (loud) { listen(); chime(9); chime(12, .1); } }; }
 for (const b of document.querySelectorAll("[data-looks]")) b.onclick = () => { wake(); $("looks").showModal(); };
+for (const b of document.querySelectorAll("[data-shop]")) b.onclick = () => openShop(); showCoins();
 /* Beim ersten Start: Stil und Steine wählen, das Feld in der Mitte zeigt sofort, wie es aussieht. Gespeichert wird wie unter „Darstellung“, dort lässt es sich ändern. */
 const SETUP = "wortregen-eingerichtet", SAMPLE = "SONNEHUTXWALDERKREGENJAPBLUMEDOFTIGERQUIWOLKE^SMÖWEBALLFISCH*GUT";
 const isFresh = () => { try { return localStorage.getItem(SETUP) === null && !recall(); } catch (e) { return false; } }; // Ein laufendes Rennen geht vor

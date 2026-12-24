@@ -33,7 +33,7 @@ test("Jedes Wort kostet einen Tropfen, Tau bringt einen zurück, ein voller Rege
   s = staged({7: "GARTENSQ"}, score); if (R.isWord(list, [..."GARTENS"])) { assert.ok(R.play(lex, s, row(7, 0, 7)).ok); assert.equal(s.fuel, 9); }
   s = staged({7: "KARTOFFE", 6: "XQXQXQLX"}, score); assert.ok(R.play(lex, s, [...row(7, 0, 8).slice(0, 7), at(6, 6), at(7, 7)]).ok === R.isWord(list, [..."KARTOFFLE"]));
   s = staged(plain, score, {fuel: 0}); assert.ok(R.over(s) && !R.won(s)); assert.equal(R.play(lex, s, row(7, 0, 5)).ok, false);
-  s.cells[0] = R.BOMB; assert.ok(!R.over(s), "Ein Extra ist noch ein Zug"); assert.ok(R.trigger(lex, s, 0).ok); assert.equal(s.fuel, 0);
+  s.cells[0] = R.BOMB; assert.ok(R.over(s), "Auch mit Extra ist Schluss"); assert.equal(R.trigger(lex, s, 0).ok, false);
 });
 
 test("Eis: Nachbarn knacken eine Schicht, darunter wachsen Buchstaben nach, darüber bleibt alles liegen", () => {
@@ -113,4 +113,40 @@ test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen S
   }
   const lost = (hard, tries) => 1 - softer({stage: 3, size: 8, level: "leicht", cells: Array(64).fill(null), goals: [{type: "score", need: 400}], fuel: 9, hard}, tries).goals[0].need / 400;
   for (const tries of [1, 3, 6, 12]) assert.ok(lost(0, tries) > lost(1, tries) + .02 && lost(1, tries) > lost(2, tries) + .01 && lost(2, tries) > .03, `Nach ${tries}: ${[0, 1, 2].map(h => lost(h, tries))}`); assert.ok(lost(2, 6) < .25, "Sehr schwer wird nicht leicht");
+});
+
+test("Am Ende zünden alle übrigen Extras von selbst und umsonst", () => {
+  let s = staged(plain, score); s.cells[at(0, 0)] = R.BOMB; assert.equal(R.finale(lex, s).ok, false, "Erst am Ende");
+  s = staged(plain, score, {fuel: 0}); assert.equal(R.finale(lex, s).ok, false, "Ohne Extras gibt es nichts zu zünden");
+  s.cells[at(0, 0)] = R.BOMB; s.cells[at(0, 7)] = R.ROCKET; s.cells[at(6, 3)] = R.STORM; const before = s.score, r = R.finale(lex, s);
+  assert.ok(r.ok); assert.equal(r.blasts.length, 3); assert.ok(r.points > 0 && s.score > before); assert.equal(s.fuel, 0); assert.ok(!s.cells.some(R.isExtra)); assert.ok(R.over(s) && R.valid(copy(s))); assert.equal(R.finale(lex, s).ok, false);
+  /* Das zählt noch: Die letzte Aufgabe kann so gelingen */
+  s = staged(plain, [{type: "boom", need: 2}], {fuel: 0}); s.cells[0] = R.BOMB; s.cells[7] = R.BOMB; assert.ok(R.finale(lex, s).ok); assert.ok(R.won(s));
+  /* Ein getroffener Tautropfen bringt das Spiel wieder in Gang */
+  s = staged(plain, score, {fuel: 0, hay: [at(1, 1)]}); s.cells[0] = R.BOMB; assert.ok(R.finale(lex, s).ok); assert.equal(s.fuel, 1); assert.ok(!R.over(s));
+  /* Auch nach einem Sieg zünden sie noch */
+  s = staged(plain, [{type: "boom", need: 1, have: 0}]); s.goals[0].have = 1; s.cells[0] = R.BOMB; assert.ok(R.won(s)); assert.ok(R.finale(lex, s).ok); assert.ok(R.won(s));
+});
+
+test("Ein gekauftes Extra ersetzt einen Buchstaben, ohne Punkte und ohne Tropfen", () => {
+  for (const kind of [R.BOMB, R.ROCKET, R.STORM]) {
+    const s = staged(plain, score, {hay: [at(7, 1)], star: at(7, 1)}), old = copy(s); assert.equal(R.put(s, at(7, 1), kind), true);
+    assert.equal(s.cells[at(7, 1)], kind); assert.deepEqual([s.score, s.count, s.fuel, s.goals], [old.score, old.count, old.fuel, old.goals]); assert.ok(!s.hay.includes(at(7, 1))); assert.equal(s.star, null); assert.equal(s.bought, 1); assert.deepEqual(s.cells.filter((_, c) => c !== at(7, 1)), old.cells.filter((_, c) => c !== at(7, 1))); assert.ok(R.valid(copy(s)));
+    assert.equal(R.put(s, at(7, 1), kind), false, "Nicht auf ein Extra"); assert.ok(R.trigger(lex, s, at(7, 1)).ok);
+  }
+  for (const l of [HOLE, SEED, BLOOM, WEED, "1", "3"]) { const s = staged(plain, score); s.cells[at(7, 7)] = l; const old = copy(s); assert.equal(R.put(s, at(7, 7), R.BOMB), false, l); assert.deepEqual(s, old); }
+  assert.equal(R.put(staged(plain, score, {fuel: 0}), at(7, 1), R.BOMB), false, "Nach dem Ende nicht mehr"); assert.equal(R.put(staged(plain, score), at(7, 1), "E"), false); assert.equal(R.put(staged(plain, score), 99, R.BOMB), false);
+  const s = staged(plain, score); for (const wrong of [-1, 1.5, "2"]) assert.ok(!R.valid({...copy(s), bought: wrong}) && !R.valid({...copy(s), gold: wrong})); assert.ok(R.valid({...copy(s), bought: 2, gold: 7}));
+});
+
+test("Die Lupe findet das längste Wort und das mit den meisten Punkten", () => {
+  const word = (s, w) => w.path.map(c => s.cells[c]).join("");
+  let s = staged({7: "SONNEBQX"}, score), f = R.search(["on", "onne", "sonne", "zebra"], s); assert.equal(word(s, f.longest), "SONNE"); assert.equal(f.best, f.longest);
+  s = staged({7: "SONNEQQQ", 0: "QQQQQYPQ"}, score); f = R.search(["py", "pyq", "sonne", "yqp"], s); assert.equal(word(s, f.longest), "SONNE"); assert.equal(word(s, f.best).length, 3); assert.ok(f.best.points > f.longest.points);
+  assert.equal(R.search(["zzz"], staged(plain, score)), null);
+  for (let n = 1; n < 12; n++) {
+    const s = R.create(lex, n * 7, {solo: true, goal: 1e5}), all = R.readable(list, s.cells).filter(p => p.length >= R.MIN_LENGTH), f = R.search(list, s);
+    for (const w of [f.longest, f.best]) { assert.ok(R.isWord(list, w.path.map(c => s.cells[c]))); assert.equal(new Set(w.path).size, w.path.length); assert.ok(w.path.every((c, i) => !i || R.near(w.path[i - 1], c))); }
+    assert.ok(all.every(p => p.length <= f.longest.path.length)); const before = s.score, r = R.play(lex, s, f.best.path); assert.ok(r.ok); assert.equal(Math.floor(s.score - before), Math.floor(f.best.points), "Angezeigte Punkte stimmen"); assert.ok(f.best.points >= f.longest.points);
+  }
 });
