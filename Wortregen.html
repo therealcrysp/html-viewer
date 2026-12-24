@@ -382,7 +382,7 @@ const LEVELS = {
 const createRules = (SIZE, level) => {
   const LEVEL = Object.hasOwn(LEVELS, level) ? level : "mittel", WORDS = LEVELS[LEVEL];
   const CELLS = SIZE * SIZE, MIN_LENGTH = WORDS.min, ROCKET_AT = 5, BOMB_AT = 7, STORM_AT = 9, DOUBLE_AT = 10;
-  const BOMB = "*", ROCKET = "^", STORM = "!", isExtra = l => l === BOMB || l === ROCKET || l === STORM; // Extras liegen wie Buchstaben im Feld, passen aber in kein Wort
+  const BOMB = "*", ROCKET = "^", STORM = "!", MINI = "%", isExtra = l => l === BOMB || l === ROCKET || l === STORM || l === MINI; // Extras liegen wie Buchstaben im Feld, passen aber in kein Wort
   const VALUES = {E:1,N:1,S:1,I:1,R:1,T:1,U:1,A:1,D:1,H:2,G:2,L:2,O:2,M:3,B:3,W:3,Z:3,C:4,F:4,K:4,P:4,"Ä":6,J:6,"Ü":6,V:6,"Ö":8,X:8,Q:10,Y:10};
   const WEIGHTS = {E:15,N:9,S:7,I:6,R:6,T:6,U:5,A:6,D:4,H:4,G:3,L:4,O:3,M:3,B:2,W:1.5,Z:1.5,C:1.5,F:2,K:2,P:1.6,"Ä":.7,J:.8,"Ü":.7,V:.9,"Ö":.5,X:.5,Q:.2,Y:.5};
   const LETTERS = Object.keys(WEIGHTS), TOTAL = LETTERS.reduce((n, l) => n + WEIGHTS[l], 0), VOWELS = new Set("AEIOUÄÖÜ"), HARD = new Set("JQXYVÄÖÜ");
@@ -411,7 +411,7 @@ const createRules = (SIZE, level) => {
   }
   const near = (a, b) => a !== b && Math.abs(a % SIZE - b % SIZE) < 2 && Math.abs((a / SIZE | 0) - (b / SIZE | 0)) < 2;
   const NEAR = Array.from({length: CELLS}, (_, a) => Array.from({length: CELLS}, (_, b) => b).filter(b => near(a, b)));
-  CODE[BOMB] = BOMB; CODE[ROCKET] = ROCKET; CODE[STORM] = STORM;
+  CODE[BOMB] = BOMB; CODE[ROCKET] = ROCKET; CODE[STORM] = STORM; CODE[MINI] = MINI;
   const LETTER = Object.fromEntries(LETTERS.map(l => [CODE[l], l]));
   const encode = letters => letters.map(l => CODE[l]).join("");
   const isWord = (list, letters) => { const key = encode(letters); return letters.length >= MIN_LENGTH && list[lower(list, key)] === key; };
@@ -497,19 +497,22 @@ const createRules = (SIZE, level) => {
      Darum braucht jedes angelegte Wort mindestens zwei Buchstaben, die schon lagen. Beim Austeilen gilt das nicht. */
   const OLD_LETTERS = 2;
   /* Füllt leere Felder: erst geläufige Wörter anlegen, dann den Rest ziehen. Von mehreren Versuchen gewinnt der reichste. */
+  /* Damit nicht ständig dieselben Wörter kommen: Die letzten RECENT gespielten legt das Feld nicht an, und zufällig entstandene machen ein Feld ärmer.
+     Gespielt werden dürfen sie trotzdem, zu vollen Punkten. */
+  const RECENT = 30, isRecent = (state, letters) => !!state.recent?.includes(encode(letters));
   function fill(words, state) {
     const lex = {...words.deal[LEVEL], tips: words.tips};
-    const base = state.cells, holes = base.filter(l => !l).length, dealing = holes === CELLS, isOld = c => dealing || base[c]; let best = null, most = -Infinity;
+    const known = [...new Set(state.recent)].sort((a, b) => a < b ? -1 : 1), base = state.cells, holes = base.filter(l => !l).length, dealing = holes === CELLS, isOld = c => dealing || base[c]; let best = null, most = -Infinity;
     const rate = cells => readable(lex.tips, cells).reduce((n, path) => // Zufällig entstandene Geschenke möglichst verwerfen
-      n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1)), 0);
+      n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1)), 0) - 15 * readable(known, cells).filter(path => path.some(c => !base[c])).length;
     for (let n = 0; n < WORDS.fields && most < WORDS.enough; n++) {
       const cells = [...base]; let left = holes;
       for (let tries = 0; left && tries < WORDS.tries + holes; tries++) {
         // Zuerst ganz lange Wörter, die brauchen den meisten Platz. Danach Wörter für schwere Buchstaben, die schon liegen, sonst meist anspruchsvolle.
         const stuck = cells.filter(l => HARD.has(l)), dice = random(state);
         const list = tries < WORDS.long[dealing ? 0 : 1] ? lex.long : stuck.length && dice < .35 ? lex.using[stuck[Math.floor(random(state) * stuck.length)]] : dice < (LEVEL === "leicht" ? .5 : .8) ? lex.hard : lex.common;
-        const code = list[Math.floor(random(state) * list.length)], path = fit(state, cells, code, dealing ? 2 : 1, isOld);
-        path?.forEach((c, i) => { if (!cells[c]) { cells[c] = LETTER[code[i]]; left--; } });
+        const code = list[Math.floor(random(state) * list.length)], path = !state.recent?.includes(code) && fit(state, cells, code, dealing ? 2 : 1, isOld);
+        if (path) path.forEach((c, i) => { if (!cells[c]) { cells[c] = LETTER[code[i]]; left--; } });
       }
       state.cells = cells;
       for (let i = 0; i < CELLS; i++) if (!cells[i]) cells[i] = draw(state);
@@ -604,36 +607,50 @@ const createRules = (SIZE, level) => {
     const extra = extraFor(state, path.length), last = path[path.length - 1], gone = new Set(path);
     if (extra) { state.cells[last] = extra; gone.delete(last); }
     state.hay = state.hay.filter(c => !path.includes(c));
+    state.recent = [encode(letters), ...(state.recent || [])].slice(0, RECENT);
     const moves = collapse(lex, state, gone); grow(lex, state, moves, p.hay > 0); follow(lex, state, moves, p.star > 0);
     state.score += p.total; state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
     return {ok: true, letters, points: p, extra, moves};
   }
-  /* Zündet ein Extra. Die Bombe trifft alle Nachbarn, die Rakete alles darüber in der Spalte,
+  /* Zündet ein Extra. Die Bombe trifft alle Nachbarn, die Rakete alles in ihrer Reihe und Spalte,
      das Gewitter alles in den acht Richtungen bis zum Rand. Getroffene Extras zünden mit.
      blast ist ein Baum: {kind, cell, cells, next}, next enthält die Extras, die dieses ausgelöst hat. */
   function trigger(lex, state, cell) {
     if (won(state) || !isExtra(state.cells[cell])) return {ok: false};
     const node = c => ({kind: state.cells[c], cell: c, cells: [], next: []}), blast = node(cell), queue = [blast], gone = new Set([cell]);
-    let values = 0;
+    let worth = 0;
     for (const b of queue) {
+      const share = b.kind === MINI ? .25 : .5; // Halber Buchstabenwert, bei der kleinen Bombe ein Viertel
       const reach = [];
-      for (let d = 0; d < 8; d++) { // Richtung 6 zeigt nach oben
-        if (b.kind === ROCKET && d !== 6) continue;
-        for (let c = GO[b.cell][d]; c >= 0; c = b.kind === BOMB ? -1 : GO[c][d]) reach.push(c);
+      for (let d = 0; d < 8; d++) {
+        if (b.kind === ROCKET && d % 2) continue; // nur gerade, nicht schräg
+        for (let c = GO[b.cell][d]; c >= 0; c = b.kind === BOMB || b.kind === MINI ? -1 : GO[c][d]) reach.push(c);
       }
       for (const c of reach) {
         if (gone.has(c)) continue;
         gone.add(c);
-        if (isExtra(state.cells[c])) { const n = node(c); b.next.push(n); queue.push(n); } else { b.cells.push(c); values += VALUES[state.cells[c]]; }
+        if (isExtra(state.cells[c])) { const n = node(c); b.next.push(n); queue.push(n); } else { b.cells.push(c); worth += share * (VALUES[state.cells[c]] + bonus(state, [c]) + fodder(state, [c]) * HAY); }
       }
     }
-    const lit = bonus(state, [...gone]); values += lit;
-    const hay = fodder(state, [...gone]) * HAY_HIT, total = Math.ceil(values / 2) + hay, moves = collapse(lex, state, gone); // Halber Buchstabenwert, aufgerundet
+    const lit = bonus(state, [...gone]), hay = fodder(state, [...gone]) * HAY_HIT, total = Math.ceil(worth), moves = collapse(lex, state, gone);
     grow(lex, state, moves, hay > 0); follow(lex, state, moves, lit > 0);
     state.score += total;
     return {ok: true, blast, chain: queue.length, hay, points: total, moves};
+  }
+  /* Toter Fleck: ein Bereich von 3 × 3 Steinen, in dem kein geläufiges Wort beginnt oder kein Stein zu einem gut lesbaren Wort gehört.
+     Dort sucht man lange vergeblich, darum wird sein mittlerer Stein zur kleinen Bombe.
+     Es liegt höchstens eine im Feld, und Futter oder der besondere Stein werden nicht ersetzt. Liefert das Feld oder -1. */
+  function mend(lex, state) {
+    if (!state.extras || state.cells.includes(MINI)) return -1;
+    const {cells} = state, known = [], handy = new Set(readable(lex.tips, cells).filter(p => p.length >= MIN_LENGTH).flat());
+    const go = path => { const letters = path.map(c => cells[c]); return canStart(lex.tips, letters) && (isWord(lex.tips, letters) || NEAR[path[path.length - 1]].some(c => !path.includes(c) && go([...path, c]))); };
+    const begins = c => known[c] ??= go([c]);
+    const dead = area => !area.some(c => isExtra(cells[c])) && (!area.some(c => handy.has(c)) || !area.some(begins)); // Wo schon ein Extra liegt, ist der Fleck nicht tot
+    const cell = cells.findIndex((_, c) => NEAR[c].length === 8 && c !== state.star && !state.hay.includes(c) && dead([c, ...NEAR[c]]));
+    if (cell >= 0) cells[cell] = MINI;
+    return cell;
   }
   /* Mischt, bis wieder ein Wort möglich ist. Geht das mit diesen Buchstaben gar nicht, werden einzelne ersetzt. */
   function shuffle(lex, state) {
@@ -645,8 +662,8 @@ const createRules = (SIZE, level) => {
       if (n % 20 === 0) { const i = Math.floor(random(state) * CELLS); if (!isExtra(state.cells[i])) { state.cells[i] = null; state.cells[i] = draw(state); } }
     }
   }
-  const valid = s => s && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
-  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
+  const valid = s => s && (s.recent === undefined || Array.isArray(s.recent)) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
+  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
 };
 
 /* ---------- Anzeige ---------- */
@@ -689,9 +706,9 @@ function say(word = "", info = "", kind = "") {
 const hint = () => say("", state.count ? "" : `${solo ? `Sammle ${state.goal} Punkte. ` : ""}Zieh über benachbarte Buchstaben, auch schräg.`);
 const shake = () => { if (!calm.matches) $("word").animate([0, -8, 7, -5, 3, 0].map(x => ({transform: `translateX(${x}px)`})), 280); };
 const sum = (p, short) => p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : short ? `${p.length} + ${p.values}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : `${p.length} Buchstaben + ${p.values} Buchstabenwert = ${p.total} Punkte`;
-const NAME = {"*": "Bombe", "^": "Rakete", "!": "Gewitter"};
+const NAME = {"%": "Kleine Bombe", "*": "Bombe", "^": "Rakete", "!": "Gewitter"};
 const ICON = {
-  "*": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',
+  "%": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 12q3-6 8-4" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="8" r="3" fill="#ffb52e"/><circle cx="19" cy="24" r="13" fill="#66758f"/><text x="19" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#fff">¼</text></svg>',  "*": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',
   "^": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 29h8l-4 11z" fill="#ffb52e"/><path d="M13 19l-5 10 6-1zM27 19l5 10-6-1z" fill="#b3261e"/><path d="M20 1c6 5 8 11 8 17v11H12V18c0-6 2-12 8-17z" fill="#1f45c4" stroke="#fff" stroke-width="1.500"/><circle cx="20" cy="15" r="3.500" fill="#ffd75e"/></svg>',
   "!": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 25a8 8 0 0 1-1-16 11 11 0 0 1 20-1 8.500 8.500 0 0 1 0 17z" fill="#4c5d86"/><path d="M22 15l-9 13h6l-3 11 11-15h-6l4-9z" fill="#ffc42e" stroke="#fff" stroke-width="1.200" stroke-linejoin="round"/></svg>'
 };
@@ -725,12 +742,22 @@ async function fall(moves) {
   for (const m of moves) if (m.from !== m.to) { const ms = 170 + 45 * Math.floor((m.to - m.from) / SIZE); longest = Math.max(longest, ms); place(next[m.to], m.to, ms); }
   tiles = next; showHay(); await pause(longest);
 }
+/* Der Stein in der Mitte eines toten Flecks dreht sich um, auf der Rückseite ist die kleine Bombe. */
+async function turn(cell) {
+  const old = tiles[cell], half = {duration: 230, fill: "forwards"}, flip = "perspective(400px) rotateY(";
+  if (!calm.matches) await old.firstChild.animate([{transform: `${flip}0deg)`}, {transform: `${flip}90deg)`}], {...half, easing: "ease-in"}).finished;
+  if (tiles[cell] !== old) return;
+  old.remove(); const tile = tiles[cell] = makeTile(Rules.MINI); place(tile, cell);
+  if (!calm.matches) await tile.firstChild.animate([{transform: `${flip}-90deg)`}, {transform: `${flip}0deg)`}], {duration: 260, easing: "ease-out"}).finished;
+}
 async function deal() {
   tiles.forEach(t => t.remove()); tiles = [];
   await fall(state.cells.map((_, to) => ({from: to - SIZE * SIZE, to})));
 }
-function settle() {
+async function settle() {
   showHay();
+  const mine = state, dead = playing() ? Rules.mend(lex, state) : -1;
+  if (dead >= 0) { save(); await turn(dead); if (state !== mine) return; }
   const on = playing();
   $("over").hidden = on && (state.cells.some(Rules.isExtra) || !!Rules.findWord(list, state.cells)); // Ein Extra ist immer noch ein Zug
   $("shuffle").hidden = !on; $("solo-again").hidden = !solo || on;
@@ -750,6 +777,7 @@ function pickTip(length) {
 function nudge() {
   if (busy || drag || !playing() || document.querySelector("dialog[open]")) return;
   easy ||= Rules.readable(lex.tips, state.cells).filter(p => p.length >= Rules.MIN_LENGTH);
+  const unused = easy.filter(p => !Rules.isRecent(state, p.map(c => state.cells[c]))); if (unused.length) easy = unused; // Lieber ein neues Wort zeigen
   tip = tip ? pickTip(tip.length + 1) || tip : pickTip(LEVELS[Rules.LEVEL].tip) || pickTip(LEVELS[Rules.LEVEL].tip + 1) || pickTip(5) || pickTip(4) || Rules.findWord(list, state.cells, Math.max(4, Rules.MIN_LENGTH)) || Rules.findWord(list, state.cells) || [];
   const frames = calm.matches ? [{opacity: 1}, {opacity: .45}, {opacity: 1}] : [{transform: "none"}, {transform: "translateY(-26%)", offset: .42}, {transform: "translateY(4%)", offset: .82}, {transform: "none"}];
   hops = tip.map((c, i) => tiles[c].firstChild.animate(frames, {duration: 420, delay: i * 170, easing: "ease-in-out"})); // Der nächste springt los, wenn der vorige oben ist
@@ -785,7 +813,7 @@ const hits = (b, time) => {
   b.cells.forEach(c => burst(tiles[c], time(c)));
   return b.next.map(async n => { await pause(time(n.cell)); await fire(n); });
 };
-const fire = b => { tiles[b.cell].remove(); return b.kind === Rules.BOMB ? explode(b) : b.kind === Rules.ROCKET ? launch(b) : thunder(b); };
+const fire = b => { tiles[b.cell].remove(); return b.kind === Rules.BOMB || b.kind === Rules.MINI ? explode(b) : b.kind === Rules.ROCKET ? launch(b) : thunder(b); };
 async function explode(b) {
   if (calm.matches) return Promise.all(hits(b, () => 0));
   const bomb = effect("bomb", b.cell); bomb.innerHTML = ICON[b.kind];
@@ -796,12 +824,15 @@ async function explode(b) {
 }
 async function launch(b) {
   if (calm.matches) return Promise.all(hits(b, () => 0));
-  const rows = b.cell / SIZE | 0, rocket = effect("rocket", b.cell), time = 160 + rows * 75;
-  rocket.innerHTML = ICON[b.kind];
-  await rocket.animate([{transform: "none"}, {transform: "translateY(12%) scale(1.15)"}], {duration: 150, easing: "ease-out", fill: "forwards"}).finished;
-  const chain = hits(b, c => time * (rows - (c / SIZE | 0)) / (rows + .5));
-  await rocket.animate([{transform: "translateY(12%) scale(1.15)"}, {transform: `translateY(${-rows * 100}%) scale(1.15)`}], {duration: time, fill: "forwards"}).finished;
-  rocket.remove(); sparks(b.cell % SIZE); await Promise.all([pause(320), ...chain]);
+  const row = b.cell / SIZE | 0, col = b.cell % SIZE, last = SIZE - 1, speed = 85;
+  const ways = [[0, row, b.cell - row * SIZE], [90, last - col, b.cell + last - col], [180, last - row, b.cell + (last - row) * SIZE], [270, col, b.cell - col]].filter(([, far]) => far); // Drehung, Weite und letztes Feld
+  const chain = hits(b, c => 150 + speed * (Math.abs((c / SIZE | 0) - row) + Math.abs(c % SIZE - col)));
+  await Promise.all([pause(320), ...chain, ...ways.map(async ([turn, far, end]) => {
+    const rocket = effect("rocket", b.cell), at = y => ({transform: `rotate(${turn}deg) translateY(${y}%) scale(1.15)`}); rocket.innerHTML = ICON[b.kind];
+    await rocket.animate([{transform: `rotate(${turn}deg) scale(.8)`}, at(12)], {duration: 150, easing: "ease-out", fill: "forwards"}).finished;
+    await rocket.animate([at(12), at(-far * 100)], {duration: speed * far, fill: "forwards"}).finished;
+    rocket.remove(); sparks(end); await pause(320);
+  })]);
 }
 async function thunder(b) {
   if (calm.matches) return Promise.all(hits(b, () => 0));
@@ -1446,9 +1477,10 @@ for (const v of [...new Set(Object.values(Rules.VALUES))].sort((a, b) => a - b))
 }
 const {BOMB_AT, ROCKET_AT, STORM_AT} = Rules; // in jeder Feldgröße gleich
 for (const [kind, from, text] of [
-  [Rules.ROCKET, `${ROCKET_AT} bis ${BOMB_AT - 1} Buchstaben`, "Fliegt nach oben, alles darüber platzt."],
+  [Rules.ROCKET, `${ROCKET_AT} bis ${BOMB_AT - 1} Buchstaben`, "Raketen fliegen nach oben, unten, links und rechts. Alles in dieser Reihe und Spalte platzt."],
   [Rules.BOMB, `${BOMB_AT} bis ${STORM_AT - 1} Buchstaben`, "Alle Buchstaben direkt ringsum platzen."],
-  [Rules.STORM, `ab ${STORM_AT} Buchstaben`, "Blitze schlagen in alle acht Richtungen bis zum Rand ein."]
+  [Rules.STORM, `ab ${STORM_AT} Buchstaben`, "Blitze schlagen in alle acht Richtungen bis zum Rand ein."],
+  [Rules.MINI, "bei einem toten Fleck", "Findet sich in einem Bereich von 3 × 3 Steinen kaum ein Wort, dreht sich der mittlere Stein um und wird zur kleinen Bombe. So musst du dort nicht lange suchen. Sie trifft die Buchstaben ringsum, bringt aber nur ein Viertel statt der Hälfte ihres Werts."]
 ]) {
   const row = document.createElement("div"), p = document.createElement("p"), b = document.createElement("b");
   row.className = "gift"; row.innerHTML = ICON[kind]; b.textContent = `${NAME[kind]}, ${from}`; p.append(b, document.createElement("br"), text); row.append(p); $("gifts").append(row);
