@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "Steinrennen.html"), "utf8");
 const source = html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"));
-const {createRules, makeStage, rehearse, softer} = new Function(`"use strict"; ${source}; return {createRules, makeStage, rehearse, softer}`)();
+const {createRules, makeStage, rehearse, softer, trend, rise} = new Function(`"use strict"; ${source}; return {createRules, makeStage, rehearse, softer, trend, rise}`)();
 const R = createRules(8, "mittel"), at = (r, c) => r * 8 + c;
 /* Ein Feld ohne jede Dreierlinie und ohne Quadrat, in das einzelne Steine gelegt werden. Es benutzt nur d, e und f, damit a bis c frei sind. */
 const base = () => Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]);
@@ -206,6 +206,14 @@ test("Jedes fünfte Level ist schwer, jedes zehnte sehr schwer", () => {
   const rate = (stages, tries) => { let won = 0, all = 0; for (const base of [21, 22, 23, 24]) for (const stage of stages) { const p = softer(makeStage(base, stage), tries); for (let i = 0; i < 8; i++, all++) { const n = rehearse(p, 500 + i, 45); won += n > 0 && n <= p.fuel; } } return won / all; };
   const usual = rate([9, 18, 27, 36], 0), hard = rate([15, 25, 35, 45], 0), top = rate([10, 20, 30, 40], 0), helped = rate([10, 20, 30, 40], 4), all = [usual, hard, top, helped].map(n => n.toFixed(2)).join(" ");
   assert.ok(usual > hard + .1 && hard > top + .05, all); assert.ok(helped > top + .08 && helped < usual, `Hilfe macht sehr schwere Level etwas leichter, aber nicht leicht: ${all}`);
+});
+
+test("Die Grundschwierigkeit ist eine Welle, die immer weiter steigt", () => {
+  for (let s = 1; s < 1000; s++) { assert.ok(trend(s + 1) > trend(s)); assert.ok(rise(s + 5) > rise(s), `Stufe ${s + 5} liegt höher als Stufe ${s}`); assert.ok(rise(s) >= 0); }
+  for (let s = 15; s < 500; s += 5) { assert.ok(rise(s) > rise(s - 1) && rise(s - 1) > rise(s - 2), "Zum schweren Level steigt sie an"); assert.ok(rise(s) > rise(s + 1) && rise(s + 1) > rise(s + 2), "Danach fällt sie ab"); }
+  /* Normale Level in Tal und Anstieg der Welle: Anteil der Probespiele, die mit dem Treibstoff des Levels gelingen */
+  const rate = stages => { let won = 0, all = 0; for (const base of [31, 32, 33]) for (const stage of stages) { const p = makeStage(base, stage); for (let i = 0; i < 6; i++, all++) { const n = rehearse(p, 700 + i, 60); won += n > 0 && n <= p.fuel; } } return won / all; };
+  const [start, low, late, high] = [[1, 2, 3, 4], [102, 103, 107, 108], [101, 104, 106, 109], [301, 304, 306, 309]].map(rate), all = [start, low, late, high].map(n => n.toFixed(2)).join(" "); assert.ok(start > .85 && start > low + .08 && low > late + .05 && start > late + .25 && late > .25 && high > .1, all);
 });
 
 test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen Schritten", () => {

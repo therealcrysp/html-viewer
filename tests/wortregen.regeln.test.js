@@ -1,7 +1,7 @@
 /* Spielregeln von Wortgarten ohne Browser prüfen: node --test tests/*.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), zlib = require("node:zlib");
 const html = fs.readFileSync(path.join(__dirname, "..", "Wortregen.html"), "utf8"), box = id => html.match(new RegExp(`id="${id}">([^<]*)<`))[1].trim();
-const {createRules, makeStage, softer, rulesFor, MOTTOS, INTRO} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules, makeStage, softer, rulesFor, MOTTOS, INTRO}`)();
+const {createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO}`)();
 /* Wortliste auspacken wie loadWords() im Spiel */
 const list = []; { let last = ""; for (const [, n, rest] of zlib.inflateRawSync(Buffer.from(box("words"), "base64")).toString().matchAll(/([A-P])([^A-P]*)/g)) list.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest); }
 const words = createRules(8, "mittel").lexicon(list, ...["common", "hard", "easy"].map(id => box(id).split(" "))), lexOf = level => ({...words, tips: words.deal[level].tips});
@@ -96,6 +96,14 @@ test("Generator: gleiche Zahlen ergeben dasselbe Level, alle Aufgaben kommen vor
     plan.goals.forEach(g => { types.add(g.type); assert.ok(g.need > 0); }); sizes.add(plan.cells.filter(l => l !== HOLE).length); assert.ok(plan.fuel >= 7 && plan.fuel <= 36);
   }
   assert.equal(types.size, INTRO.length); assert.ok(sizes.size > 6);
+});
+
+test("Die Grundschwierigkeit ist eine Welle, die immer weiter steigt", () => {
+  for (let s = 1; s < 1000; s++) { assert.ok(trend(s + 1) > trend(s)); assert.ok(rise(s + 5) > rise(s), `Stufe ${s + 5} liegt höher als Stufe ${s}`); assert.ok(rise(s) >= 0); }
+  for (let s = 15; s < 500; s += 5) { assert.ok(rise(s) > rise(s - 1) && rise(s - 1) > rise(s - 2), "Zum schweren Level steigt sie an"); assert.ok(rise(s) > rise(s + 1) && rise(s + 1) > rise(s + 2), "Danach fällt sie ab"); }
+  /* Normale Level: Anteil der Probespiele eines Anfängers, die mit den Tropfen des Levels gelingen */
+  const rate = stages => { let won = 0, all = 0; for (const base of [31, 32]) for (const stage of stages) { const p = makeStage(words, base, stage); for (let i = 0; i < 8; i++, all++) { const n = rehearse(words, p, 700 + i, 60, 2); won += n > 0 && n <= p.fuel; } } return won / all; };
+  const start = rate([1, 2, 3, 4]), late = rate([101, 104, 106, 109]); assert.ok(start > .8 && start > late + .25 && late > .1, `${start} ${late}`);
 });
 
 test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen Schritten", () => {

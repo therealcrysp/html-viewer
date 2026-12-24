@@ -247,7 +247,7 @@ const LOOKS = {galaxie: "Galaxie", lagune: "Lagune", vulkan: "Vulkan", bonbon: "
   <p>Auf dem Weg fliegst du Level für Level nach oben. Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank. Schaffst du es, steigst du eine Stufe auf. Sonst versuchst du es einfach noch einmal.</p>
   <p><b>Treibstoff:</b> Jeder Zug verbraucht 1. Räumst du einen Stein mit Energie ab, bekommst du 1 zurück. So bleibst du länger im Spiel.</p>
   <p><b>Farbfolge:</b> Räume Gruppen in der gezeigten Reihenfolge der Farben. Andere Gruppen dazwischen schaden nicht.</p>
-  <p><b>Schwere Level:</b> Jedes fünfte ist schwer, jedes zehnte sehr schwer. Du erkennst sie an den Ringen um den Planeten.</p>
+  <p><b>Schwere Level:</b> Jedes fünfte ist schwer, jedes zehnte sehr schwer. Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige. Du erkennst sie an den Ringen um den Planeten.</p>
   <p><b>Freies Spiel:</b> Hier brauchst du keinen Treibstoff, und es kracht ständig. Neue Steine fallen in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es mit. Was von selbst verschwindet, zählt dafür nur halb. Erreiche dein Punkteziel mit möglichst wenigen Zügen.</p>
   <p><b>Finale:</b> Ist ein Level geschafft, wird jeder übrige Treibstoff zu einem zufälligen Extra irgendwo im Feld. Starke sind selten. Dann zünden alle. Auch sonst zünden am Schluss alle Extras, die noch liegen. Das zählt mit und kann ein Level retten.</p>
   <h3>Münzen und Shop</h3>
@@ -595,11 +595,15 @@ const PATTERNS = {
 const mingle = (dice, list) => { const all = [...list]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(random(dice) * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } return all; };
 const diceOf = (...n) => { const d = {seed: 0}; for (const x of n) { d.seed = Math.imul(d.seed ^ x, 0x9E3779B1) | 0; random(d); d.seed = Math.floor(random(d) * 4294967296) | 0; } return d; };
 const between = (dice, a, b) => a + random(dice) * (b - a);
+/* Die Grundschwierigkeit ist eine Sinuswelle, die immer weiter steigt. trend ist ihre Mitte: am Anfang 0, Stufe 10 rund .22, Stufe 50 rund .59, Stufe 100 rund .74, danach langsamer, aber ohne Ende.
+   Eine Welle dauert fünf Stufen. Ihr Kamm ist ein schweres Level, danach fällt sie ab, und jede liegt höher als die vorige. Die ersten zehn Stufen schwingen nur wenig.
+   Mit rise wachsen Aufgaben, Hindernisse und Farben, und der Vorrat wird knapper. */
+const trend = stage => stage / (stage + 35), rise = stage => Math.max(0, trend(stage) + .2 * Math.min(1, stage / 10) * Math.cos(stage * Math.PI * .4));
 const hardOf = stage => stage % 10 === 0 ? 2 : stage % 5 === 0 ? 1 : 0; // Jedes fünfte Level ist schwer, jedes zehnte sehr schwer
 const introOf = (base, stage) => stage <= INTRO.length ? INTRO[stage - 1] : mingle(diceOf(base, 7, Math.floor((stage - 1) / INTRO.length)), INTRO)[(stage - 1) % INTRO.length]; // Danach je acht Level alle Aufgaben einmal, neu gemischt
-function sketch(base, stage, round) {
+function sketch(base, stage, round, load = 1) { // load: Umfang der Aufgaben
   const dice = diceOf(base, stage, round), chance = p => random(dice) < p, between = (a, b) => a + Math.floor(random(dice) * (b - a + 1));
-  const size = stage < 3 ? 7 : pick(dice, [7, 8, 8, 9]), m = (size - 1) / 2, level = stage > 12 && chance(Math.min(.5, stage / 60)) ? "mittel" : "leicht", R = createRules(size, level), all = Array.from({length: size * size}, (_, c) => c);
+  const size = stage < 3 ? 7 : pick(dice, [7, 8, 8, 9]), m = (size - 1) / 2, level = stage > 12 && chance(.9 * rise(stage)) ? "mittel" : "leicht", R = createRules(size, level), all = Array.from({length: size * size}, (_, c) => c);
   const name = stage === 1 ? "quadrat" : pick(dice, Object.keys(OUTLINES)), turn = chance(.3), flip = chance(.3), at = (f, c) => { let x = c % size - m, y = (c / size | 0) - m; if (turn) [x, y] = [y, x]; if (flip) y = -y; return f(x, y, m); };
   const cells = all.map(c => at(OUTLINES[name], c) ? null : HOLE);
   if (stage > 4 && chance(.4)) for (let i = between(1, 2); i > 0; i--) { const c = pick(dice, all); cells[c] = cells[c - c % size + size - 1 - c % size] = HOLE; } // Zwei gespiegelte Löcher extra
@@ -609,14 +613,14 @@ function sketch(base, stage, round) {
   const field = all.filter(c => cells[c] !== HOLE); if (field.length < 28 || !field.every(useful)) return null;
   const seen = new Set([field[0]]); for (const c of seen) for (const x of [c - size, c + size, c - 1, c + 1]) if (x >= 0 && x < all.length && R.near(c, x) && on(row(x), x % size)) seen.add(x); if (seen.size !== field.length) return null;
   const top = c => { for (let x = c - size; x >= 0; x -= size) if (cells[x] !== HOLE) return false; return true; }, goals = [], kinds = [introOf(base, stage)];
-  if (stage > INTRO.length && (chance(Math.min(.65, .25 + stage / 80)) || hardOf(stage) > 1)) kinds.push(pick(dice, INTRO.filter(k => k !== kinds[0] && k !== "form"))); // Zwei Aufgaben auf einmal
-  const layers = () => stage < 6 ? 1 : pick(dice, stage < 16 ? [1, 1, 2] : stage < 30 ? [1, 2, 2, 3] : [2, 2, 3]), spots = (min, max) => { for (let i = 0; i < 12; i++) { const f = PATTERNS[pick(dice, Object.keys(PATTERNS))], list = field.filter(c => !top(c) && cells[c] === null && f(c % size - m, row(c) - m, m)); if (list.length >= min && list.length <= max) return list; } return null; };
+  if (stage > INTRO.length && (chance(.25 + .6 * rise(stage)) || hardOf(stage) > 1)) kinds.push(pick(dice, INTRO.filter(k => k !== kinds[0] && k !== "form"))); // Zwei Aufgaben auf einmal
+  const layers = () => stage < 6 ? 1 : pick(dice, stage < 16 ? [1, 1, 2] : stage < 30 ? [1, 2, 2, 3] : stage < 60 ? [2, 2, 3] : [2, 3, 3]), spots = (min, max) => { for (let i = 0; i < 12; i++) { const f = PATTERNS[pick(dice, Object.keys(PATTERNS))], list = field.filter(c => !top(c) && cells[c] === null && f(c % size - m, row(c) - m, m)); if (list.length >= min && list.length <= max) return list; } return null; };
   /* Erst die Hindernisse, dann die Kapseln */
   const wall = kinds.includes("block") || kinds.includes("pod") && stage > 6 && chance(.6) || stage > INTRO.length && chance(.35);
   if (wall) { const list = kinds[0] === "block" && chance(.5) ? field.filter(c => !top(c) && Math.abs(row(c) - m - (size % 2 ? 1 : .5)) < .1) : spots(4, 16); if (!list?.length) return null; const n = Math.max(layers(), kinds[0] === "block" && list.length < 12 ? 2 : 1); for (const c of list) cells[c] = String(n); } // Oft eine durchgehende Steinwand
-  if (kinds.includes("slime")) { const list = mingle(dice, field.filter(c => !top(c) && cells[c] === null && row(c) > m)).slice(0, between(4, stage < 20 ? 6 : 8)); if (list.length < 4) return null; for (const c of list) cells[c] = SLIME; }
-  if (kinds.includes("pod")) { const list = mingle(dice, field.filter(c => top(c) && cells[c] === null && !R.lowest(cells, c) && row(c) < m)).slice(0, stage < 14 ? 2 : 3); if (list.length < 2) return null; for (const c of list) cells[c] = POD; }
-  const count = test => cells.filter(test).length, more = Math.min(stage, 40) / 40, half = (kinds.length > 1 ? .7 : 1) * (hardOf(stage) ? 1.25 : 1);
+  if (kinds.includes("slime")) { const list = mingle(dice, field.filter(c => !top(c) && cells[c] === null && row(c) > m)).slice(0, between(4 + Math.round(2 * trend(stage)), stage < 20 ? 6 : stage < 60 ? 8 : 10)); if (list.length < 4) return null; for (const c of list) cells[c] = SLIME; }
+  if (kinds.includes("pod")) { const list = mingle(dice, field.filter(c => top(c) && cells[c] === null && !R.lowest(cells, c) && row(c) < m)).slice(0, stage < 14 ? 2 : stage < 60 ? 3 : 4); if (list.length < 2) return null; for (const c of list) cells[c] = POD; }
+  const count = test => cells.filter(test).length, more = 1.8 * rise(stage), half = (kinds.length > 1 ? .7 : 1) * (hardOf(stage) ? 1.15 : 1) * load;
   for (const type of kinds) {
     if (type === "color") { const n = between(1, stage < 5 ? 2 : 3), need = Math.round((24 + 18 * more) * half * [1, .75, .6][n - 1]); for (const what of mingle(dice, R.COLORS).slice(0, n)) goals.push({type, what, need}); }
     if (type === "score") goals.push({type, need: Math.round((240 + 360 * more) * half / 10) * 10});
@@ -643,12 +647,13 @@ function rehearse(plan, seed, most, look = 5) {
 }
 const REHEARSALS = 7, LONGEST = 40;
 function makeStage(base, stage) {
+  const high = rise(stage), mid = trend(stage), goal = hardOf(stage) ? 11 + 4 * mid : 5 + 8 * high; let load = 1;
   for (let round = 0; round < 60; round++) {
-    const plan = sketch(base, stage, round); if (!plan) continue;
-    const runs = []; let failed = 0; for (let i = 0; i < REHEARSALS && failed < 3 && !(i === 3 && Math.max(0, ...runs) < (plan.hard ? 11 : 5)); i++) { const n = rehearse(plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (n) runs.push(n); else failed++; }
-    if (failed > 2 || runs.length + failed < REHEARSALS) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < (plan.hard ? 11 : 5)) continue; // Zu leicht
-    const ease = [Math.max(1.2, 1.9 - stage * .015), .96, .76][plan.hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte
-    return {...plan, fuel: Math.min(LONGEST + 5, Math.max(plan.hard ? 9 : 11, Math.ceil(middle * ease)))};
+    const plan = sketch(base, stage, round, load), least = Math.round(goal - round / 5); if (!plan) continue; // Findet sich lange nichts, genügt ein kürzeres Level
+    const runs = []; let failed = 0; for (let i = 0; i < REHEARSALS && failed < (runs.length ? 3 : 2) && !(i === 3 && Math.max(0, ...runs) < least); i++) { const n = rehearse(plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (n) runs.push(n); else failed++; }
+    if (failed > (runs.length ? 2 : 1)) { load *= .85; continue; } /* Nicht zu schaffen: der nächste Entwurf wird kleiner */ if (runs.length + failed < REHEARSALS) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < least) continue; // Zu leicht
+    const ease = [2 - 1.2 * high, 1.2 - .5 * mid, .93 - .33 * mid][plan.hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Nie weniger als bei seinem besten Versuch, zu schaffen ist es also immer
+    return {...plan, fuel: Math.min(LONGEST + 5, Math.max(plan.hard ? 9 : 11, runs[0], Math.ceil(middle * ease)))};
   }
   return {stage, size: 7, level: "leicht", cells: Array(49).fill(null), goals: [{type: "color", what: "a", need: 20}, {type: "color", what: "b", need: 20}], hard: 0, fuel: 25}; // Kommt praktisch nie vor
 }
