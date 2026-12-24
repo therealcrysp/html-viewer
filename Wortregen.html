@@ -215,6 +215,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 .logo .cloudy{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}#home:not([class=""]) #logo-cloud,#home[class=""] #logo-pet{display:none}
 @media (prefers-color-scheme:dark){.logo .cloudy .puff{fill:#5d8dff}.logo .cloudy .drop{stroke:#5d8dff}[data-look=mono] .logo .cloudy .puff{fill:var(--text)}[data-look=mono] .logo .cloudy .drop{stroke:var(--text)}}
 [data-season=weihnachten] .cloudy .drop{stroke-dasharray:.1 6;stroke-width:5}
+.level-note{margin:8px 2px 0;font-size:15px;color:var(--muted)}.choice input:disabled+span{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -332,9 +333,11 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   </div>
   <h3>Wörter bilden</h3>
   <p>Leg den Finger auf einen Buchstaben und zieh über benachbarte weiter, in alle Richtungen und auch schräg. Jeder Buchstabe zählt pro Wort nur einmal. Ziehst du einen Schritt zurück, wird der letzte wieder abgewählt.</p>
-  <p>Das Wort braucht mindestens <b data-rule="MIN_LENGTH"></b> Buchstaben. <span data-if="blue=true">Wird es oben blau, ist es gültig.</span> Lass los, und die Buchstaben eines gültigen Wortes platzen.</p>
+  <p>Das Wort braucht mindestens <b id="rule-min"></b> Buchstaben. <span data-if="blue=true">Wird es oben blau, ist es gültig.</span> Lass los, und die Buchstaben eines gültigen Wortes platzen.</p>
   <p>Wackelt das Wort, führt der Buchstabe zu keinem deutschen Wort. Er wird nicht verbunden, und du kannst einfach zu einem anderen weiterziehen.</p>
   <p>ß wird als SS gelegt. Die meisten Eigennamen zählen nicht.</p>
+  <h3>Schwierigkeit</h3>
+  <p><span data-for="solo">Du stellst sie in den Einstellungen ein. </span><span data-for="multi">Im Rennen wählt der Spielleiter, sie gilt für alle. </span>Bei Leicht stecken eher kurze Wörter im Feld, bei Mittel gemischte und bei Schwer lange. Bei Schwer zählen Wörter außerdem erst ab 5 Buchstaben.</p>
   <h3>Punkte</h3>
   <p>Jeder Buchstabe bringt 1 Punkt und dazu seinen eigenen Wert. HUND gibt 4 + 5 = 9 Punkte. Ab <b data-rule="DOUBLE_AT"></b> Buchstaben zählt das Wort doppelt.</p>
   <dl id="values" class="values"></dl>
@@ -368,8 +371,17 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
 "use strict";
 /* ---------- Spielregeln, unabhängig von der Anzeige ----------
    Alles Zufällige kommt aus state.seed. Gleicher Stand und gleiche Züge ergeben auf jedem Gerät dasselbe Feld. */
-const createRules = SIZE => {
-  const CELLS = SIZE * SIZE, MIN_LENGTH = 3, ROCKET_AT = 5, BOMB_AT = 7, STORM_AT = 9, DOUBLE_AT = 10;
+/* Schwierigkeit: Je höher, desto länger sind die Wörter, die das Feld anlegt. Mittel ist die Voreinstellung.
+   min: kürzestes erlaubtes Wort, from und to: Länge der angelegten Wörter, long: wie oft zuerst ganz lange versucht werden (beim Austeilen, beim Nachfüllen),
+   worth: Wert eines gut lesbaren Wortes nach Länge ab 4, fields und tries: wie viele Felder und Wörter probiert werden, bis der Wert enough erreicht ist, tip: Länge des ersten Tipps */
+const LEVELS = {
+  leicht: {min: 3, from: 4, to: 6, long: [0, 0], worth: [1.5, 3, 3, .5, 0, 0], fields: 10, tries: 55, enough: 40, tip: 4},
+  mittel: {min: 3, from: 0, to: 99, long: [25, 12], worth: [.2, 1.5, 3, 5, 5, 9], fields: 10, tries: 55, enough: 40, tip: 4},
+  schwer: {min: 5, from: 6, to: 99, long: [60, 60], worth: [-.3, .3, 2, 8, 11, 15], fields: 20, tries: 140, enough: 100, tip: 6}
+};
+const createRules = (SIZE, level) => {
+  const LEVEL = Object.hasOwn(LEVELS, level) ? level : "mittel", WORDS = LEVELS[LEVEL];
+  const CELLS = SIZE * SIZE, MIN_LENGTH = WORDS.min, ROCKET_AT = 5, BOMB_AT = 7, STORM_AT = 9, DOUBLE_AT = 10;
   const BOMB = "*", ROCKET = "^", STORM = "!", isExtra = l => l === BOMB || l === ROCKET || l === STORM; // Extras liegen wie Buchstaben im Feld, passen aber in kein Wort
   const VALUES = {E:1,N:1,S:1,I:1,R:1,T:1,U:1,A:1,D:1,H:2,G:2,L:2,O:2,M:3,B:3,W:3,Z:3,C:4,F:4,K:4,P:4,"Ä":6,J:6,"Ü":6,V:6,"Ö":8,X:8,Q:10,Y:10};
   const WEIGHTS = {E:15,N:9,S:7,I:6,R:6,T:6,U:5,A:6,D:4,H:4,G:3,L:4,O:3,M:3,B:2,W:1.5,Z:1.5,C:1.5,F:2,K:2,P:1.6,"Ä":.7,J:.8,"Ü":.7,V:.9,"Ö":.5,X:.5,Q:.2,Y:.5};
@@ -455,11 +467,15 @@ const createRules = SIZE => {
   function lexicon(all, common, hard) {
     const tips = [...new Set([...common, ...hard])].sort((a, b) => a < b ? -1 : 1), long = w => w.length >= STORM_AT;
     const rare = hard.filter(w => /[jqxy]/.test(w)); // J, Q, X und Y kommen sonst zu selten
-    return {all, tips, hard: [...hard, ...rare, ...rare, ...rare.filter(w => w.includes("q"))], common: common.filter(w => w.length > 4), long: [...common, ...hard, ...hard].filter(long),
-      using: Object.fromEntries([...HARD].map(l => [l, [...hard, ...common].filter(w => w.includes(CODE[l]))]))};
+    const deal = ({from, to}) => {
+      const fits = w => w.length >= from && w.length <= to;
+      return {hard: [...hard, ...rare, ...rare, ...rare.filter(w => w.includes("q"))].filter(fits), common: common.filter(w => (w.length > 4 || from === 4) && fits(w)), long: [...common, ...hard, ...hard].filter(long),
+        using: Object.fromEntries([...HARD].map(l => [l, [...hard, ...common].filter(w => w.includes(CODE[l]) && fits(w))]))};
+    };
+    return {all, tips, deal: Object.fromEntries(Object.entries(LEVELS).map(([name, words]) => [name, deal(words)]))};
   }
-  /* Wie viel ein gut lesbares Wort zum Spielspaß beiträgt: lange viel, vierbuchstabige und rückwärts gelesene kaum */
-  const worth = path => (path.length >= STORM_AT ? 9 : path.length > 6 ? 5 : path.length > 5 ? 3 : path.length > 4 ? 1.5 : .2) * (isForward(path) ? 1 : .2);
+  /* Wie viel ein gut lesbares Wort zum Spielspaß beiträgt: je nach Stufe zählen kurze oder lange, rückwärts gelesene kaum */
+  const worth = path => WORDS.worth[Math.max(0, Math.min(path.length, STORM_AT) - 4)] * (isForward(path) ? 1 : .2);
 
   /* Sucht für ein Wort einen gut lesbaren Weg durch passende Buchstaben und leere Felder. So verbindet es alte mit neuen Steinen. */
   function fit(state, cells, code, empty, isOld) {
@@ -479,18 +495,19 @@ const createRules = SIZE => {
   }
   /* Fällt ein fertiges Wort nur aus neuen Steinen herunter, könnte man es endlos wiederholen, etwa in der obersten Reihe.
      Darum braucht jedes angelegte Wort mindestens zwei Buchstaben, die schon lagen. Beim Austeilen gilt das nicht. */
-  const OLD_LETTERS = 2, ENOUGH = 40; // ab diesem Wert ist ein Feld reich genug
+  const OLD_LETTERS = 2;
   /* Füllt leere Felder: erst geläufige Wörter anlegen, dann den Rest ziehen. Von mehreren Versuchen gewinnt der reichste. */
-  function fill(lex, state) {
+  function fill(words, state) {
+    const lex = {...words.deal[LEVEL], tips: words.tips};
     const base = state.cells, holes = base.filter(l => !l).length, dealing = holes === CELLS, isOld = c => dealing || base[c]; let best = null, most = -Infinity;
     const rate = cells => readable(lex.tips, cells).reduce((n, path) => // Zufällig entstandene Geschenke möglichst verwerfen
       n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1)), 0);
-    for (let n = 0; n < 10 && most < ENOUGH; n++) {
+    for (let n = 0; n < WORDS.fields && most < WORDS.enough; n++) {
       const cells = [...base]; let left = holes;
-      for (let tries = 0; left && tries < 55 + holes; tries++) {
+      for (let tries = 0; left && tries < WORDS.tries + holes; tries++) {
         // Zuerst ganz lange Wörter, die brauchen den meisten Platz. Danach Wörter für schwere Buchstaben, die schon liegen, sonst meist anspruchsvolle.
         const stuck = cells.filter(l => HARD.has(l)), dice = random(state);
-        const list = tries < (dealing ? 25 : 12) ? lex.long : stuck.length && dice < .35 ? lex.using[stuck[Math.floor(random(state) * stuck.length)]] : dice < .8 ? lex.hard : lex.common;
+        const list = tries < WORDS.long[dealing ? 0 : 1] ? lex.long : stuck.length && dice < .35 ? lex.using[stuck[Math.floor(random(state) * stuck.length)]] : dice < (LEVEL === "leicht" ? .5 : .8) ? lex.hard : lex.common;
         const code = list[Math.floor(random(state) * list.length)], path = fit(state, cells, code, dealing ? 2 : 1, isOld);
         path?.forEach((c, i) => { if (!cells[c]) { cells[c] = LETTER[code[i]]; left--; } });
       }
@@ -501,7 +518,7 @@ const createRules = SIZE => {
     }
     // Feinschliff: einzelne neue Buchstaben tauschen, solange das Feld dadurch reicher wird
     const fresh = base.map((l, i) => l ? -1 : i).filter(i => i >= 0);
-    for (let n = 0; n < 90 && most < ENOUGH; n++) {
+    for (let n = 0; n < 90 && most < WORDS.enough; n++) {
       const cells = [...best], i = fresh[Math.floor(random(state) * fresh.length)];
       cells[i] = null; state.cells = cells; cells[i] = draw(state);
       const value = cells[i] === best[i] ? most : rate(cells);
@@ -510,7 +527,7 @@ const createRules = SIZE => {
     state.cells = best;
   }
   function create(lex, seed, {goal = 500, extras = true, solo = false} = {}) {
-    const state = {goal, extras, ...(solo && {solo}), seed: seed | 0, cells: Array(CELLS).fill(null), score: 0, count: 0, last: [], longest: null, best: null};
+    const state = {level: LEVEL, goal, extras, ...(solo && {solo}), seed: seed | 0, cells: Array(CELLS).fill(null), score: 0, count: 0, last: [], longest: null, best: null};
     do { state.cells.fill(null); fill(lex, state); } while (!state.cells.some(l => HARD.has(l))); // Der besondere Stein braucht einen schweren Buchstaben
     state.hay = []; grow(lex, state, []); state.star = -1; shine(lex, state);
     return state;
@@ -535,7 +552,7 @@ const createRules = SIZE => {
   }
   /* Ergänzt Spielstände aus älteren Versionen */
   function upgrade(state) {
-    state.goal ??= 500; state.extras ??= true;
+    state.level ??= "mittel"; state.goal ??= 500; state.extras ??= true;
     if (state.longest === undefined || state.best === undefined) {
       state.longest = state.best = null; state.last.forEach((entry, i) => { entry.n = state.count - i; });
       [...state.last].reverse().forEach(entry => record(state, entry));
@@ -553,7 +570,7 @@ const createRules = SIZE => {
     // hayNew zählt die neuen Steine, seit zuletzt Heu verbraucht wurde oder nachgewachsen ist
     state.hayNew = eaten || state.hay.length > 1 ? 0 : (state.hayNew ?? 0) + fallen(moves);
     const due = state.hayNew >= HAY_EVERY, goal = !moves.length ? random(state) < .5 ? 1 : 2 : state.hay.length + due; if (due) state.hayNew = 0;
-    const free = c => !isExtra(state.cells[c]) && !state.hay.includes(c), useful = state.hay.length < goal ? [...new Set(readable(lex.tips, state.cells).flat())].filter(free).sort((a, b) => a - b) : [];
+    const free = c => !isExtra(state.cells[c]) && !state.hay.includes(c), useful = state.hay.length < goal ? [...new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat())].filter(free).sort((a, b) => a - b) : [];
     while (state.hay.length < goal) {
       const from = useful.length ? useful : state.cells.map((_, c) => c).filter(free); if (!from.length) break;
       const c = from[Math.floor(random(state) * from.length)]; state.hay.push(c); if (useful.length) useful.splice(useful.indexOf(c), 1);
@@ -564,7 +581,7 @@ const createRules = SIZE => {
   const STAR = 25, STAR_EVERY = 2 * HAY_EVERY;
   function shine(lex, state) {
     if (state.star === null || state.star >= 0 && HARD.has(state.cells[state.star])) return;
-    const hard = state.cells.map((_, c) => c).filter(c => HARD.has(state.cells[c])), good = new Set(readable(lex.tips, state.cells).flat());
+    const hard = state.cells.map((_, c) => c).filter(c => HARD.has(state.cells[c])), good = new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat());
     const best = [c => good.has(c) && !state.hay.includes(c), c => good.has(c), c => true].map(f => hard.filter(f)).find(l => l.length); // Am liebsten dort, wo gerade ein gut lesbares Wort liegt
     state.star = best ? best[(state.seed >>> 0) % best.length] : -1;
   }
@@ -628,8 +645,8 @@ const createRules = SIZE => {
       if (n % 20 === 0) { const i = Math.floor(random(state) * CELLS); if (!isExtra(state.cells[i])) { state.cells[i] = null; state.cells[i] = draw(state); } }
     }
   }
-  const valid = s => s && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
-  return {SIZE, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
+  const valid = s => s && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
+  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
 };
 
 /* ---------- Anzeige ---------- */
@@ -644,6 +661,7 @@ const YES_NO = [[true, "Ja"], [false, "Nein"]], SETTINGS = "wortrennen-einstellu
 const OPTIONS = {
   minutes: {label: "Zeit in Minuten", values: [[3, "3"], [5, "5"], [10, "10"], [15, "15"]], start: 5},
   goal: {label: "Ziel in Punkten", values: [[200, "200"], [300, "300"], [500, "500"], [1000, "1000"]], start: 300},
+  level: {label: "Schwierigkeit", values: [["leicht", "Leicht"], ["mittel", "Mittel"], ["schwer", "Schwer"]], start: "mittel"},
   size: {label: "Feldgröße", values: [[6, "6 × 6"], [7, "7 × 7"], [8, "8 × 8"]], start: 8},
   extras: {label: "Extras", values: YES_NO, start: true},
   tips: {label: "Hilfe durch hüpfende Wörter", values: YES_NO, start: true},
@@ -658,8 +676,8 @@ async function loadWords() {
   for (const [, n, rest] of text.matchAll(/([A-P])([^A-P]*)/g)) words.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest);
   $("words").remove(); return words;
 }
-function useSize(size) {
-  SIZE = size; Rules = createRules(size);
+function useSize(size, level) {
+  SIZE = size; Rules = createRules(size, level);
   $("field").style.setProperty("--s", size); $("trail").setAttribute("viewBox", `0 0 ${size} ${size}`);
   $("board").setAttribute("aria-label", `Spielfeld mit ${size} mal ${size} Buchstaben`);
 }
@@ -731,8 +749,8 @@ function pickTip(length) {
 }
 function nudge() {
   if (busy || drag || !playing() || document.querySelector("dialog[open]")) return;
-  easy ||= Rules.readable(lex.tips, state.cells);
-  tip = tip ? pickTip(tip.length + 1) || tip : pickTip(4) || pickTip(5) || Rules.findWord(list, state.cells, 4) || Rules.findWord(list, state.cells) || [];
+  easy ||= Rules.readable(lex.tips, state.cells).filter(p => p.length >= Rules.MIN_LENGTH);
+  tip = tip ? pickTip(tip.length + 1) || tip : pickTip(LEVELS[Rules.LEVEL].tip) || pickTip(LEVELS[Rules.LEVEL].tip + 1) || pickTip(5) || pickTip(4) || Rules.findWord(list, state.cells, Math.max(4, Rules.MIN_LENGTH)) || Rules.findWord(list, state.cells) || [];
   const frames = calm.matches ? [{opacity: 1}, {opacity: .45}, {opacity: 1}] : [{transform: "none"}, {transform: "translateY(-26%)", offset: .42}, {transform: "translateY(4%)", offset: .82}, {transform: "none"}];
   hops = tip.map((c, i) => tiles[c].firstChild.animate(frames, {duration: 420, delay: i * 170, easing: "ease-in-out"})); // Der nächste springt los, wenn der vorige oben ist
   idleTimer = setTimeout(nudge, settings.wait * 1000);
@@ -943,14 +961,15 @@ function openLobby(name, saved) {
     player.score = Math.max(player.score, whole(m.score)); player.count = Math.max(player.count, whole(m.count)); player.longest = cleanWord(m.longest);
     if (player.score >= room.options.goal) finish([player.id], "goal"); else renderRace();
   }
+  function fair() { if (room.phase !== "race" && outdated()) room.options = {...room.options, level: "mittel"}; }
   function heard(peer, m) {
     if (net !== self) return; // Nachzügler nach dem Schließen
     peer.missed = 0;
     if (m.type === "hello" && !peer.token) {
-      peer.token = String(m.token); peer.name = cleanName(m.name); peer.pet = cleanPet(m.pet);
+      peer.token = String(m.token); peer.name = cleanName(m.name); peer.pet = cleanPet(m.pet); peer.levels = m.levels === true;
       const known = room.players.find(p => p.id && p.token === peer.token);
       if (m.version !== VERSION) return dismiss(peer, "version");
-      if (known) { known.pet = peer.pet; return seated(peer, known); }
+      if (known) { known.pet = peer.pet; known.levels = peer.levels; fair(); return seated(peer, known); }
       if (room.phase === "race") return dismiss(peer, "running");
       if (seat() === undefined) return dismiss(peer, "full");
       asking.push(peer); post(peer.dc, {type: "ask"}); apply();
@@ -996,12 +1015,13 @@ function openLobby(name, saved) {
     admit(peer) {
       asking = asking.filter(a => a !== peer); const id = seat();
       if (id === undefined) return dismiss(peer, "full");
-      const player = {id, token: peer.token, name: peer.name || `Spieler ${id + 1}`, pet: peer.pet, score: 0, count: 0, longest: null};
-      room.players.push(player); room.players.sort((a, b) => a.id - b.id); seated(peer, player);
+      const player = {id, token: peer.token, name: peer.name || `Spieler ${id + 1}`, pet: peer.pet, levels: peer.levels, score: 0, count: 0, longest: null};
+      room.players.push(player); fair(); room.players.sort((a, b) => a.id - b.id); seated(peer, player);
     },
     refuse(peer) { dismiss(peer, "refused"); apply(); },
     remove(player) { const peer = [...peers].find(p => p.player === player); room.players = room.players.filter(p => p !== player); if (peer) dismiss(peer, "removed"); change(); },
     start() {
+      fair();
       for (const p of [...asking]) dismiss(p, "running");
       room.players = room.players.filter(p => !p.gone); room.players.forEach(p => Object.assign(p, {score: 0, count: 0, longest: null}));
       room.game = {id: random(), seed: crypto.getRandomValues(new Int32Array(1))[0]}; room.winners = [];
@@ -1015,6 +1035,8 @@ function openLobby(name, saved) {
   listen(); apply();
 }
 
+/* Ältere Fassungen des Spiels kennen keine Schwierigkeit und spielen immer Mittel. Damit es fair bleibt, spielen dann alle Mittel. */
+const outdated = () => room?.players.find(p => p.id && !p.gone && !p.levels);
 const REASONS = {refused: "Der Spielleiter hat dich nicht zugelassen.", removed: "Der Spielleiter hat dich aus der Lobby entfernt.", running: "Dieses Rennen läuft schon. Versuch es danach noch einmal.", full: "Die Lobby ist schon voll.", version: "Ihr habt verschiedene Versionen des Spiels. Ladet den HTML-Öffner auf allen Geräten mit Internet neu."};
 function enterLobby(code, name, token = random()) {
   let link, pc, dc, missed = 0, admitted = false, timer, limit, since = Date.now(), attempt = 0, clock = null;
@@ -1036,7 +1058,7 @@ function enterLobby(code, name, token = random()) {
       if (m.type === "OPEN") {
         opened = true; pc = new RTCPeerConnection({iceServers: []}); dc = pc.createDataChannel("rennen"); const channel = dc;
         pc.onconnectionstatechange = () => { if (current() && pc?.connectionState === "failed") failed(NOT_FOUND); };
-        dc.onopen = () => { clearTimeout(limit); missed = 0; post(channel, {type: "hello", name, pet, token, version: VERSION}); };
+        dc.onopen = () => { clearTimeout(limit); missed = 0; post(channel, {type: "hello", name, pet, token, version: VERSION, levels: true}); };
         dc.onmessage = e => { if (current()) heard(parse(e.data)); };
         dc.onclose = () => { if (current()) failed("Die Verbindung zum Spielleiter ist abgebrochen."); };
         try { const sdp = await describe(pc, await pc.createOffer()); if (current()) link.send("OFFER", dst, sdp, id); } catch (e) { if (current()) failed("Die Verbindung ist fehlgeschlagen."); }
@@ -1161,8 +1183,10 @@ function renderLobby() {
     return stall;
   }));
   $("options").hidden = !net.host; $("summary").hidden = net.host;
+  const old = net.host && outdated(); $("level-note").hidden = !old; if (old) $("level-note").textContent = `${old.name} hat eine ältere Fassung des Spiels, die nur Mittel kennt. Nach einem Update könnt ihr wieder wählen.`;
+  for (const i of document.querySelectorAll('#options [name="level"]')) i.disabled = !!old;
   const o = room.options;
-  $("summary").textContent = `${o.minutes} Minuten oder bis ${o.goal} Punkte. Feld ${o.size} × ${o.size}, ${o.extras ? "mit" : "ohne"} Extras, ${o.tips ? `Hilfe nach ${o.wait} Sekunden` : "ohne Hilfe"}${o.blue ? "" : ", gültige Wörter werden nicht blau"}.`;
+  $("summary").textContent = `${o.minutes} Minuten oder bis ${o.goal} Punkte. Schwierigkeit ${OPTIONS.level.values.find(([v]) => v === o.level)?.[1] || "Mittel"}. Feld ${o.size} × ${o.size}, ${o.extras ? "mit" : "ohne"} Extras, ${o.tips ? `Hilfe nach ${o.wait} Sekunden` : "ohne Hilfe"}${o.blue ? "" : ", gültige Wörter werden nicht blau"}.`;
   if (net.host) for (const [k, v] of Object.entries(o)) for (const i of document.querySelectorAll(`#options [name="${k}"]`)) i.checked = i.value === String(v);
   document.querySelector('#options [data-option="wait"]').hidden = !o.tips;
   const enough = room.players.filter(p => p.online).length > 1;
@@ -1176,7 +1200,7 @@ const progressNow = () => race?.dealt || race?.kept ? {game: race.id, score: sta
 function save() { if (solo) return saveSolo(); try { localStorage.setItem(FIELD, JSON.stringify({id: race?.id, state})); } catch (e) {} if (race && net) net.report(progressNow()); }
 function enterRace() {
   for (const id of ["rules", "looks"]) if ($(id).open) $(id).close(); // Das Rennen beginnt
-  settings = room.options; useSize(settings.size); race = {id: room.game.id}; view("game");
+  settings = room.options; useSize(settings.size, settings.level); race = {id: room.game.id}; view("game");
   let kept = {}; try { kept = parse(localStorage.getItem(FIELD)); } catch (e) {}
   race.kept = kept.id === race.id && Rules.valid(kept.state); if (race.kept) Rules.shine(lex, kept.state);
   state = race.kept ? kept.state : Rules.create(lex, room.game.seed, {goal: settings.goal, extras: settings.extras});
@@ -1278,6 +1302,7 @@ function confetti() {
    Eigener Spielstand und eigene Einstellungen, ganz ohne Verbindung. Die mit game: true gelten erst für ein neues Spiel. */
 const KEY = "wortregen", SOLO_SETTINGS = "wortregen-einstellungen", soloSettings = {};
 const SOLO = {
+  level: {...OPTIONS.level, game: true},
   size: {...OPTIONS.size, game: true}, goal: {label: "Punkteziel", values: [[200, "200"], [500, "500"], [1000, "1000"]], start: 500, game: true}, extras: {...OPTIONS.extras, game: true},
   tips: OPTIONS.tips, wait: OPTIONS.wait, blue: OPTIONS.blue
 };
@@ -1290,23 +1315,23 @@ function saveSolo() { try { localStorage.setItem(KEY, JSON.stringify(state)); } 
 function savedSolo() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY)), size = Math.sqrt(s.cells.length); if (!SOLO.size.values.some(([v]) => v === size)) return null;
-    Object.assign(s, {solo: true, hay: []}); const rules = createRules(size); return rules.valid(s) ? rules.upgrade(s) : null;
+    Object.assign(s, {solo: true, hay: []}); const rules = createRules(size, s.level); return rules.valid(s) ? rules.upgrade(s) : null;
   } catch (e) { return null; }
 }
 function noteSolo() {
   const s = savedSolo(), done = s && s.score >= (s.goal ?? 500);
   $("solo-note").textContent = s?.count && !done ? `Weiter mit ${s.score} von ${s.goal ?? 500} Punkten.` : `Sammle ${soloSettings.goal} Punkte, ohne Zeitdruck und ohne Internet.`;
 }
-const freshSolo = () => { const {size, goal, extras} = soloSettings; useSize(size); state = Rules.create(lex, crypto.getRandomValues(new Int32Array(1))[0], {goal, extras, solo: true}); };
+const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(lex, crypto.getRandomValues(new Int32Array(1))[0], {goal, extras, solo: true}); };
 async function dealSolo() { save(); stats(); hint(); await deal(); settle(); }
 async function openSolo() {
-  if (solo || net) return; solo = true; settings = soloSettings; busy = true; path = []; drag = null; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length)); Rules.shine(lex, state); } else freshSolo();
+  if (solo || net) return; solo = true; settings = soloSettings; busy = true; path = []; drag = null; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshSolo();
   tiles.forEach(t => t.remove()); tiles = []; mark(); $("over").hidden = true; $("over-text").className = ""; view("game"); scrollTo(0, 0); await dealSolo();
 }
 function closeSolo() { if (busy || drag) return; wake(); clearTimeout(sayTimer); save(); solo = false; $("over").hidden = $("shuffle").hidden = $("solo-again").hidden = true; $("error").hidden = true; step = null; showHome(); scrollTo(0, 0); }
 function startSolo() { wake(); busy = true; $("over").hidden = true; freshSolo(); return dealSolo(); }
 /* Wurde noch kein Wort gespielt, wird nach einer Änderung sofort neu ausgeteilt. */
-const changedSolo = () => soloSettings.size !== SIZE || soloSettings.goal !== state.goal || soloSettings.extras !== state.extras, untouched = () => !state.count && !state.score;
+const changedSolo = () => soloSettings.size !== SIZE || soloSettings.level !== Rules.LEVEL || soloSettings.goal !== state.goal || soloSettings.extras !== state.extras, untouched = () => !state.count && !state.score;
 function refreshSolo() { document.querySelector('#settings [data-option="wait"]').hidden = !soloSettings.tips; $("pending").hidden = !changedSolo() || untouched(); }
 for (const [key, o] of Object.entries(SOLO)) {
   const set = make("fieldset"), row = make("div", "choice"); set.dataset.option = key;
@@ -1336,7 +1361,8 @@ for (const [key, o] of Object.entries(OPTIONS)) {
     input.onchange = () => { if (!net?.host || room.phase !== "lobby") return; settings = room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (e) {} net.change(); };
     label.append(input, make("span", "", text)); row.append(label);
   }
-  set.append(make("legend", "", o.label), row); if (key === "minutes" || key === "goal") $("more").before(set); else $("more").append(set);
+  set.append(make("legend", "", o.label), row); if (key === "level") { const note = make("p", "level-note"); note.id = "level-note"; note.hidden = true; set.append(note); }
+  if (["minutes", "goal", "level"].includes(key)) $("more").before(set); else $("more").append(set);
 }
 for (const id of ["rules", "looks"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) $(id).close(); };
 $("rules").onclose = $("looks").onclose = () => { if ((solo || race?.dealt) && !busy) idle(); };
@@ -1351,11 +1377,11 @@ addEventListener("resize", fitWords);
 const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
 /* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
 function openRules(e) {
-  wake(); const settings = solo ? {...soloSettings, extras: state.extras, goal: state.goal} : room?.options || cleanOptions(), inside = !!room && /^(lobby|race|done)$/.test(room.phase);
+  wake(); const settings = solo ? {...soloSettings, extras: state.extras, goal: state.goal, level: Rules.LEVEL} : room?.options || cleanOptions(), inside = !!room && /^(lobby|race|done)$/.test(room.phase);
   for (const e of document.querySelectorAll("[data-room]")) e.hidden = (e.dataset.room === "yes") !== inside;
   for (const e of document.querySelectorAll("[data-if]")) { const [key, want] = e.dataset.if.split("="); e.hidden = String(settings[key]) !== want; }
   for (const e of document.querySelectorAll("[data-for]")) e.hidden = solo ? e.dataset.for !== "solo" : (!!room || !!step) && e.dataset.for !== "multi"; // Im Menü beides
-  $("solo-goal").textContent = solo ? state.goal : soloSettings.goal; $("rule-goal").textContent = settings.goal; $("rule-minutes").textContent = settings.minutes; $("rule-wait").textContent = settings.wait; $("rules").showModal(); $("rules").scrollTop = 0;
+  $("solo-goal").textContent = solo ? state.goal : soloSettings.goal; $("rule-goal").textContent = settings.goal; $("rule-minutes").textContent = settings.minutes; $("rule-wait").textContent = settings.wait; $("rule-min").textContent = LEVELS[settings.level || "mittel"].min; $("rules").showModal(); $("rules").scrollTop = 0;
   if (e.currentTarget.dataset.help !== undefined) $("connect-help").scrollIntoView();
 }
 for (const b of [$("help"), ...document.querySelectorAll("[data-rules],[data-help]")]) b.onclick = openRules;
