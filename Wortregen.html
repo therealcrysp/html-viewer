@@ -46,6 +46,7 @@ header b,#new{white-space:nowrap}
 .extra i{background:#fff;padding:calc(.9*var(--k));box-shadow:inset 0 0 0 calc(.7*var(--k)) var(--trail),0 calc(.5*var(--k)) 0 var(--edge)}.extra svg{display:block;width:100%;height:100%}
 .on i{background:var(--trail);color:var(--on);transform:scale(1.07)}
 .armed i{animation:armed .3s ease-in-out infinite alternate}@keyframes armed{to{transform:scale(1.12)}}
+.resume{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px}#home .resume .wide{width:100%;margin-left:0;margin-right:0;padding-left:0;padding-right:0}#resume-drop{display:grid;place-items:center}#resume-drop svg{width:26px;height:26px}
 .shard{position:absolute;width:calc(2.2*var(--k));height:calc(2.2*var(--k));border-radius:50%;pointer-events:none}
 .effect{position:absolute;width:calc(100%/var(--s));height:calc(100%/var(--s));padding:calc(.3*var(--k));pointer-events:none;z-index:2}.effect svg{display:block;width:100%;height:100%}.beam{padding:0}.beam::before{content:"";position:absolute;left:-750%;right:-750%;top:42%;height:16%;border-radius:calc(2*var(--k));background:#ffc42e;box-shadow:0 0 calc(2.5*var(--k)) #ffc42e,inset 0 0 0 calc(.5*var(--k)) #fff}.ring{border:calc(1*var(--k)) solid var(--t2);border-radius:50%}
 #over{z-index:3;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:color-mix(in srgb,var(--board) 91%,transparent);text-wrap:balance;font-weight:700;font-size:19px}
@@ -249,7 +250,7 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <h1 class="logo" aria-label="Wortregen"></h1>
   <p id="error" class="alert" role="alert" hidden></p>
   <div id="mode">
-    <div id="resume" class="card" hidden><h2>Dein Rennen läuft noch</h2><button id="resume-go" class="wide" type="button">Weiterspielen</button></div>
+    <div id="resume" class="card" hidden><h2>Dein Rennen läuft noch</h2><div class="resume"><button id="resume-go" class="wide" type="button">Weiterspielen</button><button id="resume-drop" class="wide second" type="button" aria-label="Rennen verwerfen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5.500M14 11v5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
     <button id="solo-go" class="role" type="button"><span class="art"><svg class="cloudy" viewBox="0 0 62 46" aria-hidden="true"><path class="drop" d="M17 33l-3 8M31 34l-3 9M45 33l-3 8"/><path class="puff" d="M15 30a11 11 0 0 1-1-22 16 16 0 0 1 29-3 13 13 0 0 1 4 25z"/></svg></span><span><b>Allein spielen</b><small id="solo-note"></small></span></button>
     <button id="multi-go" class="role guest" type="button"><span class="art"></span><span><b>Zusammen spielen</b><small>Wettrennen für 2 bis 6 Personen im selben WLAN.</small></span></button>
     <p class="center"><button class="link" type="button" data-rules>Spielregeln</button><button class="link" type="button" data-looks>Darstellung</button></p>
@@ -1526,6 +1527,10 @@ document.querySelectorAll(".pets").forEach((box, n) => {
   }
 });
 showPet();
+$("resume-drop").onclick = () => {
+  if (!confirm(recall()?.role === "host" ? "Rennen verwerfen? Du bist der Spielleiter, ohne dich können die anderen es nicht zu Ende bringen." : "Rennen verwerfen? Du kannst dann nicht mehr zurück.")) return;
+  remember(null); try { localStorage.removeItem(FIELD); } catch (e) {} showHome();
+};
 $("resume-go").onclick = () => { const s = recall(); if (!s || !usable()) return showHome(); awake(); if (s.role === "host" && s.room) openLobby("", s); else enterLobby(s.code, s.name, s.token); };
 $("start-race").onclick = () => { awake(); net.start(); };
 $("again").onclick = () => net.lobby();
