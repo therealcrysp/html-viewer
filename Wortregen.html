@@ -26,7 +26,7 @@
 button,.choice span,.pets label>span,.looks label>span{--h:4px;--side:color-mix(in srgb,var(--face) 76%,#0b1424)}
 @media (prefers-color-scheme:dark){button,.choice span,.pets label>span,.looks label>span{--side:color-mix(in srgb,var(--face) 48%,#000)}}
 html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
-body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:17px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{overflow-x:clip;margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:17px/1.35 ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 main{--size:min(100vw - 24px,100dvh - 258px,600px);width:max(var(--size),280px);margin:auto;padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 16px)}
 header{display:flex;align-items:center;gap:20px;min-height:52px}
 header div{line-height:1.15}header div>span{display:block;font-size:14px;color:var(--muted)}header small{font-size:16px;font-weight:600;color:var(--muted)}header b{font-size:26px;font-variant-numeric:tabular-nums}
@@ -40,8 +40,9 @@ header b,#new{white-space:nowrap}
 #word{font-weight:800;line-height:1.1;letter-spacing:.04em;white-space:nowrap;font-size:min(42px,calc(var(--size)/(var(--n,1)*.86)))}
 #info{font-size:15px;color:var(--muted);min-height:21px;margin-top:4px}
 .good #word,.good #info{color:var(--accent)}.bad #word{color:var(--danger)}
-#board{position:relative;width:100%;aspect-ratio:1;background:var(--board);border-radius:20px;overflow:hidden;touch-action:none;cursor:pointer;container-type:inline-size}
-#field{--s:8;--k:calc(8cqw/var(--s));position:absolute;inset:1.2%}
+/* Über dem Feld ist der untere Rand der Steine zu sehen, die als Nächstes fallen. */
+#board{--s:8;position:relative;width:100%;aspect-ratio:var(--s)/calc(.988*var(--s) + .175);background:var(--board);border-radius:20px;overflow:hidden;touch-action:none;cursor:pointer;container-type:inline-size}
+#field{--k:calc(8cqw/var(--s));position:absolute;inset:auto 1.2cqw 1.2cqw;aspect-ratio:1}
 #trail{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--trail);stroke-width:.24;stroke-linecap:round;stroke-linejoin:round}
 .tile{position:absolute;left:0;top:0;width:calc(100%/var(--s));height:calc(100%/var(--s));padding:calc(.6*var(--k));transform:translate(calc(var(--c)*100%),calc(var(--r)*100%));transition:transform var(--t,.3s) cubic-bezier(.45,.05,.55,1.18)}
 .tile i{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:calc(2.4*var(--k));background:var(--t1);color:#14233a;font-style:normal;font-weight:800;font-size:calc(6.6*var(--k));line-height:1;box-shadow:0 calc(.5*var(--k)) 0 var(--edge);transition:transform .12s,background .12s}
@@ -59,8 +60,12 @@ header b,#new{white-space:nowrap}
 #records dd{margin:0;font-weight:700;white-space:nowrap;line-height:24px;font-size:min(17px,calc((var(--size) - 64px)/(var(--n)*1.56)))}
 #last{margin:8px 0 0;padding:0;list-style:none;text-align:justify;line-height:42px}
 #last li{display:inline;white-space:nowrap;background:var(--panel);border-radius:17px;padding:7px 13px;font-size:15px;font-weight:600}#last b{color:var(--accent);margin-left:6px}
-dialog{border:0;padding:0 20px calc(env(safe-area-inset-bottom) + 24px);width:100%;max-width:560px;max-height:88vh;max-height:88dvh;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--text);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0008}
-.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:14px 0 10px}h2{font-size:26px;margin:0}h3{font-size:18px;margin:22px 0 6px}dialog p{margin:0 0 8px}
+dialog{border:0;padding:0 20px calc(env(safe-area-inset-bottom) + 24px);width:100%;max-width:560px;max-height:88vh;max-height:88dvh;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--text);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0008;transition:opacity .22s}
+/* Menüs fahren von unten herein und lassen sich wegwischen, siehe shut() */
+dialog{transition:transform .22s ease-out}dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:dim .32s}dialog.drag{transition:none}dialog.shut::backdrop{opacity:0}@keyframes up{from{transform:translateY(100%)}}@keyframes dim{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}dialog[open],dialog[open]::backdrop{animation:none}}
+.top::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--muted);opacity:.45}
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:20px 0 10px}h2{font-size:26px;margin:0}h3{font-size:18px;margin:22px 0 6px}dialog p{margin:0 0 8px}
 .gift{display:flex;gap:14px;align-items:flex-start;margin:0 0 12px}.gift svg{width:38px;height:38px;flex:none}.gift p{margin:0}
 fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-bottom:6px;font-weight:600}
 .choice{display:flex;background:var(--board);border-radius:14px;padding:3px}.choice label{flex:1;position:relative;cursor:pointer}
@@ -71,7 +76,7 @@ fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}legend{padding:0;margin-
 @media (max-width:374px){header{gap:10px}header b{font-size:21px}header small{font-size:13px}.icon{width:40px;margin-right:-8px}}
 @media (prefers-reduced-motion:reduce){.tile,.tile i{transition:none}}
 /* Je mehr Pferde, desto schmaler die Bahnen: 30px bei zwei, 20px bei sechs */
-main{--lane:calc(35px - 2.5px*var(--lanes,2));--hw:calc(1.3*(var(--lane) - 3px));--size:min(100vw - 24px,100dvh - 172px - var(--lanes,2)*var(--lane),600px)}
+main{--lane:calc(35px - 2.5px*var(--lanes,2));--hw:calc(1.3*(var(--lane) - 3px));--size:min(100vw - 24px,(100dvh - 172px - var(--lanes,2)*var(--lane))/1.02,600px)}
 /* Farben: Sommerwiese am Tag, Nachtrennen im dunklen Modus. Knöpfe sind große Spielsteine. */
 :root{--bg:#cfeaf8;--board:#b9d9ea;--meadow:#86c46b;--panel:#fff;--muted:#3f5570;--sun:#ffc93c;--sun-edge:#cf9210;--on-sun:#14233a;--role:#ffc93c;--role-edge:#cf9210;--guest:#ff9d7a;--guest-edge:#c9603b;--on-role:#14233a;--ask:#ffd75e;--ask-edge:#cf9210;--on-ask:#14233a;--brick:#fff;--brick-edge:#14233a33;--turf:#a9cf9a;--paper-edge:#9dbccd;--far:#b5dba0;--mid:#98cd7f;--near:#79b95f;--fence:#fff;--cloud:#fff}
 @media (prefers-color-scheme:dark){:root{--bg:#101b33;--turf:#3e6b45;--board:#263a5c;--meadow:#2f5a3f;--panel:#1b2a48;--muted:#b3c2da;--paper-edge:#0a1224;--far:#1d3a3c;--mid:#234a3d;--near:#2c5a40;--fence:#6f86a8;--cloud:#24365a}}
@@ -89,7 +94,7 @@ h1{font-size:30px;font-weight:800;line-height:1.15;margin:8px 0 14px;text-align:
 /* Steine: Titel und Code */
 .logo{--b:min(14.4vw - 5px,62px,6.600vh);display:grid;gap:5px;justify-content:center;margin:0 0 clamp(14px,3vh,30px);padding-top:calc(var(--b)*.1)}#home{position:relative;padding-top:44px}#home>#back{position:absolute;left:0;top:0;margin:0 0 0 -8px}.logo span{display:flex;gap:4px}#logo-pet .horse{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}
 .logo i,.tiles i,.code i{display:grid;place-items:center;border-radius:24%;background:var(--brick);color:#14233a;font-style:normal;font-weight:800;line-height:1;box-shadow:0 4px 0 var(--brick-edge)}
-.logo i{width:var(--b);height:var(--b);font-size:calc(var(--b)*.66);animation:drop .5s cubic-bezier(.3,1.5,.5,1) both}.logo i:nth-child(2n){background:var(--t2);rotate:-3deg;animation-delay:.07s}.logo i:nth-child(3n){background:var(--t3);rotate:3deg;animation-delay:.14s}.logo span+span i:nth-child(4){background:var(--t4)}
+.logo.still i{animation:none!important}.logo i{width:var(--b);height:var(--b);font-size:calc(var(--b)*.66);animation:drop .5s cubic-bezier(.3,1.5,.5,1) both}.logo i:nth-child(2n){background:var(--t2);rotate:-3deg;animation-delay:.07s}.logo i:nth-child(3n){background:var(--t3);rotate:3deg;animation-delay:.14s}.logo span+span i:nth-child(4){background:var(--t4)}
 @keyframes drop{from{transform:translateY(-60px);opacity:0}}
 
 .ask{text-align:center;font-weight:800;margin:0 0 12px}
@@ -149,7 +154,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 .step .name{max-width:100%;padding:2px 4px;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .block{width:100%;display:grid;place-items:center;border-radius:10px 10px 0 0;font-size:30px;font-weight:800;color:#14233a;background:#ffcf4a;height:92px}.s2 .block{background:#c9d3e0;height:62px}.s3 .block{background:#e0a26f;height:40px}
 .confetti{position:absolute;left:50%;top:58px;width:8px;height:12px;border-radius:2px;background:var(--c);pointer-events:none}@keyframes rise{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}#result-why{text-align:center;color:var(--muted)}
-@media (max-height:640px){main{--lane:calc(26.5px - 1.75px*var(--lanes,2));--size:min(100vw - 24px,100dvh - 142px - var(--lanes,2)*var(--lane),600px)}#game #say{height:58px}#game #word{font-size:min(28px,calc(var(--size)/(var(--n,1)*.86)))}#game #info{margin-top:1px;font-size:14px}#game{margin-top:-6px}}
+@media (max-height:640px){main{--lane:calc(26.5px - 1.75px*var(--lanes,2));--size:min(100vw - 24px,(100dvh - 142px - var(--lanes,2)*var(--lane))/1.02,600px)}#game #say{height:58px}#game #word{font-size:min(28px,calc(var(--size)/(var(--n,1)*.86)))}#game #info{margin-top:1px;font-size:14px}#game{margin-top:-6px}}
 @media (prefers-reduced-motion:reduce){.logo i,.code .full,#requests .card{animation:none}.run .leg,.run .body,.step{animation:none}.turf .horse{transition:none}}
 /* Wenig Platz unter dem Feld: small = kleine Karten und Wörter, line = alles in einer Zeile, Rekorde umrandet */
 .small #records{margin-top:8px}.small #records div{border-radius:10px;padding:3px 10px}.small #records dt{font-size:11px;line-height:14px}.small #records b{font-size:12px}.small #records dd{font-size:min(14px,calc((var(--size) - 64px)/(var(--n)*1.56)));line-height:17px}
@@ -212,12 +217,12 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 [data-look=mono] :is(.star,#star-icon){filter:grayscale(1)}.special.on .star svg{filter:drop-shadow(0 0 calc(.35*var(--k)) var(--trail)) drop-shadow(0 0 calc(.35*var(--k)) var(--trail)) drop-shadow(0 0 calc(.35*var(--k)) var(--trail))}
 
 /* Allein und zusammen in einer App: body.solo ist das Einzelspiel */
-.solo .for-multi,body:not(.solo) .for-solo{display:none!important}
-.solo main{--size:min(100vw - 24px,100dvh - 234px,600px)}.solo #scene{display:block}:root:not([data-look=normal]) .solo #scene{display:none}
+.solo .for-multi,body:not(.solo) #game:not(.solo) .for-solo{display:none!important}
+.solo main{--size:min(100vw - 24px,(100dvh - 234px)/1.02,600px)}.solo #scene{display:block}:root:not([data-look=normal]) .solo #scene{display:none}
 .solo header{gap:12px}.solo .icon#help{margin:0 -12px 0 auto}.solo .icon{width:40px}.solo #menu{width:30px}.solo #new{padding:10px 14px}#menu{width:30px;margin:0 -8px 0 -8px}#menu svg{stroke-width:3;color:var(--text)}#settings-open{margin-right:-4px}
 #new{--face:var(--panel);background:var(--face);color:var(--text);font-size:16px;font-weight:800}[data-look=mono] #pending{box-shadow:inset 0 0 0 2px var(--line)}
 #settings .wide{margin:6px 0 12px}
-@media (max-height:640px){.solo main{--size:min(100vw - 24px,100dvh - 210px,600px)}}
+@media (max-height:640px){.solo main{--size:min(100vw - 24px,(100dvh - 210px)/1.02,600px)}}
 @media (max-width:400px){.solo header{gap:10px}.solo header b{font-size:23px}.solo header small{font-size:14px}.solo #new{padding:10px 12px}}@media (max-width:374px){.solo header{gap:8px}.solo header b{font-size:20px}.solo header small{font-size:13px}}@media (max-width:350px){.solo .words{display:none}}
 .cloudy{display:block;overflow:visible;width:66px;height:50px}.cloudy .puff{fill:#2f6bff}.cloudy .drop{fill:none;stroke:#2f6bff;stroke-width:4;stroke-linecap:round}[data-look=mono] .cloudy .puff{fill:var(--text)}[data-look=mono] .cloudy .drop{stroke:var(--text)}
 .logo .cloudy{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}#home:not([class=""]) #logo-cloud,#home[class=""] #logo-pet{display:none}
@@ -714,10 +719,13 @@ async function loadWords() {
   for (const [, n, rest] of text.matchAll(/([A-P])([^A-P]*)/g)) words.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest);
   $("words").remove(); return words;
 }
+let queue = []; // Je Spalte ein leerer Stein, der über dem Feld wartet
 function useSize(size, level) {
   SIZE = size; Rules = createRules(size, level);
-  $("field").style.setProperty("--s", size); $("trail").setAttribute("viewBox", `0 0 ${size} ${size}`);
+  $("board").style.setProperty("--s", size); $("trail").setAttribute("viewBox", `0 0 ${size} ${size}`);
   $("board").setAttribute("aria-label", `Spielfeld mit ${size} mal ${size} Buchstaben`);
+  queue.forEach(t => t.remove());
+  queue = Array.from({length: size}, (_, c) => { const t = make("div", "tile"); t.append(make("i")); t.ariaHidden = "true"; $("field").prepend(t); place(t, c - size); return t; });
 }
 
 function say(word = "", info = "", kind = "") {
@@ -757,10 +765,10 @@ function stats() {
 }
 const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
 function clearField() { round++; moving = 0; holds = Array(SIZE).fill(0); armed.clear(); tiles.forEach(t => t.remove()); tiles = []; busy = frozen = true; }
-/* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Neue Steine warten über dem Feld. */
+/* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Neue Steine warten unsichtbar, bis sie an der Reihe sind. */
 function shift(moves) {
   const next = [];
-  for (const m of moves) { const t = next[m.to] = m.from >= 0 ? tiles[m.from] : makeTile(state.cells[m.to]); if (m.from < 0) { t.at = -1; place(t, m.to % SIZE - SIZE); } }
+  for (const m of moves) { const t = next[m.to] = m.from >= 0 ? tiles[m.from] : makeTile(state.cells[m.to]); if (m.from < 0) { t.at = -1; place(t, m.to % SIZE - 3 * SIZE); } }
   tiles = next; showHay();
 }
 /* Hält Spalten an, bis alles in ihnen geplatzt ist. Erst wenn die letzte Sperre weg ist, fällt die Spalte. */
@@ -770,10 +778,19 @@ function release(cols) { moving--; drop(cols.filter(c => !--holds[c])); rest(); 
 /* Je weiter der Weg, desto länger der Fall. */
 function drop(cols) {
   const rows = tiles.length / SIZE, own = round, falling = cols.map(col => Array.from({length: rows}, (_, r) => r * SIZE + col).filter(c => tiles[c].at !== c)).filter(l => l.length);
-  for (const cells of falling) { const fresh = cells.filter(c => tiles[c].at < 0); fresh.forEach((c, i) => place(tiles[c], (i - fresh.length) * SIZE + c % SIZE)); fresh.forEach((c, i) => { tiles[c].at = (i - fresh.length) * SIZE + c % SIZE; }); }
+  const blank = falling.length && getComputedStyle(queue[0].firstChild).backgroundColor;
+  for (const cells of falling) {
+    const col = cells[0] % SIZE, fresh = cells.filter(c => tiles[c].at < 0), n = fresh.length; if (!n) continue;
+    fresh.forEach((c, i) => {
+      const t = tiles[c]; t.at = (i - n) * SIZE + col; place(t, t.at);
+      if (!calm.matches && !Rules.isExtra(state.cells[c])) t.firstChild.animate([{color: "transparent", backgroundColor: blank}, {}], {delay: 45 * (n - 1 - i), duration: 200, fill: "backwards"}); // Bekommt Buchstaben und Farbe erst beim Hineinfallen
+    });
+    place(queue[col], col - (n + 1) * SIZE); // Der Vorrat rückt zusammen mit den neuen Steinen nach
+  }
   if (falling.length) $("field").offsetWidth;
   for (const cells of falling) {
     const id = ++falls, own2 = cells.map(c => tiles[c]); let longest = 0; moving++;
+    const col = cells[0] % SIZE, n = -Math.min(0, Math.floor(tiles[cells[0]].at / SIZE)); if (n) place(queue[col], col - SIZE, 170 + 45 * n);
     for (const c of cells) { const ms = 170 + 45 * Math.floor((c - tiles[c].at) / SIZE); longest = Math.max(longest, ms); place(tiles[c], c, ms); tiles[c].at = c; tiles[c].fall = id; }
     pause(longest).then(() => { if (own !== round) return; for (const t of own2) if (t.fall === id) t.fall = 0; moving--; rest(); });
   }
@@ -1237,7 +1254,50 @@ function horse(id, kind = pet) {
 }
 const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
 const button = (text, className, action) => { const b = make("button", className, text); b.type = "button"; b.onclick = action; return b; };
-const view = name => { for (const id of ["home", "lobby", "game"]) $(id).hidden = id !== name; document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); };
+/* Wechselt der Bildschirm, fliegt der neue herein und der alte zur anderen Seite hinaus. Der alte bleibt dafür kurz sichtbar an seiner Stelle stehen. */
+let landed = null, gliding = [];
+function slide(from, to, back, change) {
+  landed?.(); if (!from || from === to || calm.matches) return change();
+  const box = from.getBoundingClientRect(), now = getComputedStyle(from), style = from.style.cssText, alone = document.body.classList.contains("solo"), moves = [];
+  const keep = {display: now.display, position: "fixed", margin: "0", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`};
+  for (const k of ["--size", "--lane", "--hw", "--lanes"]) keep[k] = now.getPropertyValue(k);
+  change(); gliding = [from, to]; from.inert = true; document.querySelector(".logo").classList.add("still");
+  for (const k in keep) from.style.setProperty(k, keep[k], "important");
+  if (from.id === "game") from.classList.toggle("solo", alone);
+  const end = landed = () => { landed = null; gliding = []; moves.forEach(m => m.cancel()); from.style.cssText = style; from.inert = false; if (from.id === "game") from.classList.remove("solo"); };
+  queueMicrotask(() => { // Erst nach focus(), sonst scrollt der Browser zum Feld außerhalb des Bildes
+    if (landed !== end) return;
+    const out = `translateX(${back ? 100 : -100}vw)`, start = `translateX(${back ? -100 : 100}vw)`, how = {duration: 340, easing: "cubic-bezier(.3,.7,.2,1)", fill: "both"};
+    moves.push(from.animate({transform: ["none", out]}, how), to.animate({transform: [start, "none"]}, how)); moves[1].onfinish = end;
+  });
+}
+const VIEWS = ["home", "lobby", "game"];
+function view(name) {
+  const old = VIEWS.find(id => !$(id).hidden);
+  slide($(old), $(name), VIEWS.indexOf(name) < VIEWS.indexOf(old), () => { for (const id of VIEWS) $(id).hidden = id !== name; document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); });
+}
+/* Schließt ein Menü: Es fährt nach unten hinaus. */
+async function shut(d) {
+  if (!d.open || d.classList.contains("shut")) return;
+  d.classList.remove("drag"); d.classList.add("shut"); d.style.transform = "translateY(100%)"; await pause(220);
+  if (d.open) d.close(); d.classList.remove("shut"); d.style.transform = "";
+}
+/* Wischen nach unten: am Kopf immer, im Inhalt nur, wenn ganz nach oben gescrollt ist. */
+for (const id of ["settings", "looks", "rules"]) {
+  const d = $(id); let from = null, y = 0;
+  d.addEventListener("touchstart", e => { const t = e.touches[0]; from = e.touches.length === 1 && !d.classList.contains("shut") ? {x: t.clientX, y: t.clientY, at: e.timeStamp, free: d.scrollTop <= 0 || !!e.target.closest(".top"), on: false} : null; y = 0; }, {passive: true});
+  d.addEventListener("touchmove", e => {
+    if (!from) return;
+    const t = e.touches[0], dy = t.clientY - from.y;
+    if (!from.on) { if (!from.free || !e.cancelable || dy <= 0 || dy < Math.abs(t.clientX - from.x)) { if (dy || t.clientX !== from.x) from = null; return; } from.on = true; d.classList.add("drag"); }
+    if (e.cancelable) e.preventDefault(); y = Math.max(0, dy); d.style.transform = `translateY(${y}px)`;
+  }, {passive: false});
+  d.ontouchend = d.ontouchcancel = e => {
+    if (!from?.on) return; const fast = y > 30 && y / (e.timeStamp - from.at) > .5; from = null; d.classList.remove("drag");
+    if (e.type === "touchend" && (y > 110 || fast)) shut(d); else d.style.transform = "";
+  };
+  d.oncancel = e => { e.preventDefault(); shut(d); };
+}
 /* Buchstabensteine für Titel und Code */
 const bricks = text => [...text].map(l => make("i", "", l));
 /* Nur neu aufbauen, wenn sich etwas geändert hat, damit Knöpfe nicht unter dem Finger verschwinden. */
@@ -1250,7 +1310,12 @@ function showHome() {
 }
 /* Erst allein oder zusammen, dann die Rolle, dann nur zeigen, was sie braucht. step: null, "multi", "host" oder "guest" */
 let step = null;
+const panel = s => $(!s ? "mode" : s === "multi" ? "role" : "join"), depth = s => !s ? 0 : s === "multi" ? 1 : 2;
 function showStep(next) {
+  const old = step; if (gliding.includes($("home"))) return setStep(next);
+  slide(panel(old), panel(next), depth(next) < depth(old), () => setStep(next));
+}
+function setStep(next) {
   step = next; $("mode").hidden = !!step; $("back").hidden = !step; $("role").hidden = step !== "multi"; $("join").hidden = step !== "host" && step !== "guest"; if (!step) noteSolo();
   $("home").className = step || ""; $("step-title").textContent = step === "host" ? "Du bist Spielleiter" : "Du bist Spieler";
   $("code-step").hidden = step !== "guest"; $("create").hidden = step !== "host"; drawCode();
@@ -1451,9 +1516,9 @@ for (const [key, o] of Object.entries(SOLO)) {
 $("solo-go").onclick = openSolo; $("menu").onclick = closeSolo;
 $("new").onclick = $("solo-again").onclick = () => { if (busy || drag || state.count && !Rules.won(state) && !confirm("Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.")) return; startSolo(); };
 $("settings-open").onclick = () => { if (busy || drag) return; wake(); refreshSolo(); $("settings").showModal(); $("settings").scrollTop = 0; };
-$("settings").onclick = e => { if (e.target === $("settings") || e.target.closest("[data-close]")) $("settings").close(); };
+$("settings").onclick = e => { if (e.target === $("settings") || e.target.closest("[data-close]")) shut($("settings")); };
 $("settings").onclose = () => { if (busy || !solo) return; if (changedSolo() && untouched()) startSolo(); else idle(); };
-$("restart").onclick = () => { $("settings").close(); startSolo(); };
+$("restart").onclick = () => { shut($("settings")); startSolo(); };
 
 /* Hält den Bildschirm an, wenn der Browser es erlaubt */
 let lock = null;
@@ -1470,7 +1535,7 @@ for (const [key, o] of Object.entries(OPTIONS)) {
   set.append(make("legend", "", o.label), row);
   if (["minutes", "goal", "level"].includes(key)) $("more").before(set); else $("more").append(set);
 }
-for (const id of ["rules", "looks"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) $(id).close(); };
+for (const id of ["rules", "looks"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
 $("rules").onclose = $("looks").onclose = () => { if ((solo || race?.dealt) && !busy) idle(); };
 /* Wie viel Platz unter dem Feld bleibt, bestimmt die Größe der Wörteranzeige. */
 function fitWords() {
