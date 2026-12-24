@@ -1,9 +1,9 @@
-/* Steinrennen im echten Browser prüfen: node tests/steinrennen.browser.js [Ordner für Bilder] [allein|extras|zusammen]
+/* Steinrennen im echten Browser prüfen: node tests/steinrennen.browser.js [Ordner für Bilder] [allein|extras|weg|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
 const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), http = require("node:http"), path = require("node:path");
 const root = path.join(__dirname, ".."), shots = process.argv[2], part = process.argv[3], html = fs.readFileSync(path.join(root, "Steinrennen.html"), "utf8");
-const {createRules} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules}`)();
+const {createRules, makeStage} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules, makeStage}`)();
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function until(test, what, ms = 15000) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
 
@@ -31,13 +31,14 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
   const rulesOf = s => createRules(Math.sqrt(s.cells.length), s.level);
   async function best(page, get) { const s = await calm(page, get), R = rulesOf(s), o = R.options(s.cells).reduce((a, b) => (b.size || 9) > (a.size || 9) ? b : a); await swipe(page, o.a, o.b, R.SIZE); return s; }
   const put = async (page, cells, more = {}) => { await page.evaluate(([c, m]) => { const s = JSON.parse(localStorage.getItem("steinrennen")); localStorage.setItem("steinrennen", JSON.stringify({...s, ...m, cells: c})); }, [cells, more]); };
+  const free = async page => { if (!await page.locator("#path").isVisible()) { await page.click("#solo-go"); await wait(450); } await page.click("#free-go"); };
   const step = async (name, run) => { const t = Date.now(); await run(); assert.deepEqual(problems, [], name); console.log(`ok  ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); };
 
   try {
     if (!part || part === "allein") {
     const page = await device({}, "allein");
     await step("Startseite und Einzelspiel", async () => {
-      await page.goto(`${url}Steinrennen.html`); await wait(700); await shot(page, "start"); await page.click("#solo-go"); const s = await calm(page, solo); assert.equal(s.count, 0); await shot(page, "allein");
+      await page.goto(`${url}Steinrennen.html`); await wait(700); await shot(page, "start"); await free(page); const s = await calm(page, solo); assert.equal(s.count, 0); await shot(page, "allein");
     });
     await step("Wischen, Antippen und ungültiger Tausch", async () => {
       let s = await best(page, solo), next = await calm(page, solo); assert.equal(next.count, 1); assert.ok(next.score > 0); assert.equal(await page.textContent("#score"), next.score.toLocaleString("de-DE"));
@@ -52,31 +53,31 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       await swipe(page, pair[0].a, pair[0].b, 8); await swipe(page, pair[1].a, pair[1].b, 8); await until(async () => (await solo(page)).count === s.count + 2, "wartender Zug"); await calm(page, solo);
     });
     await step("Ziel erreicht, Rekord und neues Spiel", async () => {
-      await page.click("#menu"); await wait(450); await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("steinrennen")); localStorage.setItem("steinrennen", JSON.stringify({...s, goal: 1000, score: 999, count: 40})); }); await page.click("#solo-go"); await best(page, solo);
+      await page.click("#menu"); await wait(450); await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("steinrennen")); localStorage.setItem("steinrennen", JSON.stringify({...s, goal: 1000, score: 999, count: 40})); }); await free(page); await best(page, solo);
       await until(() => page.locator("#over").isVisible(), "Schlussbild"); assert.match(await page.textContent("#over-text"), /Geschafft! .* mit 41 Zügen/); await shot(page, "geschafft"); assert.equal(await page.textContent("#few"), "41 Züge");
-      await page.click("#solo-again"); assert.equal((await calm(page, solo)).count, 0); await page.reload(); assert.match(await page.textContent("#solo-note"), /Sammle/);
+      await page.click("#solo-again"); assert.equal((await calm(page, solo)).count, 0); await page.reload(); assert.match(await page.textContent("#solo-note"), /Weg hinauf/);
     });
     await step("Spielstand der früheren Fassung geht weiter", async () => {
-      await page.click("#solo-go"); await calm(page, solo); await page.click("#menu"); await wait(450); const R = createRules(8, "mittel"), cells = Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]); for (const c of [0, 1, 8, 9]) cells[c] = "a"; // Früher durfte ein Quadrat liegen bleiben
-      await put(page, cells, {score: 321, count: 9, hay: [5], forms: undefined}); await page.reload(); await page.click("#solo-go"); const s = await calm(page, solo); assert.equal(s.score, 321); assert.ok(R.valid(s)); await page.click("#menu"); await wait(450); await page.evaluate(() => localStorage.removeItem("steinrennen")); await page.reload();
+      await free(page); await calm(page, solo); await page.click("#menu"); await wait(450); const R = createRules(8, "mittel"), cells = Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]); for (const c of [0, 1, 8, 9]) cells[c] = "a"; // Früher durfte ein Quadrat liegen bleiben
+      await put(page, cells, {score: 321, count: 9, hay: [5], forms: undefined}); await page.reload(); await free(page); const s = await calm(page, solo); assert.equal(s.score, 321); assert.ok(R.valid(s)); await page.click("#menu"); await wait(450); await page.evaluate(() => localStorage.removeItem("steinrennen")); await page.reload();
     });
     await step("Einstellungen, Darstellung und Regeln", async () => {
-      await page.click("#solo-go"); await calm(page, solo); await page.click("#settings-open"); await wait(400); await shot(page, "einstellungen"); await page.locator('[name="solo-size"][value="6"]').evaluate(i => i.click()); await page.locator('[name="solo-level"][value="schwer"]').evaluate(i => i.click()); await page.click("#settings [data-close]"); await wait(400);
+      await free(page); await calm(page, solo); await page.click("#settings-open"); await wait(400); await shot(page, "einstellungen"); await page.locator('[name="solo-size"][value="6"]').evaluate(i => i.click()); await page.locator('[name="solo-level"][value="schwer"]').evaluate(i => i.click()); await page.click("#settings [data-close]"); await wait(400);
       const s = await until(async () => { const x = await solo(page); return x.cells.length === 36 && x; }, "neues Feld"); assert.equal(s.level, "schwer"); await calm(page, solo); await shot(page, "schwer-6");
       await page.click("#help"); await wait(400); assert.equal(await page.locator("#gifts .gift").count(), 6); await page.locator("#gifts").scrollIntoViewIfNeeded(); await shot(page, "regeln"); await page.click("#rules [data-close]"); await wait(400);
-      await page.click("#menu"); await wait(450); await page.click("#mode [data-looks]"); await wait(400); await shot(page, "darstellung"); await page.locator('[name="look"][value="mono"]').evaluate(i => i.click()); await page.click("#looks [data-close]"); await wait(400); await page.click("#solo-go"); await calm(page, solo); await shot(page, "monochrom");
+      await page.click("#menu"); await wait(450); await page.click("#path [data-looks]"); await wait(400); await shot(page, "darstellung"); await page.locator('[name="look"][value="mono"]').evaluate(i => i.click()); await page.click("#looks [data-close]"); await wait(400); await free(page); await calm(page, solo); await shot(page, "monochrom");
     });
     await step("Hilfe wackelt, Mischen geht von selbst", async () => {
       await page.click("#settings-open"); await page.locator('[name="solo-wait"][value="5"]').evaluate(i => i.click()); await page.locator('[name="solo-size"][value="8"]').evaluate(i => i.click()); await page.locator('[name="solo-level"][value="mittel"]').evaluate(i => i.click()); await page.click("#settings [data-close]"); await calm(page, solo);
       await until(() => page.evaluate(() => document.querySelectorAll("#field .tile i").length === 64 && [...document.querySelectorAll("#field .tile i")].filter(i => i.getAnimations().some(a => a.playState === "running")).length >= 3), "Tipp", 9000);
       await page.click("#menu"); await wait(450); const R = createRules(8, "mittel"), stuck = Array.from({length: 64}, (_, i) => "abcdef"[(i % 8 + 2 * (i >> 3)) % 6]); assert.ok(!R.matches(stuck).length && !R.options(stuck).length);
-      await put(page, stuck, {hay: []}); await page.click("#solo-go"); await until(async () => (await solo(page)).cells.join() !== stuck.join(), "Mischen"); assert.ok(!R.stuck(await calm(page, solo)));
+      await put(page, stuck, {hay: []}); await free(page); await until(async () => (await solo(page)).cells.join() !== stuck.join(), "Mischen"); assert.ok(!R.stuck(await calm(page, solo)));
     });
     await step("Teilchen: bunt, räumen sich auf, bei reduzierter Bewegung keine", async () => {
       const colors = p => p.evaluate(() => { const c = document.querySelector("#glitter"), d = c.width ? c.getContext("2d").getImageData(0, 0, c.width, c.height).data : [], found = new Set(); for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) found.add(`${d[i] >> 6}${d[i + 1] >> 6}${d[i + 2] >> 6}`); return found.size; });
       await page.evaluate(() => document.querySelector('[name="look"][value="galaxie"]').click());
       await best(page, solo); await until(async () => await colors(page) >= 8, "bunte Teilchen", 1500); await calm(page, solo); await until(async () => await colors(page) === 0, "leere Zeichenfläche", 4000);
-      const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(`${url}Steinrennen.html`); await still.click("#solo-go"); await best(still, solo); for (let i = 0; i < 6; i++) { assert.equal(await colors(still), 0); await wait(50); } await still.context().close();
+      const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(`${url}Steinrennen.html`); await free(still); await best(still, solo); for (let i = 0; i < 6; i++) { assert.equal(await colors(still), 0); await wait(50); } await still.context().close();
     });
     await page.context().close();
     }
@@ -84,10 +85,10 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       const R = createRules(8, "mittel"), base = Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]), names = {"|": "spalte", "-": "reihe", "*": "bombe", "@": "regenbogen", "%": "komet", x: "laser", "$": "nova", f: "farbe"};
       const work = [..."|-*@%x$"].map(x => [x]).concat([..."-*@%x$f"].map(y => ["@", y]), [..."-*%x$"].map(y => ["%", y]), [["-", "|"], ["-", "*"], ["*", "*"], ["x", "x"], ["x", "-"], ["x", "*"], ["$", "$"], ["$", "-"], ["$", "*"], ["$", "x"]]);
       await Promise.all([1, 2, 3].map(async n => { // Drei Geräte teilen sich die Arbeit
-        const page = await device({}, `extras ${n}`); await page.goto(`${url}Steinrennen.html`); await page.click("#solo-go"); await calm(page, solo);
+        const page = await device({}, `extras ${n}`); await page.goto(`${url}Steinrennen.html`); await free(page); await calm(page, solo);
         for (let pair; (pair = work.shift());) {
           const [x, y] = pair, cells = [...base]; cells[27] = x; if (y && y !== "f") cells[28] = y; // Auf 28 liegt schon ein f
-          await page.click("#menu"); await wait(450); await put(page, cells, {goal: 100000, score: 0, count: 5, hay: [0, 60]}); await page.click("#solo-go"); await calm(page, solo);
+          await page.click("#menu"); await wait(450); await put(page, cells, {goal: 100000, score: 0, count: 5, hay: [0, 60]}); await free(page); await calm(page, solo);
           if (y) await swipe(page, 27, 28, 8); else await page.mouse.click(...await spot(page, 27, 8));
           await until(async () => (await solo(page)).count === 6, `${x}${y || ""} zündet`); await wait(330); await shot(page, `extra-${names[x]}-${names[y] || "allein"}`); const s = await calm(page, solo); assert.ok(s.score > 0); assert.ok(R.valid(s));
           assert.equal(await page.locator("#field .effect").count(), 0, "Effekte sind aufgeräumt");
@@ -95,6 +96,42 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
         await page.context().close();
       }));
     });
+    if (!part || part === "weg") {
+      /* Liest das Feld eines Levels aus den Steinen, die man sieht. Löcher und leere Felder sind null. */
+      const way = page => read(page, "steinrennen-weg"), look = page => page.evaluate(() => { const s = +getComputedStyle(document.querySelector("#board")).getPropertyValue("--s"), out = Array(s * s).fill(null); for (const t of document.querySelectorAll("#field>.tile")) { if (t.getAnimations().length) return null; const c = +t.style.getPropertyValue("--c") + s * t.style.getPropertyValue("--r"); if (out[c]) return null; out[c] = t.kind; } return out; });
+      const rest = (page, what) => until(async () => { const g = (await way(page)).game; if (!g) return page.locator("#over").isVisible(); const a = await look(page); return a && a.join() === g.cells.map(l => l === " " ? null : l).join() && !await page.locator("#field .effect, #game .flying").count() && g; }, what, 20000);
+      /* Spielt einen Zug: den besten aus einer Vorausberechnung */
+      async function move(page) {
+        const s = await rest(page, "Level kommt zur Ruhe"); if (s === true) return false; const R = rulesOf(s); assert.ok(R.valid(s)); assert.equal(await page.textContent("#score"), String(s.fuel)); assert.equal(await page.textContent("#goal"), " Treibstoff");
+        assert.deepEqual(await page.locator("#goals b").allTextContents(), s.goals.map(g => g.have >= g.need ? "✓" : (g.need - g.have).toLocaleString("de-DE")));
+        const value = o => { const n = structuredClone(s); if (o.b === undefined) R.tap(n, o.a); else R.play(n, o.a, o.b); return n.goals.reduce((x, g) => x + g.have / g.need, 0); }, all = [...R.options(s.cells), ...s.cells.flatMap((l, a) => R.isExtra(l) ? [{a}] : [])].map(o => ({...o, v: value(o)})).sort((x, y) => y.v - x.v)[0];
+        if (all.b === undefined) await page.mouse.click(...await spot(page, all.a, R.SIZE)); else await swipe(page, all.a, all.b, R.SIZE);
+        await until(async () => { const g = (await way(page)).game; return !g || g.count > s.count; }, "Zug zählt"); return true;
+      }
+      const start = async (page, stage, more = {}) => { await page.goto(`${url}Steinrennen.html`); await page.evaluate(w => localStorage.setItem("steinrennen-weg", JSON.stringify(w)), {stage, base: 777, tries: 0, game: null, ...more}); await page.reload(); await page.click("#solo-go"); await page.click("#level-go"); };
+      const run = async (name, work) => { const page = await device({}, name); await work(page); await page.context().close(); };
+      await step("Der Weg: drei Level, spielen, aufsteigen, weiterfliegen", () => run("Weg", async page => {
+        await page.goto(`${url}Steinrennen.html`); await page.click("#solo-go"); await until(async () => await page.locator(".stop .tell .mini").count() === 4, "Level sind gebaut"); await wait(300); await shot(page, "weg");
+        const shown = () => page.evaluate(() => { const r = document.querySelector("#road").getBoundingClientRect(); return [...document.querySelectorAll(".stop .planet")].filter(p => { const b = p.getBoundingClientRect(); return b.top > r.top - 2 && b.bottom < r.bottom + 2; }).map(p => p.textContent); });
+        assert.deepEqual((await shown()).sort(), ["1", "2", "3"]); const first = await way(page); assert.equal(first.stage, 1); assert.ok(Number.isInteger(first.base));
+        for (let tries = 0; ; tries++) { assert.ok(tries < 4, "Stufe 1 ist zu schaffen"); if (tries) await page.click("#solo-again"); else await page.click("#level-go"); while (await move(page)); if ((await way(page)).stage === 2) break; }
+        await until(() => page.locator("#over").isVisible(), "Schlussbild"); await wait(500); await shot(page, "level-geschafft"); assert.match(await page.textContent("#over-text"), /Stufe 1 geschafft!/);
+        const after = await way(page); assert.deepEqual(after, {stage: 2, base: first.base, tries: 0, game: null}); assert.equal(await page.textContent("#solo-again"), "Weiter");
+        await page.click("#solo-again"); await wait(1100); await shot(page, "weg-flug"); await until(async () => (await shown()).sort().join() === "2,3,4", "Der Weg rückt weiter"); assert.equal(await page.textContent("#rank b"), "2"); await wait(900); await shot(page, "weg-2"); await until(() => page.locator("#level-go").isVisible(), "Los");
+        assert.ok(JSON.stringify(await way(page)).length < 80, "Geschaffte Level brauchen keinen Speicher");
+      }));
+      await step("Neu laden im Level, Treibstoff leer, neuer Versuch", () => run("Versuch", async page => {
+        await start(page, 5); await move(page); const s = await rest(page, "erster Zug"); assert.equal(s.count, 1); await page.reload(); assert.match(await page.textContent("#solo-note"), /Stufe 5/); await page.click("#solo-go"); await page.click("#level-go"); assert.deepEqual((await rest(page, "nach dem Laden")).cells, s.cells);
+        await page.click("#menu"); await wait(450); await page.evaluate(() => { const w = JSON.parse(localStorage.getItem("steinrennen-weg")); w.game.fuel = 1; w.game.hay = []; w.game.goals = [{type: "form", what: 5, need: 90, have: 0}]; localStorage.setItem("steinrennen-weg", JSON.stringify(w)); }); await page.reload(); await page.click("#solo-go"); await page.click("#level-go"); await move(page);
+        await until(() => page.locator("#over").isVisible(), "Schlussbild"); await wait(400); await shot(page, "level-verloren"); assert.match(await page.textContent("#over-text"), /Der Treibstoff ist leer/); let w = await way(page); assert.equal(w.stage, 5); assert.equal(w.tries, 1); assert.equal(w.game, null); await page.click("#solo-again"); await rest(page, "neuer Versuch");
+        const extras = g => g.cells.filter(l => l && rulesOf(g).isExtra(l)).length, plain = (await way(page)).game; assert.equal(extras(plain), 0); await start(page, 5, {tries: 3}); const helped = await rest(page, "mit Hilfe"); assert.equal(helped.fuel, plain.tank); assert.equal(extras(helped), 2);
+      }));
+      await step("Alle Aufgaben und Hindernisse im Spiel", async () => {
+        const work = [2, 3, 4, 6, 7, 8, 12, 18, 25, 31, 36, 45], seen = new Set();
+        await Promise.all([1, 2, 3].map(n => run(`Level ${n}`, async page => { for (let stage; (stage = work.shift());) { makeStage(777, stage).goals.forEach(g => seen.add(g.type)); await start(page, stage); const s = await rest(page, "ausgeteilt"); s.goals.forEach(g => seen.add(g.type)); await shot(page, `level-${stage}`); for (let i = 0; i < 4 && await move(page); i++) if (i === 1) { await wait(260); await shot(page, `level-${stage}-zug`); } await rest(page, "am Ende"); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector("#board").getBoundingClientRect().bottom <= innerHeight), "Feld passt ins Bild"); } })));
+        assert.ok(seen.size >= 7, [...seen].join());
+      });
+    }
     if (!part || part === "zusammen") {
 
     const names = ["Anna", "Ben", "Cleo"], [host, ben, cleo] = await Promise.all(names.map((n, i) => device(i === 1 ? {colorScheme: "dark"} : i === 2 ? {viewport: {width: 320, height: 568}} : {}, n))), all = [host, ben, cleo];
@@ -122,8 +159,8 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     for (const p of all) await p.context().close();
 
     await step("Als Standardapp im HTML-Öffner", async () => {
-      const p = await device({}, "Öffner"); await p.goto(url); await p.click("#first-standard"); await shot(p, "oeffner"); await p.locator(".standard", {hasText: "Steinrennen"}).click(); await p.locator(".app", {hasText: "Steinrennen"}).click(); const app = p.frameLocator("#frame iframe"); await app.locator("#solo-go").click(); await until(() => app.locator("#field .tile").count().then(n => n === 64), "Feld im Öffner"); await wait(1500); await shot(p, "oeffner-spiel");
-      await p.click("#close"); await p.locator(".app", {hasText: "Steinrennen"}).click(); await app.locator("#solo-go").click(); await wait(600); assert.equal(await app.locator("#field .tile").count(), 64);
+      const p = await device({}, "Öffner"); await p.goto(url); await p.click("#first-standard"); await shot(p, "oeffner"); await p.locator(".standard", {hasText: "Steinrennen"}).click(); await p.locator(".app", {hasText: "Steinrennen"}).click(); const app = p.frameLocator("#frame iframe"); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await until(() => app.locator("#field .tile").count().then(n => n === 64), "Feld im Öffner"); await wait(1500); await shot(p, "oeffner-spiel");
+      await p.click("#close"); await p.locator(".app", {hasText: "Steinrennen"}).click(); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await wait(600); assert.equal(await app.locator("#field .tile").count(), 64);
       const v = html.match(/VERSION = (\d+)/)[1], index = fs.readFileSync(path.join(root, "index.html"), "utf8"); assert.equal(index.match(/file: "Steinrennen\.html".*?version: (\d+)/)[1], v, "Fassung in beiden Dateien gleich");
     });
     }

@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "Steinrennen.html"), "utf8");
 const source = html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"));
-const {createRules} = new Function(`"use strict"; ${source}; return {createRules}`)();
+const {createRules, makeStage, rehearse} = new Function(`"use strict"; ${source}; return {createRules, makeStage, rehearse}`)();
 const R = createRules(8, "mittel"), at = (r, c) => r * 8 + c;
 /* Ein Feld ohne jede Dreierlinie und ohne Quadrat, in das einzelne Steine gelegt werden. Es benutzt nur d, e und f, damit a bis c frei sind. */
 const base = () => Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]);
@@ -76,9 +76,9 @@ test("Extras treffen genau ihren Bereich, kein Feld doppelt", () => {
   assert.equal(hit(R.BOMB).length, 25); assert.equal(hit(R.LASER).length, 14); assert.equal(hit(R.NOVA).length, 28); assert.ok(hit(R.LASER).every(x => Math.abs((x >> 3) - 3) === Math.abs(x % 8 - 3))); assert.equal(R.tap(board({}), c).ok, false);
 });
 
-test("Der Komet räumt seine Nachbarn und fliegt zur Energie", () => {
+test("Der Komet räumt seine Nachbarn und schlägt woanders noch einmal ein", () => {
   const s = board({[at(1, 1)]: R.COMET}, {hay: [at(6, 6)]}), r = R.tap(s, at(1, 1)), b = r.steps[0].blasts[0], all = cleared(r);
-  assert.deepEqual(b.targets, [at(6, 6)]); assert.equal(new Set(all).size, 10); assert.equal(all.length, 10); assert.equal(r.steps[0].eaten.length, 1);
+  const own = [at(1, 1), at(0, 1), at(2, 1), at(1, 0), at(1, 2)]; assert.equal(b.targets.length, 1); assert.ok(!own.includes(b.targets[0])); assert.ok([...own, ...b.targets].every(c => all.includes(c))); assert.equal(new Set(all).size, all.length); assert.ok(all.length <= 10);
   const three = R.play(board({[at(3, 3)]: R.COMET, [at(3, 4)]: R.COMET}), at(3, 3), at(3, 4)).steps[0].blasts[0]; assert.equal(new Set(three.targets).size, 3);
   const carry = R.play(board({[at(3, 3)]: R.COMET, [at(3, 4)]: R.BOMB}), at(3, 3), at(3, 4)).steps[0].blasts[0]; assert.equal(carry.next[0].kind, R.BOMB); assert.equal(carry.next[0].cell, carry.targets[0]);
 });
@@ -144,4 +144,94 @@ test("Zehntausend Zufallszüge: das Feld bleibt immer gültig", () => {
       for (const step of m.steps) { assert.equal(step.moves.length, size * size); assert.equal(new Set(step.moves.map(x => x.to)).size, size * size); }
     }
   }
+});
+
+/* ---------- Level des Wegs ---------- */
+/* Ein kleines Level als Bild: Leerzeichen ist ein Loch, 1 bis 3 Blöcke, s Schleim, & Kapsel, Buchstaben a bis g feste Steine */
+const L = createRules(7, "leicht"), staged = (rows, goals, more = {}) => {
+  const cells = [...rows.join("")], stone = l => "abcdefg".includes(l), s = L.create(3, {plan: {stage: 1, fuel: 20, goals, cells: cells.map(l => stone(l) ? null : l)}}); s.hay = [];
+  cells.forEach((l, c) => { if ("abcdefg".includes(l)) s.cells[c] = l; }); return Object.assign(s, more);
+};
+const calmField = ["dedbcbd", "ebcdedc", "cdebcbe", "bcdedcd", "dbcbebc", "edbcdeb", "bcedbcd"], withRows = change => calmField.map((r, i) => change[i] ?? r);
+const block = need => [{type: "block", need}];
+
+test("Das leere Level-Feld ist ruhig", () => assert.equal(L.matches([...calmField.join("")]).length, 0));
+
+test("Gruppen daneben nehmen einem Block eine Lage, ein Extra zertrümmert ihn sofort", () => {
+  const wall = 5 * 7 + 3, near = staged(withRows({5: "aab3deb", 4: "dcacebc"}), block(1)); const n = L.play(near, 4 * 7 + 2, 5 * 7 + 2); assert.deepEqual(n.steps[0].chips, [{cell: wall, left: 2}]); assert.equal(n.steps[0].cells[wall], "2"); assert.equal(n.steps[0].have[0], 0);
+  const bomb = staged(withRows({5: "ecb3deb", 3: "bcd*dcd"}), block(1)), b = L.tap(bomb, 3 * 7 + 3); assert.equal(b.steps[0].have[0], 1); assert.ok(L.won(bomb)); assert.ok(!bomb.cells.includes("3"));
+});
+
+test("Blöcke halten Steine auf, darunter rutscht es nur von der Seite nach", () => {
+  const closed = staged(withRows({3: "2222222"}), block(7)); const under = 6 * 7; closed.cells[under] = closed.cells[under + 1] = "a"; closed.cells[5 * 7 + 2] = "a";
+  const r = L.play(closed, 5 * 7 + 2, 6 * 7 + 2); assert.ok(r.ok); assert.equal(closed.cells.filter((l, c) => c > 27 && l === null).length >= 3, true); assert.ok(closed.cells.slice(21, 28).every(l => "12".includes(l))); assert.ok(closed.cells.slice(0, 21).every(l => l !== null)); assert.ok(L.valid(closed));
+  const gap = staged(withRows({3: "222d222"}), block(6)); gap.cells[under] = gap.cells[under + 1] = "a"; gap.cells[5 * 7 + 2] = "a"; const g = L.play(gap, 5 * 7 + 2, 6 * 7 + 2); assert.ok(g.ok); assert.ok(gap.cells[4 * 7 + 2] !== null && gap.cells[4 * 7 + 1] === null, "Durch die Lücke kommt nur an, was schräg erreichbar ist"); assert.ok(g.steps[0].moves.some(m => m.from >= 0 && m.from % 7 !== m.to % 7), "schräg nachgerutscht");
+});
+
+test("Kapseln sind unten gerettet, Extras tun ihnen nichts", () => {
+  const s = staged(withRows({5: "ed&cdeb", 6: "aabacbd"}), [{type: "pod", need: 1}]), pod = 5 * 7 + 2; s.cells[pod] = "&"; const r = L.play(s, 6 * 7 + 2, 6 * 7 + 3); assert.ok(r.ok);
+  assert.ok(r.steps.some(x => x.home.length === 1)); assert.ok(L.won(s)); assert.ok(!s.cells.includes("&"));
+  const hit = staged(withRows({2: "cd&bcbe", 3: "bc*edcd"}), [{type: "pod", need: 1}]); L.tap(hit, 3 * 7 + 2); assert.ok(hit.cells.includes("&"));
+});
+
+test("Schleim wächst nur, wenn man ihn nicht trifft", () => {
+  const far = staged(withRows({0: "aabcbcd", 1: "edacdeb", 6: "bcedbsd"}), [{type: "slime", need: 1}]), f = L.play(far, 7 + 2, 2); assert.ok(f.ok); if (!f.steps.some(x => x.slimed)) { assert.ok(f.spread >= 0); assert.equal(far.cells.filter(l => l === "s").length, 2); assert.equal(far.goals[0].need, 2); }
+  const near = staged(withRows({5: "edacdeb", 6: "aabscbd"}), [{type: "slime", need: 1}]), n = L.play(near, 5 * 7 + 2, 6 * 7 + 2); assert.ok(n.steps[0].slimed); assert.equal(n.spread, -1); assert.ok(L.won(near));
+});
+
+test("Farbfolge: nur die Farbe, die dran ist, zählt", () => {
+  const rows = withRows({5: "edacdeb", 6: "aabcbcd"}), swap = [5 * 7 + 2, 6 * 7 + 2], hit = staged(rows, [{type: "code", what: "ab", need: 2}]), r = L.play(hit, ...swap); assert.equal(r.steps[0].have[0], 1); assert.ok(L.valid(hit));
+  const miss = staged(rows, [{type: "code", what: "ba", need: 2}]), m = L.play(miss, ...swap); assert.equal(m.steps[0].have[0], 0);
+  assert.ok(!L.valid({...hit, goals: [{type: "code", what: "a?", need: 2, have: 0}]})); assert.ok(!L.valid({...hit, goals: [{type: "code", what: "a", need: 2, have: 0}]})); assert.ok(!L.valid({...hit, goals: [{type: "color", what: "z", need: 2, have: 0}]}));
+});
+
+test("Treibstoff: jeder Zug kostet 1, Energie bringt 1 zurück, leer ist Schluss", () => {
+  const rows = withRows({5: "edacdeb", 6: "aabcbcd"}), swap = [5 * 7 + 2, 6 * 7 + 2], dry = staged(rows, block(9)); let r = L.play(dry, ...swap); const eaten = m => m.steps.reduce((n, s) => n + s.eaten.length, 0); assert.equal(dry.fuel, 19 + eaten(r));
+  const fed = staged(rows, block(9), {hay: [42], fuel: 1}); r = L.play(fed, ...swap); assert.ok(r.steps[0].eaten.includes(42)); assert.equal(fed.fuel, eaten(r)); assert.ok(!L.over(fed), "Mit dem letzten Tropfen noch nachgetankt");
+  const s = staged(calmField, block(1), {fuel: 0}); assert.ok(L.over(s) && !L.won(s)); const o = L.options(s.cells)[0]; assert.equal(L.play(s, o.a, o.b).ok, false);
+});
+
+test("Starthilfe: Extras liegen bereit, der Treibstoff bleibt gleich", () => {
+  const plan = makeStage(9, 6), R = createRules(plan.size, plan.level); for (const gifts of [0, 1, 4]) { const s = R.create(12, {plan, gifts}); assert.equal(s.cells.filter(R.isExtra).length, gifts); assert.equal(s.fuel, plan.fuel); assert.ok(R.valid(s)); }
+});
+
+test("Kometen suchen ihr Ziel zufällig, die Aufgaben spielen keine Rolle", () => {
+  const seen = new Set(); for (let seed = 1; seed <= 60; seed++) { const at = goals => { const s = staged(withRows({3: "bcd%dcd", 6: "bcedb3d"}), goals); s.seed = seed; return L.tap(s, 3 * 7 + 3).steps[0].blasts[0].targets; }; const a = at(block(1)); assert.deepEqual(a, at([{type: "color", what: "a", need: 9}])); seen.add(a[0]); }
+  assert.ok(seen.size > 20, `nur ${seen.size} verschiedene Ziele`);
+});
+
+/* Nach jedem Zug: nichts schwebt, Blöcke bleiben an ihrem Platz, die Wege passen zueinander */
+function sound(R, before, r) {
+  let cells = before; const size = R.SIZE, hole = l => l === " ";
+  for (const step of r.steps) {
+    const next = step.cells; next.forEach((l, c) => { assert.equal(hole(l), hole(cells[c])); if (R.isWall(l) && cells[c] !== l) assert.ok(+cells[c] > +l, "Blöcke bewegen sich nicht"); });
+    next.forEach((l, c) => { if (l !== null) return; let a = c - size; while (a >= 0 && hole(next[a])) a -= size; assert.ok(a >= 0, "Oben ist immer aufgefüllt"); assert.ok(!R.loose(next[a]), "Nichts schwebt"); });
+    assert.equal(new Set(step.moves.map(m => m.to)).size, step.moves.length); assert.equal(step.moves.length, next.filter(l => l !== null && !hole(l)).length);
+    const busy = {}; for (const m of step.moves) { let old = -1; for (const p of m.path) { assert.ok(p.at > p.start && p.start >= old); old = p.at; (busy[p.cell] ??= []).push(p.at); } if (m.path.length) assert.equal(m.path.at(-1).cell, m.to); }
+    for (const list of Object.values(busy)) assert.equal(new Set(list).size, list.length, "Zwei Steine nie gleichzeitig auf einem Feld"); cells = next;
+  }
+}
+
+test("Generator: gleiche Zahlen ergeben dasselbe Level, jedes ist gültig und zu schaffen", () => {
+  const types = new Set(), sizes = new Set();
+  for (const base of [1, -99]) for (const stage of base > 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 13] : [9, 20, 33, 47]) {
+    const plan = makeStage(base, stage); if (stage % 4 === 1) assert.deepEqual(plan, makeStage(base, stage)); const R = createRules(plan.size, plan.level); plan.goals.forEach(g => { types.add(g.type); assert.ok(g.need > 0); }); sizes.add(plan.cells.filter(l => l !== " ").length);
+    assert.ok(plan.fuel >= 9 && plan.fuel <= 45); let won = 0; for (let i = 0; i < 8; i++) { const n = rehearse(plan, 1000 + i, 90); won += n > 0 && n <= plan.fuel + 10; } assert.ok(won >= 3, `Stufe ${stage}: nur ${won} von 8`);
+    const s = R.create(stage, {plan}); assert.ok(R.valid(JSON.parse(JSON.stringify(s)))); assert.ok(!R.won(s));
+  }
+  assert.equal(types.size, 8, "Alle Aufgaben kommen vor"); assert.ok(sizes.size > 6, "Verschiedene Feldformen");
+});
+
+test("Zufallszüge in Leveln: das Feld bleibt immer gültig", () => {
+  let r = 11; const rnd = n => (r = (r * 48271) % 2147483647) % n; let moves = 0;
+  for (let stage = 1; stage <= 40; stage++) {
+    const plan = makeStage(5, stage), R = createRules(plan.size, plan.level), s = R.create(stage, {plan: {...plan, fuel: 60}});
+    while (!R.over(s)) {
+      if (R.stuck(s)) { const kept = s.cells.map(l => R.isWall(l) || l === "&" || l === null || l === " " ? l : "?"); R.shuffle(s); assert.deepEqual(s.cells.map(l => R.isWall(l) || l === "&" || l === null || l === " " ? l : "?"), kept); }
+      const extra = s.cells.findIndex(R.isExtra), all = R.options(s.cells), o = all[rnd(all.length || 1)], before = [...s.cells], m = extra >= 0 && (!o || rnd(3) === 0) ? R.tap(s, extra) : R.play(s, o.a, o.b); assert.ok(m.ok); if (m.steps.length) sound(R, before, m); assert.ok(R.valid(s)); moves++;
+      s.goals.forEach(g => assert.ok(g.have <= g.need)); if (s.goals.some(g => g.type === "slime")) { const g = s.goals.find(g => g.type === "slime"); assert.equal(g.need - g.have, s.cells.filter(l => l === "s").length); }
+      for (const g of s.goals) if (g.type === "block") assert.equal(g.need - g.have, s.cells.filter(l => "123".includes(l ?? "?")).length); else if (g.type === "pod") assert.equal(g.need - g.have, s.cells.filter(l => l === "&").length);
+    }
+  }
+  assert.ok(moves > 500);
 });
