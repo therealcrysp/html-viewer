@@ -3,7 +3,16 @@
 Öffnet lokale HTML-Dateien (`.html`, `.htm`, `.htmltoapp`) im Browser, auch in Safari auf dem iPhone und in Chrome auf Android:
 https://therealcrysp.github.io/html-viewer/
 
-Die Seite lädt ausgewählte Dateien nicht hoch. Sie laufen in einem abgeschotteten Rahmen (`iframe` mit `sandbox`).
+Die Seite lädt ausgewählte Dateien nicht hoch. Eine geöffnete App füllt den ganzen Bildschirm. Ein schmaler, verschiebbarer Griff am Rand führt zurück zu allen Apps und lädt neu.
+
+## Schutz vor schädlichen Dateien
+
+- **Abgeschottet:** Jede App läuft in zwei Rahmen (`iframe` mit `sandbox`) ohne Zugriff auf den Öffner, andere Apps oder Cookies. Der äußere trägt eine `Content-Security-Policy`, die der innere erbt und die auch bestimmt, wohin er wechseln darf.
+- **Ohne Internet:** Zunächst ist jede Verbindung gesperrt. Will eine App eine Adresse erreichen, fragt der Öffner und merkt sich die Antwort je App und Adresse. Direkte Verbindungen zwischen Geräten (WebRTC) kennt keine Richtlinie, sie entfernt ein eigenes Skript.
+- **Rückfragen:** Links, Dateien zum Sichern, Standort und Zwischenablage gehen nur über ein Fenster des Öffners. Nach zwei Absagen ist bis zum nächsten Öffnen Ruhe.
+- **Grenzen:** Eine App speichert höchstens 10 Millionen Zeichen. Lädt sie sich ständig neu, wird sie geschlossen.
+
+Ein Rest bleibt: In Safari kann eine App über vorab aufgebaute Verbindungen (`preconnect`) Servernamen nach außen geben. Eine App in einer Endlosschleife kann den Tab anhalten, bis er neu geladen wird. Und niemand hindert eine App daran, etwas vorzutäuschen.
 
 ## Mitgelieferte Apps
 
@@ -14,7 +23,7 @@ Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN od
 
 ## Tests
 
-`node --test tests/*.test.js` prüft die Spielregeln von Steinrennen. `node tests/steinrennen.browser.js` spielt es im Browser durch, auch als Rennen mit drei Geräten, und braucht Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `weg` oder `zusammen` läuft nur dieser Teil, so gehen alle auch gleichzeitig.
+`node --test tests/*.test.js` prüft die Spielregeln von Steinrennen. `node tests/oeffner.browser.js` prüft den Öffner im Browser, auch mit einer Datei, die auf allen bekannten Wegen Daten hinausschicken will. `node tests/steinrennen.browser.js` spielt es im Browser durch, auch als Rennen mit drei Geräten. Beide brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `weg` oder `zusammen` läuft nur dieser Teil, so gehen alle auch gleichzeitig.
 
 ## Lizenz
 

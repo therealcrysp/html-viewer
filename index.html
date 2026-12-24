@@ -6,6 +6,8 @@
      Lizenziert unter CC BY-NC-SA 4.0 (Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen),
      ohne Garantie: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
      Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md -->
+<!-- Diese Richtlinie erben auch die geöffneten Apps. Ihre viel engere bekommen sie beim Öffnen, siehe policy(). -->
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -26,7 +28,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 button,.pick{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:50px;padding:10px 18px;background:var(--fill);color:var(--text);cursor:pointer;touch-action:manipulation}
 button:active,.pick:active{opacity:.65}
 .main{background:var(--accent);color:var(--on)}.danger{color:var(--danger)}.plain{background:none;color:var(--accent);min-height:44px;padding:8px 0}
-.pick{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pick{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 :focus{outline:none}[data-keys] :focus-visible,[data-keys] #home:has(#file:focus-visible) .pick{outline:3px solid var(--accent);outline-offset:3px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:24px}
@@ -46,19 +48,28 @@ h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}#standards{display:grid;g
 #about{display:grid;place-items:center;width:44px;padding:0;margin:0 auto 0 4px}#about svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:4px}#prompt{background:var(--fill);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;-webkit-user-select:text;user-select:text}
 details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
-#viewer{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--panel);z-index:2;animation:open .24s cubic-bezier(.2,.8,.2,1)}
-@keyframes open{from{transform:scale(.94);opacity:0}}@keyframes up{from{transform:translateY(100%)}}
-#bar{display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px);border-bottom:1px solid var(--line)}
-#bar button{background:none;color:var(--accent);min-height:44px;width:84px;padding:0 6px;display:flex;align-items:center;font-size:16px;font-weight:500;gap:2px}#reload{justify-content:flex-end}
-#bar span{flex:1;min-width:0;text-align:center;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#frame{flex:1;min-height:0;background:#fff}#frame iframe{width:100%;height:100%;border:0;display:block}
+#viewer{position:fixed;inset:0;background:var(--app,var(--panel));z-index:2;transform-origin:var(--from,50% 50%);animation:open .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes open{from{transform:scale(.86);opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes pop{from{transform:scale(.8);opacity:0}}
+#frame{position:absolute;inset:0}#viewer.inset #frame{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#frame iframe{width:100%;height:100%;border:0;display:block;background:#fff;opacity:0;transition:opacity .18s}#frame.ready iframe{opacity:1}
+/* Der Griff am Rand: beim Öffnen kurz als Knopf zu sehen, danach nur noch ein schmaler Strich */
+#handle{position:fixed;z-index:3;top:clamp(env(safe-area-inset-top) + 44px,var(--y,76%),100% - env(safe-area-inset-bottom) - 44px);right:env(safe-area-inset-right);width:18px;height:76px;min-height:0;margin-top:-38px;padding:0;border-radius:0;background:none;display:flex;align-items:center;justify-content:flex-end;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#handle.left{right:auto;left:env(safe-area-inset-left);justify-content:flex-start}#handle:active{opacity:1}
+#handle i{display:grid;place-items:center;flex:none;width:5px;height:42px;margin:0 3px;border-radius:12px;background:#85858c;opacity:.6;color:#fff;box-shadow:0 0 0 1px #ffffff8c,0 1px 5px #0006;transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),background .28s,opacity .28s}
+#handle svg{width:20px;height:20px;fill:currentColor;stroke:none;opacity:0;transition:opacity .15s}
+#handle.awake{width:48px}#handle.awake i{width:42px;height:42px;background:#2c2c30;opacity:.94}#handle.awake svg{opacity:1}#handle.drag{transition:none}
 dialog{border:0;padding:22px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px);background:var(--panel);color:var(--text);width:100%;max-width:520px;max-height:90vh;max-height:90dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0}
 dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:#0007}dialog h2:focus{outline:none}
+#menu{width:min(250px,100vw - 76px);margin:0;padding:14px;border-radius:22px;position:fixed;top:clamp(env(safe-area-inset-top) + 10px,var(--top,30vh),100% - env(safe-area-inset-bottom) - var(--tall,240px) - 10px);left:auto;right:calc(env(safe-area-inset-right) + 58px);box-shadow:0 12px 40px #0005;transform-origin:100% 40%}
+#menu.left{right:auto;left:calc(env(safe-area-inset-left) + 58px);transform-origin:0 40%}#menu[open]{animation:pop .2s cubic-bezier(.2,.8,.2,1)}#menu::backdrop{background:#0003}
+#menu .who{gap:11px;margin:0 2px 12px}#menu .icon{width:42px;height:42px;border-radius:11px;font-size:20px}#menu h2{font-size:17px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#menu .small{font-size:13px;line-height:1.3}
+#menu .stack button{display:flex;align-items:center;gap:11px;text-align:left;padding:10px 14px}
+#ask-list{list-style:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--fill);max-height:30vh;overflow:auto;font-weight:600}#ask-list li{margin:0 0 4px}#ask-list li:last-child{margin:0}
 .who{display:flex;align-items:center;gap:14px;margin-bottom:18px}.who div:last-child{min-width:0}.who h2,.who p{margin:0}
 .field{display:block;margin-bottom:14px}.field span{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}
 input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--fill);color:var(--text);padding:10px 14px}
 .stack{display:grid;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:auto;padding:14px 16px;border-radius:16px;background:var(--text);color:var(--bg);font-size:15px}
+#toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:auto;padding:14px 16px;border-radius:16px;background:var(--text);color:var(--bg);font-size:15px;box-shadow:0 6px 24px #0004}
 @media (prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -71,18 +82,30 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <details><summary>Datenschutz und Hinweise</summary>
   <p class="small">Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch. Sie und die Daten der Apps werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
   <p class="small">Die Seite selbst liegt bei GitHub Pages. Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
-  <p class="small">Apps laufen abgeschottet, können aber selbst Inhalte aus dem Internet laden und Daten senden. Öffne nur Dateien, denen du vertraust. Will eine App deinen Standort nutzen, wirst du nach jedem Öffnen neu gefragt.</p>
+  <p class="small">Apps laufen abgeschottet: Sie sehen weder diese Seite noch andere Apps und kommen zunächst nicht ins Internet. Will eine App einen Server erreichen, deinen Standort oder deine Zwischenablage lesen, einen Link öffnen oder eine Datei sichern, wirst du vorher gefragt. Ganz ausschließen lässt sich ein Schaden trotzdem nicht. Gib in Apps, denen du nicht vertraust, nichts Persönliches ein.</p>
   <p class="small">Standardapps kommen von dieser Seite. Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser. Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du in Wortregen oder Steinrennen mit anderen zusammen, sieht der öffentliche Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse. Namen, Spielzüge und Punkte gehen direkt an die Geräte deiner Mitspieler.</p>
   <p class="small">Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.</p>
   <p class="small"><a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">HTML-Öffner</a> und Standardapps von therealcrysp sind lizenziert unter <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener">Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International</a>, ohne Garantie. Ausnahmen und Einzelheiten stehen in der <a href="https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md" target="_blank" rel="noopener">Lizenzübersicht</a>. Deine eigenen Dateien sind davon nicht betroffen.</p></details>
 </main>
-<div id="viewer" hidden><div id="bar"><button id="close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Apps</button><span id="name"></span><button id="reload" type="button" aria-label="Neu laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg></button></div><div id="frame"></div></div>
+<div id="viewer" hidden><div id="frame"></div><button id="handle" type="button" aria-haspopup="dialog" aria-label="Menü: alle Apps, neu laden"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></i></button></div>
+<dialog id="menu" aria-labelledby="menu-title">
+  <div class="who"><div id="menu-icon"></div><div><h2 id="menu-title" tabindex="-1" autofocus></h2><p id="menu-info" class="small"></p></div></div>
+  <div class="stack"><button id="menu-home" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle Apps</button>
+  <button id="menu-reload" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg>Neu laden</button>
+  <button id="menu-net" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Internet erlauben</button></div>
+</dialog>
+<dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
+  <h2 id="ask-title" tabindex="-1" autofocus></h2>
+  <p id="ask-text" class="muted"></p>
+  <ul id="ask-list"></ul>
+  <div class="two"><button id="ask-no" type="button"></button><button id="ask-yes" type="button"></button><a id="ask-go" class="pick main"></a></div>
+</dialog>
 <dialog id="app-dialog" aria-labelledby="app-title"><form id="app-form" novalidate>
-  <div class="who"><div id="app-icon"></div><div><h2 id="app-title" tabindex="-1" autofocus></h2><p id="app-info" class="small"></p></div></div>
+  <div class="who"><div id="app-icon"></div><div><h2 id="app-title" tabindex="-1" autofocus></h2><p id="app-info" class="small"></p><p id="app-web" class="small"></p></div></div>
   <label class="field"><span>Name</span><input id="app-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
   <label class="field"><span>Emoji als Symbol (optional)</span><input id="app-emoji" type="text" autocomplete="off" enterkeyhint="done"></label>
   <div class="stack"><div class="two"><button id="app-cancel" type="button">Abbrechen</button><button class="main" type="submit">Sichern</button></div>
-  <button id="app-replace" type="button">Neue Version auswählen</button><button id="app-delete" class="danger" type="button">App löschen</button></div>
+  <button id="app-net" type="button">Internetfreigaben zurücksetzen</button><button id="app-replace" type="button">Neue Version auswählen</button><button id="app-delete" class="danger" type="button">App löschen</button></div>
 </form></dialog>
 <dialog id="about-dialog" aria-labelledby="about-title">
   <h2 id="about-title" tabindex="-1" autofocus>Wofür ist diese App?</h2>
@@ -103,7 +126,7 @@ Das soll die App können: </p>
 </dialog>
 <dialog id="same-dialog" aria-labelledby="same-title"><form method="dialog">
   <h2 id="same-title" tabindex="-1" autofocus></h2>
-  <p class="muted">Ersetze sie nur, wenn die Datei eine neue Version derselben App ist. Sie erhält dann Zugriff auf alle gespeicherten Daten der App, auch auf Zugangsschlüssel.</p>
+  <p class="muted">Ersetze sie nur, wenn die Datei eine neue Version derselben App ist. Sie erhält dann Zugriff auf alle gespeicherten Daten der App, auch auf Zugangsschlüssel, und behält ihre Internetfreigaben.</p>
   <div class="stack"><button class="main" value="new">Als neue App hinzufügen</button><button value="replace">Bestehende App ersetzen</button><button value="">Abbrechen</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden></div>
@@ -114,8 +137,10 @@ addEventListener("pointerdown", () => { delete document.documentElement.dataset.
 (() => {
 const $ = id => document.getElementById(id);
 const IS_HTML = /\.(?:html?|xhtml|htmltoapp)$/i;
-let current = null, page = "", data = {}, frame = null, geoAllowed = false, toastTimer;
+/* „run“ gilt für ein einzelnes Öffnen: abgelehnte Fragen, gewünschte Server und schnelle Neustarts */
+let current = null, title = "", page = "", data = {}, size = 0, frame = null, run = null, toastTimer;
 function toast(t) { clearTimeout(toastTimer); $("toast").textContent = t; $("toast").hidden = false; toastTimer = setTimeout(() => $("toast").hidden = true, 6000); }
+$("toast").onclick = () => { $("toast").hidden = true; };
 
 /* Lokaler Speicher: „files“ = Apps, „data“ = Daten, die eine Datei selbst speichert */
 const memory = {files: new Map(), data: new Map()};
@@ -142,9 +167,19 @@ function applyChange(values, {key, value, clear}) {
   else delete values[key];
   return values;
 }
-const saveChange = (name, change) => store("data", "readwrite", o => {
-  const r = o.get(name); r.onsuccess = () => o.put(applyChange(r.result || {}, change), name); return r;
-}, m => { m.set(name, applyChange(m.get(name) || {}, change)); });
+/* Solange noch geschrieben wird, sammeln sich weitere Änderungen und gehen danach gemeinsam in eine Transaktion. */
+const queues = new Map();
+async function saveChange(name, change) {
+  if (queues.has(name)) { queues.get(name).push(change); return; }
+  let batch = [change];
+  try {
+    do {
+      const changes = batch; queues.set(name, []);
+      await store("data", "readwrite", o => { const r = o.get(name); r.onsuccess = () => o.put(changes.reduce(applyChange, r.result || {}), name); return r; }, m => { m.set(name, changes.reduce(applyChange, m.get(name) || {})); });
+      batch = queues.get(name);
+    } while (batch.length);
+  } finally { queues.delete(name); }
+}
 
 /* Dateien lesen */
 function decode(buffer) {
@@ -194,20 +229,73 @@ async function build(file) {
   for (const el of doc.querySelectorAll("style")) { const s = await css(el.textContent, missing); if (s !== el.textContent) { el.textContent = s; changed = true; } }
   for (const el of doc.querySelectorAll("[style*='url(' i]")) { const s = await css(el.getAttribute("style"), missing); if (s !== el.getAttribute("style")) { el.setAttribute("style", s); changed = true; } }
   const html = changed ? (doc.doctype ? "<!doctype html>" : "") + doc.documentElement.outerHTML : text;
-  return {html, missing: [...missing]};
+  const color = [...doc.querySelectorAll('meta[name="theme-color" i]')].find(m => matchMedia(m.getAttribute("media") || "all").matches)?.content || "";
+  return {html, missing: [...missing], color, cover: /viewport-fit\s*=\s*cover/i.test(doc.querySelector('meta[name="viewport" i]')?.content)};
 }
 
-/* Läuft in der geöffneten Datei. Sie hat keinen Zugriff auf diese Seite oder andere Dateien;
-   localStorage wird deshalb nachgebildet und pro Dateiname gespeichert. */
-function bridge(seed) {
-  const send = m => parent.postMessage(m, "*");
+/* ---------- Schutz vor bösartigen Dateien ----------
+   Jede App steckt in zwei Rahmen. Der äußere („Hülle“) gehört uns und trägt die Richtlinie der App. Der innere mit der App
+   erbt sie. Weil die Hülle auch bestimmt, wohin der innere Rahmen wechseln darf, kommt die App nicht einmal dadurch ins Netz,
+   dass sie sich selbst auf eine fremde Adresse umleitet. */
+const SANDBOX = "allow-scripts allow-forms allow-modals"; // Kein Zugriff auf diese Seite, keine Fenster, keine Downloads
+const ALLOW = "clipboard-write *; web-share *; fullscreen *; autoplay *; screen-wake-lock *";
+const LIMIT = 10e6; // Zeichen, die eine App höchstens speichern darf
+const PEER = "peer", STANDARD_NET = ["0.peerjs.com", PEER];
+const allowed = app => isStandard(app) ? STANDARD_NET : app.net?.allow || [];
+const denied = app => app.net?.deny || [];
+function hostOf(url) {
+  if (url === PEER) return PEER;
+  try { const u = new URL(url); return /^(?:https?|wss?):$/.test(u.protocol) && /^[a-z\d.-]+(?::\d+)?$/.test(u.host) ? u.host : ""; } catch (e) { return ""; }
+}
+const nameOf = host => host === PEER ? "Andere Geräte, direkt verbunden" : host;
+function policy(hosts) {
+  const web = hosts.filter(h => h !== PEER), https = web.map(h => ` https://${h}`).join(""), wss = web.map(h => ` wss://${h}`).join(""), own = `data: blob:${https}`;
+  return ["default-src 'none'", `script-src 'unsafe-inline' 'unsafe-eval' ${own}`, `style-src 'unsafe-inline' ${own}`, `img-src ${own}`, `font-src ${own}`, `media-src ${own}`, `worker-src ${own}`,
+    `connect-src ${own}${wss}`, `frame-src${https || " 'none'"}`, `form-action${https || " 'none'"}`, "object-src 'none'", "base-uri 'none'"].join("; ");
+}
+
+/* Läuft als Erstes in der App und in jedem Rahmen, den sie selbst anlegt. Direkte Verbindungen zwischen Geräten (WebRTC)
+   kennt keine Richtlinie, deshalb verschwinden sie hier. */
+function guard() {
+  for (const k of ["RTCPeerConnection", "webkitRTCPeerConnection"]) try { delete window[k]; } catch (e) {}
+  for (const o of [Element.prototype, window.ShadowRoot?.prototype, Document]) for (const k of ["setHTMLUnsafe", "parseHTMLUnsafe"]) if (o) delete o[k];
+  const tag = "<script>(" + guard + ")()<\/script>", seen = new WeakSet();
+  const fix = f => {
+    if (/^javascript:/i.test(f.getAttribute("src")?.replace(/[\0- ]+/g, ""))) f.removeAttribute("src"); // Browser überlesen Umbrüche mitten im Wort
+    const s = f.getAttribute("srcdoc"), type = s?.match(/^\s*<!doctype[^>]*>/i)?.[0] || "";
+    if (s && !s.startsWith(tag, type.length)) f.setAttribute("srcdoc", type + tag + s.slice(type.length).replace(/shadowrootmode/gi, "data-$&"));
+  };
+  const scan = n => { for (const e of [n, ...n.querySelectorAll?.("*") || []]) { if (e.localName === "iframe") fix(e); if (e.shadowRoot) watch(e.shadowRoot); } };
+  const watch = root => {
+    if (seen.has(root)) return;
+    seen.add(root); scan(root);
+    new MutationObserver(list => { for (const m of list) if (m.type === "attributes") { if (m.target.localName === "iframe") fix(m.target); } else m.addedNodes.forEach(scan); })
+      .observe(root, {childList: true, subtree: true, attributes: true, attributeFilter: ["src", "srcdoc"]});
+  };
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (o) { const root = attach.call(this, o); watch(root); return root; };
+  watch(document);
+}
+
+/* Läuft in der App. Sie hat keinen Zugriff auf diese Seite oder andere Dateien; localStorage wird deshalb nachgebildet
+   und pro App gespeichert. Was der Rahmen verbietet, beantragt die Brücke beim Öffner, und der fragt dich. */
+function bridge(seed, limit, peer) {
+  const home = parent.parent, send = m => home.postMessage(m, "*");
+  send({viewer: "start"});
   const make = (init, persist) => {
     const map = new Map(Object.entries(init)), sync = change => { if (persist) send({viewer: "data", ...change}); };
+    let used = 0; for (const [k, v] of map) used += k.length + v.length;
+    const drop = k => { if (!map.has(k)) return false; used -= k.length + map.get(k).length; return map.delete(k); };
     const api = {
       getItem: k => map.has(String(k)) ? map.get(String(k)) : null,
-      setItem: (k, v) => { map.set(String(k), String(v)); sync({key: String(k), value: String(v)}); },
-      removeItem: k => { if (map.delete(String(k))) sync({key: String(k)}); },
-      clear: () => { map.clear(); sync({clear: true}); },
+      setItem: (k, v) => {
+        k = String(k); v = String(v);
+        const more = v.length - (map.has(k) ? map.get(k).length : -k.length);
+        if (more > 0 && used + more > limit) throw new DOMException("Der Speicher der App ist voll.", "QuotaExceededError");
+        used += more; map.set(k, v); sync({key: k, value: v});
+      },
+      removeItem: k => { if (drop(String(k))) sync({key: String(k)}); },
+      clear: () => { map.clear(); used = 0; sync({clear: true}); },
       key: i => [...map.keys()][i] ?? null,
       get length() { return map.size; }
     };
@@ -224,81 +312,241 @@ function bridge(seed) {
   define(window, "localStorage", {value: make(seed, true)});
   define(window, "sessionStorage", {value: make({}, false)});
   define(document, "cookie", {get: () => "", set() {}});
-  // Abgeschottete Dateien dürfen den Standort nicht selbst abfragen. Der Öffner fragt dich und reicht ihn weiter.
+
+  // Standort und Zwischenablage: Der Öffner fragt dich und reicht die Antwort weiter.
   const waiting = new Map(); let calls = 0;
-  const locate = (ok, no, options) => {
-    const id = ++calls; waiting.set(id, {ok, no});
-    send({viewer: "geo", id, options: {enableHighAccuracy: !!options?.enableHighAccuracy, timeout: options?.timeout, maximumAge: options?.maximumAge}});
-    return id;
-  };
-  define(navigator, "geolocation", {value: {getCurrentPosition: (ok, no, options) => { locate(ok, no, options); }, watchPosition: locate, clearWatch: id => { waiting.delete(id); }}});
+  const request = (viewer, more, done) => { waiting.set(++calls, done); send({viewer, id: calls, ...more}); return calls; };
+  const locate = (ok, no, o) => request("geo", {options: {enableHighAccuracy: !!o?.enableHighAccuracy, timeout: o?.timeout, maximumAge: o?.maximumAge}},
+    m => m.position ? ok(m.position) : no?.({code: m.code, message: "", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3}));
+  define(navigator, "geolocation", {value: {getCurrentPosition: (ok, no, o) => { locate(ok, no, o); }, watchPosition: locate, clearWatch: id => { waiting.delete(id); }}});
+  if (navigator.clipboard) define(navigator.clipboard, "readText", {value: () => new Promise((ok, no) => request("paste", {}, m => typeof m.text === "string" ? ok(m.text) : no(new DOMException("Nicht erlaubt.", "NotAllowedError"))))});
   addEventListener("message", e => {
-    if (e.source !== parent || e.data?.viewer !== "geo") return;
+    if (e.source !== home || !e.data?.viewer) return;
     e.stopImmediatePropagation();
-    const w = waiting.get(e.data.id); waiting.delete(e.data.id);
-    if (e.data.position) w?.ok(e.data.position); else w?.no?.({code: e.data.code, message: "", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3});
+    const done = waiting.get(e.data.id); waiting.delete(e.data.id); done?.(e.data);
   });
-  addEventListener("click", e => {
-    const a = e.target.closest?.("a[href]");
-    if (!a || e.defaultPrevented || a.hasAttribute("download")) return;
-    const ref = a.getAttribute("href").trim();
-    if (ref[0] === "#") { e.preventDefault(); if (ref === "#") scrollTo(0, 0); else location.hash = ref; }
-    else if (/^(?:https?:)?\/\//i.test(ref)) a.target = "_blank";
-    else if (!/^[a-z][a-z\d+.-]*:/i.test(ref)) { e.preventDefault(); send({viewer: "open", ref}); }
+
+  // Gesperrte Server melden, damit der Öffner sie auf Wunsch freigeben kann
+  addEventListener("securitypolicyviolation", e => send({viewer: "blocked", url: e.blockedURI}));
+  if (!peer) define(window, "RTCPeerConnection", {writable: true, value: function () { send({viewer: "blocked", url: "peer"}); throw new DOMException("Nicht erlaubt.", "NotAllowedError"); }});
+
+  // Links und Dateien zum Sichern gehen über den Öffner
+  const blobs = new Map(), {createObjectURL, revokeObjectURL} = URL;
+  URL.createObjectURL = o => { const u = createObjectURL.call(URL, o); if (o instanceof Blob) blobs.set(u, o); return u; };
+  URL.revokeObjectURL = u => { blobs.delete(u); revokeObjectURL.call(URL, u); };
+  const save = async (ref, name) => { const blob = blobs.get(ref) || await fetch(ref).then(r => r.blob()).catch(() => null); if (blob) send({viewer: "save", name, blob}); };
+  const follow = (ref, name = "") => {
+    if (/^(?:blob|data):/i.test(ref)) save(ref, name);
+    else if (/^(?:https?:)?\/\//i.test(ref)) send({viewer: "link", url: ref.replace(/^\/\//, "https://")});
+    else if (/^[a-z][a-z\d+.-]*:/i.test(ref)) send({viewer: "link", url: ref});
+    else send({viewer: "open", ref});
+  };
+  const route = (e, a = e.composedPath().find(n => n.matches?.("a[href],area[href]"))) => {
+    const ref = a?.getAttribute("href").trim();
+    if (ref === undefined || e.defaultPrevented || /^javascript:/i.test(ref)) return;
+    e.preventDefault();
+    if (ref === "#" || !ref) scrollTo(0, 0); else if (ref[0] === "#") location.hash = ref; else follow(ref, a.download);
+  };
+  addEventListener("click", e => route(e));
+  define(window, "open", {writable: true, value: (ref = "") => { if (ref && !/^about:/i.test(ref)) follow(String(ref)); return null; }});
+  // Ein Link, der nicht auf der Seite liegt, meldet sich nicht am Fenster. So stoßen viele Apps das Sichern einer Datei an.
+  const press = HTMLElement.prototype.click, fire = EventTarget.prototype.dispatchEvent;
+  EventTarget.prototype.dispatchEvent = function (e) {
+    if (e?.type === "click" && this instanceof HTMLAnchorElement && !this.isConnected) this.addEventListener("click", e => route(e, this), {once: true});
+    return fire.call(this, e);
+  };
+  HTMLAnchorElement.prototype.click = function () { if (this.isConnected) press.call(this); else this.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true})); };
+
+  // Farbe der App, damit Statusleiste und Ränder dazu passen
+  let last;
+  const paint = e => { const c = e && getComputedStyle(e).backgroundColor; return c && !/^(?:transparent|rgba\(.*, 0\))$/.test(c) ? c : ""; };
+  const tint = () => {
+    const color = [...document.querySelectorAll('meta[name="theme-color" i]')].find(m => matchMedia(m.media || "all").matches)?.content || paint(document.body) || paint(document.documentElement) || "#fff";
+    if (color !== last) send({viewer: "color", color: last = color});
+  };
+  addEventListener("DOMContentLoaded", () => {
+    tint(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", tint);
+    if (document.head) new MutationObserver(tint).observe(document.head, {childList: true, subtree: true, attributes: true, attributeFilter: ["content", "media"]});
   });
-}
-function withBridge(html) {
-  const seed = JSON.stringify(data).replace(/</g, "\\u003c");
-  const script = `<script>(${bridge})(${seed});document.currentScript.remove()<\/script>`;
-  const doctype = html.match(/^\uFEFF?\s*(?:<\?xml[^>]*>\s*)?(?:<!--[\s\S]*?-->\s*)*<!doctype[^>]*>/i)?.[0] || "";
-  return doctype + script + html.slice(doctype.length);
+  addEventListener("load", tint);
 }
 
-function shareLocation(target, {id, options = {}}) {
-  const reply = m => { if (frame?.contentWindow === target) target.postMessage({viewer: "geo", id, ...m}, "*"); };
+/* Läuft in der Hülle und meldet, wenn die App ihren Rahmen verlässt oder neu lädt. */
+function hold(html, name, sandbox, allow) {
+  const f = document.createElement("iframe"); let loaded = false;
+  f.title = name; f.setAttribute("sandbox", sandbox); f.setAttribute("allow", allow); f.srcdoc = html;
+  addEventListener("securitypolicyviolation", e => parent.postMessage({viewer: "left", url: e.blockedURI}, "*"));
+  // Hat die Richtlinie eine Umleitung gestoppt, soll die Meldung mit der Adresse zuerst ankommen.
+  f.addEventListener("load", () => { if (loaded) setTimeout(() => parent.postMessage({viewer: "left"}, "*"), 100); loaded = true; });
+  addEventListener("focus", () => f.focus());
+  document.body.append(f); f.getBoundingClientRect(); // Sofort ausmessen, sonst sieht eine App beim Start in Firefox die Größe 0
+}
+const inline = v => JSON.stringify(v).replace(/</g, "\\u003c");
+function shell(html) {
+  const hosts = allowed(current), peer = hosts.includes(PEER), csp = `<meta http-equiv="Content-Security-Policy" content="${policy(hosts)}">`;
+  // Vor unseren Skripten steht nichts aus der Datei. Schon ein vermeintlicher Kommentar könnte sonst ein Skript enthalten.
+  const inner = `<!doctype html>${csp}<script>${peer ? "" : `(${guard})();`}(${bridge})(${inline(data)},${LIMIT},${peer});document.currentScript.remove()<\/script>${peer ? html : html.replace(/shadowrootmode/gi, "data-$&")}`;
+  return `<!doctype html><meta charset="utf-8">${csp}<style>html,body,iframe{display:block;width:100%;height:100%;margin:0;border:0;overflow:hidden}</style><body><script>(${hold})(${[inner, title, SANDBOX, ALLOW].map(inline)})<\/script>`;
+}
+
+/* Alle Rückfragen laufen nacheinander über ein Fenster. Es kommt immer vom Öffner, nie aus der App. Nach zwei Absagen fragt
+   eine App bis zum nächsten Öffnen nicht noch einmal dasselbe. Antwort: ja, nein oder null, wenn nicht gefragt wurde. */
+let asking = Promise.resolve();
+function ask(kind, {title, text, list = [], no = "Nicht erlauben", yes = "Erlauben", href = "", download}) {
+  const mine = run, d = $("ask"), go = $("ask-go"), stop = () => run !== mine || mine.refused[kind] >= 2;
+  if (stop() || mine.queue >= 5) return Promise.resolve(null); // Sonst könnte eine App die Schlange mit Anfragen verstopfen.
+  mine.queue++;
+  const turn = asking.then(() => stop() ? null : new Promise(ok => {
+    const start = performance.now();
+    const settle = value => { d.onclose = null; if (!value) mine.refused[kind] = (mine.refused[kind] || 0) + 1; ok(value); if (d.open) d.close(); };
+    $("ask-title").textContent = title; $("ask-text").textContent = text;
+    $("ask-list").hidden = !list.length; $("ask-list").replaceChildren(...list.map(t => Object.assign(document.createElement("li"), {textContent: t})));
+    $("ask-no").textContent = no; $("ask-yes").textContent = go.textContent = yes; $("ask-yes").hidden = !!href; go.hidden = !href;
+    for (const [k, v] of [["href", href], ["download", download], ["target", /^https?:/.test(href) && "_blank"], ["rel", "noopener noreferrer"]]) if (v) go.setAttribute(k, v); else go.removeAttribute(k);
+    // Eine App soll dich nicht dazu bringen können, blind auf „Erlauben“ zu tippen, während das Fenster gerade erst aufgeht.
+    $("ask-yes").onclick = go.onclick = e => { if (performance.now() - start < 500) e.preventDefault(); else settle(true); };
+    $("ask-no").onclick = () => settle(false); d.onclose = () => settle(false);
+    $("menu").close(); d.showModal();
+  }));
+  asking = turn.catch(() => {}).then(() => { mine.queue--; return new Promise(done => setTimeout(done, 80)); });
+  return turn;
+}
+async function askNet(again) {
+  const app = current, mine = run, hosts = [...mine.wanted].filter(h => !allowed(app).includes(h) && (again || !denied(app).includes(h))).slice(0, 20);
+  if (!hosts.length) return;
+  if (again) mine.refused.net = 0;
+  const yes = await ask("net", {title: "Ins Internet lassen?", text: `„${title}“ möchte diese Adressen erreichen und kann dorthin alles schicken, was du in der App eingibst. Erlaube es nur, wenn du der Datei vertraust. Danach startet die App neu.`, list: hosts.map(nameOf), no: "Gesperrt lassen"});
+  if (yes === null || run !== mine) return;
+  const rest = list => list.filter(h => !hosts.includes(h));
+  app.net = {allow: [...rest(allowed(app)), ...yes ? hosts : []], deny: [...rest(denied(app)), ...yes ? [] : hosts].slice(-100)};
+  await put("files", app.name, app).catch(() => toast("Die Auswahl gilt nur bis zum Schließen, sie konnte nicht gespeichert werden."));
+  if (yes && run === mine) reload();
+}
+function askLink(url) {
+  let u; try { u = new URL(url); } catch (e) { return; }
+  const what = {"https:": `${u.host} öffnen?`, "http:": `${u.host} öffnen?`, "mailto:": "E-Mail schreiben?", "tel:": "Anrufen?", "sms:": "Nachricht schreiben?"}[u.protocol];
+  if (what) return ask("link", {title: what, text: `Das möchte „${title}“. Die Adresse kann Angaben aus der App enthalten.`, list: [u.href.length > 400 ? `${u.href.slice(0, 400)}… (${u.href.length} Zeichen)` : u.href], no: "Abbrechen", yes: "Öffnen", href: u.href});
+}
+async function askSave(name, blob) {
+  if (!(blob instanceof Blob)) return;
+  // Steuerzeichen könnten eine andere Dateiendung vortäuschen. Ohne festen Typ kann die Datei nie als Seite dieser Adresse aufgehen.
+  name = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, "_").trim().slice(-120) || "Datei";
+  const href = URL.createObjectURL(new Blob([blob], {type: "application/octet-stream"})), kb = Math.max(1, Math.round(blob.size / 1024));
+  await ask("save", {title: "Datei sichern?", text: `„${title}“ möchte diese Datei auf deinem Gerät ablegen.`, list: [`${name} (${kb < 1000 ? `${kb} KB` : `${(kb / 1024).toLocaleString("de-DE", {maximumFractionDigits: 1})} MB`})`], no: "Abbrechen", yes: "Sichern", href, download: name});
+  setTimeout(() => URL.revokeObjectURL(href), 60000);
+}
+const inside = () => frame?.contentWindow?.length ? frame.contentWindow[0] : null; // Das Fenster der App in der Hülle
+async function sharePaste(target, id) {
+  const yes = await ask("paste", {title: "Zwischenablage lesen?", text: `„${title}“ möchte lesen, was du zuletzt kopiert hast. Das kann auch ein Passwort sein.`});
+  const text = yes ? await navigator.clipboard.readText().catch(() => null) : null;
+  if (inside() === target) target.postMessage({viewer: "paste", id, text}, "*");
+}
+async function shareLocation(target, {id, options}) {
+  const mine = run, reply = m => { if (inside() === target) target.postMessage({viewer: "geo", id, ...m}, "*"); };
   if (!navigator.geolocation) return reply({code: 2});
-  if (!geoAllowed && !confirm(`„${page}“ möchte deinen Standort verwenden. Erlauben?`)) return reply({code: 1});
-  geoAllowed = true;
-  const o = {enableHighAccuracy: options.enableHighAccuracy === true};
-  for (const k of ["timeout", "maximumAge"]) if (Number.isFinite(options[k])) o[k] = options[k];
+  mine.geo ||= ask("geo", {title: "Standort verwenden?", text: `„${title}“ möchte wissen, wo du bist. Die Erlaubnis gilt, bis du die App schließt.`});
+  if (!await mine.geo) { mine.geo = null; return reply({code: 1}); }
+  const o = {enableHighAccuracy: options?.enableHighAccuracy === true};
+  for (const k of ["timeout", "maximumAge"]) if (Number.isFinite(options?.[k])) o[k] = options[k];
   navigator.geolocation.getCurrentPosition(p => {
     const c = p.coords;
     reply({position: {timestamp: p.timestamp, coords: {latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy, altitude: c.altitude, altitudeAccuracy: c.altitudeAccuracy, heading: c.heading, speed: c.speed}}});
   }, e => reply({code: e.code}), o);
 }
 
-/* Anzeigen */
+/* ---------- Anzeigen ---------- */
+/* Statusleiste und Ränder nehmen die Farbe der App an. */
+const themes = [...document.querySelectorAll('meta[name="theme-color"]')].map(m => [m, m.content]);
+function tint(color) {
+  if (color && (color.length > 80 || !CSS.supports("color", color))) return;
+  $("viewer").style.setProperty("--app", color || "var(--panel)"); for (const [m, own] of themes) m.content = color || own;
+}
+/* Nur Safari auf iPhone und iPad sagt auch dem inneren Rahmen, wo Aussparungen liegen. Sonst hält der Öffner den Abstand ein. */
+const KNOWS_INSETS = CSS.supports("-webkit-touch-callout", "none");
 async function show(file, quiet) {
-  const run = current;
-  const {html, missing} = await build(file);
-  if (current !== run) return;
-  page = file.name; $("name").textContent = document.title = file.name === mainName(current) ? look(current).title : file.name;
+  const mine = run, {html, missing, color, cover} = await build(file);
+  if (run !== mine) return;
+  page = file.name; document.title = page === mainName(current) ? title : page; mine.shown = Date.now();
   const f = document.createElement("iframe");
-  f.title = file.name;
-  f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads");
-  f.setAttribute("allow", "clipboard-read *; clipboard-write *; web-share *; fullscreen *; autoplay *; screen-wake-lock *");
-  f.srcdoc = withBridge(html);
-  let loaded = false; // Lädt sich die Datei selbst neu, wird sie mit den aktuellen Daten neu aufgebaut.
-  f.addEventListener("load", () => { if (loaded && frame === f) show(file, true); loaded = true; });
-  frame = f; $("frame").replaceChildren(f);
-  $("viewer").hidden = false; $("home").hidden = true;
+  f.title = title; f.setAttribute("sandbox", SANDBOX); f.setAttribute("allow", ALLOW); f.setAttribute("credentialless", "");
+  f.srcdoc = shell(html);
+  tint(color); $("viewer").classList.toggle("inset", !(cover && KNOWS_INSETS));
+  frame = f; $("frame").classList.remove("ready"); $("frame").replaceChildren(f);
+  setTimeout(() => { if (frame === f) showApp(); }, 1500);
+  $("viewer").hidden = false; $("home").hidden = true; f.getBoundingClientRect();
   if (missing.length && !quiet) toast(`Nicht mit ausgewählt: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? ` und ${missing.length - 4} mehr` : ""}`);
 }
-async function open(entry) {
+/* Erst sichtbar, wenn die App steht. Tasten gehen dann gleich an sie, etwa bei einem Spiel. */
+function showApp() {
+  if ($("frame").classList.contains("ready") || frame.left) return;
+  $("frame").classList.add("ready"); if (!document.querySelector("dialog[open]")) frame.focus();
+}
+const reload = quiet => { const f = current?.files.find(x => x.name === page); if (f) return show(f, quiet); };
+/* Die App hat sich neu geladen oder wollte ihren Rahmen auf eine andere Adresse umleiten. Beides baut sie mit den aktuellen Daten neu auf. */
+async function left(url) {
+  const mine = run, f = frame, name = title;
+  if (f.left) return;
+  f.left = true; $("frame").classList.remove("ready");
+  mine.quick = Date.now() - mine.shown < 3000 ? mine.quick + 1 : 0;
+  if (mine.quick > 3) { close(); toast(`„${name}“ hat sich ständig neu geladen und wurde geschlossen.`); return; }
+  if (url) await askLink(url);
+  if (frame === f) reload(true);
+}
+async function open(entry, tile) {
   const main = entry.files.find(f => f.name === mainName(entry));
   try { data = await get("data", entry.name) || {}; } catch (e) { data = {}; }
-  current = entry; geoAllowed = false;
+  current = entry; title = look(entry).title; run = {refused: {}, wanted: new Set(), quick: 0, shown: 0, queue: 0, geo: null};
+  size = 0; for (const k of Object.keys(data)) size += k.length + data[k].length;
+  const r = tile?.getBoundingClientRect(); $("viewer").style.setProperty("--from", r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : "50% 50%");
   if (!history.state?.viewer) history.pushState({viewer: true}, "");
-  await show(main);
+  await show(main); greet();
   entry.time = Date.now(); entry.added ||= entry.time;
   try { await put("files", entry.name, entry); }
   catch (e) { toast("Die App ist geöffnet, konnte aber nicht für später gespeichert werden."); }
   if (!current) renderApps(); // Schon vor dem Speichern geschlossen: Kachel nachholen.
 }
 function close() {
-  current = frame = null; data = {}; $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false;
+  current = frame = run = null; data = {}; $("menu").close(); $("ask").close(); $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false; tint("");
   document.title = "HTML-Öffner"; history.replaceState(null, ""); setEdit(false); renderApps();
 }
+
+/* ---------- Griff und Menü ---------- */
+/* Antippen öffnet das Menü, Ziehen verschiebt den Griff. Seite und Höhe merkt sich der Browser. */
+const handle = $("handle"), spot = {left: false, y: 76, known: false}; let restTimer, drag = null, dragged = false;
+try { const s = JSON.parse(localStorage.getItem("html-viewer-griff")); spot.left = s.left === true; spot.known = s.known === true; if (s.y >= 0 && s.y <= 100) spot.y = s.y; } catch (e) {}
+const keepSpot = () => { try { localStorage.setItem("html-viewer-griff", JSON.stringify(spot)); } catch (e) {} };
+function place() { handle.classList.toggle("left", spot.left); handle.style.setProperty("--y", `${spot.y}%`); }
+function wake(ms) { handle.classList.add("awake"); clearTimeout(restTimer); restTimer = setTimeout(() => { if (!drag) handle.classList.remove("awake"); }, ms); }
+function greet() {
+  wake(spot.known ? 2200 : 7000);
+  if (!spot.known) { spot.known = true; keepSpot(); toast("Über den Griff am Rand kommst du zurück zu allen Apps. Du kannst ihn verschieben."); }
+}
+place();
+handle.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY}; dragged = false; try { handle.setPointerCapture(e.pointerId); } catch (x) {} });
+handle.addEventListener("pointermove", e => {
+  if (!drag || !dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+  dragged = true; wake(1200); spot.left = e.clientX < innerWidth / 2; spot.y = Math.min(96, Math.max(4, Math.round(e.clientY / innerHeight * 1000) / 10)); place();
+});
+for (const t of ["pointerup", "pointercancel"]) handle.addEventListener(t, () => { drag = null; if (dragged) { keepSpot(); wake(1200); } });
+handle.addEventListener("keydown", e => {
+  if (!e.key.startsWith("Arrow")) return;
+  e.preventDefault(); wake(1200);
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") spot.left = e.key === "ArrowLeft"; else spot.y = Math.min(96, Math.max(4, spot.y + (e.key === "ArrowUp" ? -4 : 4)));
+  place(); keepSpot();
+});
+handle.addEventListener("click", () => { if (dragged) { dragged = false; return; } openMenu(); });
+const netInfo = app => isStandard(app) ? "Internet nur zum Spielen mit anderen" : allowed(app).length ? `Internet: ${allowed(app).map(nameOf).join(", ")}` : "Kein Zugriff aufs Internet";
+function openMenu() {
+  const d = $("menu"), r = handle.getBoundingClientRect(), rest = [...run.wanted].filter(h => !allowed(current).includes(h));
+  $("menu-icon").replaceChildren(icon(current)); $("menu-title").textContent = title; $("menu-info").textContent = netInfo(current);
+  $("menu-net").hidden = isStandard(current) || !rest.length;
+  d.classList.toggle("left", spot.left); d.style.setProperty("--top", `${r.top - 40}px`); d.showModal(); d.style.setProperty("--tall", `${d.offsetHeight}px`);
+}
+$("menu").addEventListener("click", e => { const r = $("menu").getBoundingClientRect(); if (e.target === $("menu") && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) $("menu").close(); });
+for (const id of ["menu", "ask"]) $(id).addEventListener("close", () => { if (!$("menu").open && !$("ask").open) frame?.focus(); }); // Tastatur zurück in die App
+$("menu-home").onclick = () => close();
+$("menu-reload").onclick = () => { $("menu").close(); reload(); };
+$("menu-net").onclick = () => { $("menu").close(); askNet(true); };
 /* Gleicher Dateiname heißt nicht gleiche App: Eine fremde Datei darf nicht ungefragt an gespeicherte Daten kommen. */
 const askSame = app => new Promise(ok => {
   const d = $("same-dialog");
@@ -317,6 +565,7 @@ async function pick(list, target) {
     const choice = same && await askSame(same);
     if (choice === "") return;
     const known = target || (choice === "replace" && same);
+    if (known) delete known.standard; // Eine eigene Datei an der Stelle einer Standardapp bekommt deren Internetzugang nicht.
     const app = known ? {...known, files, main: main.name} : {name: `${main.name}#${Date.now()}`, main: main.name, files};
     if (target) $("app-dialog").close();
     await open(app);
@@ -325,6 +574,7 @@ async function pick(list, target) {
 /* Apps */
 const mainName = app => app.main || app.name;
 const COLORS = [["#4f9df7", "#1457c0"], ["#ff8f5a", "#c93a12"], ["#3fc58a", "#0f7a50"], ["#a98bfa", "#5b35c9"], ["#f56fa1", "#b81f5c"], ["#35bfcf", "#0c6f82"], ["#e8ab2e", "#a26400"], ["#7d8aa3", "#3d4860"]];
+function base64(buffer) { const b = new Uint8Array(buffer); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }
 /* Name und Symbol stehen in der Datei selbst; eigene Angaben haben Vorrang. */
 function look(app) {
   let image = null, name = "";
@@ -334,7 +584,7 @@ function look(app) {
     const icons = [...doc.querySelectorAll('link[rel~="apple-touch-icon" i],link[rel~="icon" i]')].sort((a, b) => /apple/i.test(b.rel) - /apple/i.test(a.rel)).map(l => l.getAttribute("href") || "");
     for (const ref of icons) {
       const f = isLocal(ref) && find(ref, app.files);
-      if (/^data:image\//i.test(ref)) image = ref; else if (f && /^image\//.test(typeOf(f))) image = URL.createObjectURL(new Blob([f.buffer], {type: typeOf(f)}));
+      if (/^data:image\//i.test(ref)) image = ref; else if (f && /^image\//.test(typeOf(f))) image = `data:${typeOf(f)};base64,${base64(f.buffer)}`;
       if (image) break;
     }
   } catch (e) { toast(`„${mainName(app)}“ konnte nicht gelesen werden: ${e.message}`); }
@@ -405,7 +655,7 @@ async function renderApps() {
     b.addEventListener("pointerdown", () => { held = false; stop(); timer = setTimeout(() => { held = true; openDetails(app); }, 550); });
     for (const t of ["pointerup", "pointercancel", "pointerleave", "pointermove"]) b.addEventListener(t, e => { if (t !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) stop(); });
     b.addEventListener("contextmenu", e => { e.preventDefault(); stop(); if (!held) { held = true; openDetails(app); } });
-    b.addEventListener("click", () => { stop(); if (held) { held = false; return; } if (editing) openDetails(app); else open(app).catch(() => toast("Die App konnte nicht geöffnet werden.")); });
+    b.addEventListener("click", () => { stop(); if (held) { held = false; return; } if (editing) openDetails(app); else open(app, b).catch(() => toast("Die App konnte nicht geöffnet werden.")); });
     return b;
   });
   const plus = document.createElement("div"); plus.className = "icon"; plus.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -417,6 +667,7 @@ function openDetails(app) {
   selected = app; const l = look(app);
   $("app-icon").replaceChildren(icon(app, l)); $("app-title").textContent = l.title; $("app-name").value = l.title; $("app-emoji").value = l.emoji;
   $("app-info").textContent = `${mainName(app)} · ${app.time ? `zuletzt geöffnet am ${new Date(app.time).toLocaleDateString("de-DE", {dateStyle: "medium"})}` : "noch nicht geöffnet"}`;
+  $("app-web").textContent = netInfo(app); $("app-net").hidden = isStandard(app) || !allowed(app).length && !denied(app).length;
   $("app-replace").hidden = isStandard(app); // Aktualisiert sich selbst
   resetDelete(); $("app-dialog").showModal();
 }
@@ -430,6 +681,10 @@ $("app-form").onsubmit = async e => {
   $("app-dialog").close(); renderApps();
 };
 $("app-cancel").onclick = () => $("app-dialog").close();
+$("app-net").onclick = async () => {
+  delete selected.net;
+  try { await put("files", selected.name, selected); $("app-net").hidden = true; $("app-web").textContent = netInfo(selected); $("app-title").focus(); } catch (e) { toast("Die Änderung konnte nicht gespeichert werden."); }
+};
 $("app-replace").onclick = () => choose(selected);
 $("app-delete").onclick = async () => {
   if (!sure) { sure = true; $("app-delete").textContent = `Mit allen App-Daten ${isStandard(selected) ? "entfernen" : "löschen"}?`; return; }
@@ -448,17 +703,33 @@ $("copy").onclick = async () => {
 $("first-standard").onclick = () => openAdd(false);
 $("add-file").onclick = () => { $("add-dialog").close(); choose(); };
 $("add-cancel").onclick = () => $("add-dialog").close();
+/* Meldungen aus der Hülle und aus der App. Alles darin kann gefälscht sein, deshalb wird jede Angabe geprüft. */
+let netTimer;
 addEventListener("message", e => {
-  if (!frame || e.source !== frame.contentWindow || !current) return;
-  if (e.data?.viewer === "data") {
-    const change = e.data;
-    applyChange(data, change);
+  const m = e.data, outer = frame?.contentWindow;
+  if (!current || !outer || !m || typeof m !== "object") return;
+  if (e.source === outer) { if (m.viewer === "left") left(typeof m.url === "string" ? m.url : ""); return; }
+  if (e.source !== inside()) return;
+  if (m.viewer === "start") { if (frame.started) left(); else frame.started = true; } // Meldet sich dieselbe App zweimal, hat sie sich neu geladen.
+  if (m.viewer === "data") {
+    const change = m.clear ? {clear: true} : typeof m.key === "string" ? {key: m.key, value: m.value} : null;
+    if (!change) return;
+    const had = !m.clear && Object.hasOwn(data, m.key) ? m.key.length + data[m.key].length : 0, more = m.clear ? -size : (typeof m.value === "string" ? m.key.length + m.value.length : 0) - had;
+    if (more > 0 && size + more > LIMIT) return;
+    size += more; applyChange(data, change);
     saveChange(current.name, change).catch(() => toast("Die Daten der App konnten nicht gespeichert werden."));
-  } else if (e.data?.viewer === "geo") {
-    shareLocation(frame.contentWindow, e.data);
-  } else if (e.data?.viewer === "open" && typeof e.data.ref === "string") {
-    const f = find(e.data.ref);
-    if (f && IS_HTML.test(f.name)) show(f); else toast(`„${baseName(e.data.ref) || e.data.ref}“ wurde nicht mit ausgewählt.`);
+  } else if (m.viewer === "color") { if (typeof m.color === "string") tint(m.color); showApp(); }
+  else if (m.viewer === "geo") shareLocation(e.source, m);
+  else if (m.viewer === "paste") sharePaste(e.source, m.id);
+  else if (m.viewer === "link") askLink(m.url);
+  else if (m.viewer === "save") askSave(m.name, m.blob);
+  else if (m.viewer === "blocked") {
+    const host = hostOf(m.url); // Fehlt eine mitgewählte Datei, zeigt ihr Verweis auf diese Seite. Dafür gibt es keine Freigabe.
+    if (!host || host === location.host || isStandard(current) || allowed(current).includes(host) || run.wanted.has(host) || run.wanted.size >= 50) return;
+    run.wanted.add(host); clearTimeout(netTimer); netTimer = setTimeout(() => { if (run) askNet(); }, 500); // Mehrere Server in einer Frage sammeln
+  } else if (m.viewer === "open" && typeof m.ref === "string") {
+    const f = find(m.ref);
+    if (f && IS_HTML.test(f.name)) show(f); else toast(`„${(baseName(m.ref) || m.ref).slice(0, 80)}“ wurde nicht mit ausgewählt.`);
   }
 });
 addEventListener("unhandledrejection", e => toast(`Unerwarteter Fehler: ${e.reason?.message || e.reason}`));
@@ -470,8 +741,6 @@ addEventListener("popstate", () => {
   backAt = 0; close();
 });
 $("file").onchange = async e => { const app = target; target = null; await pick(e.target.files, app); e.target.value = ""; };
-$("close").onclick = close;
-$("reload").onclick = () => { const f = current.files.find(x => x.name === page); if (f) show(f); };
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drag"); });
 addEventListener("dragleave", () => document.body.classList.remove("drag"));
 addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("drag"); pick(e.dataTransfer.files); });
