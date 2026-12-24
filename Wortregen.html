@@ -45,6 +45,7 @@ header b,#new{white-space:nowrap}
 .v2 i{background:var(--t2)}.v3 i{background:var(--t3)}.v4 i{background:var(--t4)}
 .extra i{background:#fff;padding:calc(.9*var(--k));box-shadow:inset 0 0 0 calc(.7*var(--k)) var(--trail),0 calc(.5*var(--k)) 0 var(--edge)}.extra svg{display:block;width:100%;height:100%}
 .on i{background:var(--trail);color:var(--on);transform:scale(1.07)}
+.armed i{animation:armed .3s ease-in-out infinite alternate}@keyframes armed{to{transform:scale(1.12)}}
 .shard{position:absolute;width:calc(2.2*var(--k));height:calc(2.2*var(--k));border-radius:50%;pointer-events:none}
 .effect{position:absolute;width:calc(100%/var(--s));height:calc(100%/var(--s));padding:calc(.3*var(--k));pointer-events:none;z-index:2}.effect svg{display:block;width:100%;height:100%}.beam{padding:0}.beam::before{content:"";position:absolute;left:-750%;right:-750%;top:42%;height:16%;border-radius:calc(2*var(--k));background:#ffc42e;box-shadow:0 0 calc(2.5*var(--k)) #ffc42e,inset 0 0 0 calc(.5*var(--k)) #fff}.ring{border:calc(1*var(--k)) solid var(--t2);border-radius:50%}
 #over{z-index:3;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:color-mix(in srgb,var(--board) 91%,transparent);text-wrap:balance;font-weight:700;font-size:19px}
@@ -327,8 +328,8 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
     <li>Nach dem Countdown spielen alle gleichzeitig, jeder auf seinem eigenen Feld. Am Anfang sind die Buchstaben bei allen gleich.</li>
     <li>Oben siehst du die Figuren aller Mitspieler. Deine Reihe ist fett.</li>
   </ol>
-  <p data-room="yes">Es gewinnt, wer zuerst <b id="rule-goal"></b> Punkte hat. Schafft das in <b id="rule-minutes"></b> Minuten niemand, gewinnen die meisten Punkte.</p>
-  <p data-room="no">Es gewinnt, wer zuerst im Ziel ist. Schafft das niemand, bevor die Zeit um ist, gewinnen die meisten Punkte.</p>
+  <p data-room="yes">Es gewinnt, wer zuerst <b id="rule-goal"></b> Punkte hat. Danach geht es um die übrigen Plätze weiter, bis drei im Ziel sind oder nur noch eine Figur unterwegs ist. Spätestens nach <b id="rule-minutes"></b> ist Schluss. Wer dann nicht im Ziel ist, wird nach Punkten eingeordnet.</p>
+  <p data-room="no">Es gewinnt, wer zuerst im Ziel ist. Danach geht es um die übrigen Plätze weiter, bis drei im Ziel sind oder nur noch eine Figur unterwegs ist. Ist vorher die Zeit um, zählen für alle anderen die Punkte.</p>
   <p>Danach gibt es eine Siegerehrung, und der Spielleiter kann das nächste Rennen starten. Liest du die Regeln während eines Rennens, läuft die Zeit weiter.</p>
   </div>
   <h3>Wörter bilden</h3>
@@ -344,12 +345,12 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <div data-if="extras=true"><h3>Extras</h3>
   <p>Für lange Wörter bleibt am letzten Buchstaben ein Extra liegen. Heb es auf, solange du willst, und tippe es an, um es zu zünden.</p>
   <div id="gifts"></div>
-  <p>Trifft ein Extra ein anderes, zündet das mit. So entstehen Kettenreaktionen. Für jeden getroffenen Buchstaben gibt es den halben Buchstabenwert, die Summe wird aufgerundet.</p>
+  <p>Trifft ein Extra ein anderes, zündet das mit. So entstehen Kettenreaktionen, und die lohnen sich: Das erste Extra bringt für jeden getroffenen Buchstaben den halben Buchstabenwert, das zweite den ganzen, das dritte das Anderthalbfache und so weiter. Die Summe wird aufgerundet.</p>
   <p>Extras passen in kein Wort und belegen ihren Platz, bis du sie zündest.</p></div>
   <h3 id="star-title"></h3>
-  <div class="gift"><span id="star-icon"></span><p>Von Anfang an liegt ein besonderer Stein auf dem Feld. Es ist immer ein schwerer Buchstabe, und er zählt <b data-rule="STAR"></b> statt seines eigenen Werts. Trifft ihn ein Extra, gibt es wie bei jedem Buchstaben die Hälfte. Ist er weg, kommt der nächste nach <b data-rule="STAR_EVERY"></b> neuen Steinen.</p></div>
+  <div class="gift"><span id="star-icon"></span><p>Von Anfang an liegt ein besonderer Stein auf dem Feld. Es ist immer ein schwerer Buchstabe, und er zählt <b data-rule="STAR"></b> statt seines eigenen Werts. Trifft ihn ein Extra, zählen seine Punkte wie bei jedem getroffenen Buchstaben. Ist er weg, kommt der nächste nach <b data-rule="STAR_EVERY"></b> neuen Steinen.</p></div>
   <div data-for="multi"><h3 data-pet-text="title"></h3>
-  <p>Ein oder zwei Buchstaben <span data-pet-text="lies"></span>. Verwendest du sie in einem Wort, <span data-pet-text="eats"></span> und läuft weiter: Jeder bringt <b data-rule="HAY"></b> Punkte extra. Trifft ein Extra <span data-pet-text="hit"></span>, sind es <b data-rule="HAY_HIT"></b>. Neues Futter kommt, wenn <b data-rule="HAY_EVERY"></b> neue Steine gefallen sind. Welche Figur du wählst, ändert nur die Bilder.</p>
+  <p>Ein oder zwei Buchstaben <span data-pet-text="lies"></span>. Verwendest du sie in einem Wort, <span data-pet-text="eats"></span> und läuft weiter: Jeder bringt <b data-rule="HAY"></b> Punkte extra. Trifft ein Extra <span data-pet-text="hit"></span>, sind es <b data-rule="HAY_HIT"></b>, in einer Kettenreaktion mehr. Neues Futter kommt, wenn <b data-rule="HAY_EVERY"></b> neue Steine gefallen sind. Welche Figur du wählst, ändert nur die Bilder.</p>
   </div>
   <h3>Wenn es hakt</h3>
   <p data-if="tips=true">Nach <span id="rule-wait"></span> Sekunden ohne Eingabe hüpft ein kurzes Wort als Tipp, danach nach und nach ein längeres.</p>
@@ -598,12 +599,12 @@ const createRules = (SIZE, level) => {
   const bonus = (state, cells) => state.star !== null && cells.includes(state.star) ? STAR - VALUES[state.cells[state.star]] : 0;
   const fodder = (state, cells) => cells.filter(c => state.hay.includes(c)).length;
   const won = state => state.score >= state.goal;
-  function play(lex, state, path) {
+  function play(lex, state, path, help) {
     if (won(state)) return {ok: false, letters: []};
     if (!Array.isArray(path) || new Set(path).size !== path.length || path.some((c, i) => !NEAR[c] || i && !near(path[i - 1], c))) return {ok: false, letters: []};
     const letters = path.map(c => state.cells[c]);
     if (!isWord(lex.all, letters)) return {ok: false, letters};
-    const p = points(letters, bonus(state, path)); p.hay = fodder(state, path) * HAY; p.total += p.hay;
+    const p = points(letters, bonus(state, path)); p.hay = fodder(state, path) * HAY; p.total += p.hay; p.help = help?.(p.total) || 0; p.total += p.help;
     const extra = extraFor(state, path.length), last = path[path.length - 1], gone = new Set(path);
     if (extra) { state.cells[last] = extra; gone.delete(last); }
     state.hay = state.hay.filter(c => !path.includes(c));
@@ -617,23 +618,27 @@ const createRules = (SIZE, level) => {
   /* Zündet ein Extra. Die Bombe trifft alle Nachbarn, die Rakete alles in ihrer Reihe und Spalte,
      das Gewitter alles in den acht Richtungen bis zum Rand. Getroffene Extras zünden mit.
      blast ist ein Baum: {kind, cell, cells, next}, next enthält die Extras, die dieses ausgelöst hat. */
-  function trigger(lex, state, cell) {
-    if (won(state) || !isExtra(state.cells[cell])) return {ok: false};
+  function reach(state, cell) {
     const node = c => ({kind: state.cells[c], cell: c, cells: [], next: []}), blast = node(cell), queue = [blast], gone = new Set([cell]);
-    let worth = 0;
+    let worth = 0, step = 0;
     for (const b of queue) {
-      const share = b.kind === MINI ? .25 : .5; // Halber Buchstabenwert, bei der kleinen Bombe ein Viertel
-      const reach = [];
+      const share = .5 * ++step * (b.kind === MINI ? .5 : 1); // Das erste Extra zählt halb, jedes weitere der Kette einen halben Buchstabenwert mehr. Die kleine Bombe bringt davon die Hälfte
+      const line = [];
       for (let d = 0; d < 8; d++) {
         if (b.kind === ROCKET && d % 2) continue; // nur gerade, nicht schräg
-        for (let c = GO[b.cell][d]; c >= 0; c = b.kind === BOMB || b.kind === MINI ? -1 : GO[c][d]) reach.push(c);
+        for (let c = GO[b.cell][d]; c >= 0; c = b.kind === BOMB || b.kind === MINI ? -1 : GO[c][d]) line.push(c);
       }
-      for (const c of reach) {
+      for (const c of line) {
         if (gone.has(c)) continue;
         gone.add(c);
         if (isExtra(state.cells[c])) { const n = node(c); b.next.push(n); queue.push(n); } else { b.cells.push(c); worth += share * (VALUES[state.cells[c]] + bonus(state, [c]) + fodder(state, [c]) * HAY); }
       }
     }
+    return {blast, queue, gone, worth};
+  }
+  function trigger(lex, state, cell) {
+    if (won(state) || !isExtra(state.cells[cell])) return {ok: false};
+    const {blast, queue, gone, worth} = reach(state, cell);
     const lit = bonus(state, [...gone]), hay = fodder(state, [...gone]) * HAY_HIT, total = Math.ceil(worth), moves = collapse(lex, state, gone);
     grow(lex, state, moves, hay > 0); follow(lex, state, moves, lit > 0);
     state.score += total;
@@ -663,7 +668,7 @@ const createRules = (SIZE, level) => {
     }
   }
   const valid = s => s && (s.recent === undefined || Array.isArray(s.recent)) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
-  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
+  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, reach, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
 };
 
 /* ---------- Anzeige ---------- */
@@ -671,12 +676,16 @@ const createRules = (SIZE, level) => {
 const $ = id => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion:reduce)"), pause = ms => new Promise(done => setTimeout(done, calm.matches ? 0 : ms));
 let SIZE, Rules, lex, list, state, settings, tiles = [], path = [], refused = -1, drag = null, busy = true, sayTimer, idleTimer, tip = null, easy = null, hops = [];
+/* Während Steine platzen und fallen, geht das Spiel weiter. Der Spielstand ist immer schon fertig, nur die Anzeige zieht nach:
+   tiles[Feld] ist der Stein, der dort hingehört, tile.at das Feld, auf dem man ihn sieht. busy gilt, bis alles liegt, frozen nur beim Austeilen und Mischen. */
+let frozen = true, moving = 0, holds = [], round = 0, falls = 0;
+const armed = new Set(); // Angetippte Extras, die noch auf fallende Steine warten
 let solo = false; // true, solange das Einzelspiel auf dem Feld liegt
 
 /* Der Host stellt sie vor dem Rennen ein, sie gelten für alle. */
 const YES_NO = [[true, "Ja"], [false, "Nein"]], SETTINGS = "wortrennen-einstellungen";
 const OPTIONS = {
-  minutes: {label: "Zeit in Minuten", values: [[3, "3"], [5, "5"], [10, "10"], [15, "15"]], start: 5},
+  minutes: {label: "Zeit in Minuten", values: [[1, "1"], [3, "3"], [5, "5"]], start: 5},
   goal: {label: "Ziel in Punkten", values: [[200, "200"], [300, "300"], [500, "500"], [1000, "1000"]], start: 300},
   level: {label: "Schwierigkeit", values: [["leicht", "Leicht"], ["mittel", "Mittel"], ["schwer", "Schwer"]], start: "mittel"},
   size: {label: "Feldgröße", values: [[6, "6 × 6"], [7, "7 × 7"], [8, "8 × 8"]], start: 8},
@@ -705,10 +714,10 @@ function say(word = "", info = "", kind = "") {
 }
 const hint = () => say("", state.count ? "" : `${solo ? `Sammle ${state.goal} Punkte. ` : ""}Zieh über benachbarte Buchstaben, auch schräg.`);
 const shake = () => { if (!calm.matches) $("word").animate([0, -8, 7, -5, 3, 0].map(x => ({transform: `translateX(${x}px)`})), 280); };
-const sum = (p, short) => p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : short ? `${p.length} + ${p.values}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : `${p.length} Buchstaben + ${p.values} Buchstabenwert = ${p.total} Punkte`;
+const sum = (p, short) => p.help ? `${p.total} Punkte` : p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : short ? `${p.length} + ${p.values}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : `${p.length} Buchstaben + ${p.values} Buchstabenwert = ${p.total} Punkte`;
 const NAME = {"%": "Kleine Bombe", "*": "Bombe", "^": "Rakete", "!": "Gewitter"};
 const ICON = {
-  "%": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 12q3-6 8-4" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="8" r="3" fill="#ffb52e"/><circle cx="19" cy="24" r="13" fill="#66758f"/><text x="19" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#fff">¼</text></svg>',  "*": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',
+  "%": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',  "*": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',
   "^": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 29h8l-4 11z" fill="#ffb52e"/><path d="M13 19l-5 10 6-1zM27 19l5 10-6-1z" fill="#b3261e"/><path d="M20 1c6 5 8 11 8 17v11H12V18c0-6 2-12 8-17z" fill="#1f45c4" stroke="#fff" stroke-width="1.500"/><circle cx="20" cy="15" r="3.500" fill="#ffd75e"/></svg>',
   "!": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 25a8 8 0 0 1-1-16 11 11 0 0 1 20-1 8.500 8.500 0 0 1 0 17z" fill="#4c5d86"/><path d="M22 15l-9 13h6l-3 11 11-15h-6l4-9z" fill="#ffc42e" stroke="#fff" stroke-width="1.200" stroke-linejoin="round"/></svg>'
 };
@@ -734,35 +743,59 @@ function stats() {
   const rest = state.last.filter(l => l.n !== longest?.n && l.n !== best?.n).slice(0, 10);
   $("last").replaceChildren(...rest.flatMap(l => [chip("li", l), " "])); // Leerzeichen für den Blocksatz
 }
-/* moves: {from, to}; neue Steine starten über dem Feld. Je weiter der Weg, desto länger der Fall. */
-async function fall(moves) {
+const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
+function clearField() { round++; moving = 0; holds = Array(SIZE).fill(0); armed.clear(); tiles.forEach(t => t.remove()); tiles = []; busy = frozen = true; }
+/* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Neue Steine warten über dem Feld. */
+function shift(moves) {
   const next = [];
-  for (const m of moves) { next[m.to] = m.from >= 0 ? tiles[m.from] : makeTile(state.cells[m.to]); if (m.from < 0) place(next[m.to], m.from); }
-  $("field").offsetWidth; let longest = 0;
-  for (const m of moves) if (m.from !== m.to) { const ms = 170 + 45 * Math.floor((m.to - m.from) / SIZE); longest = Math.max(longest, ms); place(next[m.to], m.to, ms); }
-  tiles = next; showHay(); await pause(longest);
+  for (const m of moves) { const t = next[m.to] = m.from >= 0 ? tiles[m.from] : makeTile(state.cells[m.to]); if (m.from < 0) { t.at = -1; place(t, m.to % SIZE - SIZE); } }
+  tiles = next; showHay();
+}
+/* Hält Spalten an, bis alles in ihnen geplatzt ist. Erst wenn die letzte Sperre weg ist, fällt die Spalte. */
+const columns = cells => [...new Set(cells.map(c => c % SIZE))];
+function hold(cols) { busy = true; moving++; for (const c of cols) holds[c]++; }
+function release(cols) { moving--; drop(cols.filter(c => !--holds[c])); rest(); }
+/* Je weiter der Weg, desto länger der Fall. */
+function drop(cols) {
+  const rows = tiles.length / SIZE, own = round, falling = cols.map(col => Array.from({length: rows}, (_, r) => r * SIZE + col).filter(c => tiles[c].at !== c)).filter(l => l.length);
+  for (const cells of falling) { const fresh = cells.filter(c => tiles[c].at < 0); fresh.forEach((c, i) => place(tiles[c], (i - fresh.length) * SIZE + c % SIZE)); fresh.forEach((c, i) => { tiles[c].at = (i - fresh.length) * SIZE + c % SIZE; }); }
+  if (falling.length) $("field").offsetWidth;
+  for (const cells of falling) {
+    const id = ++falls, own2 = cells.map(c => tiles[c]); let longest = 0; moving++;
+    for (const c of cells) { const ms = 170 + 45 * Math.floor((c - tiles[c].at) / SIZE); longest = Math.max(longest, ms); place(tiles[c], c, ms); tiles[c].at = c; tiles[c].fall = id; }
+    pause(longest).then(() => { if (own !== round) return; for (const t of own2) if (t.fall === id) t.fall = 0; moving--; rest(); });
+  }
+}
+/* Nach jeder Bewegung: wartende Extras zünden, und wenn alles liegt, aufräumen */
+function rest() {
+  if (drag) return;
+  if (!playing()) armed.clear();
+  for (const t of [...armed]) ignite(t);
+  if (busy && !moving) settle();
 }
 /* Der Stein in der Mitte eines toten Flecks dreht sich um, auf der Rückseite ist die kleine Bombe. */
 async function turn(cell) {
-  const old = tiles[cell], half = {duration: 230, fill: "forwards"}, flip = "perspective(400px) rotateY(";
-  if (!calm.matches) await old.firstChild.animate([{transform: `${flip}0deg)`}, {transform: `${flip}90deg)`}], {...half, easing: "ease-in"}).finished;
-  if (tiles[cell] !== old) return;
-  old.remove(); const tile = tiles[cell] = makeTile(Rules.MINI); place(tile, cell);
+  const old = tiles[cell], own = round, cols = [cell % SIZE], flip = "perspective(400px) rotateY("; old.lock = true; hold(cols);
+  if (!calm.matches) await old.firstChild.animate([{transform: `${flip}0deg)`}, {transform: `${flip}90deg)`}], {duration: 230, fill: "forwards", easing: "ease-in"}).finished;
+  else await pause(0);
+  if (own !== round) return;
+  const tile = makeTile(Rules.MINI); tile.at = old.at; tile.lock = true; place(tile, old.at); tiles[tiles.indexOf(old)] = tile; old.remove();
   if (!calm.matches) await tile.firstChild.animate([{transform: `${flip}-90deg)`}, {transform: `${flip}0deg)`}], {duration: 260, easing: "ease-out"}).finished;
+  if (own !== round) return;
+  tile.lock = false; release(cols);
 }
-async function deal() {
-  tiles.forEach(t => t.remove()); tiles = [];
-  await fall(state.cells.map((_, to) => ({from: to - SIZE * SIZE, to})));
+function deal() {
+  clearField(); shift(state.cells.map((_, to) => ({from: -1, to}))); const cols = columns(tiles.map((_, c) => c)); hold(cols); release(cols);
 }
-async function settle() {
+function settle() {
   showHay();
-  const mine = state, dead = playing() ? Rules.mend(lex, state) : -1;
-  if (dead >= 0) { save(); await turn(dead); if (state !== mine) return; }
+  const dead = playing() ? Rules.mend(lex, state) : -1;
+  if (dead >= 0) { save(); frozen = false; turn(dead); return; } // Danach ist settle noch einmal dran
   const on = playing();
   $("over").hidden = on && (state.cells.some(Rules.isExtra) || !!Rules.findWord(list, state.cells)); // Ein Extra ist immer noch ein Zug
   $("shuffle").hidden = !on; $("solo-again").hidden = !solo || on;
-  $("over-text").textContent = on ? "Hier steckt kein Wort mehr." : solo ? `Geschafft! ${state.score} Punkte mit ${state.count} Wörtern.` : Rules.won(state) ? "Im Ziel!" : "Die Zeit ist um.";
-  busy = false; tip = easy = null; idle();
+  $("over-text").textContent = on ? "Hier steckt kein Wort mehr." : solo ? `Geschafft! ${state.score} Punkte mit ${state.count} Wörtern.` : Rules.won(state) ? homeText() : "Die Zeit ist um.";
+  busy = frozen = false; tip = easy = null; idle();
 }
 /* Nach der eingestellten Zeit ohne Eingabe hüpft ein kurzes Wort, dann jedes Mal ein um einen Buchstaben längeres,
    solange es eins gibt, das gerade verläuft oder nur einmal abknickt. */
@@ -785,6 +818,7 @@ function nudge() {
 }
 
 function burst(tile, delay) {
+  tile.style.zIndex = 1; // Platzt über dem, was nachrückt
   const face = tile.firstChild, color = `var(--t${tile.className.match(/v(\d)/)[1]})`, x = tile.offsetWidth;
   const c = +tile.style.getPropertyValue("--c"), r = +tile.style.getPropertyValue("--r");
   if (calm.matches) return tile.remove();
@@ -810,10 +844,10 @@ function sparks(cell) {
 }
 /* Lässt getroffene Buchstaben nach time(Feld) platzen und zündet getroffene Extras. Fertig, wenn die ganze Kette fertig ist. */
 const hits = (b, time) => {
-  b.cells.forEach(c => burst(tiles[c], time(c)));
+  b.cells.forEach((c, i) => burst(b.tiles[i], time(c)));
   return b.next.map(async n => { await pause(time(n.cell)); await fire(n); });
 };
-const fire = b => { tiles[b.cell].remove(); return b.kind === Rules.BOMB || b.kind === Rules.MINI ? explode(b) : b.kind === Rules.ROCKET ? launch(b) : thunder(b); };
+const fire = b => { b.tile.remove(); return b.kind === Rules.BOMB || b.kind === Rules.MINI ? explode(b) : b.kind === Rules.ROCKET ? launch(b) : thunder(b); };
 async function explode(b) {
   if (calm.matches) return Promise.all(hits(b, () => 0));
   const bomb = effect("bomb", b.cell); bomb.innerHTML = ICON[b.kind];
@@ -846,13 +880,24 @@ async function thunder(b) {
   const chain = hits(b, c => 45 * Math.max(Math.abs(c % SIZE - x), Math.abs((c / SIZE | 0) - y)));
   await Promise.all([pause(620), ...chain]); cloud.remove();
 }
-async function ignite(cell) {
-  const before = state.hay.map(c => [c, tiles[c]]), result = Rules.trigger(lex, state, cell);
+/* Trifft das Extra Steine, die noch fallen, wartet es, bis sie liegen. */
+async function ignite(tile) {
+  const cell = tiles.indexOf(tile), own = round; armed.delete(tile); tile.classList.remove("armed");
+  if (cell < 0 || !playing()) return;
+  const cells = [...Rules.reach(state, cell).gone];
+  if (!cells.every(lies)) { armed.add(tile); tile.classList.add("armed"); return; }
+  const before = tiles, bales = state.hay.filter(c => cells.includes(c)).map(c => tiles[c]), result = Rules.trigger(lex, state, cell);
   if (!result.ok) return;
-  busy = true; save(); stats();
+  const walk = b => { b.tile = before[b.cell]; b.tiles = b.cells.map(c => before[c]); b.next.forEach(walk); }; walk(result.blast);
+  const cols = columns(cells); hold(cols); wake(); tip = easy = null; shift(result.moves); save(); stats();
   say(`+${result.points}`, result.chain > 1 ? `Kettenreaktion mit ${result.chain} Extras` : NAME[result.blast.kind], "good"); sayTimer = setTimeout(hint, 2200);
-  const hit = new Set(), walk = b => { b.cells.forEach(c => hit.add(c)); b.next.forEach(walk); }; walk(result.blast); before.forEach(([c, t]) => { if (hit.has(c)) feed(t); });
-  await fire(result.blast); await fall(result.moves); settle();
+  bales.forEach(feed);
+  await fire(result.blast); if (own === round) release(cols);
+}
+function help(points) {
+  if (solo || !race || !room?.players) return 0;
+  const others = room.players.filter(p => p.id !== me && !p.gone).map(p => p.score), ahead = others.filter(s => s > state.score).length;
+  return ahead > 1 ? Math.max(0, Math.min(ahead - 1, Math.max(...others) - state.score - points)) : 0;
 }
 function mark() {
   tiles.forEach((t, i) => t.classList.toggle("on", path.includes(i)));
@@ -860,25 +905,27 @@ function mark() {
   const letters = path.map(c => state.cells[c]), hay = Rules.fodder(state, path) * Rules.HAY;
   if (!letters.length) return;
   const good = settings.blue && Rules.isWord(list, letters), gift = good && NAME[Rules.extraFor(state, letters.length)];
-  const p = Rules.points(letters, Rules.bonus(state, path)); p.hay = hay; p.total += hay;
+  const p = Rules.points(letters, Rules.bonus(state, path)); p.hay = hay; p.total += hay; p.help = help(p.total); p.total += p.help;
   say(letters.join(""), sum(p, gift || hay) + (gift ? ` und ${gift}` : ""), good ? "good" : "");
 }
 async function submit() {
-  const tried = path; path = []; drag = null; refused = -1;
-  if (tried.length < 2) { mark(); hint(); return idle(); }
-  const star = tried.find(c => c === state.star), bales = tried.filter(c => state.hay.includes(c)).map(c => tiles[c]);
-  const result = Rules.play(lex, state, tried), word = result.letters.join("");
-  if (!result.ok) { mark(); say(word, tried.length < Rules.MIN_LENGTH ? `Ein Wort braucht mindestens ${Rules.MIN_LENGTH} Buchstaben` : "ist noch kein ganzes Wort", "bad"); shake(); sayTimer = setTimeout(hint, 1800); return idle(); }
-  busy = true; save(); stats(); const {extra} = result, gain = [result.points.star && STARS[document.documentElement.dataset.season].name, result.points.hay && PETS[pet].food].filter(Boolean); say(word, `+${result.points.total} ${gain.length ? `mit ${gain.join(" und ")}` : "Punkte"}${extra ? `. ${NAME[extra]} zum Zünden antippen` : ""}`, "good"); sayTimer = setTimeout(hint, 2200);
+  const tried = path, own = round; path = []; drag = null; refused = -1;
+  if (tried.length < 2) { mark(); if (tried.length) hint(); idle(); return rest(); }
+  const used = tried.map(c => tiles[c]), star = tried.find(c => c === state.star), bales = tried.filter(c => state.hay.includes(c)).map(c => tiles[c]);
+  const result = Rules.play(lex, state, tried, help), word = result.letters.join("");
+  if (!result.ok) { mark(); say(word, tried.length < Rules.MIN_LENGTH ? `Ein Wort braucht mindestens ${Rules.MIN_LENGTH} Buchstaben` : "ist noch kein ganzes Wort", "bad"); shake(); sayTimer = setTimeout(hint, 1800); idle(); return rest(); }
+  const {extra} = result, last = tried[tried.length - 1], step = Math.min(35, 280 / tried.length), time = tried.length * step + 150, cols = columns(tried); let gift = null;
+  if (extra) { gift = tiles[last] = makeTile(extra); gift.at = last; gift.lock = true; place(gift, last); }
+  hold(cols); wake(); tip = easy = null; shift(result.moves); save(); stats();
+  const gain = [result.points.star && STARS[document.documentElement.dataset.season].name, result.points.hay && PETS[pet].food].filter(Boolean); say(word, `+${result.points.total} ${gain.length ? `mit ${gain.join(" und ")}` : "Punkte"}${extra ? `. ${NAME[extra]} zum Zünden antippen` : ""}`, "good"); sayTimer = setTimeout(hint, 2200);
   $("line").setAttribute("points", "");
   bales.forEach(feed); if (star >= 0 && !calm.matches) sparks(star);
-  const step = Math.min(35, 280 / tried.length); tried.forEach((c, i) => burst(tiles[c], i * step));
-  await pause(tried.length * step + 150);
-  if (extra) {
-    const last = tried[tried.length - 1], tile = tiles[last] = makeTile(extra); place(tile, last);
-    if (!calm.matches) await tile.firstChild.animate([{transform: "scale(0)"}, {transform: "scale(1.2)", offset: .7}, {transform: "none"}], {duration: 260, easing: "ease-out"}).finished;
-  }
-  await fall(result.moves); settle();
+  used.forEach((t, i) => burst(t, i * step));
+  if (gift && !calm.matches) await gift.firstChild.animate([{transform: "scale(0)"}, {transform: "scale(1.2)", offset: .7}, {transform: "none"}], {delay: time, duration: 260, easing: "ease-out", fill: "backwards"}).finished;
+  else await pause(time);
+  if (own !== round) return;
+  if (gift) gift.lock = false;
+  release(cols);
 }
 
 /* Eingabe: Nur die Mitte eines Steins zählt, damit man schräg ziehen kann, ohne die Nachbarn zu streifen. */
@@ -886,6 +933,7 @@ function visit(x, y) {
   const c = Math.floor(x), r = Math.floor(y);
   if (c < 0 || r < 0 || c >= SIZE || r >= SIZE || Math.hypot(x - c - .5, y - r - .5) > (path.length ? .4 : .75)) return;
   const cell = r * SIZE + c;
+  if (!lies(cell)) return; // Hier platzt oder fällt gerade etwas
   if (Rules.isExtra(state.cells[cell])) return; // Extras lassen sich nicht verbinden, nur antippen
   if (cell === refused) return; // Schon abgelehnt: nicht bei jeder Bewegung erneut wackeln
   refused = -1;
@@ -899,10 +947,10 @@ const cellAt = ([x, y]) => x < 0 || y < 0 || x >= SIZE || y >= SIZE ? -1 : Math.
 const spot = e => { const b = $("field").getBoundingClientRect(); return [(e.clientX - b.left) / b.width * SIZE, (e.clientY - b.top) / b.height * SIZE]; };
 const board = $("board");
 board.addEventListener("pointerdown", e => {
-  if (busy || drag || !playing() || !$("over").hidden || e.button) return;
+  if (frozen || drag || !playing() || !$("over").hidden || e.button) return;
   try { board.setPointerCapture(e.pointerId); } catch (err) {}
   wake(); const at = spot(e); drag = {id: e.pointerId, at}; path = []; refused = -1;
-  if (Rules.isExtra(state.cells[cellAt(at)])) drag.tap = cellAt(at); else visit(...at);
+  const cell = cellAt(at); if (lies(cell) && Rules.isExtra(state.cells[cell])) drag.tap = cell; else visit(...at);
 });
 function move(e) {
   const to = spot(e), [x, y] = drag.at, steps = Math.max(1, Math.ceil(Math.hypot(to[0] - x, to[1] - y) / .15));
@@ -913,17 +961,18 @@ board.addEventListener("pointermove", e => { if (drag?.id === e.pointerId && dra
 board.addEventListener("pointerup", e => {
   if (drag?.id !== e.pointerId) return;
   if (drag.tap === undefined) { move(e); submit(); return; }
-  const cell = drag.tap; drag = null; if (cellAt(spot(e)) === cell) ignite(cell); else idle();
+  const cell = drag.tap; drag = null; idle(); if (cellAt(spot(e)) === cell) ignite(tiles[cell]); rest();
 });
-board.addEventListener("pointercancel", e => { if (drag?.id === e.pointerId) { path = []; drag = null; mark(); hint(); idle(); } });
+board.addEventListener("pointercancel", e => { if (drag?.id === e.pointerId) { path = []; drag = null; mark(); hint(); idle(); rest(); } });
 board.addEventListener("touchstart", e => { if (!e.target.closest("button")) e.preventDefault(); }, {passive: false});
 
 $("shuffle").onclick = async () => {
-  if (busy || !playing()) return; wake(); busy = true;
+  if (busy || !playing()) return; wake(); busy = frozen = true; const own = round;
   const before = [...state.cells], order = Rules.shuffle(lex, state); save(); $("over").hidden = true;
   const next = order.map((from, to) => { if (state.cells[to] === before[from]) return tiles[from]; tiles[from].remove(); const t = makeTile(state.cells[to]); place(t, from); return t; });
+  next.forEach((t, to) => { t.at = to; });
   $("field").offsetWidth; next.forEach((t, to) => place(t, to, 450)); tiles = next;
-  await pause(450); settle();
+  await pause(450); if (own === round) settle();
 };
 
 /* ---------- Verbindung ----------
@@ -956,6 +1005,8 @@ async function describe(pc, description) {
   await pc.setLocalDescription(description); await gathered;
   return {type: pc.localDescription.type, sdp: pc.localDescription.sdp};
 }
+/* Wer im Ziel ist, trägt in finish seinen Platz. War beim Ablauf der Zeit niemand dort, zählen die Punkte. */
+const best = players => { const first = players.find(p => p.finish === 1); return first ? [first.id] : leaders(players); };
 const leaders = players => { const left = players.filter(p => !p.gone), top = Math.max(...left.map(p => p.score)); return left.filter(p => p.score === top).map(p => p.id); };
 const post = (dc, m) => { if (dc?.readyState === "open") try { dc.send(JSON.stringify(m)); } catch (e) {} };
 
@@ -987,10 +1038,16 @@ function openLobby(name, saved) {
     peer.player = player; player.online = true; player.gone = false; change();
   }
   function finish(winners, why) { room.phase = "done"; room.winners = winners; room.why = why; change(); }
+  /* Das Rennen läuft weiter, bis drei im Ziel sind oder nur noch eine Figur unterwegs ist. */
+  function decided() {
+    const home = room.players.filter(p => p.finish).length; if (room.phase !== "race" || !home || home < 3 && room.players.filter(p => !p.gone && !p.finish).length > 1) return false;
+    finish(best(room.players), "goal"); return true;
+  }
   function progress(player, m) {
     if (room.phase !== "race" || m.game !== room.game.id) return;
     player.score = Math.max(player.score, whole(m.score)); player.count = Math.max(player.count, whole(m.count)); player.longest = cleanWord(m.longest);
-    if (player.score >= room.options.goal) finish([player.id], "goal"); else renderRace();
+    if (player.score < room.options.goal || player.finish) return renderRace();
+    player.finish = 1 + room.players.filter(p => p.finish).length; if (!decided()) change();
   }
   function fair() { if (room.phase !== "race" && outdated()) room.options = {...room.options, level: "mittel"}; }
   function heard(peer, m) {
@@ -1009,7 +1066,7 @@ function openLobby(name, saved) {
     else if (m.type === "pet") { peer.pet = cleanPet(m.pet); if (peer.player && peer.player.pet !== peer.pet) { peer.player.pet = peer.pet; change(); } }
     else if (m.type === "bye") {
       const p = peer.player; drop(peer);
-      if (p) { p.gone = true; if (room.phase === "lobby") room.players = room.players.filter(x => x !== p); change(); } else apply();
+      if (p) { p.gone = true; if (room.phase === "lobby") room.players = room.players.filter(x => x !== p); if (!decided()) change(); } else apply();
     }
   }
   async function welcome(m) {
@@ -1039,7 +1096,7 @@ function openLobby(name, saved) {
   }, 1000);
   const referee = setInterval(() => {
     if (room.phase !== "race" || Date.now() < room.endsAt + GRACE) return;
-    finish(leaders(room.players), "time");
+    finish(best(room.players), room.players.some(p => p.finish) ? "goal" : "time");
   }, 200);
   const self = net = {
     host: true, ready: false, change, asking: () => asking,
@@ -1054,7 +1111,7 @@ function openLobby(name, saved) {
     start() {
       fair();
       for (const p of [...asking]) dismiss(p, "running");
-      room.players = room.players.filter(p => !p.gone); room.players.forEach(p => Object.assign(p, {score: 0, count: 0, longest: null}));
+      room.players = room.players.filter(p => !p.gone); room.players.forEach(p => Object.assign(p, {score: 0, count: 0, longest: null, finish: 0}));
       room.game = {id: random(), seed: crypto.getRandomValues(new Int32Array(1))[0]}; room.winners = [];
       room.startsAt = Date.now() + COUNTDOWN; room.endsAt = room.startsAt + room.options.minutes * 60000; room.phase = "race"; change();
     },
@@ -1115,14 +1172,14 @@ function enterLobby(code, name, token = random()) {
       if (!admitted) { admitted = true; remember({role: "guest", code, token, name}); link.close(); for (let i = 0; i < 6; i++) setTimeout(askClock, i * 150); }
       self.lost = false; me = m.you;
       room = {code, phase: m.phase, options: cleanOptions(m.options), game: m.game, winners: m.winners || [], why: m.why, startsAt: fixed ? room.startsAt : own(m.startsAt), endsAt: fixed ? room.endsAt : own(m.endsAt),
-        players: m.players.filter(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < SEATS).slice(0, SEATS).map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), score: whole(p.score), count: whole(p.count), longest: cleanWord(p.longest), online: !!p.online, gone: !!p.gone}))};
+        players: m.players.filter(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < SEATS).slice(0, SEATS).map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), score: whole(p.score), count: whole(p.count), longest: cleanWord(p.longest), online: !!p.online, gone: !!p.gone, finish: whole(p.finish)}))};
       apply(); self.report(progressNow());
     }
   }
   const beat = setInterval(() => {
     if (admitted && !self.lost) askClock();
     // Der Host schweigt nach dem Ablauf: Ergebnis selbst aus dem letzten bekannten Stand bilden, bis er wieder da ist
-    if (room.phase === "race" && Date.now() > room.endsAt + ALONE) { const mine = room.players.find(p => p.id === me); if (mine) Object.assign(mine, {score: state.score, count: state.count, longest: state.longest}); room = {...room, phase: "done", winners: leaders(room.players), why: "alone"}; apply(); }
+    if (room.phase === "race" && Date.now() > room.endsAt + ALONE) { const mine = room.players.find(p => p.id === me); if (mine) Object.assign(mine, {score: state.score, count: state.count, longest: state.longest}); room = {...room, phase: "done", winners: best(room.players), why: "alone"}; apply(); }
     if (admitted && !self.lost && dc && ++missed > MISSED) failed(); else if (room.phase === "ask") { post(dc, {type: "wait"}); if (++missed > MISSED * 2) missed = 0; } }, 1000);
   const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), pet: () => post(dc, {type: "pet", pet}), close() { clearInterval(beat); clearTimeout(timer); post(dc, {type: "bye"}); const old = pc; attempt++; clearTimeout(limit); link?.close(); setTimeout(() => old?.close(), 400); }};
   dial(); apply();
@@ -1217,13 +1274,14 @@ function renderLobby() {
   const old = net.host && outdated(); $("level-note").hidden = !old; if (old) $("level-note").textContent = `${old.name} hat eine ältere Fassung des Spiels, die nur Mittel kennt. Nach einem Update könnt ihr wieder wählen.`;
   for (const i of document.querySelectorAll('#options [name="level"]')) i.disabled = !!old;
   const o = room.options;
-  $("summary").textContent = `${o.minutes} Minuten oder bis ${o.goal} Punkte. Schwierigkeit ${OPTIONS.level.values.find(([v]) => v === o.level)?.[1] || "Mittel"}. Feld ${o.size} × ${o.size}, ${o.extras ? "mit" : "ohne"} Extras, ${o.tips ? `Hilfe nach ${o.wait} Sekunden` : "ohne Hilfe"}${o.blue ? "" : ", gültige Wörter werden nicht blau"}.`;
+  $("summary").textContent = `${minutes(o.minutes)} oder bis ${o.goal} Punkte. Schwierigkeit ${OPTIONS.level.values.find(([v]) => v === o.level)?.[1] || "Mittel"}. Feld ${o.size} × ${o.size}, ${o.extras ? "mit" : "ohne"} Extras, ${o.tips ? `Hilfe nach ${o.wait} Sekunden` : "ohne Hilfe"}${o.blue ? "" : ", gültige Wörter werden nicht blau"}.`;
   if (net.host) for (const [k, v] of Object.entries(o)) for (const i of document.querySelectorAll(`#options [name="${k}"]`)) i.checked = i.value === String(v);
   document.querySelector('#options [data-option="wait"]').hidden = !o.tips;
   const enough = room.players.filter(p => p.online).length > 1;
   $("start-race").hidden = !net.host; $("start-race").disabled = !enough || !ready; $("start-race").textContent = enough ? "Rennen starten" : "Warte auf Mitspieler";
 }
 
+const minutes = n => n === 1 ? "1 Minute" : `${n} Minuten`;
 /* Das eigene Feld. race.id gehört zum laufenden Rennen, der Stand wird gespeichert und übersteht ein Neuladen. */
 let race = null; const FIELD = "wortrennen-feld";
 const playing = () => solo ? !Rules.won(state) : !!race?.dealt && room?.phase === "race" && Date.now() < room.endsAt && !Rules.won(state);
@@ -1237,23 +1295,26 @@ function enterRace() {
   state = race.kept ? kept.state : Rules.create(lex, room.game.seed, {goal: settings.goal, extras: settings.extras});
   const mine = room.players.find(p => p.id === me); // Ging das Feld verloren, zählen wenigstens die Punkte weiter
   if (mine && mine.score > state.score) { state.score = mine.score; state.count = mine.count; }
-  wake(); path = []; drag = null; busy = true; tiles.forEach(t => t.remove()); tiles = [];
+  wake(); path = []; drag = null; clearField();
   document.querySelector("main").style.setProperty("--lanes", room.players.length); $("over").hidden = false; $("shuffle").hidden = true; $("line").setAttribute("points", "");
   stats(); say("", `Wer zuerst ${settings.goal} Punkte hat, gewinnt.`); awake(); scrollTo(0, 0);
 }
 function leaveRace() { if (race) { wake(); path = []; drag = null; } race = null; }
 /* Viermal pro Sekunde: Startzählung, Restzeit und Schluss */
-setInterval(async () => {
+setInterval(() => {
   if (!race || !room || room.phase !== "race") return;
-  const now = Date.now(), left = Math.max(0, Math.ceil((Math.min(room.endsAt - now, room.options.minutes * 60000)) / 1000));
+  const now = Date.now(), left = Math.max(0, Math.ceil((Math.min(room.endsAt - now, room.endsAt - room.startsAt)) / 1000));
   $("time").textContent = `${left / 60 | 0}:${String(left % 60).padStart(2, "0")}`; $("time").className = left <= 30 ? "soon" : "";
   if (!race.dealt && now < room.startsAt) { $("over-text").className = "count"; $("over-text").textContent = Math.min(5, Math.ceil((room.startsAt - now) / 1000)); }
-  else if (!race.dealt) { race.dealt = true; $("over-text").className = ""; $("over").hidden = true; hint(); save(); const mine = race; await deal(); if (race === mine) settle(); }
-  else if (now >= room.endsAt && !race.over) { race.over = true; if (drag) { path = []; drag = null; mark(); } wake(); if (!busy) settle(); }
+  else if (!race.dealt) { race.dealt = true; $("over-text").className = ""; $("over").hidden = true; hint(); save(); deal(); }
+  else if (now >= room.endsAt && !race.over) { race.over = true; if (drag) { path = []; drag = null; mark(); } wake(); if (busy) rest(); else settle(); }
 }, 250);
 
+/* Wer schon im Ziel ist, schaut den anderen zu. */
+const homeText = () => { const mine = room?.players.find(p => p.id === me); return `${mine?.finish ? `Im Ziel, Platz ${mine.finish}!` : "Im Ziel!"}${room?.phase === "race" ? " Die anderen laufen noch." : ""}`; };
 function renderRace() {
   if (!room?.options) return;
+  if (!busy && !solo && race?.dealt && Rules.won(state)) $("over-text").textContent = homeText();
   const {goal} = room.options, online = p => p.online || p.id === me;
   redraw("track", room.players.map(p => [p.id, p.name, p.id === me, petOf(p)]), () => room.players.map(p => {
     const lane = make("div", `lane${p.id === me ? " me" : ""}`), turf = make("div", "turf"); lane.dataset.id = p.id;
@@ -1271,8 +1332,8 @@ function showResult() {
   const mine = winners.includes(me), several = winners.length > 1;
   $("result-title").textContent = several ? `Gleichstand: ${names.join(" und ")}` : mine ? "Du hast gewonnen!" : `${names[0] || "Niemand"} hat gewonnen`;
   $("result-why").textContent = room.why === "goal" ? `Als Erstes ${room.options.goal} Punkte erreicht.` : room.why === "alone" ? "Die Zeit ist um. Der Spielleiter ist nicht erreichbar, das Ergebnis ist vorläufig." : "Die Zeit ist um, die meisten Punkte zählen.";
-  const order = [...players].sort((a, b) => winners.includes(b.id) - winners.includes(a.id) || a.gone - b.gone || b.score - a.score);
-  const place = p => winners.includes(p.id) ? 1 : 1 + order.filter(q => winners.includes(q.id) || !p.gone && !q.gone && q.score > p.score || p.gone && (!q.gone || q.score > p.score)).length;
+  const order = [...players].sort((a, b) => (a.finish || 9) - (b.finish || 9) || winners.includes(b.id) - winners.includes(a.id) || a.gone - b.gone || b.score - a.score);
+  const place = p => p.finish ? p.finish : winners.includes(p.id) ? 1 : 1 + order.filter(q => q.finish || winners.includes(q.id) || !p.gone && !q.gone && q.score > p.score || p.gone && (!q.gone || q.score > p.score)).length;
   redraw("podium", [room.game?.id, order.map(p => [p.id, place(p), petOf(p)])], () => [1, 0, 2].filter(i => order[i]).map(i => {
     const p = order[i], n = Math.min(3, place(p)), step = make("div", `step s${n}`), block = make("div", "block", n), h = horse(p.id, petOf(p));
     step.style.setProperty("--wait", `${[1.5, .8, .1][n - 1]}s`); if (n === 1) h.classList.add("run"); // Erst Platz 3, dann 2, zuletzt der Sieg
@@ -1354,10 +1415,10 @@ function noteSolo() {
   $("solo-note").textContent = s?.count && !done ? `Weiter mit ${s.score} von ${s.goal ?? 500} Punkten.` : `Sammle ${soloSettings.goal} Punkte, ohne Zeitdruck und ohne Internet.`;
 }
 const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(lex, crypto.getRandomValues(new Int32Array(1))[0], {goal, extras, solo: true}); };
-async function dealSolo() { save(); stats(); hint(); await deal(); settle(); }
+function dealSolo() { save(); stats(); hint(); deal(); }
 async function openSolo() {
   if (solo || net) return; solo = true; settings = soloSettings; busy = true; path = []; drag = null; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshSolo();
-  tiles.forEach(t => t.remove()); tiles = []; mark(); $("over").hidden = true; $("over-text").className = ""; view("game"); scrollTo(0, 0); await dealSolo();
+  clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; view("game"); scrollTo(0, 0); await dealSolo();
 }
 function closeSolo() { if (busy || drag) return; wake(); clearTimeout(sayTimer); save(); solo = false; $("over").hidden = $("shuffle").hidden = $("solo-again").hidden = true; $("error").hidden = true; step = null; showHome(); scrollTo(0, 0); }
 function startSolo() { wake(); busy = true; $("over").hidden = true; freshSolo(); return dealSolo(); }
@@ -1412,7 +1473,7 @@ function openRules(e) {
   for (const e of document.querySelectorAll("[data-room]")) e.hidden = (e.dataset.room === "yes") !== inside;
   for (const e of document.querySelectorAll("[data-if]")) { const [key, want] = e.dataset.if.split("="); e.hidden = String(settings[key]) !== want; }
   for (const e of document.querySelectorAll("[data-for]")) e.hidden = solo ? e.dataset.for !== "solo" : (!!room || !!step) && e.dataset.for !== "multi"; // Im Menü beides
-  $("solo-goal").textContent = solo ? state.goal : soloSettings.goal; $("rule-goal").textContent = settings.goal; $("rule-minutes").textContent = settings.minutes; $("rule-wait").textContent = settings.wait; $("rule-min").textContent = LEVELS[settings.level || "mittel"].min; $("rules").showModal(); $("rules").scrollTop = 0;
+  $("solo-goal").textContent = solo ? state.goal : soloSettings.goal; $("rule-goal").textContent = settings.goal; $("rule-minutes").textContent = minutes(settings.minutes); $("rule-wait").textContent = settings.wait; $("rule-min").textContent = LEVELS[settings.level || "mittel"].min; $("rules").showModal(); $("rules").scrollTop = 0;
   if (e.currentTarget.dataset.help !== undefined) $("connect-help").scrollIntoView();
 }
 for (const b of [$("help"), ...document.querySelectorAll("[data-rules],[data-help]")]) b.onclick = openRules;
@@ -1480,7 +1541,7 @@ for (const [kind, from, text] of [
   [Rules.ROCKET, `${ROCKET_AT} bis ${BOMB_AT - 1} Buchstaben`, "Raketen fliegen nach oben, unten, links und rechts. Alles in dieser Reihe und Spalte platzt."],
   [Rules.BOMB, `${BOMB_AT} bis ${STORM_AT - 1} Buchstaben`, "Alle Buchstaben direkt ringsum platzen."],
   [Rules.STORM, `ab ${STORM_AT} Buchstaben`, "Blitze schlagen in alle acht Richtungen bis zum Rand ein."],
-  [Rules.MINI, "bei einem toten Fleck", "Findet sich in einem Bereich von 3 × 3 Steinen kaum ein Wort, dreht sich der mittlere Stein um und wird zur kleinen Bombe. So musst du dort nicht lange suchen. Sie trifft die Buchstaben ringsum, bringt aber nur ein Viertel statt der Hälfte ihres Werts."]
+  [Rules.MINI, "bei einem toten Fleck", "Findet sich in einem Bereich von 3 × 3 Steinen kaum ein Wort, dreht sich der mittlere Stein um und wird zur kleinen Bombe. So musst du dort nicht lange suchen. Sie trifft die Buchstaben ringsum, bringt aber nur halb so viel wie eine richtige Bombe."]
 ]) {
   const row = document.createElement("div"), p = document.createElement("p"), b = document.createElement("b");
   row.className = "gift"; row.innerHTML = ICON[kind]; b.textContent = `${NAME[kind]}, ${from}`; p.append(b, document.createElement("br"), text); row.append(p); $("gifts").append(row);
