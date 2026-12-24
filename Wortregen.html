@@ -41,8 +41,8 @@ header b,#new{white-space:nowrap}
 #info{font-size:15px;color:var(--muted);min-height:21px;margin-top:4px}
 .good #word,.good #info{color:var(--accent)}.bad #word{color:var(--danger)}
 /* Über dem Feld ist der untere Rand der Steine zu sehen, die als Nächstes fallen. */
-#board{--s:8;position:relative;width:100%;aspect-ratio:var(--s)/calc(.988*var(--s) + .175);background:var(--board);border-radius:20px;overflow:hidden;touch-action:none;cursor:pointer;container-type:inline-size}
-#field{--k:calc(8cqw/var(--s));position:absolute;inset:auto 1.2cqw 1.2cqw;aspect-ratio:1}
+:is(#board,#sample){--s:8;position:relative;width:100%;aspect-ratio:var(--s)/calc(.988*var(--s) + .175);background:var(--board);border-radius:20px;overflow:hidden;touch-action:none;cursor:pointer;container-type:inline-size}
+:is(#field,#sample-field){--k:calc(8cqw/var(--s));position:absolute;inset:auto 1.2cqw 1.2cqw;aspect-ratio:1}
 #trail{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--trail);stroke-width:.24;stroke-linecap:round;stroke-linejoin:round}
 .tile{position:absolute;left:0;top:0;width:calc(100%/var(--s));height:calc(100%/var(--s));padding:calc(.6*var(--k));transform:translate(calc(var(--c)*100%),calc(var(--r)*100%));transition:transform var(--t,.3s) cubic-bezier(.45,.05,.55,1.18)}
 .tile i{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:calc(2.4*var(--k));background:var(--t1);color:#14233a;font-style:normal;font-weight:800;font-size:calc(6.6*var(--k));line-height:1;box-shadow:0 calc(.5*var(--k)) 0 var(--edge);transition:transform .12s,background .12s}
@@ -81,7 +81,7 @@ main{--lane:calc(35px - 2.5px*var(--lanes,2));--hw:calc(1.3*(var(--lane) - 3px))
 @media (prefers-color-scheme:dark){:root{--bg:#101b33;--turf:#3e6b45;--board:#263a5c;--meadow:#2f5a3f;--panel:#1b2a48;--muted:#b3c2da;--paper-edge:#0a1224;--far:#1d3a3c;--mid:#234a3d;--near:#2c5a40;--fence:#6f86a8;--cloud:#24365a}}
 #scene{position:fixed;left:0;right:0;bottom:0;z-index:-1;width:100%;height:min(46vh,340px)}.racing #scene{display:none}
 .far{fill:var(--far)}.mid{fill:var(--mid)}.near{fill:var(--near)}.cloud{fill:var(--cloud)}.fence{stroke:var(--fence);stroke-width:4;stroke-linecap:round}
-#board{background:var(--meadow)}#over{background:color-mix(in srgb,var(--meadow) 92%,transparent)}
+:is(#board,#sample){background:var(--meadow)}#over{background:color-mix(in srgb,var(--meadow) 92%,transparent)}
 button{--face:var(--sun);background:var(--face);color:var(--on-sun);border-radius:16px;font-weight:800;box-shadow:0 var(--h) 0 var(--side);transition:transform .08s,box-shadow .08s}button:active{opacity:1;transform:translateY(var(--h));box-shadow:none}button:disabled{opacity:.55;cursor:default}
 .second{--face:var(--board);color:var(--text)}
 .icon,.icon:active,.link,.link:active,.back,.back:active{background:none;color:var(--text);box-shadow:none}.link{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
@@ -193,7 +193,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 [data-look=mono] .good #word{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}[data-look=mono] .bad #word{text-decoration:line-through}[data-look=mono] :is(.logo,.tiles,.code) i{color:#111;box-shadow:inset 0 0 0 1.5px #777}[data-look=mono] .code i:not(.full){background:none}
 [data-look=mono] #requests button{--face:#111;color:#fff}[data-look=mono] #requests .second{--face:#fff;color:#111}[data-look=mono] .alert{font-weight:800}
 /* Weiße Steine: nur Buchstabe, Wert und kleine Symbole */
-[data-plain] #field{--t2:var(--t1);--t3:var(--t1);--t4:var(--t1)}[data-plain] .extra i{background:var(--t1);box-shadow:0 calc(.5*var(--k)) 0 var(--edge)}
+[data-plain] :is(#field,#sample-field){--t2:var(--t1);--t3:var(--t1);--t4:var(--t1)}[data-plain] .extra i{background:var(--t1);box-shadow:0 calc(.5*var(--k)) 0 var(--edge)}
 [data-plain] .hay:not(.on) i{background:var(--t1);box-shadow:0 calc(.5*var(--k)) 0 var(--edge)}[data-plain] .bale{background:none;box-shadow:none;width:calc(3.5*var(--k));height:calc(3.5*var(--k))}
 [data-plain] .on .bale{background:#fff6d8}[data-plain][data-look=mono] :is(.extra,.hay:not(.on)) i{box-shadow:inset 0 0 0 max(1px,calc(.25*var(--k))) #777}
 /* Vier Themes. Sommer ist das Grundaussehen, die anderen tauschen bei „Normal“ Farben und Landschaft. */
@@ -227,11 +227,16 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 .logo .cloudy{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}#home:not([class=""]) #logo-cloud,#home[class=""] #logo-pet{display:none}
 @media (prefers-color-scheme:dark){.logo .cloudy .puff{fill:#5d8dff}.logo .cloudy .drop{stroke:#5d8dff}[data-look=mono] .logo .cloudy .puff{fill:var(--text)}[data-look=mono] .logo .cloudy .drop{stroke:var(--text)}}
 [data-season=weihnachten] .cloudy .drop{stroke-dasharray:.1 6;stroke-width:5}
-
+/* Einrichten beim ersten Start */
+[data-fresh] #home{display:none}
+main:has(#setup:not([hidden])){width:min(100vw - 24px,440px);--size:min(100vw - 24px,440px,(100dvh - 254px)/1.02)}
+#setup:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#setup h1{margin:0;font-size:24px;line-height:1.2;text-align:center;outline:0}#sample{width:var(--size);margin:0 auto;cursor:default;pointer-events:none;flex:none}
+#setup fieldset{margin:0;padding:0;border:0;min-width:0}#setup .row2{display:flex;gap:10px}#setup .row2 button{margin:0;flex:1;min-height:52px}#setup .row2 #setup-back{flex:0 0 34%}#setup .choice span{font-size:16px}@media (max-width:374px){#setup .choice span{font-size:15px;letter-spacing:-.02em}}
 </style>
 </head>
 <body>
-<script>try { document.documentElement.dataset.look = /^(classic|mono)$/.exec(localStorage.getItem("wortregen-darstellung"))?.[0] || "normal"; if (localStorage.getItem("wortregen-steine") === "weiss") document.documentElement.dataset.plain = ""; } catch (e) { document.documentElement.dataset.look = "normal"; }</script>
+<script>try { document.documentElement.dataset.look = /^(classic|mono)$/.exec(localStorage.getItem("wortregen-darstellung"))?.[0] || "normal"; if (localStorage.getItem("wortregen-steine") === "weiss") document.documentElement.dataset.plain = ""; if (localStorage.getItem("wortregen-eingerichtet") === null) document.documentElement.dataset.fresh = ""; } catch (e) { document.documentElement.dataset.look = "normal"; }</script>
 <script>
 /* Themes: ohne eigene Wahl passend zum Datum. Muss vor dem ersten Zeichnen stehen. */
 const SEASONS = {fruehling: "Frühling", sommer: "Sommer", halloween: "Halloween", weihnachten: "Weihnachten"};
@@ -255,6 +260,13 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <g class="only fruehling"><g transform="translate(24 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(56 202) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(92 192) scale(0.9)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(142 200) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(196 192) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(244 200) scale(0.95)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(292 192) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(338 202) scale(0.85)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(376 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g></g>
 </svg>
 <main>
+<div id="setup" hidden>
+  <h1 id="setup-title" tabindex="-1" aria-live="polite"></h1>
+  <div id="sample" aria-hidden="true"><div id="sample-field"></div></div>
+  <fieldset id="setup-look" aria-labelledby="setup-title"><div class="choice"></div></fieldset>
+  <fieldset id="setup-stones" aria-labelledby="setup-title" hidden><div class="choice"></div></fieldset>
+  <div class="row2"><button id="setup-back" class="second" type="button" hidden>Zurück</button><button id="setup-next" type="button"></button></div>
+</div>
 <div id="home">
   <button id="back" class="back" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Zurück</button>
   <h1 class="logo" aria-label="Wortregen"></h1>
@@ -1290,7 +1302,7 @@ function slide(from, to, back, change) {
     moves.push(from.animate({transform: ["none", out]}, how), to.animate({transform: [start, "none"]}, how)); moves[1].onfinish = end;
   });
 }
-const VIEWS = ["home", "lobby", "game"];
+const VIEWS = ["setup", "home", "lobby", "game"];
 function view(name) {
   const old = VIEWS.find(id => !$(id).hidden);
   slide($(old), $(name), VIEWS.indexOf(name) < VIEWS.indexOf(old), () => { for (const id of VIEWS) $(id).hidden = id !== name; document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); });
@@ -1593,6 +1605,29 @@ for (const i of document.querySelectorAll('[name="stones"]')) {
   i.onchange = () => { document.documentElement.toggleAttribute("data-plain", i.value === "weiss"); try { localStorage.setItem("wortregen-steine", i.value); } catch (e) {} };
 }
 for (const b of document.querySelectorAll("[data-looks]")) b.onclick = () => { wake(); $("looks").showModal(); };
+/* Beim ersten Start: Stil und Steine wählen, das Feld in der Mitte zeigt sofort, wie es aussieht. Gespeichert wird wie unter „Darstellung“, dort lässt es sich ändern. */
+const SETUP = "wortregen-eingerichtet", SAMPLE = "SONNEHUTXWALDERKREGENJAPBLUMEDOFTIGERQUIWOLKE^SMÖWEBALLFISCH*GUT";
+const isFresh = () => { try { return localStorage.getItem(SETUP) === null && !recall(); } catch (e) { return false; } }; // Ein laufendes Rennen geht vor
+function setupStep(second) {
+  $("setup-look").hidden = second; $("setup-stones").hidden = !second; $("setup-back").hidden = !second;
+  $("setup-title").textContent = second ? "Welche Steine?" : "Wie soll es aussehen?"; $("setup-next").textContent = second ? "Los geht’s" : "Weiter";
+  if (second) $("setup-stones").querySelector("span").textContent = document.documentElement.dataset.look === "mono" ? "Grautöne" : "Farbig";
+}
+function openSetup() {
+  for (const name of ["look", "stones"]) for (const twin of document.querySelectorAll(`#looks [name="${name}"]`)) {
+    const label = make("label"), input = make("input"); input.type = "radio"; input.name = `setup-${name}`; input.value = twin.value; input.checked = twin.checked;
+    input.onchange = () => { twin.checked = true; twin.onchange(); }; label.append(input, make("span", "", twin.nextElementSibling.lastChild.data)); $(`setup-${name}`).firstElementChild.append(label);
+  }
+  [...SAMPLE].forEach((l, c) => { const t = makeTile(l); place(t, c); $("sample-field").append(t); });
+  const star = $("sample-field").children[SAMPLE.indexOf("Ö")], art = make("span", "star"); art.innerHTML = STARS[document.documentElement.dataset.season].art; star.classList.add("special"); star.querySelector("small").textContent = Rules.STAR; star.firstChild.append(art);
+  $("home").hidden = true; $("setup").hidden = false; setupStep(false);
+}
+$("setup-back").onclick = () => slide($("setup-stones"), $("setup-look"), true, () => setupStep(false));
+$("setup-next").onclick = () => {
+  if (landed) return; if ($("setup-stones").hidden) return slide($("setup-look"), $("setup-stones"), false, () => setupStep(true));
+  for (const i of document.querySelectorAll("#looks :is([name=look],[name=stones]):checked")) i.onchange(); // Auch die unveränderte Wahl speichern
+  try { localStorage.setItem(SETUP, "1"); } catch (e) {} showHome(); scrollTo(0, 0); setTimeout(() => $("sample-field").replaceChildren(), 500);
+};
 $("result").addEventListener("cancel", e => e.preventDefault());
 const myName = () => { const n = cleanName($("name").value); $("name").value = n; try { localStorage.setItem("wortrennen-name", n); } catch (e) {} return n; };
 const usable = () => { $("error").hidden = true; if (window.RTCPeerConnection) return true; $("error").textContent = "Dieser Browser unterstützt keine Direktverbindungen."; $("error").hidden = false; return false; };
@@ -1641,7 +1676,8 @@ for (const [kind, text] of [[Rules.ROCKET, "Trifft die ganze Reihe und Spalte."]
 
 try { $("name").value = cleanName(localStorage.getItem("wortrennen-name")); } catch (e) {}
 for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = true;
-showHome();
+if (isFresh()) openSetup(); else showHome();
+delete document.documentElement.dataset.fresh;
 try { list = await loadWords(); lex = Rules.lexicon(list, $("common").textContent.trim().split(" "), $("hard").textContent.trim().split(" "), $("easy").textContent.trim().split(" ")); }
 catch (e) { $("error").textContent = "Die Wortliste konnte nicht geladen werden. Das Spiel braucht einen aktuellen Browser, auf dem iPhone mindestens iOS 16.4."; $("error").hidden = false; return; }
 for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = false;
