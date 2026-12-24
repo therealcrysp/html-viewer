@@ -184,16 +184,49 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 [data-plain] #field{--t2:var(--t1);--t3:var(--t1);--t4:var(--t1)}[data-plain] .extra i{background:var(--t1);box-shadow:0 calc(.5*var(--k)) 0 var(--edge)}
 [data-plain] .hay:not(.on) i{background:var(--t1);box-shadow:0 calc(.5*var(--k)) 0 var(--edge)}[data-plain] .bale{background:none;box-shadow:none;width:calc(3.5*var(--k));height:calc(3.5*var(--k))}
 [data-plain] .on .bale{background:#fff6d8}[data-plain][data-look=mono] :is(.extra,.hay:not(.on)) i{box-shadow:inset 0 0 0 max(1px,calc(.25*var(--k))) #777}
+/* Vier Themes. Sommer ist das Grundaussehen, die anderen tauschen bei „Normal“ Farben und Landschaft. */
+#scene .only{display:none}[data-season=weihnachten] #scene .weihnachten,[data-season=halloween] #scene .halloween,[data-season=fruehling] #scene .fruehling{display:inline}
+.fir{fill:#3f8a63}.trunk,.bark{fill:#8a5f3c}.bark{fill:none;stroke:#8a5f3c;stroke-width:6;stroke-linecap:round}.snow,.flake{fill:#fff}.moon{fill:#fff6d0}.bat{fill:#3a2450}.bare{fill:none;stroke:#4d3440;stroke-width:5;stroke-linecap:round}.blossom{fill:#ffb3d0}
+[data-look=normal][data-season=weihnachten]{--bg:#cfe2f3;--board:#b5cde2;--meadow:#7fb89a;--sun:#c9252f;--on-sun:#fff;--sun-edge:#8c1620;--role:#ffd062;--role-edge:#bf8a1a;--guest:#9ad3b2;--guest-edge:#57957a;--ask:#ffd062;--ask-edge:#bf8a1a;--turf:#b5dac6;--paper-edge:#98b6cf;--far:#e2eef8;--mid:#eef6fc;--near:#fff;--fence:#9a7657;--t3:#ff9f92;--t4:#8fd4aa}
+[data-look=normal][data-season=halloween]{--bg:#f5dcba;--board:#e5c497;--meadow:#a78bcb;--sun:#ff8f26;--on-sun:#2a1405;--sun-edge:#b9590d;--role:#ffb05a;--role-edge:#bd6a18;--guest:#c9a9ee;--guest-edge:#8560b3;--ask:#ffb05a;--ask-edge:#bd6a18;--turf:#dcbd93;--paper-edge:#cfa777;--muted:#5b4650;--far:#d9ad86;--mid:#b98a78;--near:#8d6a72;--fence:#4d3440;--cloud:#fff0da;--t2:#ffc552;--t3:#ff9f5e;--t4:#c4a4f4}
+[data-look=normal][data-season=fruehling]{--bg:#fde4ee;--board:#f4cadb;--meadow:#9fd487;--sun:#ff94bb;--on-sun:#3a0f22;--sun-edge:#cc5f8b;--role:#ffb0cd;--role-edge:#d1789d;--guest:#ffe07a;--guest-edge:#c9a32e;--ask:#ffb0cd;--ask-edge:#d1789d;--turf:#c3e6b0;--paper-edge:#e0b1c5;--muted:#5d4a60;--far:#cdebb8;--mid:#b2de98;--near:#94cc78;--t2:#ffe07a;--t3:#ffabc8;--t4:#b9b1ff}
+@media (prefers-color-scheme:dark){
+[data-look=normal][data-season=weihnachten]{--bg:#0e1a30;--board:#243a5a;--meadow:#1f4d3c;--sun:#cc3540;--sun-edge:#861b25;--turf:#2f5f4d;--paper-edge:#08111f;--far:#2c4266;--mid:#38527a;--near:#466390;--fence:#8a6b52;--cloud:#24365a}
+[data-look=normal][data-season=halloween]{--bg:#17112a;--board:#35274f;--meadow:#3d2c5e;--panel:#261c40;--muted:#c3b7de;--turf:#4a3566;--paper-edge:#0c0818;--far:#2a1f45;--mid:#35264f;--near:#42305c;--fence:#8a76a8;--cloud:#2c2149}
+[data-look=normal][data-season=fruehling]{--bg:#1e1a33;--board:#3d3158;--meadow:#35603f;--panel:#2b2545;--muted:#cbbfde;--turf:#44704a;--paper-edge:#110e20;--far:#274337;--mid:#2e5140;--near:#386048;--fence:#8d84ab;--cloud:#332c52}
+.fir{fill:#2a6a4c}.snow,.flake{fill:#cfe0f5}.bat{fill:#8a6fc0}.bare{stroke:#0c0818}.blossom{fill:#c9789f}}
+.choice.seasons{flex-wrap:wrap}.seasons label{flex:1 1 40%}.seasons label:first-child{flex-basis:100%}
+/* Der besondere Stein: Kugel, Kürbis, Sonne oder Blume füllen den ganzen Stein */
+.tile i{isolation:isolate}.star{position:absolute;inset:-3%;z-index:-1}.star svg,#star-icon svg{display:block;width:100%;height:100%;overflow:visible}#star-icon{flex:none;width:42px;margin-top:4px}
+/* Nur die Form selbst, nie ein Stein dahinter. Ausgewählt leuchtet ihr Rand. */
+:root .tile.special.special i{background:none;box-shadow:none;color:#2a1405;font-size:calc(5.2*var(--k));padding:0 calc(2*var(--k)) calc(.8*var(--k)) 0}:root[data-season=weihnachten] .tile.special.special i{color:#fff;padding:calc(1.2*var(--k)) calc(2*var(--k)) 0 0}
+.special small{right:calc(1.1*var(--k));bottom:calc(1*var(--k));font-size:calc(2.5*var(--k))}[data-season=weihnachten] .special small{bottom:calc(1.8*var(--k))}
+[data-look=mono] :is(.star,#star-icon){filter:grayscale(1)}.special.on .star svg{filter:drop-shadow(0 0 calc(.35*var(--k)) var(--trail)) drop-shadow(0 0 calc(.35*var(--k)) var(--trail)) drop-shadow(0 0 calc(.35*var(--k)) var(--trail))}
 </style>
 </head>
 <body>
 <script>try { document.documentElement.dataset.look = /^(classic|mono)$/.exec(localStorage.getItem("wortrennen-darstellung"))?.[0] || "normal"; if (localStorage.getItem("wortrennen-steine") === "weiss") document.documentElement.dataset.plain = ""; } catch (e) { document.documentElement.dataset.look = "normal"; }</script>
+<script>
+/* Themes: ohne eigene Wahl passend zum Datum. Muss vor dem ersten Zeichnen stehen. */
+const SEASONS = {fruehling: "Frühling", sommer: "Sommer", halloween: "Halloween", weihnachten: "Weihnachten"};
+const seasonOf = (d = new Date()) => { const day = (d.getMonth() + 1) * 100 + d.getDate(); return day < 201 || day > 1115 ? "weihnachten" : day < 601 ? "fruehling" : day < 1001 ? "sommer" : "halloween"; };
+const chosenSeason = () => { try { const v = localStorage.getItem("wortrennen-thema"); return Object.hasOwn(SEASONS, v) ? v : ""; } catch (e) { return ""; } };
+document.documentElement.dataset.season = chosenSeason() || seasonOf();
+</script>
 <svg id="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <g class="cloud"><path d="M30 46a13 13 0 0 1 4-25 19 19 0 0 1 36-3 15 15 0 0 1 9 28z"/><path d="M292 66a10 10 0 0 1 3-19 15 15 0 0 1 28-2 11 11 0 0 1 7 21z"/></g>
+  <g class="only weihnachten"><g class="flake"><circle cx="20" cy="60" r="2.5"/><circle cx="58" cy="96" r="2"/><circle cx="96" cy="22" r="2.5"/><circle cx="128" cy="74" r="3"/><circle cx="165" cy="40" r="2"/><circle cx="196" cy="92" r="2.5"/><circle cx="228" cy="18" r="3"/><circle cx="262" cy="66" r="2"/><circle cx="306" cy="96" r="3"/><circle cx="344" cy="30" r="2.5"/><circle cx="378" cy="80" r="2"/><circle cx="150" cy="104" r="2"/><circle cx="80" cy="58" r="1.8"/><circle cx="245" cy="108" r="2.2"/></g></g>
+  <g class="only halloween"><circle class="moon" cx="296" cy="84" r="20"/><path class="bat" transform="translate(168 92) scale(0.7)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/><path class="bat" transform="translate(222 76) scale(0.55)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/><path class="bat" transform="translate(246 104) scale(0.5)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/></g>
   <path class="far" d="M0 128c60-34 112-34 170-14 80 26 150-24 230 10v96H0z"/>
   <path class="mid" d="M0 162c90-30 170-22 240-4 60-16 110-14 160 0v62H0z"/>
+  <g class="only weihnachten"><g transform="translate(92 160) scale(1)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(120 163) scale(0.7)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(286 160) scale(0.8)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(312 164) scale(1.05)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g></g>
+  <g class="only halloween"><path class="bare" d="M104 176q4-30-2-52-14-6-20-22M102 126q2-18 14-28M103 140q14-6 26-22M116 98l-2-12M116 98l10-7M82 102l-9-4M82 102l1-11"/></g>
+  <g class="only fruehling"><path class="bark" d="M300 176q3-24 0-46M300 146l-16-14M301 140l16-14"/><g class="blossom"><circle cx="284" cy="116" r="17"/><circle cx="316" cy="112" r="18"/><circle cx="300" cy="98" r="20"/><circle cx="298" cy="120" r="17"/></g></g>
   <g class="fence"><path d="M-4 170h408M-4 183h408"/><path d="M18 160v36M68 160v36M118 160v36M168 160v36M218 160v36M268 160v36M318 160v36M368 160v36"/></g>
   <path class="near" d="M0 194c120-10 280-10 400 0v26H0z"/>
+  <g class="only weihnachten"><g class="bulbs"><circle cx="30" cy="177" r="3.500" fill="#d8323c"/><circle cx="43" cy="179" r="3.500" fill="#ffc93c"/><circle cx="56" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="80" cy="177" r="3.500" fill="#d8323c"/><circle cx="93" cy="179" r="3.500" fill="#ffc93c"/><circle cx="106" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="130" cy="177" r="3.500" fill="#d8323c"/><circle cx="143" cy="179" r="3.500" fill="#ffc93c"/><circle cx="156" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="180" cy="177" r="3.500" fill="#d8323c"/><circle cx="193" cy="179" r="3.500" fill="#ffc93c"/><circle cx="206" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="230" cy="177" r="3.500" fill="#d8323c"/><circle cx="243" cy="179" r="3.500" fill="#ffc93c"/><circle cx="256" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="280" cy="177" r="3.500" fill="#d8323c"/><circle cx="293" cy="179" r="3.500" fill="#ffc93c"/><circle cx="306" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="330" cy="177" r="3.500" fill="#d8323c"/><circle cx="343" cy="179" r="3.500" fill="#ffc93c"/><circle cx="356" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="380" cy="177" r="3.500" fill="#d8323c"/><circle cx="393" cy="179" r="3.500" fill="#ffc93c"/><circle cx="406" cy="177" r="3.500" fill="#2f9a5c"/></g></g>
+  <g class="only halloween"><g transform="translate(126 176) scale(0.85)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g><g transform="translate(166 186) scale(0.55)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g><g transform="translate(272 174) scale(0.9)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g></g>
+  <g class="only fruehling"><g transform="translate(24 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(56 202) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(92 192) scale(0.9)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(142 200) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(196 192) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(244 200) scale(0.95)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(292 192) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(338 202) scale(0.85)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(376 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g></g>
 </svg>
 <main>
 <div id="home">
@@ -243,6 +276,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
   <div class="top"><h2 id="looks-title">Darstellung</h2><button type="button" data-close>Fertig</button></div>
   <p>Gilt nur auf deinem Gerät.</p>
   <div class="looks"></div>
+  <fieldset><legend>Thema</legend><div class="choice seasons"></div></fieldset>
   <fieldset><legend>Steine</legend><div class="choice"><label><input type="radio" name="stones" value="bunt"><span>Farbig</span></label><label><input type="radio" name="stones" value="weiss"><span>Weiß</span></label></div></fieldset>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
@@ -279,6 +313,8 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
   <div id="gifts"></div>
   <p>Trifft ein Extra ein anderes, zündet das mit. So entstehen Kettenreaktionen. Für jeden getroffenen Buchstaben gibt es den halben Buchstabenwert, die Summe wird aufgerundet.</p>
   <p>Extras passen in kein Wort und belegen ihren Platz, bis du sie zündest.</p></div>
+  <h3 id="star-title"></h3>
+  <div class="gift"><span id="star-icon"></span><p>In jedem Spiel gibt es einmal einen besonderen Stein. Es ist immer ein schwerer Buchstabe, und er zählt <b data-rule="STAR"></b> statt seines eigenen Werts. Trifft ihn ein Extra, gibt es wie bei jedem Buchstaben die Hälfte.</p></div>
   <h3 data-pet-text="title"></h3>
   <p>Ein oder zwei Buchstaben <span data-pet-text="lies"></span>. Verwendest du sie in einem Wort, <span data-pet-text="eats"></span> und läuft weiter: Jeder bringt <b data-rule="HAY"></b> Punkte extra. Trifft ein Extra <span data-pet-text="hit"></span>, sind es <b data-rule="HAY_HIT"></b>. Welche Figur du wählst, ändert nur die Bilder.</p>
   <h3>Wenn es hakt</h3>
@@ -353,9 +389,9 @@ const createRules = SIZE => {
     for (let i = 0; i < CELLS; i++) { const path = walk(i, "", 0); if (path) return path; }
     return null;
   }
-  const points = letters => {
-    const length = letters.length, values = letters.reduce((n, l) => n + VALUES[l], 0), factor = length < DOUBLE_AT ? 1 : 2;
-    return {length, values, factor, total: (length + values) * factor};
+  const points = (letters, star = 0) => {
+    const length = letters.length, values = letters.reduce((n, l) => n + VALUES[l], star), factor = length < DOUBLE_AT ? 1 : 2;
+    return {length, values, star, factor, total: (length + values) * factor};
   };
 
   /* Gut lesbar ist ein Wort, wenn es gerade verläuft oder höchstens einmal abknickt. Die acht Richtungen gehen im Kreis. */
@@ -443,7 +479,8 @@ const createRules = SIZE => {
   }
   function create(lex, seed, {goal = 500, extras = true} = {}) {
     const state = {goal, extras, seed: seed | 0, cells: Array(CELLS).fill(null), score: 0, count: 0, last: [], longest: null, best: null};
-    fill(lex, state); state.hay = []; grow(lex, state, []);
+    do { state.cells.fill(null); fill(lex, state); } while (!state.cells.some(l => HARD.has(l))); // Der besondere Stein braucht einen schweren Buchstaben
+    state.hay = []; grow(lex, state, []); state.star = -1; shine(lex, state);
     return state;
   }
   const extraFor = (state, length) => !state.extras || length < ROCKET_AT ? null : length < BOMB_AT ? ROCKET : length < STORM_AT ? BOMB : STORM;
@@ -487,6 +524,18 @@ const createRules = SIZE => {
       const c = from[Math.floor(random(state) * from.length)]; state.hay.push(c); if (useful.length) useful.splice(useful.indexOf(c), 1);
     }
   }
+  /* Besonderer Stein: ein schwerer Buchstabe, einmal je Spiel. state.star ist sein Feld, -1 solange noch keiner da ist und null, wenn er verbraucht ist.
+     Er nutzt den gemeinsamen Zufall nur lesend, damit alle Felder gleich bleiben. */
+  const STAR = 25;
+  function shine(lex, state) {
+    if (state.star === null || state.star >= 0 && HARD.has(state.cells[state.star])) return;
+    const hard = state.cells.map((_, c) => c).filter(c => HARD.has(state.cells[c])), good = new Set(readable(lex.tips, state.cells).flat());
+    const best = [c => good.has(c) && !state.hay.includes(c), c => good.has(c), c => true].map(f => hard.filter(f)).find(l => l.length); // Am liebsten dort, wo gerade ein gut lesbares Wort liegt
+    state.star = best ? best[(state.seed >>> 0) % best.length] : -1;
+  }
+  function follow(lex, state, moves) { if (state.star !== null && state.star >= 0) state.star = moves.find(m => m.from === state.star)?.to ?? null; shine(lex, state); }
+  /* So viel zählt der besondere Stein mehr als sein Buchstabe, falls er unter den Feldern ist */
+  const bonus = (state, cells) => state.star !== null && cells.includes(state.star) ? STAR - VALUES[state.cells[state.star]] : 0;
   const fodder = (state, cells) => cells.filter(c => state.hay.includes(c)).length;
   const won = state => state.score >= state.goal;
   function play(lex, state, path) {
@@ -494,11 +543,12 @@ const createRules = SIZE => {
     if (!Array.isArray(path) || new Set(path).size !== path.length || path.some((c, i) => !NEAR[c] || i && !near(path[i - 1], c))) return {ok: false, letters: []};
     const letters = path.map(c => state.cells[c]);
     if (!isWord(lex.all, letters)) return {ok: false, letters};
-    const p = points(letters); p.hay = fodder(state, path) * HAY; p.total += p.hay;
+    const p = points(letters, bonus(state, path)); p.hay = fodder(state, path) * HAY; p.total += p.hay;
     const extra = extraFor(state, path.length), last = path[path.length - 1], gone = new Set(path);
+    if (path.includes(state.star)) state.star = null;
     if (extra) { state.cells[last] = extra; gone.delete(last); }
     state.hay = state.hay.filter(c => !path.includes(c));
-    const moves = collapse(lex, state, gone); grow(lex, state, moves);
+    const moves = collapse(lex, state, gone); grow(lex, state, moves); follow(lex, state, moves);
     state.score += p.total; state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
@@ -523,8 +573,9 @@ const createRules = SIZE => {
         if (isExtra(state.cells[c])) { const n = node(c); b.next.push(n); queue.push(n); } else { b.cells.push(c); values += VALUES[state.cells[c]]; }
       }
     }
+    values += bonus(state, [...gone]);
     const hay = fodder(state, [...gone]) * HAY_HIT, total = Math.ceil(values / 2) + hay, moves = collapse(lex, state, gone); // Halber Buchstabenwert, aufgerundet
-    grow(lex, state, moves);
+    grow(lex, state, moves); follow(lex, state, moves);
     state.score += total;
     return {ok: true, blast, chain: queue.length, hay, points: total, moves};
   }
@@ -534,12 +585,12 @@ const createRules = SIZE => {
     for (let n = 1; ; n++) {
       for (let i = CELLS - 1; i > 0; i--) { const j = Math.floor(random(state) * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
       const cells = order.map(i => state.cells[i]);
-      if (findWord(lex.all, cells)) { state.cells = cells; state.hay = state.hay.map(c => order.indexOf(c)); return order; }
+      if (findWord(lex.all, cells)) { state.cells = cells; state.hay = state.hay.map(c => order.indexOf(c)); if (state.star !== null) state.star = order.indexOf(state.star); shine(lex, state); return order; }
       if (n % 20 === 0) { const i = Math.floor(random(state) * CELLS); if (!isExtra(state.cells[i])) { state.cells[i] = null; state.cells[i] = draw(state); } }
     }
   }
-  const valid = s => s && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
-  return {SIZE, CELLS, lexicon, HAY, HAY_HIT, fodder, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
+  const valid = s => s && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
+  return {SIZE, CELLS, lexicon, HAY, HAY_HIT, fodder, STAR, shine, bonus, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, shuffle, valid};
 };
 
 /* ---------- Anzeige ---------- */
@@ -720,18 +771,18 @@ function mark() {
   const letters = path.map(c => state.cells[c]), hay = Rules.fodder(state, path) * Rules.HAY;
   if (!letters.length) return;
   const good = settings.blue && Rules.isWord(list, letters), gift = good && NAME[Rules.extraFor(state, letters.length)];
-  const p = Rules.points(letters); p.hay = hay; p.total += hay;
+  const p = Rules.points(letters, Rules.bonus(state, path)); p.hay = hay; p.total += hay;
   say(letters.join(""), sum(p, gift || hay) + (gift ? ` und ${gift}` : ""), good ? "good" : "");
 }
 async function submit() {
   const tried = path; path = []; drag = null; refused = -1;
   if (tried.length < 2) { mark(); hint(); return idle(); }
-  const bales = tried.filter(c => state.hay.includes(c)).map(c => tiles[c]);
+  const star = tried.find(c => c === state.star), bales = tried.filter(c => state.hay.includes(c)).map(c => tiles[c]);
   const result = Rules.play(lex, state, tried), word = result.letters.join("");
   if (!result.ok) { mark(); say(word, tried.length < Rules.MIN_LENGTH ? `Ein Wort braucht mindestens ${Rules.MIN_LENGTH} Buchstaben` : "ist noch kein ganzes Wort", "bad"); shake(); sayTimer = setTimeout(hint, 1800); return idle(); }
-  busy = true; save(); stats(); const {extra} = result; say(word, `+${result.points.total} ${result.points.hay ? `mit ${PETS[pet].food}` : "Punkte"}${extra ? `. ${NAME[extra]} zum Zünden antippen` : ""}`, "good"); sayTimer = setTimeout(hint, 2200);
+  busy = true; save(); stats(); const {extra} = result, gain = [result.points.star && STARS[document.documentElement.dataset.season].name, result.points.hay && PETS[pet].food].filter(Boolean); say(word, `+${result.points.total} ${gain.length ? `mit ${gain.join(" und ")}` : "Punkte"}${extra ? `. ${NAME[extra]} zum Zünden antippen` : ""}`, "good"); sayTimer = setTimeout(hint, 2200);
   $("line").setAttribute("points", "");
-  bales.forEach(feed);
+  bales.forEach(feed); if (star >= 0 && !calm.matches) sparks(star);
   const step = Math.min(35, 280 / tried.length); tried.forEach((c, i) => burst(tiles[c], i * step));
   await pause(tried.length * step + 150);
   if (extra) {
@@ -1087,7 +1138,7 @@ function enterRace() {
   for (const id of ["rules", "looks"]) if ($(id).open) $(id).close(); // Das Rennen beginnt
   settings = room.options; useSize(settings.size); race = {id: room.game.id}; view("game");
   let kept = {}; try { kept = parse(localStorage.getItem(FIELD)); } catch (e) {}
-  race.kept = kept.id === race.id && Rules.valid(kept.state);
+  race.kept = kept.id === race.id && Rules.valid(kept.state); if (race.kept) Rules.shine(lex, kept.state);
   state = race.kept ? kept.state : Rules.create(lex, room.game.seed, {goal: settings.goal, extras: settings.extras});
   const mine = room.players.find(p => p.id === me); // Ging das Feld verloren, zählen wenigstens die Punkte weiter
   if (mine && mine.score > state.score) { state.score = mine.score; state.count = mine.count; }
@@ -1143,7 +1194,23 @@ function showResult() {
 }
 
 /* Futter: Aussehen der Steine und der Flug zur eigenen Figur */
+/* Der besondere Stein trägt das Bild des Themas. */
+const STARS = {
+  weihnachten: {name: "Weihnachtskugel", art: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="2" r="2.600" fill="none" stroke="#c98d12" stroke-width="1.800"/><rect x="2" y="6" width="36" height="34" rx="10" fill="#8f1620"/><rect x="2" y="6" width="36" height="32" rx="10" fill="#cf2631"/><path d="M5 10.300h30" stroke="#ffd75e" stroke-width="1.600"/><path d="M5.500 22v-4" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".55"/><rect x="14" y="3.500" width="12" height="5.500" rx="1.800" fill="#ffd75e" stroke="#c98d12"/></svg>'},
+  halloween: {name: "Kürbis", art: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/></svg>'},
+  sommer: {name: "Sonne", art: '<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="41.0,20.0 35.0,24.0 38.2,30.5 31.0,31.0 30.5,38.2 24.0,35.0 20.0,41.0 16.0,35.0 9.5,38.2 9.0,31.0 1.8,30.5 5.0,24.0 -1.0,20.0 5.0,16.0 1.8,9.5 9.0,9.0 9.5,1.8 16.0,5.0 20.0,-1.0 24.0,5.0 30.5,1.8 31.0,9.0 38.2,9.5 35.0,16.0" fill="#ff9d1c" stroke="#ff9d1c" stroke-width="1.500" stroke-linejoin="round"/><circle cx="20" cy="20" r="14.500" fill="#ffdf57"/></svg>'},
+  fruehling: {name: "Blume", art: '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#ff86b4" stroke="#d9558a" stroke-width=".8"><circle cx="32.2" cy="25.0" r="7.2"/><circle cx="25.1" cy="32.2" r="7.2"/><circle cx="15.0" cy="32.2" r="7.2"/><circle cx="7.8" cy="25.1" r="7.2"/><circle cx="7.8" cy="15.0" r="7.2"/><circle cx="14.9" cy="7.8" r="7.2"/><circle cx="25.0" cy="7.8" r="7.2"/><circle cx="32.2" cy="14.9" r="7.2"/></g><circle cx="20" cy="20" r="13" fill="#ffe680"/></svg>'}
+};
+function showStar() {
+  const {name, art} = STARS[document.documentElement.dataset.season]; $("star-title").textContent = name; $("star-icon").innerHTML = art;
+  tiles.forEach((t, c) => {
+    const on = state?.star === c, was = t.classList.contains("special"); if (!on && !was) return;
+    t.classList.toggle("special", on); t.querySelector(".star")?.remove(); t.querySelector("small").textContent = on ? Rules.STAR : Rules.VALUES[state.cells[c]];
+    if (on) { const e = make("span", "star"); e.innerHTML = art; t.firstChild.append(e); }
+  });
+}
 function showHay() {
+  showStar();
   tiles.forEach((t, c) => {
     const on = state.hay.includes(c); if (t.classList.contains("hay") === on) return;
     t.classList.toggle("hay", on); if (on) { const e = make("span", "bale"); e.innerHTML = PETS[pet].snack; t.firstChild.append(e); } else t.querySelector(".bale")?.remove();
@@ -1208,6 +1275,12 @@ for (const [look, text] of [["normal", "Normal"], ["classic", "Classic"], ["mono
   input.onchange = () => { document.documentElement.dataset.look = look; try { localStorage.setItem("wortrennen-darstellung", look); } catch (e) {} };
   label.append(input, box); document.querySelector(".looks").append(label);
 }
+for (const [value, text] of [["", `Automatisch (${SEASONS[seasonOf()]})`], ...Object.entries(SEASONS)]) {
+  const label = make("label"), input = make("input"); input.type = "radio"; input.name = "season"; input.value = value; input.checked = chosenSeason() === value;
+  input.onchange = () => { document.documentElement.dataset.season = value || seasonOf(); try { localStorage.setItem("wortrennen-thema", value); } catch (e) {} showStar(); };
+  label.append(input, make("span", "", text)); document.querySelector(".seasons").append(label);
+}
+showStar();
 for (const i of document.querySelectorAll('[name="stones"]')) {
   i.checked = (i.value === "weiss") === ("plain" in document.documentElement.dataset);
   i.onchange = () => { document.documentElement.toggleAttribute("data-plain", i.value === "weiss"); try { localStorage.setItem("wortrennen-steine", i.value); } catch (e) {} };
