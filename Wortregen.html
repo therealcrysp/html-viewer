@@ -350,7 +350,7 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <p>Wackelt das Wort, führt der Buchstabe zu keinem deutschen Wort. Er wird nicht verbunden, und du kannst einfach zu einem anderen weiterziehen.</p>
   <p>ß wird als SS gelegt. Geläufige Namen zählen auch, zum Beispiel Städte, Länder, Marken und Vornamen.</p>
   <h3>Schwierigkeit</h3>
-  <p><span data-for="solo">Du stellst sie in den Einstellungen ein. </span><span data-for="multi">Im Rennen wählt der Spielleiter, sie gilt für alle. </span>Bei Leicht stecken eher kurze Wörter im Feld, bei Mittel gemischte und bei Schwer lange. Bei Schwer zählen Wörter außerdem erst ab 5 Buchstaben.</p>
+  <p><span data-for="solo">Du stellst sie in den Einstellungen ein. </span><span data-for="multi">Im Rennen wählt der Spielleiter, sie gilt für alle. </span>Bei Leicht stecken eher kurze Wörter im Feld, bei Mittel gemischte und bei Schwer lange. Je schwerer, desto öfter gehen sie um die Ecke. Bei Schwer zählen Wörter außerdem erst ab 5 Buchstaben.</p>
   <h3>Punkte</h3>
   <p>Jeder Buchstabe bringt 1 Punkt und dazu seinen eigenen Wert. HUND gibt 4 + 5 = 9 Punkte. Ab <b data-rule="DOUBLE_AT"></b> Buchstaben zählt das Wort doppelt.</p>
   <dl id="values" class="values"></dl>
@@ -386,11 +386,12 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
    Alles Zufällige kommt aus state.seed. Gleicher Stand und gleiche Züge ergeben auf jedem Gerät dasselbe Feld. */
 /* Schwierigkeit: Je höher, desto länger sind die Wörter, die das Feld anlegt. Mittel ist die Voreinstellung.
    min: kürzestes erlaubtes Wort, from und to: Länge der angelegten Wörter, long: wie oft zuerst ganz lange versucht werden (beim Austeilen, beim Nachfüllen),
-   worth: Wert eines gut lesbaren Wortes nach Länge ab 4, fields und tries: wie viele Felder und Wörter probiert werden, bis der Wert enough erreicht ist, tip: Länge des ersten Tipps */
+   worth: Wert eines gut lesbaren Wortes nach Länge ab 4, fields und tries: wie viele Felder und Wörter probiert werden, bis der Wert enough erreicht ist, tip: Länge des ersten Tipps,
+   corners: wie oft beim Anlegen nur gerade Wege und wie oft zwei Ecken erlaubt sind, sonst ist es eine, bends: mit so vielen Ecken gilt ein Wort noch als gut lesbar */
 const LEVELS = {
-  leicht: {min: 3, from: 4, to: 6, long: [0, 0], worth: [1.5, 3, 3, .5, 0, 0], fields: 10, tries: 55, enough: 40, tip: 4},
-  mittel: {min: 3, from: 0, to: 99, long: [25, 12], worth: [.2, 1.5, 3, 5, 5, 9], fields: 10, tries: 55, enough: 40, tip: 4},
-  schwer: {min: 5, from: 6, to: 99, long: [60, 60], worth: [-.3, .3, 2, 8, 11, 15], fields: 20, tries: 140, enough: 100, tip: 6}
+  leicht: {min: 3, from: 4, to: 6, long: [0, 0], worth: [1.5, 3, 3, .5, 0, 0], fields: 10, tries: 55, enough: 40, tip: 4, corners: [.93, 0], bends: 1},
+  mittel: {min: 3, from: 0, to: 99, long: [25, 12], worth: [.2, 1.5, 3, 5, 5, 9], fields: 10, tries: 55, enough: 40, tip: 4, corners: [0, .08], bends: 1},
+  schwer: {min: 5, from: 6, to: 99, long: [60, 60], worth: [-.3, .3, 2, 8, 11, 15], fields: 20, tries: 140, enough: 100, tip: 6, corners: [0, .3], bends: 2}
 };
 const createRules = (SIZE, level) => {
   const LEVEL = Object.hasOwn(LEVELS, level) ? level : "mittel", WORDS = LEVELS[LEVEL];
@@ -451,7 +452,7 @@ const createRules = (SIZE, level) => {
     return {length, values, star, factor, total: (length + values) * factor};
   };
 
-  /* Gut lesbar ist ein Wort, wenn es gerade verläuft oder waagerecht und senkrecht mit einer Ecke von 90°. Schräge Wörter haben keine Ecke. Verbinden darf man trotzdem in alle Richtungen. Die acht Richtungen gehen im Kreis. */
+  /* Gut lesbar ist ein Wort, wenn es gerade verläuft oder waagerecht und senkrecht mit einer Ecke von 90°, auf Schwer auch mit zweien. Schräge Wörter haben keine Ecke. Verbinden darf man trotzdem in alle Richtungen. Die acht Richtungen gehen im Kreis. */
   const DIRS = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
   const GO = Array.from({length: CELLS}, (_, cell) => DIRS.map(([dr, dc]) => { const r = (cell / SIZE | 0) + dr, c = cell % SIZE + dc; return r < 0 || c < 0 || r >= SIZE || c >= SIZE ? -1 : r * SIZE + c; }));
   const TURNS = [0, 2, 6]; // geradeaus, dann 90°
@@ -464,17 +465,17 @@ const createRules = (SIZE, level) => {
   /* Alle gut lesbaren geläufigen Wörter mit ihrem Weg */
   function readable(common, cells, loose = false) { // loose: auch mit einem beliebigen Knick
     const found = new Map(), path = [];
-    const walk = (cell, prefix, from, dir, bent) => {
+    const walk = (cell, prefix, from, dir, left) => {
       if (cell < 0 || path.includes(cell)) return;
       prefix += CODE[cells[cell]]; const at = lower(common, prefix, from);
       if (at >= common.length || !common[at].startsWith(prefix)) return;
       path.push(cell);
       if (common[at] === prefix && !(found.has(prefix) && isForward(found.get(prefix)))) found.set(prefix, [...path]);
-      if (dir < 0) for (let d = 0; d < 8; d++) walk(GO[cell][d], prefix, at, d, false);
-      else for (const t of bent ? [0] : loose ? LOOSE : dir % 2 ? [0] : TURNS) walk(GO[cell][(dir + t) % 8], prefix, at, (dir + t) % 8, bent || t > 0);
+      if (dir < 0) for (let d = 0; d < 8; d++) walk(GO[cell][d], prefix, at, d, loose ? 1 : d % 2 ? 0 : WORDS.bends);
+      else for (const t of !left ? [0] : loose ? LOOSE : TURNS) walk(GO[cell][(dir + t) % 8], prefix, at, (dir + t) % 8, left - (t > 0));
       path.pop();
     };
-    for (let i = 0; i < CELLS; i++) walk(i, "", 0, -1, false);
+    for (let i = 0; i < CELLS; i++) walk(i, "", 0, -1, 0);
     return [...found.values()];
   }
   /* Wortlisten für das Austeilen. hard: anspruchsvollere Wörter, using: alle Wörter mit einem bestimmten schweren Buchstaben */
@@ -494,9 +495,10 @@ const createRules = (SIZE, level) => {
   /* Sucht für ein Wort einen gut lesbaren Weg durch passende Buchstaben und leere Felder. So verbindet es alte mit neuen Steinen. */
   function fit(state, cells, code, empty, isOld, given) {
     const path = [], start = Math.floor(random(state) * CELLS), backward = random(state) < .08;
-    const corners = random(state) < .08 ? 2 : 1, slanted = random(state) < .0015 ? 1 : 0; // Im Ergebnis haben 9 von 10 Wörtern höchstens eine Ecke, und von 100 schrägen hat etwa eins eine. Solche Wege passen öfter, darum sind die Chancen kleiner
+    const bend = random(state), [none, two] = WORDS.corners, corners = bend < two ? 2 : bend < two + none ? 0 : 1, slanted = random(state) < .0015 ? 1 : 0; // Je schwerer, desto verwinkelter: Auf Mittel haben 9 von 10 Wörtern höchstens eine Ecke. Von 100 schrägen hat etwa eins eine. Wege mit Ecken passen öfter, darum sind die Chancen kleiner als der Anteil im Ergebnis
     let at = random(state), first = CHANCE.findIndex(p => (at -= p) < 0); if (first < 0) first = 0;
-    const ways = backward ? [4, 6, 5] : [FORWARD[first], ...FORWARD.filter((_, i) => i !== first)]; // Nur selten rückwärts
+    const all = backward ? [4, 6, 5] : [FORWARD[first], ...FORWARD.filter((_, i) => i !== first)]; // Nur selten rückwärts
+    const ways = corners || random(state) < .25 ? all : all.filter(d => d % 2 < 1); // Sonst weicht ein Wort ohne Ecke zu oft auf die Schräge aus
     const walk = (cell, dir, left) => { // left: so viele Ecken sind noch erlaubt
       if (cell < 0 || path.includes(cell) || (cells[cell] ? CODE[cells[cell]] !== code[path.length] : given[cell] && VALUES[LETTER[code[path.length]]] !== given[cell])) return false;
       path.push(cell);
