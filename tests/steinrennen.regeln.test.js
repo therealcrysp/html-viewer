@@ -1,0 +1,120 @@
+/* Spielregeln von Steinrennen ohne Browser prüfen: node --test tests/ */
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const html = fs.readFileSync(path.join(__dirname, "..", "Steinrennen.html"), "utf8");
+const source = html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"));
+const {createRules} = new Function(`"use strict"; ${source}; return {createRules}`)();
+const R = createRules(8, "mittel"), at = (r, c) => r * 8 + c;
+/* Ein Feld ohne jede Dreierlinie, in das einzelne Steine gelegt werden. Es benutzt nur d, e und f, damit a bis c frei sind. */
+const base = () => Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]);
+const board = (put, more = {}) => { const s = R.create(1, {goal: 1e6}); s.cells = base(); s.hay = []; for (const [c, l] of Object.entries(put)) s.cells[c] = l; return Object.assign(s, more); };
+const none = cells => R.matches(cells).length === 0;
+
+test("Das leere Testfeld enthält keine Linie", () => assert.ok(none(base())));
+
+test("Austeilen: ohne fertige Linie, mit möglichem Zug und bei gleichem Seed gleich", () => {
+  for (const level of ["leicht", "mittel", "schwer"]) for (const size of [6, 7, 8]) {
+    const rules = createRules(size, level);
+    for (let seed = 1; seed < 40; seed++) {
+      const s = rules.create(seed, {goal: 500}); assert.ok(rules.valid(s)); assert.ok(rules.options(s.cells).length >= 3); assert.equal(s.hay.length, 2);
+      assert.deepEqual(s, rules.create(seed, {goal: 500}));
+    }
+  }
+});
+
+test("Ein Tausch ohne Linie ändert nichts", () => {
+  const s = board({}), before = structuredClone(s);
+  for (const [a, b] of [[0, 1], [0, 2], [7, 8], [0, 9], [0, 0], [-1, 0], [63, 64], [1.5, 2]]) assert.equal(R.play(s, a, b).ok, false);
+  assert.deepEqual(s, before);
+});
+
+test("Drei gleiche bringen 3 Punkte, vier 8, fünf 15", () => assert.deepEqual([3, 4, 5, 6].map(R.worth), [3, 8, 15, 18]));
+
+test("Dreierlinie verschwindet und das Feld ist wieder voll", () => {
+  const s = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a"}), r = R.play(s, at(6, 2), at(7, 2));
+  assert.ok(r.ok); assert.deepEqual([...r.steps[0].groups[0].cells].sort((x, y) => x - y), [at(7, 0), at(7, 1), at(7, 2)]); assert.equal(r.steps[0].points, 3); assert.equal(r.steps[0].made.length, 0);
+  assert.equal(s.score, r.points); assert.equal(s.count, 1); assert.ok(R.valid(s));
+});
+
+test("Vier in einer Linie werden zur Rakete quer dazu, am getauschten Feld", () => {
+  const across = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a", [at(7, 3)]: "a"}), r = R.play(across, at(6, 2), at(7, 2));
+  assert.deepEqual(r.steps[0].made, [{cell: at(7, 2), kind: R.COL}]); assert.equal(r.steps[0].points, 8); assert.equal(r.steps[0].cells[at(7, 2)], R.COL);
+  const down = board({[at(2, 0)]: "a", [at(3, 0)]: "a", [at(4, 1)]: "a", [at(5, 0)]: "a"});
+  assert.deepEqual(R.play(down, at(4, 1), at(4, 0)).steps[0].made, [{cell: at(4, 0), kind: R.ROW}]);
+});
+
+test("L und T werden zur Bombe, fünf in einer Linie zum Regenbogen", () => {
+  const l = board({[at(5, 1)]: "a", [at(5, 2)]: "a", [at(6, 0)]: "a", [at(7, 0)]: "a", [at(4, 0)]: "a"}); // Die Ecke fehlt noch
+  assert.deepEqual(R.play(l, at(4, 0), at(5, 0)).steps[0].made, [{cell: at(5, 0), kind: R.BOMB}]);
+  const t = board({[at(7, 1)]: "a", [at(7, 2)]: "a", [at(7, 3)]: "a", [at(6, 2)]: "a", [at(5, 2)]: "a"}).cells, shape = R.matches(t); assert.equal(shape.length, 1); assert.deepEqual([shape[0].kind, shape[0].at, shape[0].cells.length], [R.BOMB, at(7, 2), 5]);
+  const five = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a", [at(7, 3)]: "a", [at(7, 4)]: "a"});
+  assert.deepEqual(R.play(five, at(6, 2), at(7, 2)).steps[0].made, [{cell: at(7, 2), kind: R.RAINBOW}]);
+});
+
+test("Ohne Extras entsteht auch aus fünf keins", () => {
+  const s = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a", [at(7, 3)]: "a", [at(7, 4)]: "a"}, {extras: false}), r = R.play(s, at(6, 2), at(7, 2));
+  assert.equal(r.steps[0].made.length, 0); assert.ok(!s.cells.some(R.isExtra));
+});
+
+const cleared = r => { const all = [], walk = b => { all.push(b.cell, ...b.cells); if (b.partner >= 0) all.push(b.partner); b.next.forEach(walk); }; r.steps[0].blasts.forEach(walk); return all; };
+test("Extras treffen genau ihren Bereich, kein Feld doppelt", () => {
+  const c = at(3, 3), hit = kind => { const r = R.tap(board({[c]: kind}), c), all = cleared(r); assert.equal(new Set(all).size, all.length); return all.sort((a, b) => a - b); };
+  assert.deepEqual(hit(R.ROW), [24, 25, 26, 27, 28, 29, 30, 31]); assert.deepEqual(hit(R.COL), [3, 11, 19, 27, 35, 43, 51, 59]);
+  assert.equal(hit(R.BOMB).length, 25); assert.equal(R.tap(board({}), c).ok, false);
+});
+
+test("Der Regenbogen räumt die Farbe des getauschten Steins", () => {
+  const s = board({[at(3, 3)]: R.RAINBOW, [at(3, 4)]: "a", [at(0, 0)]: "a", [at(7, 7)]: "a"}), all = cleared(R.play(s, at(3, 3), at(3, 4))).sort((a, b) => a - b);
+  assert.deepEqual(all, [at(0, 0), at(3, 3), at(3, 4), at(7, 7)]);
+});
+
+test("Zwei Extras zusammen wirken stärker", () => {
+  const a = at(3, 3), b = at(3, 4), size = (x, y) => { const s = board({[a]: x, [b]: y}), all = cleared(R.play(s, a, b)); assert.equal(new Set(all).size, all.length); assert.ok(R.valid(s)); return all.length; };
+  assert.equal(size(R.ROW, R.COL), 15); assert.equal(size(R.ROW, R.BOMB), 39); assert.equal(size(R.BOMB, R.BOMB), 49); assert.equal(size(R.RAINBOW, R.RAINBOW), 64); assert.ok(size(R.RAINBOW, R.ROW) > 30); assert.ok(size(R.BOMB, R.RAINBOW) > 30);
+});
+
+test("Getroffene Extras zünden mit", () => {
+  const s = board({[at(3, 0)]: R.ROW, [at(3, 5)]: R.COL}), r = R.tap(s, at(3, 0)); assert.equal(r.steps[0].lit, 2); assert.equal(cleared(r).length, 15);
+});
+
+test("Futter zählt einmal extra und fällt mit seinem Stein", () => {
+  const s = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a"}, {hay: [at(6, 2), at(2, 0)]}), stone = s.cells[at(2, 0)], r = R.play(s, at(6, 2), at(7, 2));
+  assert.equal(r.steps[0].points, 3 + R.HAY); assert.equal(r.steps[0].eaten.length, 1); assert.deepEqual(r.steps[0].hay, [at(3, 0)]); assert.equal(r.steps[0].cells[at(3, 0)], stone);
+});
+
+test("Kettenrunden zählen mehr, höchstens fünffach", () => {
+  let longest = 0;
+  for (let seed = 1; seed < 60; seed++) { const s = createRules(8, "leicht"), st = s.create(seed, {goal: 1e6}); for (let i = 0; i < 30; i++) { if (s.stuck(st)) s.shuffle(st); const o = s.options(st.cells)[0], r = s.play(st, o.a, o.b); r.steps.forEach((x, n) => assert.equal(x.factor, Math.min(n + 1, 5))); longest = Math.max(longest, r.chain); } }
+  assert.ok(longest >= 5);
+});
+
+test("Mischen: gleiche Steine, keine Linie, ein Zug möglich, Futter bleibt an seinem Stein", () => {
+  for (let seed = 1; seed < 80; seed++) {
+    const s = R.create(seed), before = [...s.cells], hay = s.hay.map(c => s.cells[c]), order = R.shuffle(s);
+    assert.ok(none(s.cells)); assert.ok(!R.stuck(s)); assert.deepEqual([...order].sort((a, b) => a - b), [...before.keys()]); assert.deepEqual(s.hay.map(c => s.cells[c]), hay); assert.deepEqual(order.map(c => before[c]), s.cells);
+  }
+});
+
+test("Auch ein Feld ohne Lösung wird spielbar", () => { const s = board({}); s.cells = s.cells.map((_, i) => "abcdef"[i % 6 > 3 ? 4 : i % 4]); R.shuffle(s); assert.ok(!R.stuck(s) && none(s.cells)); });
+
+test("Aufholhilfe kommt dazu, und nach dem Ziel ist Schluss", () => {
+  const s = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a"}, {goal: 5}), r = R.play(s, at(6, 2), at(7, 2), () => 4.9);
+  assert.equal(r.help, 4); assert.equal(s.score, r.points); assert.ok(R.won(s)); const o = R.options(s.cells)[0]; assert.equal(R.play(s, o.a, o.b).ok, false);
+});
+
+test("Beschädigte Spielstände werden abgelehnt", () => {
+  const s = R.create(5); assert.ok(R.valid(JSON.parse(JSON.stringify(s))));
+  for (const bad of [null, {}, {...s, cells: s.cells.slice(1)}, {...s, cells: s.cells.with(0, "x")}, {...s, score: -1}, {...s, hay: [99]}, {...s, hay: [1, 1]}, {...s, level: "schwer"}, {...s, seed: "1"}, {...s, goal: 0}]) assert.ok(!R.valid(bad));
+});
+
+test("Zehntausend Zufallszüge: das Feld bleibt immer gültig", () => {
+  let r = 7; const rnd = n => (r = (r * 48271) % 2147483647) % n;
+  for (const level of ["leicht", "mittel", "schwer"]) for (const size of [6, 7, 8]) {
+    const rules = createRules(size, level), s = rules.create(size, {goal: 1e9});
+    for (let i = 0; i < 1100; i++) {
+      if (rules.stuck(s)) rules.shuffle(s);
+      const extra = s.cells.findIndex(rules.isExtra), all = rules.options(s.cells), o = all[rnd(all.length)], score = s.score, m = extra >= 0 && rnd(3) === 0 ? rules.tap(s, extra) : rules.play(s, o.a, o.b);
+      assert.ok(m.ok); assert.ok(m.points > 0 || m.steps[0].lit); assert.equal(s.score, score + m.points); assert.ok(rules.valid(s)); assert.ok(s.hay.every(c => rules.isStone(s.cells[c])));
+      for (const step of m.steps) { assert.equal(step.moves.length, size * size); assert.equal(new Set(step.moves.map(x => x.to)).size, size * size); }
+    }
+  }
+});
