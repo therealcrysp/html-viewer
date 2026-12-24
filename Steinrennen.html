@@ -108,7 +108,7 @@ header{display:flex;align-items:center;gap:7px;min-height:48px}.solo .for-multi,
 .stop{position:absolute;left:0;right:0;height:33.333%;display:flex;align-items:center;gap:14px}.stop.right{flex-direction:row-reverse}
 .planet{position:relative;flex:none;width:62px;height:62px;margin-left:calc(25% - 31px);display:grid;place-items:center;font-size:22px;font-weight:900;color:#fff}.right .planet{margin-left:0;margin-right:calc(25% - 31px)}.planet b{position:relative;text-shadow:0 0 4px #000b,0 1px 2px #000c}.globe{position:absolute;inset:-12.500%;width:125%;height:125%;overflow:visible}.stop:not(.now) .globe{filter:saturate(.75) brightness(.86)}
 .now .planet{width:78px;height:78px;margin-left:calc(25% - 39px);font-size:27px}.now.right .planet{margin-left:0;margin-right:calc(25% - 39px)}.planet svg:not(.globe){position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;padding:4px;border-radius:50%;background:var(--sheet);box-shadow:inset 0 0 0 1.500px var(--rim);color:var(--text);fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
-.stop .tell{position:relative;z-index:1;flex:1;min-width:0;display:grid;justify-items:start;align-content:center;gap:6px;padding:10px 12px;border-radius:20px}.now .tell{background:var(--glass)}.stop:not(.now) .tell{opacity:.7}.stop .tell>div{display:flex;align-items:center;gap:10px;max-width:100%}.mini{flex:none;width:38px;height:38px;overflow:visible}.now .mini{width:46px;height:46px}.tell b{display:block;font-size:15px;font-weight:900;line-height:1.15}.tell small{display:block;font-size:13px;line-height:1.25;color:var(--muted);font-weight:700}.tell .chips{flex-wrap:wrap;gap:4px 9px;font-size:15px;font-weight:900}.chips span{display:inline-flex;align-items:center;gap:3px}.chips .pic{width:19px;height:19px}#goals .pic.folge,.chips .pic.folge{display:flex;align-items:center;gap:2px;width:auto}.folge i{width:28px;height:28px}.folge i+i{width:19px;height:19px;opacity:.6}.chips .folge i{width:19px;height:19px;opacity:1}.now .tell button{width:100%;min-height:44px;font-size:17px}
+.stop .tell{position:relative;z-index:1;flex:1;min-width:0;display:grid;justify-items:start;align-content:center;gap:6px;padding:10px 12px;border-radius:20px}.now .tell{background:var(--glass)}.stop:not(.now) .tell{opacity:.7}.stop .tell>div{display:flex;align-items:center;gap:10px;max-width:100%}.mini{flex:none;width:38px;height:38px;overflow:visible}.now .mini{width:46px;height:46px}.tell b{display:block;font-size:15px;font-weight:900;line-height:1.15}.tell b.hard1{color:#ffc46b}.tell b.hard2{color:#ff9d8a}[data-look=bonbon] .tell b.hard1{color:#8a4600}[data-look=bonbon] .tell b.hard2{color:var(--danger)}[data-look=mono] .tell b{color:var(--text)}.tell small{display:block;font-size:13px;line-height:1.25;color:var(--muted);font-weight:700}.tell .chips{flex-wrap:wrap;gap:4px 9px;font-size:15px;font-weight:900}.chips span{display:inline-flex;align-items:center;gap:3px}.chips .pic{width:19px;height:19px}#goals .pic.folge,.chips .pic.folge{display:flex;align-items:center;gap:2px;width:auto}.folge i{width:28px;height:28px}.folge i+i{width:19px;height:19px;opacity:.6}.chips .folge i{width:19px;height:19px;opacity:1}.now .tell button{width:100%;min-height:44px;font-size:17px}
 #rover{position:absolute;z-index:2;width:50px;height:37px;margin:-72px 0 0 -25px;pointer-events:none}#rover .racer{width:100%;height:100%}.pop{position:absolute;z-index:3;width:10px;height:10px;border-radius:3px;background:var(--c);pointer-events:none}#path .center{margin-top:8px}
 .mini .on{fill:color-mix(in srgb,var(--text) 24%,#0000)}.mini :is(.m1,.m2,.m3,.ms,.mp){fill:color-mix(in srgb,var(--text) 80%,#0000)}
 /* Level: Aufgaben, Feldform, Blöcke */
@@ -132,7 +132,7 @@ dialog{border:0;padding:0 20px calc(env(safe-area-inset-bottom) + 24px);width:10
 #podium{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;height:222px;margin:0 0 10px;overflow:hidden}.step{flex:0 1 112px;min-width:0;display:flex;flex-direction:column;align-items:center;animation:rise .55s cubic-bezier(.2,1.2,.4,1) var(--wait) both}@keyframes rise{from{transform:translateY(110%);opacity:0}}.step .racer{width:80px;height:60px}.s1 .racer{width:102px;height:76px}.step .name{max-width:100%;padding:3px 4px;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.block{width:100%;display:grid;place-items:center;border-radius:20px 20px 0 0;font-size:34px;font-weight:900;color:#43155f;background:linear-gradient(#fff9c4,#ffc21f);height:96px;box-shadow:inset 0 2px 0 #fff}.s1 .block{box-shadow:inset 0 2px 0 #fff,0 0 30px #ffd23c}.s2 .block{background:linear-gradient(#fff,#a9b8e8);height:64px}.s3 .block{background:linear-gradient(#ffdcb8,#f08a4b);height:42px}[data-look=mono] .block{filter:grayscale(1)}
 .row{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 14px;margin-bottom:6px;border-radius:20px;background:var(--glass)}.row .name{flex:1;min-width:0;font-weight:800;overflow-wrap:anywhere}.row .racer{width:46px;height:35px;flex:none}.row b{font-weight:900;font-variant-numeric:tabular-nums}.row small{display:block;color:var(--muted);font-weight:500;font-size:14px}
 .confetti{position:absolute;left:50%;top:58px;width:8px;height:12px;border-radius:2px;background:var(--c);pointer-events:none}[data-look=mono] :is(.wall,.pod,.pic,.planet,#rover,.pop,.mini,.plus,.extra svg,.effect,.confetti,.flying,.gift svg,#legend svg,.bale){filter:grayscale(1)}
-@media (max-width:374px){header{gap:5px}.icon{width:40px;min-height:42px}.meter{padding:0 11px}.meter b{font-size:19px}.solo #count-box{display:none}#goals li{font-size:17px;padding-right:11px}#goals .pic{width:32px;height:32px}.tell .chips{font-size:14px}#time{min-width:54px;font-size:17px}#legend{gap:4px}#records dt{font-size:11px}.role b{font-size:22px}}
+@media (max-width:374px){.now .mini{display:none}.stop.now .tell{padding:6px 10px;gap:4px}.tell b{font-size:14px}.tell small{font-size:12px}.now .chips{line-height:1.15;row-gap:2px}.now .chips .pic:not(.folge){height:17px}header{gap:5px}.icon{width:40px;min-height:42px}.meter{padding:0 11px}.meter b{font-size:19px}.solo #count-box{display:none}#goals li{font-size:17px;padding-right:11px}#goals .pic{width:32px;height:32px}.tell .chips{font-size:14px}#time{min-width:54px;font-size:17px}#legend{gap:4px}#records dt{font-size:11px}.role b{font-size:22px}}
 @media (max-height:640px){main{--lane:calc(29px - 1.900px*var(--lanes,2));--size:min(100vw - 24px,100dvh - 124px - var(--lanes,2)*var(--lane),600px)}.solo main{--size:min(100vw - 24px,100dvh - 196px,600px)}.climb main{--size:min(100vw - 40px,100dvh - 240px,520px)}#goals{margin-top:5px;min-height:42px}#goals .pic{width:30px;height:30px}#path .link{min-height:40px;padding:6px 14px}.now .planet{width:66px;height:66px;margin-left:calc(25% - 33px);font-size:24px}.now.right .planet{margin-right:calc(25% - 33px)}#rover{margin-top:-66px}.stop .tell{padding:8px 11px;gap:5px}#say{height:48px}#gain{font-size:26px}#info{font-size:13px;margin-top:1px}#legend li{height:62px}.role{min-height:96px}.stall{height:92px}.code i{max-height:58px;font-size:32px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::backdrop{animation:none!important;transition:none!important}}
 </style>
@@ -227,9 +227,10 @@ const LOOKS = {galaxie: "Galaxie", lagune: "Lagune", vulkan: "Vulkan", bonbon: "
   <h3>Steine tauschen</h3>
   <p>Wisch über einen Stein oder tippe zwei Nachbarn nacheinander an. Der Tausch gilt, wenn dabei drei gleiche in einer Linie oder vier im Quadrat liegen. Geht nichts mehr, wird von selbst gemischt.</p>
   <div data-for="solo"><h3>Solo</h3>
-  <p>Auf dem Weg fliegst du Level für Level nach oben. Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank. Schaffst du es, steigst du eine Stufe auf. Sonst versuchst du es einfach noch einmal, ab dem dritten Versuch liegen schon Extras bereit.</p>
+  <p>Auf dem Weg fliegst du Level für Level nach oben. Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank. Schaffst du es, steigst du eine Stufe auf. Sonst versuchst du es einfach noch einmal.</p>
   <p><b>Treibstoff:</b> Jeder Zug verbraucht 1. Räumst du einen Stein mit Energie ab, bekommst du 1 zurück. So bleibst du länger im Spiel.</p>
   <p><b>Farbfolge:</b> Räume Gruppen in der gezeigten Reihenfolge der Farben. Andere Gruppen dazwischen schaden nicht.</p>
+  <p><b>Schwere Level:</b> Jedes fünfte ist schwer, jedes zehnte sehr schwer. Du erkennst sie an den Ringen um den Planeten.</p>
   <p>Im freien Spiel brauchst du keinen Treibstoff: Erreiche dein Punkteziel mit möglichst wenigen.</p>
   <h3>Hindernisse</h3><div id="hurdles"></div></div>
   <div data-for="multi"><h3>Wettrennen</h3>
@@ -495,8 +496,8 @@ const createRules = (SIZE, level) => {
       if (n === 1200) state.cells[pick(state, own)] = BOMB; // Zu wenig Platz für irgendeinen Zug: Dann hilft eine Bombe
     }
   }
-  /* plan: ein Level aus makeStage. Es gibt Form, Blöcke, Aufgaben und Treibstoff vor, die Steine kommen aus seed. Passen keine drei Züge hinein, kommt null. gifts: so viele Extras liegen schon bereit. */
-  function create(seed, {goal = 500, extras = true, plan, gifts = 0} = {}) {
+  /* plan: ein Level aus makeStage. Es gibt Form, Blöcke, Aufgaben und Treibstoff vor, die Steine kommen aus seed. Passen keine drei Züge hinein, kommt null. plan.gifts: so viele Extras liegen schon bereit. */
+  function create(seed, {goal = 500, extras = true, plan} = {}) {
     const state = {level: LEVEL, goal, extras, seed: seed | 0, cells: Array(CELLS).fill(null), score: 0, count: 0, chain: 0, top: 0, hay: [], hayNew: 0, forms: FORMS.map(() => 0)}, {cells} = state; let tries = 0;
     if (plan) Object.assign(state, {stage: plan.stage, fuel: plan.fuel, tank: plan.fuel, goals: plan.goals.map(g => ({...g, have: 0}))});
     do for (const c of ALL_CELLS) { // Beim Austeilen liegt noch nichts zusammen
@@ -506,7 +507,7 @@ const createRules = (SIZE, level) => {
       cells[c] = pick(state, COLORS.filter(l => !taken.includes(l)));
     } while (options(cells).length < 3 && (!plan || tries++ < 40));
     if (tries > 40) return null;
-    for (let i = 0; i < gifts; i++) cells[pick(state, ALL_CELLS.filter(c => isStone(cells[c])))] = pick(state, [ROW, COL, BOMB, LASER]);
+    for (let i = 0; i < (plan?.gifts || 0); i++) cells[pick(state, ALL_CELLS.filter(c => isStone(cells[c])))] = pick(state, [ROW, COL, BOMB, LASER]);
     for (const [most, every] = supply(state); state.hay.length < most;) { state.hayNew = every; grow(state, 0); }
     return state;
   }
@@ -538,6 +539,7 @@ const PATTERNS = {
 const mingle = (dice, list) => { const all = [...list]; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(random(dice) * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; } return all; };
 const diceOf = (...n) => { const d = {seed: 0}; for (const x of n) { d.seed = Math.imul(d.seed ^ x, 0x9E3779B1) | 0; random(d); d.seed = Math.floor(random(d) * 4294967296) | 0; } return d; };
 const between = (dice, a, b) => a + random(dice) * (b - a);
+const hardOf = stage => stage % 10 === 0 ? 2 : stage % 5 === 0 ? 1 : 0; // Jedes fünfte Level ist schwer, jedes zehnte sehr schwer
 const introOf = (base, stage) => stage <= INTRO.length ? INTRO[stage - 1] : mingle(diceOf(base, 7, Math.floor((stage - 1) / INTRO.length)), INTRO)[(stage - 1) % INTRO.length]; // Danach je acht Level alle Aufgaben einmal, neu gemischt
 function sketch(base, stage, round) {
   const dice = diceOf(base, stage, round), chance = p => random(dice) < p, between = (a, b) => a + Math.floor(random(dice) * (b - a + 1));
@@ -551,14 +553,14 @@ function sketch(base, stage, round) {
   const field = all.filter(c => cells[c] !== HOLE); if (field.length < 28 || !field.every(useful)) return null;
   const seen = new Set([field[0]]); for (const c of seen) for (const x of [c - size, c + size, c - 1, c + 1]) if (x >= 0 && x < all.length && R.near(c, x) && on(row(x), x % size)) seen.add(x); if (seen.size !== field.length) return null;
   const top = c => { for (let x = c - size; x >= 0; x -= size) if (cells[x] !== HOLE) return false; return true; }, goals = [], kinds = [introOf(base, stage)];
-  if (stage > INTRO.length && chance(Math.min(.65, .25 + stage / 80))) kinds.push(pick(dice, INTRO.filter(k => k !== kinds[0] && k !== "form"))); // Zwei Aufgaben auf einmal
+  if (stage > INTRO.length && (chance(Math.min(.65, .25 + stage / 80)) || hardOf(stage) > 1)) kinds.push(pick(dice, INTRO.filter(k => k !== kinds[0] && k !== "form"))); // Zwei Aufgaben auf einmal
   const layers = () => stage < 6 ? 1 : pick(dice, stage < 16 ? [1, 1, 2] : stage < 30 ? [1, 2, 2, 3] : [2, 2, 3]), spots = (min, max) => { for (let i = 0; i < 12; i++) { const f = PATTERNS[pick(dice, Object.keys(PATTERNS))], list = field.filter(c => !top(c) && cells[c] === null && f(c % size - m, row(c) - m, m)); if (list.length >= min && list.length <= max) return list; } return null; };
   /* Erst die Hindernisse, dann die Kapseln */
   const wall = kinds.includes("block") || kinds.includes("pod") && stage > 6 && chance(.6) || stage > INTRO.length && chance(.35);
   if (wall) { const list = kinds[0] === "block" && chance(.5) ? field.filter(c => !top(c) && Math.abs(row(c) - m - (size % 2 ? 1 : .5)) < .1) : spots(4, 16); if (!list?.length) return null; const n = Math.max(layers(), kinds[0] === "block" && list.length < 12 ? 2 : 1); for (const c of list) cells[c] = String(n); } // Oft eine durchgehende Steinwand
   if (kinds.includes("slime")) { const list = mingle(dice, field.filter(c => !top(c) && cells[c] === null && row(c) > m)).slice(0, between(4, stage < 20 ? 6 : 8)); if (list.length < 4) return null; for (const c of list) cells[c] = SLIME; }
   if (kinds.includes("pod")) { const list = mingle(dice, field.filter(c => top(c) && cells[c] === null && !R.lowest(cells, c) && row(c) < m)).slice(0, stage < 14 ? 2 : 3); if (list.length < 2) return null; for (const c of list) cells[c] = POD; }
-  const count = test => cells.filter(test).length, more = Math.min(stage, 40) / 40, half = kinds.length > 1 ? .7 : 1;
+  const count = test => cells.filter(test).length, more = Math.min(stage, 40) / 40, half = (kinds.length > 1 ? .7 : 1) * (hardOf(stage) ? 1.25 : 1);
   for (const type of kinds) {
     if (type === "color") { const n = between(1, stage < 5 ? 2 : 3), need = Math.round((24 + 18 * more) * half * [1, .75, .6][n - 1]); for (const what of mingle(dice, R.COLORS).slice(0, n)) goals.push({type, what, need}); }
     if (type === "score") goals.push({type, need: Math.round((240 + 360 * more) * half / 10) * 10});
@@ -569,7 +571,7 @@ function sketch(base, stage, round) {
     if (type === "pod") goals.push({type, need: count(l => l === POD)});
     if (type === "code") { let code = ""; for (const n = Math.round((8 + 6 * more) * half); code.length < n;) code += pick(dice, R.COLORS.filter(l => l !== code.at(-1))); goals.push({type, what: code, need: code.length}); }
   }
-  return {stage, size, level, cells, goals: goals.slice(0, 4), hard: stage > 5 && stage % 5 === 0};
+  return {stage, size, level, cells, goals: goals.slice(0, 4), hard: hardOf(stage)};
 }
 /* Spielt ein Level zur Probe: Aus einigen zufälligen Zügen nimmt es den, der den Aufgaben am meisten hilft. Liefert den Treibstoff, der dafür am Start nötig war, oder 0. */
 function rehearse(plan, seed, most, look = 5) {
@@ -587,12 +589,32 @@ const REHEARSALS = 7, LONGEST = 40;
 function makeStage(base, stage) {
   for (let round = 0; round < 60; round++) {
     const plan = sketch(base, stage, round); if (!plan) continue;
-    const runs = []; let failed = 0; for (let i = 0; i < REHEARSALS && failed < 3; i++) { const n = rehearse(plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (n) runs.push(n); else failed++; }
-    if (failed > 2) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < 5) continue; // Zu leicht
-    const ease = Math.max(1.2, 1.9 - stage * .015) * (plan.hard ? .9 : 1);
-    return {...plan, fuel: Math.min(LONGEST + 5, Math.max(11, Math.ceil(middle * ease)))};
+    const runs = []; let failed = 0; for (let i = 0; i < REHEARSALS && failed < 3 && !(i === 3 && Math.max(0, ...runs) < (plan.hard ? 11 : 5)); i++) { const n = rehearse(plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (n) runs.push(n); else failed++; }
+    if (failed > 2 || runs.length + failed < REHEARSALS) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < (plan.hard ? 11 : 5)) continue; // Zu leicht
+    const ease = [Math.max(1.2, 1.9 - stage * .015), .96, .76][plan.hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte
+    return {...plan, fuel: Math.min(LONGEST + 5, Math.max(plan.hard ? 9 : 11, Math.ceil(middle * ease)))};
   }
-  return {stage, size: 7, level: "leicht", cells: Array(49).fill(null), goals: [{type: "color", what: "a", need: 20}, {type: "color", what: "b", need: 20}], hard: false, fuel: 25}; // Kommt praktisch nie vor
+  return {stage, size: 7, level: "leicht", cells: Array(49).fill(null), goals: [{type: "color", what: "a", need: 20}, {type: "color", what: "b", need: 20}], hard: 0, fuel: 25}; // Kommt praktisch nie vor
+}
+/* Dasselbe Level nach tries verlorenen Versuchen: kleinere Aufgaben, dünnere Hindernisse und Extras zum Start. Feld und Treibstoff bleiben.
+   Jeder Fehlversuch zieht sicher etwas ab. Die ersten helfen am meisten, zusammen fast most, danach geht es in kleinen Schritten weiter. Bei schweren Leveln ist most kleiner, damit aus sehr schwer nicht leicht wird. */
+const HELP = [{most: .45, gifts: 4}, {most: .24, gifts: 2}, {most: .14, gifts: 1}], HURDLES = {block: l => BLOCKS.includes(l), slime: l => l === SLIME, pod: l => l === POD};
+function softer(plan, tries) {
+  if (!tries) return plan;
+  const {most, gifts} = HELP[plan.hard], cells = [...plan.cells], thick = c => +cells[c] || 1, order = mingle(diceOf(plan.stage, 31), cells.map((_, c) => c));
+  /* n: so viel gibt es davon, off: so viel fällt weg */
+  const hurdles = Object.values(HURDLES).map(test => order.filter(c => test(cells[c]))).filter(list => list.length).map(list => ({list, n: list.reduce((sum, c) => sum + thick(c), 0), off: 0}));
+  const tasks = plan.goals.map(g => ({g, unit: g.type === "score" ? 10 : 1, off: 0})).filter(t => !HURDLES[t.g.type]).map(t => ({...t, n: t.g.need / t.unit})), parts = [...hurdles, ...tasks]; let more = 0;
+  for (let t = 1; t <= Math.min(tries, 99); t++) {
+    const share = Math.min(.6, most * (1 - .72 ** t) + .01 * t); let less = t > 1 && t - 1 <= gifts;
+    for (const p of parts) { const off = Math.min(p.n - 1, Math.round(p.n * share)); if (off > p.off) { p.off = off; less = true; } }
+    if (!less) { const p = parts.filter(p => p.n - p.off > 1).sort((a, b) => (a.off + 1) / a.n - (b.off + 1) / b.n)[0]; if (p && (more > 3 || (p.off + 1) / p.n <= share + .12)) p.off++; else more++; } // Mindestens eins, dort wo es am wenigsten ausmacht. Wäre auch das ein großer Schritt, gibt es dafür ein Extra
+  }
+  for (const {list, off} of hurdles) for (let i = 0; i < off; i++) { // Die dicksten Blöcke zuerst
+    const c = list.reduce((a, b) => thick(b) > thick(a) ? b : a); if (thick(c) > 1) cells[c] = String(thick(c) - 1); else { cells[c] = null; list.splice(list.indexOf(c), 1); }
+  }
+  const goals = plan.goals.map(g => { const t = tasks.find(t => t.g === g), need = t ? (t.n - t.off) * t.unit : cells.filter(HURDLES[g.type]).length; return {...g, need, ...g.type === "code" && {what: g.what.slice(0, need)}}; });
+  return {...plan, cells, goals, gifts: Math.min(8, Math.min(gifts, tries - 1) + more)};
 }
 
 /* ---------- Anzeige ---------- */
@@ -1035,7 +1057,7 @@ board.addEventListener("touchstart", e => { if (!e.target.closest("button")) e.p
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
 /* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "steinrennen-", VERSION = 4, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "steinrennen-", VERSION = 5, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
@@ -1500,7 +1522,7 @@ function planOf(stage) {
   if (!plans.has(stage)) plans.set(stage, makeStage(way.base, stage)); for (const old of plans.keys()) if (old < way.stage - 1) plans.delete(old);
   return plans.get(stage);
 }
-const gifts = () => Math.min(4, Math.max(0, way.tries - 1)); // Ab dem dritten Versuch liegen schon Extras bereit
+const planNow = () => softer(planOf(way.stage), way.tries); // Das aktuelle Level, nach verlorenen Versuchen leichter. Angezeigt wird das nirgends
 let counted = null; // Dieses Level ist schon gewertet
 function saveLevel() {
   if (!Rules.over(state)) way.game = state;
@@ -1512,8 +1534,8 @@ function finishLevel() {
   return `Der Treibstoff ist leer.\nEs fehlt noch: ${state.goals.filter(g => g.have < g.need).map(g => goalText({...g, need: g.need - g.have})).join(", ")}.`;
 }
 function freshLevel() {
-  const plan = planOf(way.stage); useSize(plan.size, plan.level); let next = null;
-  while (!next) next = Rules.create(crypto.getRandomValues(new Int32Array(1))[0], {plan, gifts: gifts()}); state = next;
+  const plan = planNow(); useSize(plan.size, plan.level); let next = null;
+  while (!next) next = Rules.create(crypto.getRandomValues(new Int32Array(1))[0], {plan}); state = next;
 }
 function openLevel() {
   if (solo || net) return; solo = trail = true; settings = soloSettings;
@@ -1523,26 +1545,27 @@ function openLevel() {
 /* Kleines Bild vom Feld eines Levels */
 const mini = ({size, cells}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${l === null ? "on" : `m${l === POD ? "p" : l}`}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}</svg>`;
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>', DONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg>';
-/* Jede Stufe hat ihren eigenen Planeten, ausgelost aus Startzahl und Stufe. Schwere Level erkennt man am Ring. Je Boden: Grund, dunkel, hell. */
+/* Jede Stufe hat ihren eigenen Planeten, ausgelost aus Startzahl und Stufe. Schwere Level haben einen Ring, sehr schwere zwei. Je Boden: Grund, dunkel, hell. */
 const SOILS = [["#c79f78", "#94704f", "#e2c8a5"], ["#6f93b8", "#456487", "#a8c3dc"], ["#b57f6b", "#7f5142", "#d6a893"], ["#78a59b", "#4b766e", "#aecfc6"], ["#8d86b5", "#5e5785", "#bbb5d8"], ["#a3a878", "#717649", "#cdd1a8"], ["#b08a9d", "#7b5a6b", "#d4b6c5"], ["#929cae", "#626c7e", "#c0c8d6"]];
-function globe(stage, ringed) {
+function globe(stage, rings) {
   const dice = diceOf(way.base, stage, 4711), roll = (a, b) => +between(dice, a, b).toFixed(1), [ground, dark, light] = SOILS[(stage * 3 + (way.base >>> 0)) % SOILS.length], tilt = roll(-24, 24), kind = Math.floor(between(dice, 0, 4)); let face = "";
   const bands = n => { for (let i = 0, y = 14; i < n; i++) { const h = roll(5, 12); face += `<path d="M5 ${y}q22 ${roll(-6, 6)} 45 0t45 0v${h}q-22 ${roll(-6, 6)}-45 0t-45 0z" fill="${i % 2 ? dark : light}" opacity="${roll(.35, .75)}"/>`; y += h + roll(5, 10); } };
   if (kind === 0) bands(5);
   if (kind === 1) for (let i = 0; i < 9; i++) { const x = roll(16, 84), y = roll(16, 84), r = roll(3, 9); face += `<circle cx="${x}" cy="${y}" r="${r}" fill="${light}" opacity=".6"/><circle cx="${x - r * .14}" cy="${y - r * .14}" r="${r * .82}" fill="${dark}" opacity=".7"/>`; }
   if (kind === 2) { for (let i = 0; i < 4; i++) { const x = roll(18, 82), y = roll(26, 80); face += [0, 1, 2].map(() => `<ellipse cx="${x + roll(-10, 10)}" cy="${y + roll(-7, 7)}" rx="${roll(7, 15)}" ry="${roll(5, 10)}" fill="${i % 2 ? dark : light}"/>`).join(""); } face += `<ellipse cx="50" cy="11" rx="${roll(18, 28)}" ry="7" fill="#eef3f7" opacity=".85"/>`; }
   if (kind === 3) { bands(4); face += `<ellipse cx="${roll(35, 65)}" cy="${roll(52, 68)}" rx="13" ry="7.500" fill="${dark}"/>`; }
-  const ring = d => ringed ? `<path d="${d}" transform="rotate(-18 50 50)" fill="none" stroke="${light}" stroke-width="4.500" opacity=".9"/>` : "";
-  return `<svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="disc${stage}"><circle cx="50" cy="50" r="40"/></clipPath>${ring("M-4 50a54 14 0 0 1 108 0")}<circle cx="50" cy="50" r="40" fill="${ground}"/><g clip-path="url(#disc${stage})"><g transform="rotate(${tilt} 50 50)">${face}</g></g><circle cx="50" cy="50" r="40.500" fill="url(#shade)"/>${ring("M-4 50a54 14 0 0 0 108 0")}</svg>`;
+  const ring = way => [[54, 14, light], [64, 21, "#ffb45c"]].slice(0, rings).map(([a, b, c]) => `<path d="M${50 - a} 50a${a} ${b} 0 0 ${way} ${2 * a} 0" transform="rotate(-18 50 50)" fill="none" stroke="${c}" stroke-width="4.500" opacity=".9"/>`).join("");
+  return `<svg class="globe" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="disc${stage}"><circle cx="50" cy="50" r="40"/></clipPath>${ring(1)}<circle cx="50" cy="50" r="40" fill="${ground}"/><g clip-path="url(#disc${stage})"><g transform="rotate(${tilt} 50 50)">${face}</g></g><circle cx="50" cy="50" r="40.500" fill="url(#shade)"/>${ring(0)}</svg>`;
 }
 /* Zeile k: 0 ist das aktuelle Level ganz unten. Ungerade Stufen liegen links, gerade rechts. */
 const sideOf = stage => stage % 2 ? 25 : 75, rowOf = k => (2.5 - k) * 100 / 3;
 const curve = (stage, k) => { const y = 350 - 100 * k, a = sideOf(stage + k), b = sideOf(stage + k + 1); return `M${a} ${y}C${a} ${y - 55} ${b} ${y - 45} ${b} ${y - 100}`; };
 function stop(stage, k, plan) {
   const e = make("div", `stop${sideOf(stage + k) > 50 ? " right" : ""}${k ? "" : " now"}`), planet = make("div", "planet"), tell = make("div", "tell"); e.style.top = `${(2 - k) * 100 / 3}%`; e.dataset.stage = stage + k;
-  planet.innerHTML = `${globe(stage + k, (stage + k) % 5 === 0 && stage + k > 5)}<b>${de(stage + k)}</b>${k ? LOCK : ""}`; e.append(planet, tell); if (!plan) { tell.innerHTML = "<small>Level entsteht …</small>"; return e; }
-  const running = !k && way.game, goals = running ? way.game.goals : plan.goals, fuel = running ? way.game.fuel : plan.fuel;
-  tell.innerHTML = `<div>${mini(plan)}<span><b>${plan.hard ? "Schwer" : `${fuel} Treibstoff`}</b><small>${plan.hard ? `${fuel} Treibstoff${!k && !running && gifts() ? ` und ${many(gifts(), "Extra", "Extras")}` : ""}` : running ? "übrig" : !k && gifts() ? `${many(gifts(), "Extra", "Extras")} zum Start` : `${plan.cells.filter(l => l !== HOLE).length} Felder`}</small></span></div><div class="chips">${goals.map(g => `<span>${goalArt(g)}${g.type === "slime" ? "" : de(g.need)}</span>`).join("")}</div>`;
+  planet.innerHTML = `${globe(stage + k, hardOf(stage + k))}<b>${de(stage + k)}</b>${k ? LOCK : ""}`; e.append(planet, tell); if (!plan) { tell.innerHTML = "<small>Level entsteht …</small>"; return e; }
+  if (!k) plan = planNow(); const running = !k && way.game, goals = running ? way.game.goals : plan.goals, fuel = running ? way.game.fuel : plan.fuel, hard = ["", "Schwer", "Sehr schwer"][plan.hard];
+  const info = hard ? `${fuel} Treibstoff` : running ? "übrig" : `${plan.cells.filter(l => l !== HOLE).length} Felder`;
+  tell.innerHTML = `<div>${mini(plan)}<span><b${hard && ` class="hard${plan.hard}"`}>${hard || `${fuel} Treibstoff`}</b><small>${info}</small></span></div><div class="chips">${goals.map(g => `<span>${goalArt(g)}${g.type === "slime" ? "" : de(g.need)}</span>`).join("")}</div>`;
   tell.lastChild.setAttribute("aria-label", sentence(goals)); if (!k) { const go = make("button", "", running ? "Weiter" : "Los!"); go.type = "button"; go.id = "level-go"; go.onclick = openLevel; tell.append(go); }
   return e;
 }
@@ -1595,7 +1618,9 @@ $("solo-go").onclick = () => { showPath(); scrollTo(0, 0); }; $("free-go").oncli
 $("new").onclick = $("solo-again").onclick = () => {
   if (trail) {
     if (Rules.won(state)) { const from = state.stage; wake(); clearTimeout(sayTimer); clearField(); solo = trail = false; $("solo-again").hidden = true; scrollTo(0, 0); return showPath(from); }
-    if (state.count && !Rules.over(state) && !confirm("Dieses Level neu beginnen?")) return; wake(); freshLevel(); return dealSolo();
+    if (state.count && !Rules.over(state) && !confirm("Dieses Level neu beginnen?")) return;
+    if (!Rules.over(state) && state.count * 2 >= state.tank) way.tries++; // Wer nach der Hälfte aufgibt, hat den Versuch auch verloren
+    wake(); freshLevel(); return dealSolo();
   }
   if (state.count && !Rules.won(state) && !confirm("Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.")) return; startSolo();
 };

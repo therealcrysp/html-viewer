@@ -2,7 +2,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "Steinrennen.html"), "utf8");
 const source = html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"));
-const {createRules, makeStage, rehearse} = new Function(`"use strict"; ${source}; return {createRules, makeStage, rehearse}`)();
+const {createRules, makeStage, rehearse, softer} = new Function(`"use strict"; ${source}; return {createRules, makeStage, rehearse, softer}`)();
 const R = createRules(8, "mittel"), at = (r, c) => r * 8 + c;
 /* Ein Feld ohne jede Dreierlinie und ohne Quadrat, in das einzelne Steine gelegt werden. Es benutzt nur d, e und f, damit a bis c frei sind. */
 const base = () => Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]);
@@ -192,12 +192,37 @@ test("Treibstoff: jeder Zug kostet 1, Energie bringt 1 zurück, leer ist Schluss
 });
 
 test("Starthilfe: Extras liegen bereit, der Treibstoff bleibt gleich", () => {
-  const plan = makeStage(9, 6), R = createRules(plan.size, plan.level); for (const gifts of [0, 1, 4]) { const s = R.create(12, {plan, gifts}); assert.equal(s.cells.filter(R.isExtra).length, gifts); assert.equal(s.fuel, plan.fuel); assert.ok(R.valid(s)); }
+  const plan = makeStage(9, 6), R = createRules(plan.size, plan.level); for (const gifts of [0, 1, 4]) { const s = R.create(12, {plan: {...plan, gifts}}); assert.equal(s.cells.filter(R.isExtra).length, gifts); assert.equal(s.fuel, plan.fuel); assert.ok(R.valid(s)); }
 });
 
 test("Kometen suchen ihr Ziel zufällig, die Aufgaben spielen keine Rolle", () => {
   const seen = new Set(); for (let seed = 1; seed <= 60; seed++) { const at = goals => { const s = staged(withRows({3: "bcd%dcd", 6: "bcedb3d"}), goals); s.seed = seed; return L.tap(s, 3 * 7 + 3).steps[0].blasts[0].targets; }; const a = at(block(1)); assert.deepEqual(a, at([{type: "color", what: "a", need: 9}])); seen.add(a[0]); }
   assert.ok(seen.size > 20, `nur ${seen.size} verschiedene Ziele`);
+});
+
+test("Jedes fünfte Level ist schwer, jedes zehnte sehr schwer", () => {
+  for (let stage = 1; stage <= 40; stage++) assert.equal(makeStage(3, stage).hard, stage % 10 === 0 ? 2 : stage % 5 === 0 ? 1 : 0, `Stufe ${stage}`);
+  /* Anteil der Probespiele, die mit dem Treibstoff des Levels gelingen */
+  const rate = (stages, tries) => { let won = 0, all = 0; for (const base of [21, 22, 23, 24]) for (const stage of stages) { const p = softer(makeStage(base, stage), tries); for (let i = 0; i < 8; i++, all++) { const n = rehearse(p, 500 + i, 45); won += n > 0 && n <= p.fuel; } } return won / all; };
+  const usual = rate([9, 18, 27, 36], 0), hard = rate([15, 25, 35, 45], 0), top = rate([10, 20, 30, 40], 0), helped = rate([10, 20, 30, 40], 4), all = [usual, hard, top, helped].map(n => n.toFixed(2)).join(" ");
+  assert.ok(usual > hard + .1 && hard > top + .05, all); assert.ok(helped > top + .08 && helped < usual, `Hilfe macht sehr schwere Level etwas leichter, aber nicht leicht: ${all}`);
+});
+
+test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen Schritten", () => {
+  const thick = p => p.cells.reduce((n, l) => n + (+l || (l === "s" || l === "&" ? 1 : 0)), 0), share = [[], [], []];
+  for (const base of [4, 5]) for (let stage = 1; stage <= 40; stage++) {
+    const plan = makeStage(base, stage), kept = JSON.stringify(plan), R = createRules(plan.size, plan.level); assert.equal(softer(plan, 0), plan); let last = plan;
+    for (let tries = 1; tries <= 12; tries++) {
+      const p = softer(plan, tries), at = `Stufe ${stage}, Versuch ${tries + 1}`; assert.deepEqual(p, softer(plan, tries)); assert.equal(p.fuel, plan.fuel, "Der Treibstoff bleibt"); assert.equal(p.goals.length, plan.goals.length);
+      const steps = [thick(last) - thick(p), (p.gifts || 0) - (last.gifts || 0), ...p.goals.map((g, i) => last.goals[i].need - g.need)]; assert.ok(steps.every(n => n >= 0) && (steps.some(n => n > 0) || tries > 8 && last.gifts === 8 && last.goals.every(g => g.need === 1)), `${at}: ${steps}`);
+      p.cells.forEach((l, c) => { const old = last.cells[c]; assert.ok(l === old || l === null && old !== " " || +l < +old, "Es kommt kein Hindernis dazu"); });
+      p.goals.forEach((g, i) => { assert.ok(g.need > 0); if (g.type === "code") assert.ok(plan.goals[i].what.startsWith(g.what) && g.what.length === g.need); if (g.type === "score") assert.equal(g.need % 10, 0); const l = {block: l => +l > 0, slime: l => l === "s", pod: l => l === "&"}[g.type]; if (l) assert.equal(g.need, p.cells.filter(l).length); });
+      let s = null; for (let seed = tries; !s && seed < tries + 200; seed += 20) s = R.create(seed, {plan: p}); assert.ok(s && R.valid(JSON.parse(JSON.stringify(s))) && !R.won(s), at); assert.equal(s.cells.filter(R.isExtra).length, p.gifts); last = p;
+      if (tries === 3) for (const [i, g] of p.goals.entries()) if (plan.goals[i].need >= 12) share[plan.hard].push(1 - g.need / plan.goals[i].need);
+    }
+    assert.ok(softer(plan, 500).goals.every(g => g.need > 0)); assert.equal(JSON.stringify(plan), kept, "Das Level selbst bleibt unverändert");
+  }
+  const [a, b, c] = share.map(l => l.reduce((x, y) => x + y, 0) / l.length); assert.ok(a > b + .05 && b > c + .02 && c > .05, `Nach drei Fehlversuchen fallen weg: ${a} ${b} ${c}`);
 });
 
 /* Nach jedem Zug: nichts schwebt, Blöcke bleiben an ihrem Platz, die Wege passen zueinander */
