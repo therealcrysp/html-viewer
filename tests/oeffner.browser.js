@@ -134,7 +134,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await wait(150); await app.locator("#l").click(); await page.locator("#ask[open]").waitFor(); assert.match(await page.textContent("#ask-list"), /^https:\/\/seite\.example\.test\//); await page.click("#ask-no"); await app.locator("#l").waitFor(); assert.equal(page.url(), url);
     },
     async "Eigene Datei an der Stelle einer Standardapp bekommt deren Rechte nicht"() {
-      const page = await device(); await page.click("#first-standard"); await page.locator(".standard", {hasText: "Steinrennen"}).click(); await page.locator(".app", {hasText: "Steinrennen"}).click(); const app = appOf(page); await app.locator("#solo-go").waitFor();
+      const page = await device(); await page.click("#first-standard"); await page.locator(".standard", {hasText: "Sternreise"}).click(); await page.locator(".app", {hasText: "Sternreise"}).click(); const app = appOf(page); await app.locator("#solo-go").waitFor();
       assert.equal(await app.locator("body").evaluate(() => typeof RTCPeerConnection), "function"); await page.click("#handle"); assert.match(await page.textContent("#menu-info"), /nur zum Spielen mit anderen/); await page.click("#menu-home");
       await pick(page, "Steinrennen.html", doc(`<p id="o"></p><script>try{new RTCPeerConnection;o.textContent="offen"}catch(e){o.textContent=e.name}</script>`)); await page.locator("#same-dialog[open]").waitFor(); await page.getByText("Bestehende App ersetzen").click(); await app.getByText("NotAllowedError").waitFor(); await page.locator("#ask[open]").waitFor(); assert.match(await page.textContent("#ask-list"), /Andere Geräte/);
     },
@@ -146,7 +146,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await home(page); assert.match(await page.locator(".app img").getAttribute("src"), /^data:image\/svg\+xml;base64,/); await until(() => page.locator(".app img").evaluate(i => i.naturalWidth > 0), "Symbol geladen");
     },
     async "Rennen zu zweit geht auch im Öffner"() {
-      await Promise.all(["Steinrennen", "Wortregen"].map(async game => {
+      await Promise.all(["Sternreise", "Wortgarten"].map(async game => {
         const clients = new Map(), [host, ben] = await Promise.all([0, 1].map(async () => {
           const page = await device(); await page.context().routeWebSocket(/peerjs/, ws => { // Verhält sich wie der PeerJS-Server
             const id = new URL(ws.url()).searchParams.get("id"), send = m => ws.send(JSON.stringify(m)); if (clients.has(id)) return send({type: "ID-TAKEN"});

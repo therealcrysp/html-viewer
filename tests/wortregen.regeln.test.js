@@ -1,4 +1,4 @@
-/* Spielregeln von Wortregen ohne Browser prüfen: node --test tests/ */
+/* Spielregeln von Wortgarten ohne Browser prüfen: node --test tests/*.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), zlib = require("node:zlib");
 const html = fs.readFileSync(path.join(__dirname, "..", "Wortregen.html"), "utf8"), box = id => html.match(new RegExp(`id="${id}">([^<]*)<`))[1].trim();
 const {createRules, makeStage, softer, rulesFor, MOTTOS, INTRO} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules, makeStage, softer, rulesFor, MOTTOS, INTRO}`)();
@@ -149,4 +149,21 @@ test("Die Lupe findet das längste Wort und das mit den meisten Punkten", () => 
     for (const w of [f.longest, f.best]) { assert.ok(R.isWord(list, w.path.map(c => s.cells[c]))); assert.equal(new Set(w.path).size, w.path.length); assert.ok(w.path.every((c, i) => !i || R.near(w.path[i - 1], c))); }
     assert.ok(all.every(p => p.length <= f.longest.path.length)); const before = s.score, r = R.play(lex, s, f.best.path); assert.ok(r.ok); assert.equal(Math.floor(s.score - before), Math.floor(f.best.points), "Angezeigte Punkte stimmen"); assert.ok(f.best.points >= f.longest.points);
   }
+});
+
+test("Freies Spiel: Extras zünden sich weiter an, immer gültig, sonst bleibt alles wie im Rennen", () => {
+  const run = wild => { let lit = 0, words = 0, link = 0; for (let seed = 1; seed < 7; seed++) { const s = R.create(lex, seed, {solo: true, goal: 1e6, ...wild && {wild}}); for (let i = 0; i < 12; i++) {
+    const all = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH); if (!all.length) break; assert.ok(R.play(lex, s, all[(i * 5 + seed) % all.length]).ok); words++; assert.ok(R.valid(copy(s)));
+    for (let k = 0; ; k++) { assert.ok(k < 60, "Jede Kette endet"); const c = s.fuse?.[0] ?? s.cells.findIndex(R.isExtra); if (c < 0) break; assert.ok(!s.fuse || s.fuse.every(c => R.isExtra(s.cells[c]))); const r = R.trigger(lex, s, c); assert.ok(r.ok); lit += r.chain; link = Math.max(link, r.link); assert.ok(R.valid(copy(s))); } } } return [lit / words, link]; };
+  const [lit, link] = run(true), [few, one] = run(false); assert.ok(lit > few * 2, `Extras ${lit} statt ${few}`); assert.ok(link > 2); assert.equal(one, 1); assert.equal(R.create(lex, 3, {goal: 500}).wild, undefined);
+});
+
+test("Level geschafft: Jeder übrige Tropfen wird zu einem zufälligen Extra, dann zünden alle", () => {
+  const seen = {}, won = more => { const s = staged(plain, [{type: "boom", need: 1}], more); s.goals[0].have = 1; return s; };
+  for (let seed = 1; seed < 120; seed++) {
+    const s = won({fuel: 5, seed}), before = s.score; assert.ok(R.due(s)); const gifts = R.pour(s); assert.equal(gifts.length, 5); assert.equal(new Set(gifts.map(g => g.cell)).size, 5); assert.ok(gifts.every(g => s.cells[g.cell] === g.kind)); assert.deepEqual([s.fuel, s.spare], [0, 5]); assert.ok(R.valid(copy(s)));
+    for (const g of gifts) seen[g.kind] = (seen[g.kind] || 0) + 1; assert.deepEqual(R.pour(s), []); const r = R.finale(lex, s); assert.ok(r.ok && s.score > before); assert.equal(s.fuel, 0); assert.ok(!R.due(s) && R.won(s) && R.valid(copy(s)));
+  }
+  assert.equal(Object.keys(seen).length, 3); assert.ok(seen[R.BOMB] > seen[R.ROCKET] && seen[R.ROCKET] > seen[R.STORM], "Je stärker, desto seltener");
+  for (const s of [staged(plain, score), won({fuel: 0}), won({extras: false})]) { const old = copy(s); assert.equal(R.due(s), false); assert.deepEqual(R.pour(s), []); assert.deepEqual(copy(s), old); }
 });

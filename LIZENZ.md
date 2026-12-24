@@ -1,6 +1,6 @@
 # Lizenz
 
-„HTML-Öffner“ mit den Spielen „Wortregen“ und „Steinrennen“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
+„HTML-Öffner“ mit den Spielen „Wortgarten“ und „Sternreise“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
 
 **[Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de)**
 

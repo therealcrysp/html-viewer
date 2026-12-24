@@ -1,4 +1,4 @@
-/* Spielregeln von Steinrennen ohne Browser prüfen: node --test tests/ */
+/* Spielregeln von Sternreise ohne Browser prüfen: node --test tests/*.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "Steinrennen.html"), "utf8");
 const source = html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"));
@@ -294,4 +294,21 @@ test("Schlusszünden im Level: Aufgaben zählen mit, ein leerer Tank kann noch z
 test("Längste Reihe: die größte Gruppe mit ihrer Farbe", () => {
   const s = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a", [at(7, 3)]: "a", [at(7, 4)]: "a"}); R.play(s, at(6, 2), at(7, 2)); assert.ok(s.long >= 5); if (s.long === 5) assert.equal(s.hue, "a"); const long = s.long;
   const o = R.options(s.cells).find(o => o.size === 3) || R.options(s.cells)[0]; R.play(s, o.a, o.b); assert.ok(s.long >= long); assert.equal(R.valid({...s, long: -1}), false); assert.equal(R.valid({...s, bought: "x"}), false);
+});
+
+test("Freies Spiel: lange Ketten, viele Extras, immer gültig und bei gleichem Seed gleich", () => {
+  const run = wild => { let chain = 0, lit = 0, n = 0; for (let seed = 1; seed < 9; seed++) { const s = R.create(seed, {goal: 1e6, ...wild && {wild}}), twin = wild && structuredClone(s); for (let i = 0; i < 20; i++) { const all = R.options(s.cells), o = all[(i * 7 + seed) % all.length], r = R.play(s, o.a, o.b); assert.ok(R.valid(s)); if (twin) { R.play(twin, o.a, o.b); assert.deepEqual(twin, s); } chain += r.chain; lit += r.steps.reduce((a, x) => a + x.lit, 0); n++; if (R.stuck(s)) break; } } return [chain / n, lit / n]; };
+  const [chain, lit] = run(true), [before, few] = run(false); assert.ok(chain > 3 && chain > before * 2, `Kette ${chain} statt ${before}`); assert.ok(lit > few * 3, `Extras ${lit} statt ${few}`);
+  const s = R.create(4, {goal: 1e6}); assert.equal(s.wild, undefined); assert.equal(R.valid({...s, wild: 1}), false); assert.equal(R.valid({...s, spare: -1}), false);
+});
+
+test("Level geschafft: Jeder übrige Treibstoff wird zu einem zufälligen Extra, dann zünden alle", () => {
+  const seen = {}, won = more => { const s = staged(calmField, block(1), more); s.goals[0].have = 1; return s; };
+  for (let seed = 1; seed < 200; seed++) {
+    const s = won({fuel: 5, seed, hay: [3]}), score = s.score, before = [...s.cells], gifts = L.salute(s); assert.equal(gifts.length, 5); assert.equal(new Set(gifts.map(g => g.cell)).size, 5); assert.ok(gifts.every(g => s.cells[g.cell] === g.kind && L.isStone(before[g.cell]) && g.cell !== 3)); assert.deepEqual([s.fuel, s.spare], [0, 5]); assert.ok(L.valid(s));
+    for (const g of gifts) seen[g.kind] = (seen[g.kind] || 0) + 1; assert.deepEqual(L.salute(s), []); const r = L.finale(s); assert.ok(r.ok && r.done && r.points > 0); assert.equal(s.score, score + r.points); assert.equal(s.fuel, 0, "Nach dem Sieg wird nicht mehr getankt"); assert.ok(L.won(s) && L.over(s) && !s.cells.some(L.isExtra)); assert.equal(L.finale(s).ok, false);
+  }
+  assert.equal(Object.keys(seen).length, 7); assert.ok(seen[L.ROW] > seen[L.BOMB] && seen[L.BOMB] > seen[L.NOVA] && seen[L.NOVA] > seen[L.RAINBOW], "Je stärker, desto seltener");
+  for (const s of [staged(calmField, block(1)), won({fuel: 0}), won({extras: false}), board({}, {goal: 5, score: 9})]) { const old = structuredClone(s); assert.deepEqual((s.goals ? L : R).salute(s), []); assert.deepEqual(s, old); }
+  const many = won({fuel: 300}); assert.ok(L.salute(many).length <= 49); assert.ok(L.valid(many));
 });
