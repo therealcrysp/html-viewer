@@ -260,3 +260,38 @@ test("Zufallszüge in Leveln: das Feld bleibt immer gültig", () => {
   }
   assert.ok(moves > 500);
 });
+
+test("Gekauftes Extra ersetzt einen Stein: kein Zug, keine Punkte, die Energie ist weg", () => {
+  const s = board({}, {hay: [at(3, 3), at(0, 0)]}); assert.ok(R.put(s, at(3, 3), R.BOMB)); assert.equal(s.cells[at(3, 3)], R.BOMB); assert.deepEqual(s.hay, [at(0, 0)]);
+  assert.deepEqual([s.score, s.count, s.bought], [0, 0, 1]); assert.ok(R.valid(s));
+  const before = structuredClone(s); for (const [c, k] of [[at(3, 3), R.ROW], [-1, R.ROW], [64, R.ROW], [1.5, R.ROW], [0, "a"], [0, "1"], [0, ""]]) assert.equal(R.put(s, c, k), false); assert.deepEqual(s, before);
+});
+
+test("Gekaufte Extras gibt es nur, wenn Extras erlaubt sind und das Spiel noch läuft", () => {
+  assert.equal(R.put(board({}, {extras: false}), 0, R.BOMB), false); assert.equal(R.put(board({}, {goal: 10, score: 10}), 0, R.BOMB), false);
+});
+
+test("Am Ende zünden alle übrigen Extras, auch Ketten, und danach ist keins mehr da", () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const s = R.create(seed, {goal: 100}); s.score = 100; s.count = 7; s.top = 3; s.cells[at(1, 1)] = R.BOMB; s.cells[at(5, 6)] = R.ROW; s.cells[at(6, 2)] = R.RAINBOW; s.cells[at(4, 4)] = R.NOVA; s.hay = s.hay.filter(c => !R.isExtra(s.cells[c]));
+    const r = R.finale(s); assert.ok(r.ok); assert.ok(r.points > 0); assert.equal(s.score, 100 + r.points); assert.deepEqual([s.count, s.top], [7, 3]); assert.equal(s.cells.some(R.isExtra), false); assert.ok(R.valid(s)); assert.equal(R.finale(s).ok, false);
+  }
+});
+
+test("Vor dem Ende und ohne Extras passiert beim Schlusszünden nichts", () => {
+  for (const s of [board({0: "*"}), board({}, {goal: 5, score: 5})]) { const before = structuredClone(s); assert.equal(R.finale(s).ok, false); assert.deepEqual(s, before); }
+});
+
+test("Schlusszünden im Level: Aufgaben zählen mit, ein leerer Tank kann noch zum Sieg führen", () => {
+  let turned = 0, more = 0, ended = 0;
+  for (let stage = 1; stage < 60; stage++) {
+    const plan = makeStage(7, stage), rules = createRules(plan.size, plan.level), s = rules.create(stage, {plan}), free = s.cells.flatMap((c, i) => rules.isStone(c) ? [i] : []); s.fuel = 0; for (const c of [free[3], free[free.length >> 1], free[free.length - 4]]) s.cells[c] = rules.BOMB; s.hay = s.hay.filter(c => rules.isStone(s.cells[c]));
+    assert.ok(rules.over(s)); const have = s.goals.map(g => g.have), r = rules.finale(s); assert.ok(r.ok); assert.ok(rules.valid(s), `Stufe ${stage}`); assert.ok(s.goals.every((g, i) => g.have >= have[i])); if (rules.won(s)) turned++; else if (s.fuel) more++; else ended++;
+  }
+  assert.ok(ended > 0); assert.ok(turned + more > 0);
+});
+
+test("Längste Reihe: die größte Gruppe mit ihrer Farbe", () => {
+  const s = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a", [at(7, 3)]: "a", [at(7, 4)]: "a"}); R.play(s, at(6, 2), at(7, 2)); assert.ok(s.long >= 5); if (s.long === 5) assert.equal(s.hue, "a"); const long = s.long;
+  const o = R.options(s.cells).find(o => o.size === 3) || R.options(s.cells)[0]; R.play(s, o.a, o.b); assert.ok(s.long >= long); assert.equal(R.valid({...s, long: -1}), false); assert.equal(R.valid({...s, bought: "x"}), false);
+});
