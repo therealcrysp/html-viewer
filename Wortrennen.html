@@ -81,7 +81,7 @@ h1{font-size:30px;font-weight:800;line-height:1.15;margin:8px 0 14px;text-align:
 .card{background:var(--panel);border-radius:24px;padding:18px;margin:0 0 18px;box-shadow:0 6px 0 var(--paper-edge)}.card h2{font-size:21px;font-weight:800;margin:0 0 12px;outline:0}
 .alert{background:#ffe1dc;color:#8f1d14;font-weight:700;border-radius:16px;padding:12px 16px}
 /* Steine: Titel und Code */
-.logo{--b:min(14.4vw - 5px,62px);display:grid;gap:5px;justify-content:center;margin:clamp(6px,3.500vh,34px) 0 clamp(16px,4vh,38px)}.logo span{display:flex;gap:4px}.logo .horse{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}
+.logo{--b:min(14.4vw - 5px,62px);display:grid;gap:5px;justify-content:center;margin:clamp(6px,3.500vh,34px) 0 clamp(16px,4vh,38px)}.logo span{display:flex;gap:4px}#logo-pet .horse{width:calc(var(--b)*1.75);height:calc(var(--b)*1.25);margin:calc(var(--b)*-.22) 0 0 calc(var(--b)*.12)}
 .logo i,.tiles i,.code i{display:grid;place-items:center;border-radius:24%;background:var(--brick);color:#14233a;font-style:normal;font-weight:800;line-height:1;box-shadow:0 4px 0 var(--brick-edge)}
 .logo i{width:var(--b);height:var(--b);font-size:calc(var(--b)*.66);animation:drop .5s cubic-bezier(.3,1.5,.5,1) both}.logo i:nth-child(2n){background:var(--t2);rotate:-3deg;animation-delay:.07s}.logo i:nth-child(3n){background:var(--t3);rotate:3deg;animation-delay:.14s}.logo span+span i:nth-child(4){background:var(--t4)}
 @keyframes drop{from{transform:translateY(-60px);opacity:0}}
@@ -89,6 +89,9 @@ h1{font-size:30px;font-weight:800;line-height:1.15;margin:8px 0 14px;text-align:
 .ask{text-align:center;font-weight:800;margin:0 0 12px}
 .role{display:flex;align-items:center;gap:14px;width:100%;min-height:104px;margin:0 0 18px;padding:12px 16px 12px 12px;border-radius:26px;text-align:left;background:var(--role);color:var(--on-role);box-shadow:0 7px 0 var(--role-edge)}.role:active{box-shadow:0 1px 0 var(--role-edge)}.role.guest{background:var(--guest);box-shadow:0 7px 0 var(--guest-edge)}.role.guest:active{box-shadow:0 1px 0 var(--guest-edge)}
 .role b{display:block;font-size:24px;line-height:1.2}.role small{display:block;font-size:15px;font-weight:600;line-height:1.3;margin-top:2px}
+.petset{margin:0 0 18px}#pet-card .petset{margin:0}#pet-card legend{font-size:20px;font-weight:800}.pets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:5px}.pets label{position:relative;min-width:0;cursor:pointer}.pets input{position:absolute;opacity:0;inset:0;margin:0}
+.pets label>span{position:relative;display:grid;justify-items:center;gap:4px;padding:10px 2px 7px;border-radius:16px;background:var(--board);box-shadow:0 4px 0 var(--paper-edge)}.pets .horse{width:52px;height:39px;max-width:84%}.pets b{font-size:15px;line-height:1.2}.pets i{position:absolute;right:3px;top:3px;width:21px;height:21px}.pets i svg{display:block;width:100%;height:100%}
+.pets input:checked+span{background:var(--sun);color:var(--on-sun);box-shadow:0 4px 0 var(--sun-edge)}.pets input:checked+span .hair:not(.tail){stroke:var(--on-sun)}.pets input:checked+span .dark{fill:var(--on-sun)}.pets input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
 .art{flex:none;display:grid;place-items:center;width:84px;height:80px;border-radius:18px;background:linear-gradient(#e2f4fd 66%,#86c46b 0)}.art .horse{width:66px;height:50px}.role .art .hair{stroke:#14233a}
 .back{display:flex;align-items:center;gap:4px;min-height:44px;margin:0 0 0 -8px;padding:4px 10px 4px 4px}.back svg,.out svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 label.field{display:block;font-weight:700;margin-bottom:16px}label.field input{display:block;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:16px;padding:10px 16px;font:inherit;font-weight:700;background:var(--board);color:var(--text);-webkit-user-select:text;user-select:text}label.field[for]{margin-bottom:8px}
@@ -112,6 +115,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 .row{display:flex;align-items:center;gap:12px;min-height:48px}.row .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.row .horse{width:44px;height:34px;flex:none}.row button{padding:8px 12px;min-height:44px}
 .p0{--p:#2f6bff}.p1{--p:#e2453c}.p2{--p:#1c9a57}.p3{--p:#e08a00}.p4{--p:#a53fd6}.p5{--p:#7d4a22}
 .horse{display:block;overflow:visible}.horse .coat{fill:var(--p)}.horse .leg{stroke:var(--p);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;transform-box:view-box}.horse .far{opacity:.65}.horse .hair{fill:none;stroke:var(--text);stroke-width:4;stroke-linecap:round}
+.horse .skin{fill:#f6d9ae}.horse .dark{fill:var(--text)}.horse .ink{fill:#14233a}:is(.turf,.role .art) .dark{fill:#14233a}.horse .quill{fill:none;stroke:#fff9;stroke-width:1.800;stroke-linecap:round}.horse .collar{fill:none;stroke:#fff;stroke-width:3}.horse .ear{fill:#fff8}.horse .tail{animation:none!important;stroke-width:3.500}.horse .hair.tail{stroke:var(--p);stroke-width:2.600}
 .run .leg{animation:leg .34s ease-in-out infinite alternate}.run .b{animation-direction:alternate-reverse}.run .body{animation:bob .17s ease-in-out infinite alternate}
 @keyframes leg{from{transform:rotate(-24deg)}to{transform:rotate(26deg)}}@keyframes bob{from{transform:translateY(1px)}to{transform:translateY(-2.5px)}}
 #track{margin:0 0 4px}.lane{display:grid;grid-template-columns:minmax(58px,19%) 1fr 34px;align-items:center;gap:8px;height:var(--lane);font-size:min(14px,var(--lane)*.8);line-height:1.1}
@@ -123,6 +127,9 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 .off .turf,.off .name{opacity:.5}
 @media (prefers-color-scheme:dark){.p0{--p:#5d8dff}.p1{--p:#ff6b5f}.p2{--p:#3fd286}.p3{--p:#ffb02e}.p4{--p:#d58aff}.p5{--p:#c99a74}.turf .hair{stroke:#0f1828}}
 .hay i{background:radial-gradient(#e9bd5c 38%,#e9bd5c00 62%),repeating-linear-gradient(62deg,#0000 0 9%,#8a5a1480 9% 11%,#0000 11% 21%),repeating-linear-gradient(-48deg,#0000 0 12%,#fff0b8a0 12% 15%,#0000 15% 27%),#dba540;box-shadow:inset 0 0 0 calc(.6*var(--k)) #8a5a14,0 calc(.5*var(--k)) 0 var(--edge)}
+[data-pet=igel] .hay i{background:radial-gradient(#c5e58c 38%,#c5e58c00 62%),repeating-linear-gradient(62deg,#0000 0 9%,#4d7a1f70 9% 11%,#0000 11% 21%),#a4d163;box-shadow:inset 0 0 0 calc(.6*var(--k)) #4d7a1f,0 calc(.5*var(--k)) 0 var(--edge)}
+[data-pet=hund] .hay i{background:radial-gradient(#e6c6a3 38%,#e6c6a300 62%),radial-gradient(#8a5a3490 22%,#0000 26%) 0 0/24% 24%,#d3a67c;box-shadow:inset 0 0 0 calc(.6*var(--k)) #7a4b25,0 calc(.5*var(--k)) 0 var(--edge)}
+[data-pet=maus] .hay i{background:radial-gradient(#ffe06a 38%,#ffe06a00 60%),radial-gradient(circle at 84% 20%,#d99a10 9%,#0000 10%),radial-gradient(circle at 18% 80%,#d99a10 10%,#0000 11%),radial-gradient(circle at 80% 62%,#d99a10 6%,#0000 7%),#ffd23f;box-shadow:inset 0 0 0 calc(.6*var(--k)) #a86f00,0 calc(.5*var(--k)) 0 var(--edge)}
 .hay.on i{background:var(--trail)}.bale{position:absolute;box-shadow:0 0 0 calc(.25*var(--k)) #8a5a14;left:calc(.35*var(--k));top:calc(.35*var(--k));width:calc(2.9*var(--k));height:calc(2.9*var(--k));border-radius:30%;background:#fff6d8}.bale svg{display:block;width:100%;height:100%}
 .flying{position:fixed;z-index:5;width:32px;height:32px;pointer-events:none;border-radius:30%;background:#fff6d8;box-shadow:0 0 0 2px #8a5a14}
 #game #say{height:76px}#game #word{font-size:min(36px,calc(var(--size)/(var(--n,1)*.86)))}
@@ -166,6 +173,8 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 [data-look=mono] :is(.logo,.tiles) i{rotate:none}[data-look=mono] .out svg{box-shadow:inset 0 0 0 1.5px var(--line)}
 /* Monochrom: Schwarz, Weiß und Grau */
 [data-look=mono]{--p:var(--text)}[data-look=mono] .horse{--p:#8a8a8a}[data-look=mono] :is(.lane.me,.role,.logo,#wait,.podium,#podium,.stall) .horse{--p:var(--text)}[data-look=mono] .horse .hair{stroke:var(--muted)}
+[data-look=mono] .horse .dark{fill:var(--muted)}[data-look=mono] .horse .skin{fill:#bdbdbd}[data-look=mono] .horse :is(.quill,.collar){stroke:var(--bg)}[data-look=mono] .horse .ear{fill:#8a8a8a}[data-look=mono] :is(.pets i){filter:grayscale(1)}
+[data-look=mono] .pets label>span{box-shadow:inset 0 0 0 2px var(--line)}[data-look=mono] .pets input:checked+span{box-shadow:none}[data-look=mono] .pets .horse{--p:var(--text)}[data-look=mono] .pets input:checked+span .horse{--p:var(--on-sun)}
 [data-look=mono] .tile i{box-shadow:inset 0 0 0 max(1px,calc(.25*var(--k))) #777;color:#111}[data-look=mono] .on i{color:#fff;background:#111;box-shadow:inset 0 0 0 calc(.5*var(--k)) #111,inset 0 0 0 calc(.8*var(--k)) #fff}[data-look=mono] .extra i{background:#fff;box-shadow:inset 0 0 0 calc(.7*var(--k)) #111}
 [data-look=mono] .hay:not(.on) i{background:repeating-linear-gradient(45deg,#fff 0 12%,#cfcfcf 12% 24%);box-shadow:inset 0 0 0 calc(.7*var(--k)) #555}[data-look=mono] :is(.extra svg,.effect,.shard,.confetti,.flying,.gift svg,.bale){filter:grayscale(1)}
 [data-look=mono] .block{background:#111;color:#fff;box-shadow:inset 0 0 0 1px #777}[data-look=mono] .s2 .block{background:#9a9a9a;color:#111}[data-look=mono] .s3 .block{background:#dedede;color:#111}
@@ -201,6 +210,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
   <form id="join" class="card" novalidate hidden>
     <h2 id="step-title" tabindex="-1"></h2>
     <label class="field">Dein Name<input id="name" type="text" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
+    <fieldset class="petset"><legend>Deine Figur</legend><div class="pets"></div></fieldset>
     <div id="code-step"><label class="field" for="code">Code vom Spielleiter</label>
       <div class="code"><i></i><i></i><i></i><i></i><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="go"></div>
       <button id="enter" class="wide" type="submit">Mitspielen</button></div>
@@ -214,6 +224,7 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
   <div id="code-card"><p id="lobby-code" class="tiles"></p><p id="lobby-note"></p></div>
   <div id="requests" aria-live="polite"></div>
   <div id="people-card" class="card"><h2>In den Startboxen</h2><div id="people"></div></div>
+  <div id="pet-card" class="card"><fieldset class="petset"><legend>Deine Figur</legend><div class="pets"></div></fieldset></div>
   <div id="options-card" class="card"><h2>Das Rennen</h2><div id="options"><details id="more"><summary>Mehr einstellen</summary></details></div><p id="summary" style="margin:0"></p></div>
   <button id="start-race" type="button">Rennen starten</button>
   <p class="center"><button class="link" type="button" data-rules>Spielregeln</button><button class="link" type="button" data-looks>Darstellung</button><button id="leave-lobby" class="link" type="button">Lobby verlassen</button></p>
@@ -244,13 +255,13 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 </dialog>
 <dialog id="rules" aria-labelledby="rules-title">
   <div class="top"><h2 id="rules-title">Regeln</h2><button type="button" data-close>Fertig</button></div>
-  <p>Bildet Wörter und sammelt Punkte. Jeder Punkt bringt dein Pferd näher ans Ziel.</p>
+  <p>Bildet Wörter und sammelt Punkte. Jeder Punkt bringt deine Figur näher ans Ziel.</p>
   <h3>So läuft ein Rennen</h3>
   <ol>
     <li>Einer erstellt eine Lobby und gibt den anderen den Code. Diese Person ist der Spielleiter und spielt selbst mit.</li>
     <li>Der Spielleiter lässt die Mitspieler zu und stellt Zeit, Ziel und Feld ein.</li>
     <li>Nach dem Countdown spielen alle gleichzeitig, jeder auf seinem eigenen Feld. Am Anfang sind die Buchstaben bei allen gleich.</li>
-    <li>Oben siehst du die Pferde aller Mitspieler. Deine Reihe ist fett.</li>
+    <li>Oben siehst du die Figuren aller Mitspieler. Deine Reihe ist fett.</li>
   </ol>
   <p data-room="yes">Es gewinnt, wer zuerst <b id="rule-goal"></b> Punkte hat. Schafft das in <b id="rule-minutes"></b> Minuten niemand, gewinnen die meisten Punkte.</p>
   <p data-room="no">Es gewinnt, wer zuerst im Ziel ist. Schafft das niemand, bevor die Zeit um ist, gewinnen die meisten Punkte.</p>
@@ -268,8 +279,8 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
   <div id="gifts"></div>
   <p>Trifft ein Extra ein anderes, zündet das mit. So entstehen Kettenreaktionen. Für jeden getroffenen Buchstaben gibt es den halben Buchstabenwert, die Summe wird aufgerundet.</p>
   <p>Extras passen in kein Wort und belegen ihren Platz, bis du sie zündest.</p></div>
-  <h3>Heu für dein Pferd</h3>
-  <p>Ein oder zwei Buchstaben liegen auf Heu. Verwendest du sie in einem Wort, frisst dein Pferd das Heu und läuft weiter: Jeder bringt <b data-rule="HAY"></b> Punkte extra. Trifft ein Extra das Heu, sind es <b data-rule="HAY_HIT"></b>.</p>
+  <h3 data-pet-text="title"></h3>
+  <p>Ein oder zwei Buchstaben <span data-pet-text="lies"></span>. Verwendest du sie in einem Wort, <span data-pet-text="eats"></span> und läuft weiter: Jeder bringt <b data-rule="HAY"></b> Punkte extra. Trifft ein Extra <span data-pet-text="hit"></span>, sind es <b data-rule="HAY_HIT"></b>. Welche Figur du wählst, ändert nur die Bilder.</p>
   <h3>Wenn es hakt</h3>
   <p data-if="tips=true">Nach <span id="rule-wait"></span> Sekunden ohne Eingabe hüpft ein kurzes Wort als Tipp, danach nach und nach ein längeres.</p>
   <p>Gibt es kein Wort und kein Extra mehr, mischt „Shuffle“ das Feld neu.</p>
@@ -568,7 +579,7 @@ function say(word = "", info = "", kind = "") {
 }
 const hint = () => say("", state.count ? "" : "Zieh über benachbarte Buchstaben, auch schräg.");
 const shake = () => { if (!calm.matches) $("word").animate([0, -8, 7, -5, 3, 0].map(x => ({transform: `translateX(${x}px)`})), 280); };
-const sum = (p, short) => p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${p.hay ? ` + ${p.hay} Heu` : ""} = ${p.total} Punkte` : short ? `${p.length} + ${p.values}${p.hay ? ` + ${p.hay} Heu` : ""} = ${p.total} Punkte` : `${p.length} Buchstaben + ${p.values} Buchstabenwert = ${p.total} Punkte`;
+const sum = (p, short) => p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : short ? `${p.length} + ${p.values}${p.hay ? ` + ${p.hay} ${PETS[pet].food}` : ""} = ${p.total} Punkte` : `${p.length} Buchstaben + ${p.values} Buchstabenwert = ${p.total} Punkte`;
 const NAME = {"*": "Bombe", "^": "Rakete", "!": "Gewitter"};
 const ICON = {
   "*": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 11q3-7 9-5" fill="none" stroke="#a8713a" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="6" r="3.500" fill="#ffb52e"/><circle cx="18" cy="23" r="14" fill="#1b2438"/><circle cx="13" cy="18" r="3.500" fill="#fff" opacity=".5"/></svg>',
@@ -718,7 +729,7 @@ async function submit() {
   const bales = tried.filter(c => state.hay.includes(c)).map(c => tiles[c]);
   const result = Rules.play(lex, state, tried), word = result.letters.join("");
   if (!result.ok) { mark(); say(word, tried.length < Rules.MIN_LENGTH ? `Ein Wort braucht mindestens ${Rules.MIN_LENGTH} Buchstaben` : "ist noch kein ganzes Wort", "bad"); shake(); sayTimer = setTimeout(hint, 1800); return idle(); }
-  busy = true; save(); stats(); const {extra} = result; say(word, `+${result.points.total} ${result.points.hay ? "mit Heu" : "Punkte"}${extra ? `. ${NAME[extra]} zum Zünden antippen` : ""}`, "good"); sayTimer = setTimeout(hint, 2200);
+  busy = true; save(); stats(); const {extra} = result; say(word, `+${result.points.total} ${result.points.hay ? `mit ${PETS[pet].food}` : "Punkte"}${extra ? `. ${NAME[extra]} zum Zünden antippen` : ""}`, "good"); sayTimer = setTimeout(hint, 2200);
   $("line").setAttribute("points", "");
   bales.forEach(feed);
   const step = Math.min(35, 280 / tried.length); tried.forEach((c, i) => burst(tiles[c], i * step));
@@ -785,6 +796,7 @@ const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 4,
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
+const cleanPet = p => typeof p === "string" && Object.hasOwn(PETS, p) ? p : "pferd";
 const whole = n => Number.isInteger(n) && n >= 0 && n < 1e6 ? n : 0;
 const cleanWord = l => l && typeof l.word === "string" ? {word: l.word.slice(0, 64), points: whole(l.points)} : null;
 const parse = text => { try { return JSON.parse(text) || {}; } catch (e) { return {}; } };
@@ -817,8 +829,8 @@ function cleanOptions(o) { return Object.fromEntries(Object.entries(OPTIONS).map
 function openLobby(name, saved) {
   const token = saved?.token || random(), peers = new Set(); let link, timer, opened = !!saved, tries = 0, asking = [];
   me = 0;
-  room = saved?.room || {phase: "lobby", options: cleanOptions(settings), players: [{id: 0, token, name: name || "Spieler 1", score: 0, count: 0, longest: null}], game: null, winners: []};
-  room.code = saved?.code || newCode(); room.players.forEach(p => { p.online = p.id === 0; });
+  room = saved?.room || {phase: "lobby", options: cleanOptions(settings), players: [{id: 0, token, name: name || "Spieler 1", pet, score: 0, count: 0, longest: null}], game: null, winners: []};
+  room.code = saved?.code || newCode(); room.players.forEach(p => { p.online = p.id === 0; }); room.players[0].pet = pet;
   const seat = () => [...Array(SEATS).keys()].find(id => !room.players.some(p => p.id === id));
   const snapshot = you => ({type: "state", you, phase: room.phase, options: room.options, game: room.game, winners: room.winners, why: room.why,
     now: Date.now(), startsAt: room.startsAt, endsAt: room.endsAt, players: room.players.map(({token, ...p}) => p)});
@@ -844,15 +856,16 @@ function openLobby(name, saved) {
     if (net !== self) return; // Nachzügler nach dem Schließen
     peer.missed = 0;
     if (m.type === "hello" && !peer.token) {
-      peer.token = String(m.token); peer.name = cleanName(m.name);
+      peer.token = String(m.token); peer.name = cleanName(m.name); peer.pet = cleanPet(m.pet);
       const known = room.players.find(p => p.id && p.token === peer.token);
       if (m.version !== VERSION) return dismiss(peer, "version");
-      if (known) return seated(peer, known);
+      if (known) { known.pet = peer.pet; return seated(peer, known); }
       if (room.phase === "race") return dismiss(peer, "running");
       if (seat() === undefined) return dismiss(peer, "full");
       asking.push(peer); post(peer.dc, {type: "ask"}); apply();
     } else if (m.type === "clock") post(peer.dc, {type: "clock", t: m.t, now: Date.now()});
     else if (m.type === "me" && peer.player) { peer.player.online = true; progress(peer.player, m); }
+    else if (m.type === "pet") { peer.pet = cleanPet(m.pet); if (peer.player && peer.player.pet !== peer.pet) { peer.player.pet = peer.pet; change(); } }
     else if (m.type === "bye") {
       const p = peer.player; drop(peer);
       if (p) { p.gone = true; if (room.phase === "lobby") room.players = room.players.filter(x => x !== p); change(); } else apply();
@@ -892,7 +905,7 @@ function openLobby(name, saved) {
     admit(peer) {
       asking = asking.filter(a => a !== peer); const id = seat();
       if (id === undefined) return dismiss(peer, "full");
-      const player = {id, token: peer.token, name: peer.name || `Spieler ${id + 1}`, score: 0, count: 0, longest: null};
+      const player = {id, token: peer.token, name: peer.name || `Spieler ${id + 1}`, pet: peer.pet, score: 0, count: 0, longest: null};
       room.players.push(player); room.players.sort((a, b) => a.id - b.id); seated(peer, player);
     },
     refuse(peer) { dismiss(peer, "refused"); apply(); },
@@ -904,6 +917,7 @@ function openLobby(name, saved) {
       room.startsAt = Date.now() + COUNTDOWN; room.endsAt = room.startsAt + room.options.minutes * 60000; room.phase = "race"; change();
     },
     lobby() { room.players = room.players.filter(p => !p.gone); room.phase = "lobby"; change(); },
+    pet() { room.players[0].pet = pet; change(); },
     report: m => progress(room.players[0], m),
     close() { clearInterval(beat); clearInterval(referee); clearTimeout(timer); link.close(); for (const p of peers) post(p.dc, {type: "bye"}); setTimeout(() => peers.forEach(p => p.pc.close()), 400); }
   };
@@ -931,7 +945,7 @@ function enterLobby(code, name, token = random()) {
       if (m.type === "OPEN") {
         opened = true; pc = new RTCPeerConnection({iceServers: []}); dc = pc.createDataChannel("rennen"); const channel = dc;
         pc.onconnectionstatechange = () => { if (current() && pc?.connectionState === "failed") failed(NOT_FOUND); };
-        dc.onopen = () => { clearTimeout(limit); missed = 0; post(channel, {type: "hello", name, token, version: VERSION}); };
+        dc.onopen = () => { clearTimeout(limit); missed = 0; post(channel, {type: "hello", name, pet, token, version: VERSION}); };
         dc.onmessage = e => { if (current()) heard(parse(e.data)); };
         dc.onclose = () => { if (current()) failed("Die Verbindung zum Spielleiter ist abgebrochen."); };
         try { const sdp = await describe(pc, await pc.createOffer()); if (current()) link.send("OFFER", dst, sdp, id); } catch (e) { if (current()) failed("Die Verbindung ist fehlgeschlagen."); }
@@ -957,7 +971,7 @@ function enterLobby(code, name, token = random()) {
       if (!admitted) { admitted = true; remember({role: "guest", code, token, name}); link.close(); for (let i = 0; i < 6; i++) setTimeout(askClock, i * 150); }
       self.lost = false; me = m.you;
       room = {code, phase: m.phase, options: cleanOptions(m.options), game: m.game, winners: m.winners || [], why: m.why, startsAt: fixed ? room.startsAt : own(m.startsAt), endsAt: fixed ? room.endsAt : own(m.endsAt),
-        players: m.players.filter(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < SEATS).slice(0, SEATS).map(p => ({id: p.id, name: cleanName(p.name), score: whole(p.score), count: whole(p.count), longest: cleanWord(p.longest), online: !!p.online, gone: !!p.gone}))};
+        players: m.players.filter(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < SEATS).slice(0, SEATS).map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), score: whole(p.score), count: whole(p.count), longest: cleanWord(p.longest), online: !!p.online, gone: !!p.gone}))};
       apply(); self.report(progressNow());
     }
   }
@@ -966,7 +980,7 @@ function enterLobby(code, name, token = random()) {
     // Der Host schweigt nach dem Ablauf: Ergebnis selbst aus dem letzten bekannten Stand bilden, bis er wieder da ist
     if (room.phase === "race" && Date.now() > room.endsAt + ALONE) { const mine = room.players.find(p => p.id === me); if (mine) Object.assign(mine, {score: state.score, count: state.count, longest: state.longest}); room = {...room, phase: "done", winners: leaders(room.players), why: "alone"}; apply(); }
     if (admitted && !self.lost && dc && ++missed > MISSED) failed(); else if (room.phase === "ask") { post(dc, {type: "wait"}); if (++missed > MISSED * 2) missed = 0; } }, 1000);
-  const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), close() { clearInterval(beat); clearTimeout(timer); post(dc, {type: "bye"}); const old = pc; attempt++; clearTimeout(limit); link?.close(); setTimeout(() => old?.close(), 400); }};
+  const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), pet: () => post(dc, {type: "pet", pet}), close() { clearInterval(beat); clearTimeout(timer); post(dc, {type: "bye"}); const old = pc; attempt++; clearTimeout(limit); link?.close(); setTimeout(() => old?.close(), 400); }};
   dial(); apply();
 }
 function quit(message = "") {
@@ -975,12 +989,34 @@ function quit(message = "") {
 }
 
 /* ---------- Lobby, Rennbahn und Ergebnis ---------- */
-const HORSE = `<g class="legs-far far"><path class="leg b" style="transform-origin:20px 27px" d="M20 27l-5 8 3 9"/><path class="leg" style="transform-origin:40px 26px" d="M40 26l5 8-2 10"/></g>
+/* Figuren: nur das Aussehen, die Regeln sind für alle gleich. Im Code heißt das Futter immer hay. */
+const PETS = {
+  pferd: {name: "Pferd", food: "Heu", title: "Heu für dein Pferd", lies: "liegen auf Heu", eats: "frisst dein Pferd das Heu", hit: "das Heu",
+    body: `<g class="legs-far far"><path class="leg b" style="transform-origin:20px 27px" d="M20 27l-5 8 3 9"/><path class="leg" style="transform-origin:40px 26px" d="M40 26l5 8-2 10"/></g>
 <g class="body"><path class="hair" d="M12 20C6 20 4 26 3 33"/><path class="coat" d="M11 24c0-7 6-9 12-8 5 1 9 1 13-2 3-3 5-7 8-9l1-4 3 3c4 2 8 6 11 10 1 3-1 5-4 4l-7-2c-2 5-3 10-7 13-6 3-15 0-21 2-6 1-9-3-9-7z"/><path class="hair" d="M44 5c-4 2-6 6-9 9"/><circle cx="50" cy="9" r="1.500" fill="#fff"/></g>
-<path class="leg" style="transform-origin:17px 26px" d="M17 26l-3 9 5 9"/><path class="leg b" style="transform-origin:42px 25px" d="M42 25l2 9-4 10"/>`;
-function horse(id) {
+<path class="leg" style="transform-origin:17px 26px" d="M17 26l-3 9 5 9"/><path class="leg b" style="transform-origin:42px 25px" d="M42 25l2 9-4 10"/>`,
+    snack: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l2 4M16 4l-2 5M12 2v5" stroke="#b9770f" stroke-width="2" stroke-linecap="round"/><path d="M1.500 22C2 13 6 6 12 6s10 7 10.500 16z" fill="#f0b429" stroke="#a8690c" stroke-width="1.800" stroke-linejoin="round"/><path d="M7 19l2-6M12 18v-7M17 19l-2-6" stroke="#a8690c" stroke-width="1.800" stroke-linecap="round"/></svg>`},
+  igel: {name: "Igel", food: "Apfel", title: "Äpfel für deinen Igel", lies: "liegen auf Äpfeln", eats: "frisst dein Igel den Apfel", hit: "einen Apfel",
+    body: `<g class="far"><path class="leg" style="transform-origin:18px 35px" d="M18 35l-1 8"/><path class="leg b" style="transform-origin:38px 35px" d="M38 35l2 8"/></g>
+<g class="body"><path class="skin" d="M36 20c8 1 13 7 21 12 3 2 2 6-2 6H36z"/><path class="coat" d="M4 38L7.1 37.0L3.1 34.8L7.4 33.4L3.8 30.5L8.3 30.0L5.2 26.4L9.7 26.7L7.2 22.6L11.6 23.8L9.8 19.3L13.9 21.2L12.9 16.5L16.6 19.2L16.4 14.3L19.6 17.7L20.2 12.8L22.8 16.8L24.1 12.1L26.1 16.5L28.2 12.1L29.4 16.8L32.1 12.9L32.6 17.8L35.9 14.4L35.6 19.3L39.4 16.7L38.3 21.4L42 38z"/><path class="quill" d="M14 31l-4-5M22 26l-3-6M31 25l0-7M20 35l-5-3M30 34l-3-6"/><circle class="ink" cx="47" cy="29" r="1.800"/><circle class="dark" cx="58" cy="33" r="2.600"/></g>
+<path class="leg b" style="transform-origin:13px 36px" d="M13 36l-1 7"/><path class="leg" style="transform-origin:34px 36px" d="M34 36l1 7"/>`,
+    snack: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2-2-9-2-9 5 0 5 3 9 6 9 1 0 2-.6 3-.6s2 .6 3 .6c3 0 6-4 6-9 0-7-7-7-9-5z" fill="#e2453c" stroke="#8e1f19" stroke-width="1.600" stroke-linejoin="round"/><path d="M12 8c0-2 0-4 1-6" stroke="#6b431c" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M13.500 5c1-3 4-4 7-3-1 3-4 4-7 3z" fill="#4caf3a" stroke="#2b7a1e" stroke-width="1.200" stroke-linejoin="round"/><path d="M6 13c0-2 1-3 2.500-3" stroke="#fff" stroke-width="1.600" stroke-linecap="round" fill="none"/></svg>`},
+  hund: {name: "Hund", food: "Knochen", title: "Knochen für deinen Hund", lies: "liegen auf Knochen", eats: "frisst dein Hund den Knochen", hit: "einen Knochen",
+    body: `<g class="far"><path class="leg b" style="transform-origin:18px 28px" d="M18 28l-4 8 1 7"/><path class="leg" style="transform-origin:37px 28px" d="M37 28l4 8-1 7"/></g>
+<g class="body"><path class="leg tail" d="M12 20C7 18 5 13 6 7"/><path class="coat" d="M9 24c0-6 4-8 10-8h13c4 0 6-2 7-6 1-5 5-8 10-8 4 0 7 2 8 5l4 1c2 1 2 6-1 7-3 2-7 2-10 2-1 6-3 11-8 13-5 2-13 0-20 1-8 1-13-1-13-7z"/><path class="dark" d="M44 3c-5 0-8 5-8 13 0 4 6 4 7 0 1-5 3-8 3-11z"/><path class="collar" d="M39 19l10 3"/><circle cx="51" cy="8" r="1.700" fill="#fff"/><circle class="dark" cx="61" cy="9" r="2.200"/></g>
+<path class="leg" style="transform-origin:14px 28px" d="M14 28l0 8 4 7"/><path class="leg b" style="transform-origin:41px 27px" d="M41 27l1 9-3 7"/>`,
+    snack: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 13.500l6-6c-1-2 0-4.500 2-5s4 1 3.800 2.900c2-.2 3.500 1.800 3 3.800s-3 3-5 2l-6 6c1 2 0 4.500-2 5s-4-1-3.800-2.900c-2 .2-3.500-1.800-3-3.800s3-3 5-2z" fill="#fff" stroke="#7a5a3a" stroke-width="1.800" stroke-linejoin="round"/></svg>`},
+  maus: {name: "Maus", food: "Käse", title: "Käse für deine Maus", lies: "liegen auf Käse", eats: "frisst deine Maus den Käse", hit: "den Käse",
+    body: `<g class="far"><path class="leg b" style="transform-origin:20px 37px" d="M20 37l-2 6"/><path class="leg" style="transform-origin:38px 37px" d="M38 37l3 6"/></g>
+<g class="body"><path class="tail hair" d="M10 35C1 36 0 26 5 20s2-12-3-11"/><circle class="coat far" cx="43" cy="14" r="8"/><path class="coat" d="M7 34c0-12 10-18 20-17 5 0 9 1 13 3 8 2 14 7 19 12 2 3 0 6-3 6-10 2-34 3-44 1-3 0-5-2-5-5z"/><circle class="coat" cx="35" cy="14" r="9.500"/><circle class="ear" cx="35" cy="14" r="5.500"/><circle cx="47" cy="27" r="1.900" fill="#fff"/><circle class="dark" cx="59" cy="33" r="2.300"/><path class="quill" d="M54 35l-7 1M54 37l-6 4"/></g>
+<path class="leg" style="transform-origin:15px 37px" d="M15 37l0 6"/><path class="leg b" style="transform-origin:34px 37px" d="M34 37l-1 6"/>`,
+    snack: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 14L15 4c4 0 7 4 7.500 10z" fill="#ffe27a" stroke="#a86f00" stroke-width="1.600" stroke-linejoin="round"/><path d="M1.500 14h21v7h-21z" fill="#ffc62e" stroke="#a86f00" stroke-width="1.600" stroke-linejoin="round"/><circle cx="7" cy="17.500" r="1.700" fill="#a86f00"/><circle cx="14" cy="18.500" r="1.300" fill="#a86f00"/><circle cx="18" cy="16.300" r="1.300" fill="#a86f00"/><circle cx="15" cy="9.500" r="1.700" fill="#d99a10"/></svg>`}
+};
+const PET = "wortrennen-figur", petOf = p => p?.id === me ? pet : cleanPet(p?.pet);
+let pet = "pferd"; try { pet = cleanPet(localStorage.getItem(PET)); } catch (e) {}
+function horse(id, kind = pet) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 62 46"); s.setAttribute("class", `horse p${id}`); s.setAttribute("aria-hidden", "true");
-  s.innerHTML = HORSE; return s;
+  s.innerHTML = PETS[kind].body; return s;
 }
 const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
 const button = (text, className, action) => { const b = make("button", className, text); b.type = "button"; b.onclick = action; return b; };
@@ -1018,18 +1054,18 @@ function renderLobby() {
   const {phase} = room, inside = phase === "lobby", ready = !net.host || net.ready;
   $("lobby-title").textContent = net.lost ? "Verbindung unterbrochen …" : phase === "connect" ? "Lobby wird gesucht …" : phase === "ask" ? "Warte, bis dich der Spielleiter reinlässt" : net.host ? ready ? "Dein Rennen" : "Rennen wird eröffnet …" : "Du bist dabei!";
   $("code-card").hidden = !ready; redraw("lobby-code", room.code, () => bricks(room.code)); $("lobby-code").setAttribute("aria-label", `Code ${[...room.code].join(" ")}`);
-  $("wait").hidden = inside && ready && !net.lost; if (!$("wait").firstChild) { const h = horse(0); h.classList.add("run"); $("wait").append(h); }
+  $("wait").hidden = inside && ready && !net.lost;
   $("lobby-note").textContent = net.host ? "Diesen Code geben die anderen ein." : inside ? "Der Spielleiter startet das Rennen." : "";
-  $("people-card").hidden = $("options-card").hidden = !inside;
+  $("people-card").hidden = $("options-card").hidden = $("pet-card").hidden = !inside;
   const asking = net.host && inside ? net.asking() : [];
   redraw("requests", asking.map(a => a.token), () => asking.map(a => {
     const card = make("div", "card"), two = make("div", "two");
     card.append(make("h2", "", `${a.name || "Jemand"} möchte mitspielen`)); two.append(button("Ablehnen", "second", () => net.refuse(a)), button("Zulassen", "", () => net.admit(a))); card.append(two); return card;
   }));
-  redraw("people", [room.players.map(p => [p.id, p.name, p.online]), me, net.host], () => [...Array(SEATS).keys()].map(id => {
+  redraw("people", [room.players.map(p => [p.id, p.name, p.online, petOf(p)]), me, net.host], () => [...Array(SEATS).keys()].map(id => {
     const p = room.players.find(p => p.id === id), stall = make("div", `stall${p ? " full" : ""}${p && !p.online ? " off" : ""}`);
     if (!p) { stall.append(make("span", "free", "frei")); return stall; }
-    stall.append(horse(id), make("span", "name", p.name), make("small", "", !p.online ? "nicht verbunden" : id === me ? "du" : id === 0 ? "Spielleiter" : ""));
+    stall.append(horse(id, petOf(p)), make("span", "name", p.name), make("small", "", !p.online ? "nicht verbunden" : id === me ? "du" : id === 0 ? "Spielleiter" : ""));
     if (net.host && id) { const b = button("", "out", () => net.remove(p)); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>'; b.setAttribute("aria-label", `${p.name} entfernen`); stall.append(b); }
     return stall;
   }));
@@ -1073,9 +1109,9 @@ setInterval(async () => {
 function renderRace() {
   if (!room?.options) return;
   const {goal} = room.options, online = p => p.online || p.id === me;
-  redraw("track", room.players.map(p => [p.id, p.name, p.id === me]), () => room.players.map(p => {
+  redraw("track", room.players.map(p => [p.id, p.name, p.id === me, petOf(p)]), () => room.players.map(p => {
     const lane = make("div", `lane${p.id === me ? " me" : ""}`), turf = make("div", "turf"); lane.dataset.id = p.id;
-    turf.append(horse(p.id)); lane.append(make("span", "name", p.name), turf, make("b", "", "0")); return lane;
+    turf.append(horse(p.id, petOf(p))); lane.append(make("span", "name", p.name), turf, make("b", "", "0")); return lane;
   }));
   for (const p of room.players) {
     const lane = document.querySelector(`.lane[data-id="${p.id}"]`), h = lane.querySelector(".horse"), score = p.id === me && state && race?.id === room.game.id && room.phase === "race" ? Math.max(p.score, state.score) : p.score;
@@ -1091,32 +1127,31 @@ function showResult() {
   $("result-why").textContent = room.why === "goal" ? `Als Erstes ${room.options.goal} Punkte erreicht.` : room.why === "alone" ? "Die Zeit ist um. Der Spielleiter ist nicht erreichbar, das Ergebnis ist vorläufig." : "Die Zeit ist um, die meisten Punkte zählen.";
   const order = [...players].sort((a, b) => winners.includes(b.id) - winners.includes(a.id) || a.gone - b.gone || b.score - a.score);
   const place = p => winners.includes(p.id) ? 1 : 1 + order.filter(q => winners.includes(q.id) || !p.gone && !q.gone && q.score > p.score || p.gone && (!q.gone || q.score > p.score)).length;
-  redraw("podium", [room.game?.id, order.map(p => [p.id, place(p)])], () => [1, 0, 2].filter(i => order[i]).map(i => {
-    const p = order[i], n = Math.min(3, place(p)), step = make("div", `step s${n}`), block = make("div", "block", n), h = horse(p.id);
+  redraw("podium", [room.game?.id, order.map(p => [p.id, place(p), petOf(p)])], () => [1, 0, 2].filter(i => order[i]).map(i => {
+    const p = order[i], n = Math.min(3, place(p)), step = make("div", `step s${n}`), block = make("div", "block", n), h = horse(p.id, petOf(p));
     step.style.setProperty("--wait", `${[1.5, .8, .1][n - 1]}s`); if (n === 1) h.classList.add("run"); // Erst Platz 3, dann 2, zuletzt der Sieg
     step.append(h, make("span", "name", p.name), block); return step;
   }));
   redraw("ranking", order, () => order.map(p => {
     const row = make("div", "row"), text = make("span", "name", p.name + (p.id === me ? " (du)" : ""));
     text.append(make("small", "", `${p.count} ${p.count === 1 ? "Wort" : "Wörter"}${p.longest ? `, längstes: ${p.longest.word}` : ""}${p.gone ? ", ausgestiegen" : ""}`));
-    row.append(horse(p.id), text, make("b", "", `${p.score} Punkte`)); return row;
+    row.append(horse(p.id, petOf(p)), text, make("b", "", `${p.score} Punkte`)); return row;
   }));
   $("again").hidden = !net.host; $("result-wait").hidden = net.host;
   if (party !== room.game?.id) { party = room.game?.id; setTimeout(confetti, 1900); }
   if (!d.open) { wake(); document.querySelectorAll("#rules[open],#looks[open]").forEach(x => x.close()); d.showModal(); d.scrollTop = 0; }
 }
 
-/* Heu: Aussehen der Steine und der Flug zum eigenen Pferd */
-const BALE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l2 4M16 4l-2 5M12 2v5" stroke="#b9770f" stroke-width="2" stroke-linecap="round"/><path d="M1.500 22C2 13 6 6 12 6s10 7 10.500 16z" fill="#f0b429" stroke="#a8690c" stroke-width="1.800" stroke-linejoin="round"/><path d="M7 19l2-6M12 18v-7M17 19l-2-6" stroke="#a8690c" stroke-width="1.800" stroke-linecap="round"/></svg>';
+/* Futter: Aussehen der Steine und der Flug zur eigenen Figur */
 function showHay() {
   tiles.forEach((t, c) => {
     const on = state.hay.includes(c); if (t.classList.contains("hay") === on) return;
-    t.classList.toggle("hay", on); if (on) { const e = make("span", "bale"); e.innerHTML = BALE; t.firstChild.append(e); } else t.querySelector(".bale")?.remove();
+    t.classList.toggle("hay", on); if (on) { const e = make("span", "bale"); e.innerHTML = PETS[pet].snack; t.firstChild.append(e); } else t.querySelector(".bale")?.remove();
   });
 }
 function feed(tile) {
   const goal = document.querySelector(".lane.me .horse"); if (calm.matches || !goal) return;
-  const a = tile.getBoundingClientRect(), b = goal.getBoundingClientRect(), e = make("div", "flying"); e.innerHTML = BALE;
+  const a = tile.getBoundingClientRect(), b = goal.getBoundingClientRect(), e = make("div", "flying"); e.innerHTML = PETS[pet].snack;
   e.style.cssText = `left:${a.left + a.width / 2 - 16}px;top:${a.top + a.height / 2 - 16}px`; $("game").append(e);
   e.animate([{transform: "scale(.8)"}, {transform: "scale(1.5)", offset: .25}, {transform: `translate(${b.right - 8 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.6)`}], {duration: 750, easing: "ease-in-out"}).onfinish = () => {
     e.remove(); goal.querySelector(".body")?.animate([{transform: "none"}, {transform: "translateY(-7px)"}, {transform: "none"}, {transform: "translateY(-4px)"}, {transform: "none"}], {duration: 520});
@@ -1190,8 +1225,22 @@ $("join").onsubmit = e => {
 $("code").oninput = () => { const v = $("code").value.replace(/\D/g, "").slice(0, 4); if (v !== $("code").value) $("code").value = v; drawCode(); };
 $("be-host").onclick = () => choose("host"); $("be-guest").onclick = () => choose("guest"); $("back").onclick = () => choose(null);
 for (const word of ["WORT", "RENNEN"]) { const line = make("span"); line.append(...bricks(word)); document.querySelector(".logo").append(line); }
-{ const h = horse(1); h.classList.add("run"); document.querySelector(".logo span").append(h); }
-$("be-host").firstChild.append(horse(0)); $("be-guest").firstChild.append(horse(3));
+{ const e = make("b"); e.id = "logo-pet"; document.querySelector(".logo span").append(e); }
+/* Die eigene Figur wählen: beim Beitreten und in der Lobby */
+function showPet() {
+  document.documentElement.dataset.pet = pet;
+  for (const [box, id, run] of [[$("logo-pet"), 1, true], [$("wait"), 0, true], [$("be-host").firstChild, 0], [$("be-guest").firstChild, 3]]) { const h = horse(id); if (run) h.classList.add("run"); box.replaceChildren(h); }
+  for (const e of document.querySelectorAll("[data-pet-text]")) e.textContent = PETS[pet][e.dataset.petText];
+  for (const i of document.querySelectorAll(".pets input")) i.checked = i.value === pet;
+}
+document.querySelectorAll(".pets").forEach((box, n) => {
+  for (const [kind, p] of Object.entries(PETS)) {
+    const label = make("label"), input = make("input"), face = make("span"), food = make("i"); input.type = "radio"; input.name = `pet${n}`; input.value = kind; input.setAttribute("aria-label", `${p.name} mit ${p.food}`);
+    food.innerHTML = p.snack; face.append(horse(0, kind), food, make("b", "", p.name)); label.append(input, face); box.append(label);
+    input.onchange = () => { pet = kind; try { localStorage.setItem(PET, pet); } catch (e) {} showPet(); if (net) { net.pet(); apply(); } };
+  }
+});
+showPet();
 $("resume-go").onclick = () => { const s = recall(); if (!s || !usable()) return showHome(); awake(); if (s.role === "host" && s.room) openLobby("", s); else enterLobby(s.code, s.name, s.token); };
 $("start-race").onclick = () => { awake(); net.start(); };
 $("again").onclick = () => net.lobby();
