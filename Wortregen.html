@@ -408,11 +408,11 @@ const createRules = (SIZE, level) => {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   }
   /* Häufige Buchstaben kommen öfter, aber Vokalmangel, Vokalflut und viele gleiche Buchstaben werden gebremst. */
-  function draw(state) {
+  function draw(state, value) { // value: nur Buchstaben mit diesem Wert
     const on = state.cells.filter(Boolean), vowels = on.filter(l => VOWELS.has(l)).length / (on.length || 1);
     const weights = LETTERS.map(l => {
       const expected = WEIGHTS[l] / TOTAL * CELLS, balance = on.length < 12 || !VOWELS.has(l) ? 1 : vowels < .34 ? 2 : vowels > .46 ? .5 : 1;
-      return WEIGHTS[l] * balance / (1 + (on.filter(x => x === l).length / (expected + 1)) ** 2);
+      return value && VALUES[l] !== value ? 0 : WEIGHTS[l] * balance / (1 + (on.filter(x => x === l).length / (expected + 1)) ** 2);
     });
     let at = random(state) * weights.reduce((a, b) => a + b, 0);
     return LETTERS[weights.findIndex(w => (at -= w) < 0)] || "E";
@@ -491,12 +491,12 @@ const createRules = (SIZE, level) => {
   const worth = path => WORDS.worth[Math.max(0, Math.min(path.length, STORM_AT) - 4)] * (isForward(path) ? 1 : .2);
 
   /* Sucht für ein Wort einen gut lesbaren Weg durch passende Buchstaben und leere Felder. So verbindet es alte mit neuen Steinen. */
-  function fit(state, cells, code, empty, isOld) {
+  function fit(state, cells, code, empty, isOld, given) {
     const path = [], start = Math.floor(random(state) * CELLS), backward = random(state) < .08;
     let at = random(state), first = CHANCE.findIndex(p => (at -= p) < 0); if (first < 0) first = 0;
     const ways = backward ? [4, 6, 5] : [FORWARD[first], ...FORWARD.filter((_, i) => i !== first)]; // Nur selten rückwärts
     const walk = (cell, dir, bent) => {
-      if (cell < 0 || path.includes(cell) || cells[cell] && CODE[cells[cell]] !== code[path.length]) return false;
+      if (cell < 0 || path.includes(cell) || (cells[cell] ? CODE[cells[cell]] !== code[path.length] : given[cell] && VALUES[LETTER[code[path.length]]] !== given[cell])) return false;
       path.push(cell);
       if (path.length === code.length) { if (path.filter(c => !cells[c]).length >= empty && path.filter(isOld).length >= OLD_LETTERS) return true; }
       else if (dir < 0) { for (const d of ways) if (walk(GO[cell][d], d, false)) return true; }
@@ -513,22 +513,23 @@ const createRules = (SIZE, level) => {
   /* Damit nicht ständig dieselben Wörter kommen: Die letzten RECENT gespielten legt das Feld nicht an, und zufällig entstandene machen ein Feld ärmer.
      Gespielt werden dürfen sie trotzdem, zu vollen Punkten. */
   const RECENT = 30, isRecent = (state, letters) => !!state.recent?.includes(encode(letters));
-  function fill(words, state) {
+  function fill(words, state, given = {}) {
     const lex = {...words.deal[LEVEL], tips: words.tips};
-    const known = [...new Set(state.recent)].sort((a, b) => a < b ? -1 : 1), base = state.cells, holes = base.filter(l => !l).length, dealing = holes === CELLS, isOld = c => dealing || base[c]; let best = null, most = -Infinity;
+    const known = [...new Set(state.recent)].sort((a, b) => a < b ? -1 : 1), base = state.cells, holes = base.filter(l => !l).length, dealing = holes === CELLS, isOld = c => dealing || base[c]; if (!holes) return; let best = null, most = -Infinity;
     const rate = cells => readable(lex.tips, cells).reduce((n, path) => // Zufällig entstandene Geschenke möglichst verwerfen
       n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1)), 0) - 15 * readable(known, cells).filter(path => path.some(c => !base[c])).length;
     for (let n = 0; n < WORDS.fields && most < WORDS.enough; n++) {
+      if (n * 2 === WORDS.fields && !readable(lex.tips, best).some(p => p.length >= MIN_LENGTH)) given = {}; // Lieber ändert sich ausnahmsweise ein Wert, als dass kein Wort da ist
       const cells = [...base]; let left = holes;
       for (let tries = 0; left && tries < WORDS.tries + holes; tries++) {
         // Zuerst ganz lange Wörter, die brauchen den meisten Platz. Danach Wörter für schwere Buchstaben, die schon liegen, sonst meist anspruchsvolle.
         const stuck = cells.filter(l => HARD.has(l)), dice = random(state);
         const list = tries < WORDS.long[dealing ? 0 : 1] ? lex.long : stuck.length && dice < .35 ? lex.using[stuck[Math.floor(random(state) * stuck.length)]] : dice < (LEVEL === "leicht" ? .5 : .8) ? lex.hard : lex.common;
-        const code = list[Math.floor(random(state) * list.length)], path = !state.recent?.includes(code) && fit(state, cells, code, dealing ? 2 : 1, isOld);
+        const code = list[Math.floor(random(state) * list.length)], path = !state.recent?.includes(code) && fit(state, cells, code, dealing ? 2 : 1, isOld, given);
         if (path) path.forEach((c, i) => { if (!cells[c]) { cells[c] = LETTER[code[i]]; left--; } });
       }
       state.cells = cells;
-      for (let i = 0; i < CELLS; i++) if (!cells[i]) cells[i] = draw(state);
+      for (let i = 0; i < CELLS; i++) if (!cells[i]) cells[i] = draw(state, given[i]);
       const value = rate(cells);
       if (value > most) { most = value; best = cells; }
     }
@@ -536,12 +537,15 @@ const createRules = (SIZE, level) => {
     const fresh = base.map((l, i) => l ? -1 : i).filter(i => i >= 0);
     for (let n = 0; n < 90 && most < WORDS.enough; n++) {
       const cells = [...best], i = fresh[Math.floor(random(state) * fresh.length)];
-      cells[i] = null; state.cells = cells; cells[i] = draw(state);
+      cells[i] = null; state.cells = cells; cells[i] = draw(state, given[i]);
       const value = cells[i] === best[i] ? most : rate(cells);
       if (value > most) { most = value; best = cells; }
     }
     state.cells = best;
   }
+  /* Der nächste Stein jeder Spalte schaut schon über dem Feld hervor, state.next enthält seinen Buchstaben. Zu sehen sind nur Farbe und Wert, und nur die stehen fest:
+     Beim Nachfüllen darf es ein anderer Buchstabe mit demselben Wert werden, damit sich weiter Wörter anlegen lassen. */
+  function ahead(state) { state.next = (state.next || Array(SIZE).fill(null)).map(l => l || draw(state)); }
   function create(lex, seed, {goal = 500, extras = true, solo = false} = {}) {
     const state = {level: LEVEL, goal, extras, ...(solo && {solo}), seed: seed | 0, cells: Array(CELLS).fill(null), score: 0, count: 0, last: [], longest: null, best: null};
     do { state.cells.fill(null); fill(lex, state); } while (!state.cells.some(l => HARD.has(l))); // Der besondere Stein braucht einen schweren Buchstaben
@@ -551,14 +555,15 @@ const createRules = (SIZE, level) => {
   const extraFor = (state, length) => !state.extras || length < ROCKET_AT ? null : length < BOMB_AT ? ROCKET : length < STORM_AT ? BOMB : STORM;
   /* Entfernt Felder, lässt alles darüber nachrutschen und füllt auf. moves: {from, to}, from < 0 heißt: fällt neu von oben herein. */
   function collapse(lex, state, gone) {
-    const old = state.cells, moves = [], open = [];
+    const old = state.cells, moves = [], open = [], given = {};
     state.cells = Array(CELLS).fill(null);
     for (let c = 0; c < SIZE; c++) {
       let to = SIZE - 1;
       for (let r = SIZE - 1; r >= 0; r--) { const from = r * SIZE + c; if (gone.has(from)) continue; state.cells[to * SIZE + c] = old[from]; moves.push({from, to: to * SIZE + c}); to--; }
+      if (to >= 0) { given[to * SIZE + c] = VALUES[state.next[c]]; state.next[c] = null; }
       for (let r = to; r >= 0; r--) open.push({from: (r - to - 1) * SIZE + c, to: r * SIZE + c});
     }
-    fill(lex, state); return [...moves, ...open];
+    fill(lex, state, given); return [...moves, ...open];
   }
   /* Merkt sich das längste und das punktbeste Wort des Spiels. Bei Gleichstand entscheidet jeweils der andere Wert. */
   function record(state, entry) {
@@ -595,7 +600,8 @@ const createRules = (SIZE, level) => {
   /* Besonderer Stein: ein schwerer Buchstabe. state.star ist sein Feld, null nach dem Verbrauchen, bis STAR_EVERY neue Steine gefallen sind, und -1, solange dann noch kein schwerer Buchstabe da ist.
      Er nutzt den gemeinsamen Zufall nur lesend, damit alle Felder gleich bleiben. */
   const STAR = 25, STAR_EVERY = 2 * HAY_EVERY;
-  function shine(lex, state) {
+  function shine(lex, state) { glow(lex, state); ahead(state); }
+  function glow(lex, state) {
     if (state.star === null || state.star >= 0 && HARD.has(state.cells[state.star])) return;
     const hard = state.cells.map((_, c) => c).filter(c => HARD.has(state.cells[c])), good = new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat());
     const best = [c => good.has(c) && !state.hay.includes(c), c => good.has(c), c => true].map(f => hard.filter(f)).find(l => l.length); // Am liebsten dort, wo gerade ein gut lesbares Wort liegt
@@ -681,7 +687,7 @@ const createRules = (SIZE, level) => {
       if (n % 20 === 0) { const i = Math.floor(random(state) * CELLS); if (!isExtra(state.cells[i])) { state.cells[i] = null; state.cells[i] = draw(state); } }
     }
   }
-  const valid = s => s && (s.recent === undefined || Array.isArray(s.recent)) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
+  const valid = s => s && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l)));
   return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, reach, isExtra, extraFor, trigger, readable, isForward, upgrade, near, isWord, canStart, won, findWord, points, create, play, gain, shuffle, valid};
 };
 
@@ -719,13 +725,11 @@ async function loadWords() {
   for (const [, n, rest] of text.matchAll(/([A-P])([^A-P]*)/g)) words.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest);
   $("words").remove(); return words;
 }
-let queue = []; // Je Spalte ein leerer Stein, der über dem Feld wartet
+let queue = []; // Je Spalte der nächste Stein, er wartet über dem Feld
 function useSize(size, level) {
   SIZE = size; Rules = createRules(size, level);
   $("board").style.setProperty("--s", size); $("trail").setAttribute("viewBox", `0 0 ${size} ${size}`);
   $("board").setAttribute("aria-label", `Spielfeld mit ${size} mal ${size} Buchstaben`);
-  queue.forEach(t => t.remove());
-  queue = Array.from({length: size}, (_, c) => { const t = make("div", "tile"); t.append(make("i")); t.ariaHidden = "true"; $("field").prepend(t); place(t, c - size); return t; });
 }
 
 function say(word = "", info = "", kind = "") {
@@ -764,11 +768,21 @@ function stats() {
   $("last").replaceChildren(...rest.flatMap(l => [chip("li", l), " "])); // Leerzeichen für den Blocksatz
 }
 const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
-function clearField() { round++; moving = 0; holds = Array(SIZE).fill(0); armed.clear(); tiles.forEach(t => t.remove()); tiles = []; busy = frozen = true; }
-/* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Neue Steine warten unsichtbar, bis sie an der Reihe sind. */
+function clearField() { round++; moving = 0; holds = Array(SIZE).fill(0); armed.clear(); [...tiles, ...queue].forEach(t => t.remove()); tiles = []; queue = []; busy = frozen = true; }
+/* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Der unterste neue Stein einer Spalte ist der, der schon über dem Feld wartet,
+   die übrigen bleiben unsichtbar, bis sie an der Reihe sind. */
 function shift(moves) {
-  const next = [];
-  for (const m of moves) { const t = next[m.to] = m.from >= 0 ? tiles[m.from] : makeTile(state.cells[m.to]); if (m.from < 0) { t.at = -1; place(t, m.to % SIZE - 3 * SIZE); } }
+  const next = [], hide = (t, col) => { t.at = -1; place(t, col - 3 * SIZE); return t; };
+  for (const m of moves) {
+    const col = m.to % SIZE;
+    if (m.from >= 0) next[m.to] = tiles[m.from];
+    else if (m.from === col - SIZE && queue[col]) { // Den Buchstaben sieht man noch nicht, er steht erst jetzt fest
+      const t = next[m.to] = queue[col], as = makeTile(state.cells[m.to]); queue[col] = null; as.remove();
+      t.className = as.className; t.firstChild.replaceChildren(...as.firstChild.childNodes); t.removeAttribute("aria-hidden");
+    }
+    else next[m.to] = hide(makeTile(state.cells[m.to]), col);
+  }
+  for (let col = 0; col < SIZE; col++) if (!queue[col]) { queue[col] = hide(makeTile(state.next[col]), col); queue[col].setAttribute("aria-hidden", "true"); }
   tiles = next; showHay();
 }
 /* Hält Spalten an, bis alles in ihnen geplatzt ist. Erst wenn die letzte Sperre weg ist, fällt die Spalte. */
@@ -778,14 +792,10 @@ function release(cols) { moving--; drop(cols.filter(c => !--holds[c])); rest(); 
 /* Je weiter der Weg, desto länger der Fall. */
 function drop(cols) {
   const rows = tiles.length / SIZE, own = round, falling = cols.map(col => Array.from({length: rows}, (_, r) => r * SIZE + col).filter(c => tiles[c].at !== c)).filter(l => l.length);
-  const blank = falling.length && getComputedStyle(queue[0].firstChild).backgroundColor;
   for (const cells of falling) {
     const col = cells[0] % SIZE, fresh = cells.filter(c => tiles[c].at < 0), n = fresh.length; if (!n) continue;
-    fresh.forEach((c, i) => {
-      const t = tiles[c]; t.at = (i - n) * SIZE + col; place(t, t.at);
-      if (!calm.matches && !Rules.isExtra(state.cells[c])) t.firstChild.animate([{color: "transparent", backgroundColor: blank}, {}], {delay: 45 * (n - 1 - i), duration: 200, fill: "backwards"}); // Bekommt Buchstaben und Farbe erst beim Hineinfallen
-    });
-    place(queue[col], col - (n + 1) * SIZE); // Der Vorrat rückt zusammen mit den neuen Steinen nach
+    fresh.forEach((c, i) => { tiles[c].at = (i - n) * SIZE + col; place(tiles[c], tiles[c].at); });
+    place(queue[col], col - (n + 1) * SIZE); // Der nächste Stein rückt mit nach
   }
   if (falling.length) $("field").offsetWidth;
   for (const cells of falling) {
@@ -814,7 +824,7 @@ async function turn(cell) {
   tile.lock = false; release(cols);
 }
 function deal() {
-  clearField(); shift(state.cells.map((_, to) => ({from: -1, to}))); const cols = columns(tiles.map((_, c) => c)); hold(cols); release(cols);
+  clearField(); shift(state.cells.map((_, to) => ({from: -Infinity, to}))); const cols = columns(tiles.map((_, c) => c)); hold(cols); release(cols);
 }
 function settle() {
   showHay();
