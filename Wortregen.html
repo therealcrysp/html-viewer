@@ -451,17 +451,18 @@ const createRules = (SIZE, level) => {
     return {length, values, star, factor, total: (length + values) * factor};
   };
 
-  /* Gut lesbar ist ein Wort, wenn es gerade verläuft oder höchstens einmal abknickt. Die acht Richtungen gehen im Kreis. */
+  /* Gut lesbar ist ein Wort, wenn es gerade verläuft oder waagerecht und senkrecht mit einer Ecke von 90°. Schräge Wörter haben keine Ecke. Verbinden darf man trotzdem in alle Richtungen. Die acht Richtungen gehen im Kreis. */
   const DIRS = [[0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1]];
   const GO = Array.from({length: CELLS}, (_, cell) => DIRS.map(([dr, dc]) => { const r = (cell / SIZE | 0) + dr, c = cell % SIZE + dc; return r < 0 || c < 0 || r >= SIZE || c >= SIZE ? -1 : r * SIZE + c; }));
-  const TURNS = [0, 1, 7, 2, 6]; // geradeaus, dann 45°, dann 90°
+  const TURNS = [0, 2, 6]; // geradeaus, dann 90°
+  const LOOSE = [0, 1, 7, 2, 6]; // auch 45°
 
   /* Leserichtung: nach rechts und nach unten, auch schräg. Nach links, nach oben und schräg nach links oben ist rückwärts. */
   const FORWARD = [0, 2, 1, 7, 3], CHANCE = [.4, .36, .12, .06, .06], STEPS = new Set(FORWARD.map(d => DIRS[d][0] * SIZE + DIRS[d][1]));
   const isForward = path => path.every((c, i) => !i || STEPS.has(c - path[i - 1]));
 
   /* Alle gut lesbaren geläufigen Wörter mit ihrem Weg */
-  function readable(common, cells) {
+  function readable(common, cells, loose = false) { // loose: auch mit einem beliebigen Knick
     const found = new Map(), path = [];
     const walk = (cell, prefix, from, dir, bent) => {
       if (cell < 0 || path.includes(cell)) return;
@@ -470,7 +471,7 @@ const createRules = (SIZE, level) => {
       path.push(cell);
       if (common[at] === prefix && !(found.has(prefix) && isForward(found.get(prefix)))) found.set(prefix, [...path]);
       if (dir < 0) for (let d = 0; d < 8; d++) walk(GO[cell][d], prefix, at, d, false);
-      else for (const t of bent ? [0] : TURNS) walk(GO[cell][(dir + t) % 8], prefix, at, (dir + t) % 8, bent || t > 0);
+      else for (const t of bent ? [0] : loose ? LOOSE : dir % 2 ? [0] : TURNS) walk(GO[cell][(dir + t) % 8], prefix, at, (dir + t) % 8, bent || t > 0);
       path.pop();
     };
     for (let i = 0; i < CELLS; i++) walk(i, "", 0, -1, false);
@@ -493,17 +494,18 @@ const createRules = (SIZE, level) => {
   /* Sucht für ein Wort einen gut lesbaren Weg durch passende Buchstaben und leere Felder. So verbindet es alte mit neuen Steinen. */
   function fit(state, cells, code, empty, isOld, given) {
     const path = [], start = Math.floor(random(state) * CELLS), backward = random(state) < .08;
+    const corners = random(state) < .08 ? 2 : 1, slanted = random(state) < .0015 ? 1 : 0; // Im Ergebnis haben 9 von 10 Wörtern höchstens eine Ecke, und von 100 schrägen hat etwa eins eine. Solche Wege passen öfter, darum sind die Chancen kleiner
     let at = random(state), first = CHANCE.findIndex(p => (at -= p) < 0); if (first < 0) first = 0;
     const ways = backward ? [4, 6, 5] : [FORWARD[first], ...FORWARD.filter((_, i) => i !== first)]; // Nur selten rückwärts
-    const walk = (cell, dir, bent) => {
+    const walk = (cell, dir, left) => { // left: so viele Ecken sind noch erlaubt
       if (cell < 0 || path.includes(cell) || (cells[cell] ? CODE[cells[cell]] !== code[path.length] : given[cell] && VALUES[LETTER[code[path.length]]] !== given[cell])) return false;
       path.push(cell);
       if (path.length === code.length) { if (path.filter(c => !cells[c]).length >= empty && path.filter(isOld).length >= OLD_LETTERS) return true; }
-      else if (dir < 0) { for (const d of ways) if (walk(GO[cell][d], d, false)) return true; }
-      else for (const t of bent ? [0] : TURNS) if (ways.includes((dir + t) % 8) && walk(GO[cell][(dir + t) % 8], (dir + t) % 8, bent || t > 0)) return true;
+      else if (dir < 0) { for (const d of ways) if (walk(GO[cell][d], d, d % 2 ? slanted : corners)) return true; }
+      else for (const t of left ? TURNS : [0]) if (ways.includes((dir + t) % 8) && walk(GO[cell][(dir + t) % 8], (dir + t) % 8, left - (t > 0))) return true;
       path.pop(); return false;
     };
-    for (let i = 0; i < CELLS; i++) if (walk((start + i * 29) % CELLS, -1, false)) return path;
+    for (let i = 0; i < CELLS; i++) if (walk((start + i * 29) % CELLS, -1, 0)) return path;
     return null;
   }
   /* Fällt ein fertiges Wort nur aus neuen Steinen herunter, könnte man es endlos wiederholen, etwa in der obersten Reihe.
@@ -669,7 +671,7 @@ const createRules = (SIZE, level) => {
      Es liegt höchstens eine im Feld, und Futter oder der besondere Stein werden nicht ersetzt. Liefert das Feld oder -1. */
   function mend(lex, state) {
     if (!state.extras || state.cells.includes(MINI)) return -1;
-    const {cells} = state, known = [], handy = new Set(readable(lex.tips, cells).filter(p => p.length >= MIN_LENGTH).flat());
+    const {cells} = state, known = [], handy = new Set(readable(lex.tips, cells, true).filter(p => p.length >= MIN_LENGTH).flat());
     const go = path => { const letters = path.map(c => cells[c]); return canStart(lex.tips, letters) && (isWord(lex.tips, letters) || NEAR[path[path.length - 1]].some(c => !path.includes(c) && go([...path, c]))); };
     const begins = c => known[c] ??= go([c]);
     const dead = area => !area.some(c => isExtra(cells[c])) && (!area.some(c => handy.has(c)) || !area.some(begins)); // Wo schon ein Extra liegt, ist der Fleck nicht tot
@@ -1026,7 +1028,7 @@ $("shuffle").onclick = async () => {
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
 /* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 13, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 14, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
