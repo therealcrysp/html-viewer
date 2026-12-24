@@ -16,14 +16,14 @@ Ein Rest bleibt: In Safari kann eine App über vorab aufgebaute Verbindungen (`p
 
 ## Mitgelieferte Apps
 
-- `Wortregen.html`: Wörter aus Buchstabensteinen ziehen.
+- `Wortregen.html`: Wörter aus Buchstabensteinen ziehen. Solo zieht eine Wolke von Garten zu Garten: Ein Generator baut die Level aus einer Startzahl und der Stufe, mit eigenen Feldformen, Eis, Samen, Unkraut und neun Arten von Aufgaben. Jedes Wort kostet einen Tropfen, Tau auf den Buchstaben füllt sie wieder auf, Wörter ab sieben Buchstaben sind frei. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer. Gespeichert werden nur die Stufe und das laufende Level. Dazu gibt es das freie Spiel ohne Level.
 - `Steinrennen.html`: Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat liegen. Sechs Formen (Quadrat, Vierer, L, T, Fünfer, Plus) hinterlassen je ein eigenes Extra. Solo führt ein Weg von Level zu Level: Ein Generator baut sie aus einer Startzahl und der Stufe, mit eigenen Feldformen, Blöcken, Schleim, Kapseln und acht Arten von Aufgaben. Jeder Zug kostet Treibstoff, Steine mit Energie füllen ihn wieder auf. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer. Nach jedem verlorenen Versuch wird ein Level leichter, schwere nur in kleinen Schritten. Gespeichert werden nur die Stufe und das laufende Level. Fünf Welten zur Auswahl.
 
 Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Sie lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet. Das Spielen mit anderen braucht es nur zum Verbinden. Für eine neue Fassung die Datei ersetzen und in `index.html` bei `STANDARD` die `version` erhöhen und im Spiel die `VERSION` auf dieselbe Zahl setzen. Zusammen spielen können nur gleiche Fassungen. Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten; eine `Content-Security-Policy` in der Datei sperrt Verbindungen ins Netz. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse, aber keine Namen, Spielzüge oder Punkte. Quellen und Lizenzen der Wortliste stehen im Kommentar in `Wortregen.html`.
 
 ## Tests
 
-`node --test tests/*.test.js` prüft die Spielregeln von Steinrennen. `node tests/oeffner.browser.js` prüft den Öffner im Browser, auch mit einer Datei, die auf allen bekannten Wegen Daten hinausschicken will. `node tests/steinrennen.browser.js` spielt es im Browser durch, auch als Rennen mit drei Geräten. Beide brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `weg` oder `zusammen` läuft nur dieser Teil, so gehen alle auch gleichzeitig.
+`node --test tests/*.test.js` prüft die Spielregeln von Steinrennen und die Level von Wortregen. `node tests/oeffner.browser.js` prüft den Öffner im Browser, auch mit einer Datei, die auf allen bekannten Wegen Daten hinausschicken will. `node tests/steinrennen.browser.js` und `node tests/wortregen.browser.js` spielen beide Spiele im Browser durch, auch als Rennen mit drei Geräten. Alle drei brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `weg` oder `zusammen` (Wortregen: `frei`, `weg` oder `zusammen`) läuft nur dieser Teil, so gehen alle auch gleichzeitig.
 
 ## Lizenz
 
