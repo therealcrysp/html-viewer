@@ -365,9 +365,9 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
    corners: wie oft beim Anlegen nur gerade Wege und wie oft zwei Ecken erlaubt sind, sonst ist es eine, bends: mit so vielen Ecken gilt ein Wort noch als gut lesbar,
    tricky: wie oft ein Wort mit einem schweren Buchstaben versucht wird, gifts: ab wie vielen Buchstaben es die Rakete und die Bombe gibt */
 const LEVELS = {
-  leicht: {min: 3, gifts: [4, 5], from: 4, to: 6, long: [0, 0], worth: [1.5, 3, 3, .5, 0, 0], fields: 10, tries: 55, enough: 40, tip: 4, corners: [.93, 0], bends: 1, tricky: .55},
-  mittel: {min: 3, gifts: [4, 5], from: 0, to: 99, long: [25, 12], worth: [.2, 1.5, 3, 5, 5, 9], fields: 10, tries: 55, enough: 40, tip: 4, corners: [0, .08], bends: 1, tricky: .7},
-  schwer: {min: 5, gifts: [5, 6], from: 5, to: 99, long: [40, 10], worth: [-.3, 3, 6, 8, 10, 12], fields: 20, tries: 140, enough: 100, tip: 6, corners: [0, .3], bends: 2, tricky: .6}
+  leicht: {min: 3, gifts: [4, 6], from: 4, to: 6, long: [0, 0], worth: [1.5, 3, 3, .5, 0, 0], fields: 10, tries: 55, enough: 40, tip: 4, corners: [.93, 0], bends: 1, tricky: .55},
+  mittel: {min: 3, gifts: [4, 6], from: 0, to: 99, long: [25, 12], worth: [.2, 1.5, 3, 5, 5, 9], fields: 10, tries: 55, enough: 40, tip: 4, corners: [0, .08], bends: 1, tricky: .7},
+  schwer: {min: 5, gifts: [5, 7], from: 5, to: 99, long: [40, 10], worth: [-.3, 3, 6, 8, 10, 12], fields: 20, tries: 140, enough: 100, tip: 6, corners: [0, .3], bends: 2, tricky: .6}
 };
 /* Auf kleineren Feldern liegen weniger Steine, darum zählt jeder mehr. Ein Wort bringt dort samt dem Punkt je Buchstabe etwa so viel mehr, wie Steine fehlen: 64/49 oder 64/36. */
 const BASE = {E:1,N:1,S:1,I:1,R:1,T:1,U:1,A:1,D:1,H:2,G:2,L:2,O:2,M:3,B:3,W:3,Z:3,C:4,F:4,K:4,P:4,"Ä":6,J:6,"Ü":6,V:6,"Ö":8,X:8,Q:10,Y:10};
@@ -1035,7 +1035,7 @@ $("shuffle").onclick = async () => {
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
 /* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 15, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 16, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
