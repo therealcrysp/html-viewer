@@ -61,9 +61,12 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
 
   const parts = {
     async "Keine Leiste: Die App füllt den ganzen Bildschirm, der Griff führt zurück"() {
-      const page = await device(), app = await load(page, doc(`<h1>Hallo</h1><script>document.body.append(innerWidth+"x"+innerHeight)</script>`, `<meta name="theme-color" content="#123456"><style>body{background:#fe8;margin:0}</style>`));
+      const page = await device(); await page.evaluate(() => { window.strips = []; new MutationObserver(list => { for (const m of list) for (const e of m.addedNodes) if (e.className === "edge") strips.push([getComputedStyle(e).backgroundColor, e.offsetWidth, e.offsetHeight, e.getBoundingClientRect().top]); }).observe(document.body, {childList: true}); });
+      const app = await load(page, doc(`<h1>Hallo</h1><script>document.body.append(innerWidth+"x"+innerHeight)</script>`, `<meta name="theme-color" content="#123456"><style>body{background:#fe8;margin:0}</style>`));
       await app.getByText("390x745").waitFor(); assert.equal(await page.locator("#bar").count(), 0);
-      assert.equal(await page.locator('meta[name="theme-color"]').first().getAttribute("content"), "#123456"); await shot(page, "griff-wach");
+      const top = () => page.evaluate(() => [document.querySelector("meta[name=theme-color]").content, getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector("#viewer")).backgroundColor]);
+      await until(async () => (await top()).every(c => c === "rgb(255, 238, 136)"), "Statusleiste in der Farbe, die oben wirklich zu sehen ist"); assert.deepEqual(await page.evaluate(() => strips.at(-1)), ["rgb(255, 238, 136)", 390, 16, 0]); await shot(page, "griff-wach");
+      await until(async () => !await page.locator(".edge").count(), "Streifen verschwindet");
       await until(async () => !await page.locator("#handle.awake").count(), "Griff wird schmal"); await wait(350); await shot(page, "griff");
       const bar = await page.locator("#handle i").boundingBox(); assert.ok(bar.width <= 6 && bar.x > 380, "schmaler Strich am Rand");
       await page.click("#handle"); assert.match(await page.textContent("#menu"), /Probe.*Kein Zugriff aufs Internet/s); await wait(250); await shot(page, "menue");
@@ -71,8 +74,15 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       const b = await page.locator("#handle").boundingBox(); await page.mouse.move(b.x + 12, b.y + 38); await page.mouse.down(); await page.mouse.move(200, 400, {steps: 4}); await page.mouse.move(30, 560, {steps: 4}); await page.mouse.up();
       assert.equal(await page.locator("#menu[open]").count(), 0, "Ziehen öffnet kein Menü"); const c = await page.locator("#handle").boundingBox(); assert.ok(c.x < 5 && Math.abs(c.y + 38 - 560) < 4, "Griff links unten");
       await page.click("#handle"); await wait(250); await shot(page, "menue-links"); await page.click("#menu-home"); assert.ok(await page.locator("#home").isVisible());
-      assert.equal(await page.locator('meta[name="theme-color"]').first().getAttribute("content"), "#f2f2f7"); await page.reload(); await page.locator(".app", {hasText: "Probe"}).click(); await until(async () => (await page.locator("#handle").boundingBox())?.x < 1, "Griff bleibt links");
+      assert.equal(await page.locator('meta[name="theme-color"]').first().getAttribute("content"), "#f2f2f7"); assert.equal((await top())[1], "rgb(242, 242, 247)"); await page.reload(); await page.locator(".app", {hasText: "Probe"}).click(); await until(async () => (await page.locator("#handle").boundingBox())?.x < 1, "Griff bleibt links");
       await page.goBack(); await page.locator("#home").waitFor();
+    },
+    async "Statusleiste: Farbe von Kopfzeile, Verlauf oder Vorgabe, auch nach einem Wechsel"() {
+      const color = (head, body, want) => (async () => { const page = await device(), app = await load(page, doc(body, head)); const is = c => until(async () => await page.evaluate(() => getComputedStyle(document.body).backgroundColor) === c, `Farbe ${c}`); await is(want); return {app, is}; })();
+      const [bar] = await Promise.all([color(`<style>body{margin:0;background:#eee}header{background:#0a5;padding:20px}.b header{background:#a05}</style>`, `<header>Kopf</header><button onclick="document.querySelector('header').style.background='#00f'">Wechsel</button>`, "rgb(0, 170, 85)"),
+        color(`<style>body{background:linear-gradient(135deg,#667eea,#764ba2)}</style>`, "x", "rgb(102, 126, 234)"), color(`<meta name="theme-color" content="#112233"><style>body{background:linear-gradient(red,blue)}</style>`, "x", "rgb(17, 34, 51)"), color("", "x", "rgb(255, 255, 255)"),
+        color(`<style>html{background:#123}#s{position:fixed;inset:0;z-index:-1;background:linear-gradient(#123,red)}</style>`, `<div id="s"></div>x`, "rgb(17, 34, 51)")]);
+      await bar.app.getByText("Wechsel").click(); await bar.is("rgb(0, 0, 255)");
     },
     async "Speicher: bleibt erhalten, gilt je App, hat eine Grenze und übersteht das Neuladen der App"() {
       const page = await device(), html = doc(`<p id="o"></p><button id="n">Neu</button><script>localStorage.setItem("n",+(localStorage.n||0)+1);o.textContent="Start "+localStorage.n;n.onclick=()=>location.reload()</script>`);
@@ -107,7 +117,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       const html = doc(`<p id="o">…</p><script>const g=h=>fetch("https://"+h+"/w").then(r=>r.text(),()=>"gesperrt");Promise.all([g("api.example.test"),g("api.example.test")]).then(async a=>{o.textContent=a[0]+" / "+(a[0]==="Sonne"?await g("anders.example.test"):"-")})</script>`), app = await load(page, html);
       await app.getByText("gesperrt / -").waitFor(); await page.locator("#ask[open]").waitFor(); assert.deepEqual(await page.locator("#ask-list li").allTextContents(), ["api.example.test"]); await wait(300); await shot(page, "frage"); await page.click("#ask-no");
       await wait(200); await home(page); await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); await wait(900); assert.equal(await page.locator("#ask[open]").count(), 0, "keine zweite Frage"); assert.deepEqual(calls, []);
-      await page.click("#handle"); await page.click("#menu-net"); await page.click("#ask-yes"); assert.equal(await page.locator("#ask[open]").count(), 1, "zu frühes Tippen zählt nicht"); await yes(page);
+      await page.click("#handle"); assert.ok(await page.evaluate(async () => { const d = document.querySelector("#ask"); document.querySelector("#menu-net").click(); while (!d.open) await new Promise(requestAnimationFrame); document.querySelector("#ask-yes").click(); return d.open; }), "zu frühes Tippen zählt nicht"); await yes(page);
       await app.getByText("Sonne / gesperrt").waitFor(); assert.deepEqual([...new Set(calls)], ["api.example.test"]); await page.locator("#ask[open]").waitFor(); assert.deepEqual(await page.locator("#ask-list li").allTextContents(), ["anders.example.test"]); await page.click("#ask-no");
       await wait(200); await page.click("#handle"); assert.match(await page.textContent("#menu-info"), /^Internet: api\.example\.test$/); await page.click("#menu-home"); await page.click("#edit"); await page.locator(".app", {hasText: "Probe"}).click(); await wait(350); await shot(page, "details"); await page.click("#app-net"); await until(async () => await page.textContent("#app-web") === "Kein Zugriff aufs Internet", "Freigabe weg"); await page.click("#app-cancel"); await page.click("#edit");
       calls.length = 0; await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); assert.deepEqual(calls, []);

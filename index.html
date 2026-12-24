@@ -48,10 +48,11 @@ h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}#standards{display:grid;g
 #about{display:grid;place-items:center;width:44px;padding:0;margin:0 auto 0 4px}#about svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:4px}#prompt{background:var(--fill);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;-webkit-user-select:text;user-select:text}
 details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
-#viewer{position:fixed;inset:0;background:var(--app,var(--panel));z-index:2;transform-origin:var(--from,50% 50%);animation:open .26s cubic-bezier(.2,.8,.2,1)}
-@keyframes open{from{transform:scale(.86);opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes pop{from{transform:scale(.8);opacity:0}}
+#viewer{position:fixed;inset:0;background:var(--app,var(--panel));z-index:2}
+.edge{position:fixed;z-index:4;top:0;left:0;right:0;height:16px}
+@keyframes up{from{transform:translateY(100%)}}@keyframes pop{from{transform:scale(.8);opacity:0}}
 #frame{position:absolute;inset:0}#viewer.inset #frame{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#frame iframe{width:100%;height:100%;border:0;display:block;background:#fff;opacity:0;transition:opacity .18s}#frame.ready iframe{opacity:1}
+#frame iframe{width:100%;height:100%;border:0;display:block;background:#fff;opacity:0;transform:scale(.9);transform-origin:var(--from,50% 50%);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}#frame.ready iframe{opacity:1;transform:none}
 /* Der Griff am Rand: beim Öffnen kurz als Knopf zu sehen, danach nur noch ein schmaler Strich */
 #handle{position:fixed;z-index:3;top:clamp(env(safe-area-inset-top) + 44px,var(--y,76%),100% - env(safe-area-inset-bottom) - 44px);right:env(safe-area-inset-right);width:18px;height:76px;min-height:0;margin-top:-38px;padding:0;border-radius:0;background:none;display:flex;align-items:center;justify-content:flex-end;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #handle.left{right:auto;left:env(safe-area-inset-left);justify-content:flex-start}#handle:active{opacity:1}
@@ -357,16 +358,24 @@ function bridge(seed, limit, peer) {
   };
   HTMLAnchorElement.prototype.click = function () { if (this.isConnected) press.call(this); else this.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true})); };
 
-  // Farbe der App, damit Statusleiste und Ränder dazu passen
-  let last;
-  const paint = e => { const c = e && getComputedStyle(e).backgroundColor; return c && !/^(?:transparent|rgba\(.*, 0\))$/.test(c) ? c : ""; };
+  // Farbe am oberen Rand der App, damit die Statusleiste nahtlos anschließt. Bei einem Verlauf zählt „theme-color“, sonst seine erste Farbe.
+  let last, soon;
   const tint = () => {
-    const color = [...document.querySelectorAll('meta[name="theme-color" i]')].find(m => matchMedia(m.media || "all").matches)?.content || paint(document.body) || paint(document.documentElement) || "#fff";
-    if (color !== last) send({viewer: "color", color: last = color});
+    const theme = [...document.querySelectorAll('meta[name="theme-color" i]')].find(m => matchMedia(m.media || "all").matches)?.content;
+    const stack = []; let color = "";
+    for (let e = document.elementFromPoint(innerWidth / 2, 1); e; e = e.parentElement) stack.push(e);
+    for (const e of [...stack, document.body]) { // Der Hintergrund von body füllt auch dessen Außenabstand.
+      if (!e || color) continue;
+      const {backgroundImage: image, backgroundColor: c} = getComputedStyle(e);
+      if (image !== "none") color = theme || image.match(/rgb\([^)]*\)/)?.[0] || ""; else if (/^rgb\(/.test(c)) color = c;
+    }
+    color ||= theme || "#fff"; if (color !== last) send({viewer: "color", color: last = color});
   };
+  const later = () => { clearTimeout(soon); soon = setTimeout(tint, 350); }; // Nach einem Tippen kann eine andere Ansicht zu sehen sein.
   addEventListener("DOMContentLoaded", () => {
-    tint(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", tint);
-    if (document.head) new MutationObserver(tint).observe(document.head, {childList: true, subtree: true, attributes: true, attributeFilter: ["content", "media"]});
+    tint(); matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", later); addEventListener("click", later);
+    const look = new MutationObserver(later); if (document.head) look.observe(document.head, {childList: true, subtree: true, attributes: true, attributeFilter: ["content", "media"]});
+    for (const e of [document.documentElement, document.body]) if (e) look.observe(e, {attributes: true});
   });
   addEventListener("load", tint);
 }
@@ -395,8 +404,9 @@ let asking = Promise.resolve();
 function ask(kind, {title, text, list = [], no = "Nicht erlauben", yes = "Erlauben", href = "", download}) {
   const mine = run, d = $("ask"), go = $("ask-go"), stop = () => run !== mine || mine.refused[kind] >= 2;
   if (stop() || mine.queue >= 5) return Promise.resolve(null); // Sonst könnte eine App die Schlange mit Anfragen verstopfen.
-  mine.queue++;
+  mine.queue++; let closed;
   const turn = asking.then(() => stop() ? null : new Promise(ok => {
+    closed = new Promise(done => d.addEventListener("close", done, {once: true}));
     const start = performance.now();
     const settle = value => { d.onclose = null; if (!value) mine.refused[kind] = (mine.refused[kind] || 0) + 1; ok(value); if (d.open) d.close(); };
     $("ask-title").textContent = title; $("ask-text").textContent = text;
@@ -408,7 +418,7 @@ function ask(kind, {title, text, list = [], no = "Nicht erlauben", yes = "Erlaub
     $("ask-no").onclick = () => settle(false); d.onclose = () => settle(false);
     $("menu").close(); d.showModal();
   }));
-  asking = turn.catch(() => {}).then(() => { mine.queue--; return new Promise(done => setTimeout(done, 80)); });
+  asking = turn.catch(() => {}).then(() => { mine.queue--; return closed; }); // Erst weiter, wenn „close“ da war. Es würde sonst das nächste Fenster treffen.
   return turn;
 }
 async function askNet(again) {
@@ -455,10 +465,16 @@ async function shareLocation(target, {id, options}) {
 }
 
 /* ---------- Anzeigen ---------- */
-/* Statusleiste und Ränder nehmen die Farbe der App an. */
+/* Statusleiste und Ränder nehmen die Farbe der App an. Liegt der Öffner auf dem Home-Bildschirm, beachtet iOS dafür nicht
+   „theme-color“, sondern den Seitenhintergrund und feste Elemente am oberen Rand, und misst nur neu, wenn dort eines
+   auftaucht. Deshalb erscheint kurz ein Streifen in der neuen Farbe. Er muss deckend und höher als 10 Pixel sein. */
+let edge = null, edgeTimer, tinted = "";
 const themes = [...document.querySelectorAll('meta[name="theme-color"]')].map(m => [m, m.content]);
 function tint(color) {
-  if (color && (color.length > 80 || !CSS.supports("color", color))) return;
+  if (color === tinted || color && (color.length > 80 || !CSS.supports("color", color))) return;
+  tinted = color; document.body.style.background = color; clearTimeout(edgeTimer); edge?.remove();
+  edge = document.createElement("div"); edge.className = "edge"; edge.style.background = color || "var(--bg)"; document.body.append(edge);
+  edgeTimer = setTimeout(() => { edge.remove(); edge = null; }, 600);
   $("viewer").style.setProperty("--app", color || "var(--panel)"); for (const [m, own] of themes) m.content = color || own;
 }
 /* Nur Safari auf iPhone und iPad sagt auch dem inneren Rahmen, wo Aussparungen liegen. Sonst hält der Öffner den Abstand ein. */
@@ -603,7 +619,7 @@ function icon(app, l = look(app)) {
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, Name und Symbol bleiben erhalten. */
 const STANDARD = [
   {file: "Wortregen.html", title: "Wortregen", text: "Allein oder zusammen Wörter verbinden", version: 16, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f45c4'/%3E%3Crect x='14' y='50' width='44' height='44' rx='10' fill='%23fff'/%3E%3Crect x='62' y='50' width='44' height='44' rx='10' fill='%23ffd75e'/%3E%3Crect x='62' y='12' width='44' height='34' rx='10' fill='%23ff9d7a'/%3E%3Cg font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2314233a'%3E%3Ctext x='36' y='83'%3EA%3C/text%3E%3Ctext x='84' y='83'%3EB%3C/text%3E%3C/g%3E%3C/svg%3E"},
-  {file: "Steinrennen.html", title: "Steinrennen", text: "Level für Level oder im Wettrennen Steine tauschen", version: 3, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235b2be0'/%3E%3Cstop offset='.55' stop-color='%23c42bc9'/%3E%3Cstop offset='1' stop-color='%23ff5a7d'/%3E%3C/linearGradient%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23ff7a86'/%3E%3Cstop offset='1' stop-color='%23f5253d'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%236cc4ff'/%3E%3Cstop offset='1' stop-color='%231b74f0'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23ffe873'/%3E%3Cstop offset='1' stop-color='%23ffb700'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23h)'/%3E%3Cpath d='M60 62L170 62L166 90zM60 62L155 117L138 140zM60 62L115 157L89 168zM60 62L60 172L32 168zM60 62L5 157L-18 140zM60 62L-35 117L-46 91zM60 62L-50 62L-46 34zM60 62L-35 7L-18 -16zM60 62L5 -33L31 -44zM60 62L60 -48L88 -44zM60 62L115 -33L138 -16zM60 62L155 7L166 33z' fill='%23fff' opacity='.13'/%3E%3Ccircle cx='20' cy='24' r='4' fill='%23ffd23c'/%3E%3Ccircle cx='99' cy='22' r='4.5' fill='%234be37a'/%3E%3Ccircle cx='108' cy='58' r='3' fill='%23ffd23c'/%3E%3Ccircle cx='12' cy='60' r='3.2' fill='%235ad1ff'/%3E%3Ccircle cx='60' cy='10' r='3.4' fill='%23ff9df0'/%3E%3Ccircle cx='18' cy='103' r='4' fill='%23ff8b2b'/%3E%3Ccircle cx='102' cy='104' r='4' fill='%23ff6bd0'/%3E%3Cg transform='translate(35 45) rotate(-14) scale(1.35) translate(-20 -20)' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M20 3.500l4.700 10.200 11.100 1.300-8.200 7.600 2.200 11L20 28.100 10.200 33.600l2.200-11L4.200 15l11.100-1.300z' transform='translate(0 3.4)' fill='%23b56f00' stroke='%23b56f00'/%3E%3Cpath d='M20 3.500l4.700 10.200 11.100 1.300-8.200 7.600 2.200 11L20 28.100 10.200 33.600l2.200-11L4.200 15l11.100-1.300z' fill='url(%23d)' stroke='url(%23d)'/%3E%3Cpath d='M20 3.500l4.700 10.200 11.100 1.300-8.200 7.600 2.200 11L20 28.100 10.200 33.600l2.200-11L4.200 15l11.100-1.300z' transform='translate(8.4 8) scale(.58)' fill='%23fff' opacity='.26'/%3E%3Cpath d='M17 14l3-6' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' opacity='.9'/%3E%3C/g%3E%3Cg transform='translate(86 45) rotate(12) scale(1.35) translate(-20 -20)' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M20 4L35 19 20 34 5 19z' transform='translate(0 3.4)' fill='%230c3f9c' stroke='%230c3f9c'/%3E%3Cpath d='M20 4L35 19 20 34 5 19z' fill='url(%23b)' stroke='url(%23b)'/%3E%3Cpath d='M20 4L35 19 20 34 5 19z' transform='translate(8.4 8) scale(.58)' fill='%23fff' opacity='.26'/%3E%3Cpath d='M12 17l6-6' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' opacity='.9'/%3E%3C/g%3E%3Cg transform='translate(60 74) rotate(0) scale(1.95) translate(-20 -20)' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M20 33C10 26 5 20 5 13.500A7.500 7.500 0 0 1 20 10a7.500 7.500 0 0 1 15 3.500C35 20 30 26 20 33z' transform='translate(0 3.4)' fill='%2397102a' stroke='%2397102a'/%3E%3Cpath d='M20 33C10 26 5 20 5 13.500A7.500 7.500 0 0 1 20 10a7.500 7.500 0 0 1 15 3.500C35 20 30 26 20 33z' fill='url(%23a)' stroke='url(%23a)'/%3E%3Cpath d='M20 33C10 26 5 20 5 13.500A7.500 7.500 0 0 1 20 10a7.500 7.500 0 0 1 15 3.500C35 20 30 26 20 33z' transform='translate(8.4 8) scale(.58)' fill='%23fff' opacity='.26'/%3E%3Cpath d='M10 12q1-3 4-3' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' opacity='.9'/%3E%3C/g%3E%3Cpath d='M97 70q1.6 7.4 9 9q-7.4 1.6 -9 9q-1.6 -7.4 -9 -9q7.4 -1.6 9 -9zM22 73q1.3 5.7 7 7q-5.7 1.3 -7 7q-1.3 -5.7 -7 -7q5.7 -1.3 7 -7zM61 16q1.4 6.6 8 8q-6.6 1.4 -8 8q-1.4 -6.6 -8 -8q6.6 -1.4 8 -8z' fill='%23fff'/%3E%3C/svg%3E"}
+  {file: "Steinrennen.html", title: "Steinrennen", text: "Level für Level oder im Wettrennen Steine tauschen", version: 4, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235b2be0'/%3E%3Cstop offset='.55' stop-color='%23c42bc9'/%3E%3Cstop offset='1' stop-color='%23ff5a7d'/%3E%3C/linearGradient%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23ff7a86'/%3E%3Cstop offset='1' stop-color='%23f5253d'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%236cc4ff'/%3E%3Cstop offset='1' stop-color='%231b74f0'/%3E%3C/linearGradient%3E%3ClinearGradient id='d' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23ffe873'/%3E%3Cstop offset='1' stop-color='%23ffb700'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23h)'/%3E%3Cpath d='M60 62L170 62L166 90zM60 62L155 117L138 140zM60 62L115 157L89 168zM60 62L60 172L32 168zM60 62L5 157L-18 140zM60 62L-35 117L-46 91zM60 62L-50 62L-46 34zM60 62L-35 7L-18 -16zM60 62L5 -33L31 -44zM60 62L60 -48L88 -44zM60 62L115 -33L138 -16zM60 62L155 7L166 33z' fill='%23fff' opacity='.13'/%3E%3Ccircle cx='20' cy='24' r='4' fill='%23ffd23c'/%3E%3Ccircle cx='99' cy='22' r='4.5' fill='%234be37a'/%3E%3Ccircle cx='108' cy='58' r='3' fill='%23ffd23c'/%3E%3Ccircle cx='12' cy='60' r='3.2' fill='%235ad1ff'/%3E%3Ccircle cx='60' cy='10' r='3.4' fill='%23ff9df0'/%3E%3Ccircle cx='18' cy='103' r='4' fill='%23ff8b2b'/%3E%3Ccircle cx='102' cy='104' r='4' fill='%23ff6bd0'/%3E%3Cg transform='translate(35 45) rotate(-14) scale(1.35) translate(-20 -20)' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M20 3.500l4.700 10.200 11.100 1.300-8.200 7.600 2.200 11L20 28.100 10.200 33.600l2.200-11L4.200 15l11.100-1.300z' transform='translate(0 3.4)' fill='%23b56f00' stroke='%23b56f00'/%3E%3Cpath d='M20 3.500l4.700 10.200 11.100 1.300-8.200 7.600 2.200 11L20 28.100 10.200 33.600l2.200-11L4.200 15l11.100-1.300z' fill='url(%23d)' stroke='url(%23d)'/%3E%3Cpath d='M20 3.500l4.700 10.200 11.100 1.300-8.200 7.600 2.200 11L20 28.100 10.200 33.600l2.200-11L4.200 15l11.100-1.300z' transform='translate(8.4 8) scale(.58)' fill='%23fff' opacity='.26'/%3E%3Cpath d='M17 14l3-6' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' opacity='.9'/%3E%3C/g%3E%3Cg transform='translate(86 45) rotate(12) scale(1.35) translate(-20 -20)' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M20 4L35 19 20 34 5 19z' transform='translate(0 3.4)' fill='%230c3f9c' stroke='%230c3f9c'/%3E%3Cpath d='M20 4L35 19 20 34 5 19z' fill='url(%23b)' stroke='url(%23b)'/%3E%3Cpath d='M20 4L35 19 20 34 5 19z' transform='translate(8.4 8) scale(.58)' fill='%23fff' opacity='.26'/%3E%3Cpath d='M12 17l6-6' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' opacity='.9'/%3E%3C/g%3E%3Cg transform='translate(60 74) rotate(0) scale(1.95) translate(-20 -20)' stroke-width='4' stroke-linejoin='round'%3E%3Cpath d='M20 33C10 26 5 20 5 13.500A7.500 7.500 0 0 1 20 10a7.500 7.500 0 0 1 15 3.500C35 20 30 26 20 33z' transform='translate(0 3.4)' fill='%2397102a' stroke='%2397102a'/%3E%3Cpath d='M20 33C10 26 5 20 5 13.500A7.500 7.500 0 0 1 20 10a7.500 7.500 0 0 1 15 3.500C35 20 30 26 20 33z' fill='url(%23a)' stroke='url(%23a)'/%3E%3Cpath d='M20 33C10 26 5 20 5 13.500A7.500 7.500 0 0 1 20 10a7.500 7.500 0 0 1 15 3.500C35 20 30 26 20 33z' transform='translate(8.4 8) scale(.58)' fill='%23fff' opacity='.26'/%3E%3Cpath d='M10 12q1-3 4-3' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' opacity='.9'/%3E%3C/g%3E%3Cpath d='M97 70q1.6 7.4 9 9q-7.4 1.6 -9 9q-1.6 -7.4 -9 -9q7.4 -1.6 9 -9zM22 73q1.3 5.7 7 7q-5.7 1.3 -7 7q-1.3 -5.7 -7 -7q5.7 -1.3 7 -7zM61 16q1.4 6.6 8 8q-6.6 1.4 -8 8q-1.4 -6.6 -8 -8q6.6 -1.4 8 -8z' fill='%23fff'/%3E%3C/svg%3E"}
 ];
 const isStandard = app => app.standard !== undefined;
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);

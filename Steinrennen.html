@@ -26,6 +26,8 @@ body{overflow-x:clip;margin:0;min-height:100vh;min-height:100dvh;color:var(--tex
 /* Himmel: Farbverlauf, langsam drehende Strahlen und schwebende Steine */
 #sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 60% at 50% 112%,var(--bg3),#0000 70%),linear-gradient(var(--bg1),var(--bg2))}
 #sky::before{content:"";position:absolute;left:50%;top:32%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(var(--ray) 0 9deg,#0000 0 18deg);animation:turn 90s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+/* Ganz oben nur die Grundfarbe, damit die Statusleiste des iPhones nahtlos anschließt */
+#sky::after{content:"";position:absolute;inset:0 0 auto;height:130px;background:linear-gradient(var(--bg1),#0000)}
 #sky .gem{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--w);opacity:.5;animation:float var(--t) ease-in-out infinite alternate}@keyframes float{from{transform:translateY(-14px) rotate(-14deg)}to{transform:translateY(16px) rotate(16deg)}}
 .racing #sky .gem,[data-look=mono] #sky .gem{display:none}.racing #sky::before{animation-play-state:paused}
 main{--lane:calc(38px - 2.700px*var(--lanes,2));--hw:calc(1.35*var(--lane));--size:min(100vw - 24px,100dvh - 142px - var(--lanes,2)*var(--lane),600px);width:max(var(--size),280px);margin:auto;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 14px)}
@@ -115,7 +117,7 @@ header{display:flex;align-items:center;gap:7px;min-height:48px}.solo .for-multi,
 #ground{position:absolute;inset:1.2cqw;width:calc(100% - 2.4cqw);height:calc(100% - 2.4cqw);overflow:visible;pointer-events:none}#board:not(.shaped) #ground{display:none}#board.shaped,[data-look=mono] #board.shaped{background:none;border-color:#0000;box-shadow:none}.shaped #field::before{display:none}.shaped #ground{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--go1) 60%,#0000))}#ground .rim{fill:url(#gr)}[data-look=mono] #ground .rim{fill:#bbb}#ground .floor{fill:var(--field)}#ground .dent{fill:var(--slot)}#ground .exit{fill:#5ff5ff}
 .wall{padding:calc(.25*var(--k))}.pod{padding:calc(.2*var(--k))}.slime i{animation:wobble 1.3s ease-in-out infinite alternate}@keyframes wobble{from{transform:scale(1.03,.97)}to{transform:scale(.97,1.04)}}
 /* Weg und Level sind bewusst ruhig: ein schlichter Hintergrund, eine Farbe für das Aktuelle, alles andere zurückhaltend. Bunt sind nur die Steine und das Platzen. */
-.quiet #sky{background:linear-gradient(var(--bg1),color-mix(in srgb,var(--bg2) 38%,var(--bg1)))}.quiet #sky::before,.quiet #sky .gem{display:none}[data-look=bonbon] .quiet #sky{background:linear-gradient(#fdf0f8,#f3eaff)}
+.quiet #sky{background:linear-gradient(var(--bg1),color-mix(in srgb,var(--bg2) 38%,var(--bg1)))}.quiet #sky::before,.quiet #sky .gem{display:none}[data-look=bonbon] .quiet #sky{background:linear-gradient(var(--bg1),#fdf0f8 130px,#f3eaff)}
 .climb main{--size:min(100vw - 52px,100dvh - 276px,520px)}.climb #game{width:min(100vw - 24px,560px);margin-left:calc((var(--size) - min(100vw - 24px,560px))/2)}.climb #board{width:var(--size);margin:0 auto}
 .shaped #ground{filter:none}#ground .rim{fill:color-mix(in srgb,var(--text) 34%,var(--bg1))}
 .climb .meter::before{background:color-mix(in srgb,var(--two2) 62%,#0000)}.climb .meter b{font-size:20px}#goals li{padding:3px 12px 3px 6px;font-size:17px;background:none;box-shadow:inset 0 0 0 1.500px var(--rim);color:var(--text)}#goals{min-height:40px}#goals .pic{width:30px;height:30px}#goals .done{background:none;box-shadow:inset 0 0 0 1.500px #46c79a}
@@ -1033,7 +1035,7 @@ board.addEventListener("touchstart", e => { if (!e.target.closest("button")) e.p
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
 /* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "steinrennen-", VERSION = 3, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "steinrennen-", VERSION = 4, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
