@@ -72,8 +72,8 @@ Object.assign(T, {
   `,
 
   ruleStart: paragraph`
-    <b>Anfangsbuchstaben:</b> Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld.
-    Fehlt nur noch einer, leuchtet er auf.
+    <b>Gesuchte Buchstaben:</b> Zu mindestens einem davon liegt immer ein Wort im Feld.
+    Suchst du nur noch einen, leuchtet er auf.
   `,
 
   ruleFree: paragraph`

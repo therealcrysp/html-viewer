@@ -119,6 +119,26 @@ test("Anfangsbuchstaben: Zu mindestens einem offenen liegt immer ein Wort im Fel
   const plain = R.create(lex, 5, {solo: true}), old = copy(plain); assert.deepEqual(R.offer(lex, plain), []); assert.deepEqual(copy(plain), old, "Ohne solche Aufgabe ändert sich nichts");
 });
 
+test("Buchstaben sammeln: Ist nur noch einer offen, liegt immer ein Wort damit im Feld", () => {
+  let single = 0, turned = 0, together = 0, met = 0;
+  for (let b = 1; single < 260; b++) {
+    const plan = makeStage(words, b * 31, 1 + b % 3), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), last = "GMOHDL"[b % 6], s = R.create(lex, b, {solo: true, plan: {...plan, fuel: 99, goals: [{type: "letter", what: "E", need: 3}, {type: "letter", what: "S", need: 2}, {type: "letter", what: last, need: 6}]}}); let dice = b; const rnd = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) % n;
+    for (let k = 0; k < 24 && !R.over(s); k++) {
+      const old = [...s.cells], swapped = R.offer(lex, s), open = R.lacking(s), all = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH), own = l => all.filter(p => p.some(c => s.cells[c] === l)); assert.ok(swapped.length < 6); assert.ok(s.cells.every((l, c) => l === old[c] || swapped.includes(c) && R.VALUES[old[c]] && R.VALUES[l]), "Nur Buchstaben ändern sich"); assert.deepEqual(R.offer(lex, s), []); assert.ok(R.valid(copy(s)));
+      assert.equal(R.sought(s), open.length === 1 ? open[0] : null); if (open.length === 1) { single++; if (swapped.length) turned++; assert.ok(own(open[0]).length, `Feld ${b}, Zug ${k}: ${open[0]}`); } else { together++; met += open.every(l => own(l).length); assert.ok(open.some(l => own(l).length)); }
+      const x = s.cells.findIndex(R.isExtra), path = k % 2 ? all[rnd(all.length)] : own(open[0])[0] || all[0]; assert.ok((x >= 0 && k % 4 === 3 ? R.trigger(lex, s, x) : R.play(lex, s, path)).ok);
+    }
+  }
+  assert.ok(turned < single * .2, `${turned} von ${single} mit sichtbarem Tausch`); assert.ok(met > together * .6, `Auch bei mehreren meist für jeden: ${met} von ${together}`);
+});
+
+test("Gesucht wird ein einziger Buchstabe: beim Sammeln, am Wortanfang und beides zusammen", () => {
+  const R = createRules(8, "leicht"), start = (what, ...done) => ({type: "start", what, need: what.length, have: done.filter(Boolean).length, done}), letter = (what, need, have) => ({type: "letter", what, need, have}), sought = (...goals) => R.sought({goals});
+  assert.equal(sought(letter("A", 5, 5), letter("S", 5, 5), letter("G", 5, 2)), "G"); assert.equal(sought(letter("A", 5, 4), letter("G", 5, 2)), null); assert.equal(sought(letter("G", 5, 5)), null);
+  assert.equal(sought(start("SEE", true, false, false)), "E", "Zweimal derselbe ist nur einer"); assert.equal(sought(start("RAD", true, false, false)), null); assert.equal(sought(start("RAD", true, false, true)), "A");
+  assert.equal(sought(start("RAD", true, false, true), letter("A", 3, 1)), "A"); assert.equal(sought(start("RAD", true, false, true), letter("G", 3, 1)), null); assert.equal(sought({type: "block", need: 5, have: 1}, letter("G", 3, 1)), "G"); assert.equal(R.sought({}), null);
+});
+
 test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen Schritten", () => {
   const thick = p => p.cells.reduce((n, l) => n + (+l || (l === WEED || l === SEED ? 1 : 0)), 0);
   for (let stage = 1; stage <= 30; stage++) {

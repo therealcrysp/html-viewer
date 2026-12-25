@@ -61,7 +61,7 @@ const memo = {}, rulesFor = (size, level) => memo[size + level] ??= createRules(
 /* Spielt ein Level zur Probe: Aus einigen Wörtern, die gerade zu sehen sind, nimmt es das, was den Aufgaben am meisten hilft. Lange Wörter übersieht es oft, wie ein Mensch. Liefert die Tropfen, die dafür am Start nötig waren, oder 0. */
 function rehearse(lex, plan, seed, most, look = 4) {
   const R = rulesFor(plan.size, plan.level), own = {...lex, tips: lex.deal[plan.level].tips}, dice = {seed: seed | 0}; let used = 1;
-  const state = R.create(own, seed, {solo: true, plan: {...plan, fuel: 999}}); state.light = true;
+  const state = R.create(own, seed, {solo: true, trial: true, plan: {...plan, fuel: 999}}); state.light = true;
   while (state.count < most) {
     const extra = state.cells.findIndex(R.isExtra); if (extra >= 0) { R.trigger(own, state, extra); if (R.won(state)) return used; }
     R.offer(own, state); const words = R.readable(own.tips, state.cells).filter(p => p.length >= R.MIN_LENGTH); if (!words.length) { R.shuffle(own, state); if (!roll(dice)) return 0; state.count++; continue; }

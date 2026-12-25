@@ -128,7 +128,7 @@ const createRules = (SIZE, level) => {
       deal[name] = {words, tricky: [...tricky, ...rare, ...rare, ...having(rare, T.letters.rarest)], long: words.filter(w => w.length >= LONG), own: new Set(own),
         using: Object.fromEntries([...HARD].map(l => [l, words.filter(w => w.includes(CODE[l]))])), tips: [...new Set(known)].sort((a, b) => a < b ? -1 : 1)};
     }
-    for (const d of Object.values(deal)) { d.first = {}; for (const w of d.words) (d.first[w[0]] ??= []).push(w); }
+    for (const d of Object.values(deal)) { const memo = {}; d.first = {}; for (const w of d.words) (d.first[w[0]] ??= []).push(w); d.holding = code => memo[code] ??= d.words.filter(w => w.includes(code)); } // holding: alle mit diesem Buchstaben
     return {all, deal, tips: deal[LEVEL].tips};
   }
   /* Wie viel ein gut lesbares Wort zum Spielspaß beiträgt: je nach Stufe zählen kurze oder lange, rückwärts gelesene kaum */
@@ -180,36 +180,48 @@ const createRules = (SIZE, level) => {
      Gespielt werden dürfen sie trotzdem, zu vollen Punkten. */
   const RECENT = 30, isRecent = (state, letters) => !!state.recent?.includes(encode(letters));
   const missing = state => [...new Set((state.goals || []).filter(g => g.type === "start").flatMap(g => [...g.what].filter((_, i) => !g.done[i])))]; // Offene Anfangsbuchstaben
-  /* Sorgt dafür, dass mindestens zu einem offenen Anfangsbuchstaben ein gut lesbares Wort im Feld liegt. Sonst sucht es die Stelle, an der sich dafür die wenigsten Buchstaben ändern. Liefert die geänderten Felder.
+  const lacking = state => [...new Set((state.goals || []).filter(g => g.type === "letter" && g.have < g.need).map(g => g.what))]; // Buchstaben, von denen noch welche zu sammeln sind
+  const sought = state => { const all = new Set([...missing(state), ...lacking(state)]); return all.size === 1 ? [...all][0] : null; }; // Sucht der Spieler nur noch einen einzigen Buchstaben, leuchtet er im Feld
+  /* Was dafür im Feld liegen muss. Zu den Anfangsbuchstaben genügt zusammen ein Wort, zum Sammeln braucht jeder Buchstabe seines. list: Wörter, die passen.
+     trial: Probespiel des Generators. Dort hilft beim Sammeln nichts nach, sonst würde er dafür mehr verlangen, und der Spieler hätte nichts davon. */
+  function wishes(lex, state) {
+    const start = missing(state).filter(l => lex.first[CODE[l]]), all = (state.trial ? [] : lacking(state)).map(l => ({fits: (path, cells) => path.some(c => cells[c] === l), list: () => lex.holding(CODE[l]), rare: cells => cells.filter(x => x === l).length < 2}));
+    if (start.length) all.unshift({fits: (path, cells) => start.includes(cells[path[0]]), list: dice => lex.first[CODE[start[Math.floor(dice * start.length)]]], rare: () => true, start: true}); return all;
+  }
+  /* Rechnet vor, was ein Zug für die gesuchten Buchstaben bringt, damit für Erledigtes nichts mehr nachkommt. Liefert, womit man es zurücknimmt, denn gezählt wird erst am Ende des Zugs. */
+  function foresee(state, got) { const old = (state.goals || []).map(g => [g, g.have, g.done && [...g.done]]); tally(state, got); return () => { for (const [g, have, done] of old) { g.have = have; if (done) g.done = done; } }; }
+  /* Sorgt dafür, dass zu jedem Wunsch ein gut lesbares Wort im Feld liegt. Sonst sucht es die Stelle, an der sich dafür die wenigsten Buchstaben ändern. Liefert die geänderten Felder.
      fresh: Nur diese Felder dürfen sich ändern, sie fallen gerade erst herein. */
   function offer(words, state, fresh) {
-    const want = missing(state), {cells} = state, lex = words.deal[LEVEL]; if (!want.length || over(state) || readable(words.tips, cells).some(p => p.length >= MIN_LENGTH && want.includes(cells[p[0]]))) return [];
-    const start = Math.floor(random(state) * CELLS); let best = [], least = 99;
-    for (const l of want) {
-      const all = lex.first[CODE[l]] || [], short = all.filter(w => w.length <= 5), list = short.length ? short : all;
-      for (let n = 0; list.length && n < 60; n++) { const code = list[Math.floor(random(state) * list.length)];
-        for (let i = 0; i < CELLS; i++) for (const d of [0, 2]) { const swap = []; let c = (start + i) % CELLS, k = 0;
-          for (; k < code.length && c >= 0 && VALUES[cells[c]] && swap.length < least; k++, c = GO[c][d]) if (CODE[cells[c]] !== code[k]) { if (c === state.star || fresh && !fresh.has(c)) break; swap.push([c, LETTER[code[k]]]); }
-          if (k === code.length && swap.length < least) { best = swap; least = swap.length; } }
+    const {cells} = state, lex = words.deal[LEVEL], open = over(state) ? [] : wishes(lex, state), changed = []; if (!open.length) return changed;
+    const easy = readable(words.tips, cells).filter(p => p.length >= MIN_LENGTH), keep = new Set(), unmet = open.filter(w => { const path = easy.find(p => w.fits(p, cells)); path?.forEach(c => keep.add(c)); return !path; }); // keep: Wörter für die anderen Wünsche bleiben liegen, sonst nähme einer dem anderen das Wort weg
+    if (!fresh && unmet.length < open.length) return changed; // Liegt schon alles da, wird nur getauscht, wenn der Spieler gar nichts Gesuchtes findet
+    for (const w of unmet) {
+      const start = Math.floor(random(state) * CELLS); let best = null, least = 99;
+      for (let n = 0; n < 120 && least > 1; n++) { const all = w.list(random(state)), code = all[Math.floor(random(state) * all.length)]; if (!code || code.length > 5 && least < 99) continue; // Kurze Wörter ändern weniger
+        for (let i = 0; i < CELLS; i++) for (const d of [0, 2]) { const swap = [], path = []; let c = (start + i) % CELLS, k = 0;
+          for (; k < code.length && c >= 0 && VALUES[cells[c]] && swap.length < least; k++, c = GO[c][d]) { path.push(c); if (CODE[cells[c]] !== code[k]) { if (c === state.star || keep.has(c) || fresh && !fresh.has(c)) break; swap.push([c, LETTER[code[k]]]); } }
+          if (k === code.length && swap.length < least) { best = {swap, path}; least = swap.length; } }
       }
+      if (best) { for (const [c, l] of best.swap) { cells[c] = l; changed.push(c); } best.path.forEach(c => keep.add(c)); }
     }
-    for (const [c, l] of best) cells[c] = l; return best.map(([c]) => c);
+    return changed;
   }
   function fill(words, state, given = {}) {
     const lex = {...words.deal[LEVEL], tips: words.tips};
     const known = [...new Set(state.recent)].sort((a, b) => a < b ? -1 : 1), base = state.cells, holes = base.filter(l => !l).length, dealing = !base.some(l => VALUES[l]), isOld = c => dealing || base[c]; if (!holes) return; let best = null, most = -Infinity;
-    const want = missing(state).map(l => CODE[l]).filter(l => lex.first[l]); // Diese Anfangsbuchstaben braucht der Spieler noch
-    const fields = state.light ? 1 : Math.round(WORDS.fields * (state.wild ? 1.5 : 1)), SURE = want.length ? 200 : 0, enough = WORDS.enough * (state.wild ? 4 : 1) + SURE; /* SURE: Ein Feld mit einem Wort für einen offenen Anfangsbuchstaben gewinnt immer */ // light: nur für die Probespiele des Generators, dort muss es schnell gehen
+    const want = wishes(lex, state), scarce = want.filter(w => w.rare(base)); // Diese Buchstaben braucht der Spieler noch, scarce: und davon liegen kaum welche da
+    const fields = state.light ? 1 : Math.round(WORDS.fields * (state.wild ? 1.5 : 1)), SURE = 200, enough = WORDS.enough * (state.wild ? 4 : 1) + SURE * want.length; /* SURE: Ein Feld mit Wörtern für mehr Wünsche gewinnt immer */ // light: nur für die Probespiele des Generators, dort muss es schnell gehen
     const stretch = path => !state.wild ? 1 : path.length > 6 ? 4 : path.length > 5 ? 3 : path.length > 4 ? 1.5 : .5; // Im freien Spiel sind lange Wörter mehr wert, darum liegen öfter welche bereit
-    const rate = cells => { let sure = 0; return readable(lex.tips, cells).reduce((n, path) => // Wörter der eigenen Stufe und nach dem Geschmack des Spielers zählen mehr. Zufällig entstandene Geschenke möglichst verwerfen
-      n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * stretch(path) * likes(state, path) * (lex.own.has(encode(path.map(c => cells[c]))) ? 1 : .6) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1) * (want.length && path.length >= MIN_LENGTH && want.includes(CODE[cells[path[0]]]) ? (sure = SURE, 2.2) : 1)), 0) + sure - 15 * readable(known, cells).filter(path => path.some(c => !base[c])).length; };
+    const rate = cells => { const met = new Set(); return readable(lex.tips, cells).reduce((n, path) => // Wörter der eigenen Stufe und nach dem Geschmack des Spielers zählen mehr. Zufällig entstandene Geschenke möglichst verwerfen
+      n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * stretch(path) * likes(state, path) * (lex.own.has(encode(path.map(c => cells[c]))) ? 1 : .6) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1) * (path.length >= MIN_LENGTH && want.filter(w => w.fits(path, cells) && met.add(w)).some(w => w.start) ? 2.2 : 1)), 0) + SURE * met.size - 15 * readable(known, cells).filter(path => path.some(c => !base[c])).length; };
     for (let n = 0; n < fields && most < enough; n++) {
       if (n && n * 2 === fields && !readable(lex.tips, best).some(p => p.length >= MIN_LENGTH)) given = {}; // Lieber ändert sich ausnahmsweise ein Wert, als dass kein Wort da ist
       const cells = [...base]; let left = holes;
       for (let tries = 0; left && tries < WORDS.tries + holes; tries++) {
         // Zuerst ganz lange Wörter, die brauchen den meisten Platz. Danach Wörter für schwere Buchstaben, die schon liegen, sonst meist anspruchsvolle.
         const stuck = cells.filter(l => HARD.has(l)), dice = random(state);
-        const some = want.length && random(state) < .3 ? lex.first[want[Math.floor(random(state) * want.length)]] : tries < WORDS.long[dealing ? 0 : 1] * (state.wild ? 2 : 1) && lex.long.length ? lex.long : stuck.length && dice < .35 ? lex.using[stuck[Math.floor(random(state) * stuck.length)]] : dice < WORDS.tricky ? lex.tricky : lex.words, list = some.length ? some : lex.words;
+        const some = scarce.length && random(state) < (want.length > 1 ? .3 : .5) ? scarce[Math.floor(random(state) * scarce.length)].list(random(state)) : tries < WORDS.long[dealing ? 0 : 1] * (state.wild ? 2 : 1) && lex.long.length ? lex.long : stuck.length && dice < .35 ? lex.using[stuck[Math.floor(random(state) * stuck.length)]] : dice < WORDS.tricky ? lex.tricky : lex.words, list = some.length ? some : lex.words;
         const pick = () => list[Math.floor(random(state) * list.length)]; let code = pick(); if (state.wild) for (let i = 0; i < 2; i++) { const other = pick(); if (other.length > code.length) code = other; } if (random(state) * 1.5 > taste(state, sized(code.length))) code = pick(); // Längen, die der Spieler gern findet, kommen öfter
         const path = !state.recent?.includes(code) && fit(state, cells, code, dealing ? 2 : 1, isOld, given);
         if (path) path.forEach((c, i) => { if (!cells[c]) { cells[c] = LETTER[code[i]]; left--; } });
@@ -233,8 +245,8 @@ const createRules = (SIZE, level) => {
      Beim Nachfüllen darf es ein anderer Buchstabe mit demselben Wert werden, damit sich weiter Wörter anlegen lassen. */
   function ahead(state) { state.next = (state.next || Array(SIZE).fill(null)).map(l => l || draw(state)); }
   /* plan: ein Level aus makeStage. Es gibt Form, Hindernisse, Aufgaben und Tropfen vor, die Buchstaben kommen aus seed. */
-  function create(lex, seed, {goal = 500, extras = true, solo = false, wild = false, plan} = {}) {
-    const start = plan ? plan.cells : Array(CELLS).fill(null), state = {level: LEVEL, goal, extras, ...(solo && {solo}), ...(wild && {wild}), seed: seed | 0, cells: [], score: 0, count: 0, last: [], longest: null, best: null}; let n = 0;
+  function create(lex, seed, {goal = 500, extras = true, solo = false, wild = false, trial = false, plan} = {}) {
+    const start = plan ? plan.cells : Array(CELLS).fill(null), state = {level: LEVEL, goal, extras, ...(solo && {solo}), ...(wild && {wild}), ...(trial && {trial}), seed: seed | 0, cells: [], score: 0, count: 0, last: [], longest: null, best: null}; let n = 0;
     if (plan) Object.assign(state, {stage: plan.stage, fuel: plan.fuel, tank: plan.fuel, goals: plan.goals.map(g => ({...g, have: 0, ...(LISTED.has(g.type) && {done: Array(g.need).fill(false)})}))});
     const fine = () => plan ? ++n > 30 || readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).length > 3 : state.cells.some(l => HARD.has(l)); // Der besondere Stein braucht einen schweren Buchstaben
     do { state.cells = [...start]; fill(lex, state); } while (!fine());
@@ -361,8 +373,7 @@ const createRules = (SIZE, level) => {
     state.hay = state.hay.filter(c => !path.includes(c)); const hit = state.goals && strike(state, new Set(path.flatMap(beside).filter(c => isFixed(state.cells[c]))), gone);
     const lit = state.wild && state.extras ? [...state.fuse || [], ...path.flatMap(beside).filter(c => isExtra(state.cells[c]) && !path.includes(c))] : null;
     state.recent = [encode(letters), ...(state.recent || [])].slice(0, RECENT);
-    const paid = (state.goals || []).filter(g => g.type === "start").map(g => [g, slot(g, letters)]).filter(([, i]) => i >= 0); for (const [g, i] of paid) g.done[i] = true; // Dieser Anfangsbuchstabe ist erledigt, dafür muss kein Wort mehr nachkommen
-    const moves = collapse(lex, state, gone); offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); for (const [g, i] of paid) g.done[i] = false; grow(lex, state, moves, p.hay + p.dew > 0); follow(lex, state, moves, p.star > 0); if (lit) { state.link = 0; kindle(state, moves, lit, .2 + .16 * (path.length - 2)); }
+    const back = foresee(state, {letters, word: letters}), moves = collapse(lex, state, gone); offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); back(); grow(lex, state, moves, p.hay + p.dew > 0); follow(lex, state, moves, p.star > 0); if (lit) { state.link = 0; kindle(state, moves, lit, .2 + .16 * (path.length - 2)); }
     p.total = gain(state, p.exact = p.total); state.score = after(state, p.exact); state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
@@ -422,8 +433,8 @@ const createRules = (SIZE, level) => {
   function light(lex, state, roots) {
     const done = won(state); // Nach dem Sieg kommen keine Tropfen mehr dazu, und es brennt nichts mehr weiter
     const {blasts, queue, gone, hits, worth} = reach(state, ...roots), letters = [...gone].map(c => state.cells[c]).filter(l => VALUES[l]), dew = state.goals ? DEW * fodder(state, [...gone]) : 0;
-    const lit = bonus(state, [...gone]), hay = state.goals ? 0 : fodder(state, [...gone]) * HAY_HIT, hit = state.goals && strike(state, hits, gone), total = gain(state, worth), burning = state.wild && state.extras && !done, link = burning ? state.link = roots.some(c => state.fuse?.includes(c)) ? (state.link || 0) + 1 : 1 : 1, moves = collapse(lex, state, gone);
-    offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); grow(lex, state, moves, hay + dew > 0); follow(lex, state, moves, lit > 0); if (burning) kindle(state, moves, state.fuse || [], .8 * .86 ** (link - 1)); else if (state.fuse) state.fuse = [];
+    const lit = bonus(state, [...gone]), hay = state.goals ? 0 : fodder(state, [...gone]) * HAY_HIT, hit = state.goals && strike(state, hits, gone), total = gain(state, worth), burning = state.wild && state.extras && !done, link = burning ? state.link = roots.some(c => state.fuse?.includes(c)) ? (state.link || 0) + 1 : 1 : 1, back = foresee(state, {letters}), moves = collapse(lex, state, gone);
+    offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); back(); grow(lex, state, moves, hay + dew > 0); follow(lex, state, moves, lit > 0); if (burning) kindle(state, moves, state.fuse || [], .8 * .86 ** (link - 1)); else if (state.fuse) state.fuse = [];
     state.score = after(state, worth); if (state.goals) { if (!done) state.fuel += dew; tally(state, {letters, score: total, seed: bloom(state), boom: queue.length, ...hit}); }
     return {ok: true, blasts, chain: queue.length, link, hay, dew: done ? 0 : dew, points: total, moves, hits: hit ? hit.hits : [], picked: hit ? hit.picked : []};
   }
@@ -454,5 +465,5 @@ const createRules = (SIZE, level) => {
   const WHAT = {letter: l => VALUES[l] > 0, long: n => count(n) && n > 2, start: (w, n) => typeof w === "string" && w.length === n && [...w].every(l => VALUES[l]), ladder: (w, n) => Array.isArray(w) && w.length === n && w.every(x => count(x) && x > 2)};
   const staged = s => count(s.fuel) && count(s.tank) && count(s.stage) && s.goals.length > 0 && s.goals.every(g => g && Object.hasOwn(GOALS, g.type) && count(g.need) && count(g.have) && g.have <= g.need && (!WHAT[g.type] || WHAT[g.type](g.what, g.need)) && (!LISTED.has(g.type) || Array.isArray(g.done) && g.done.length === g.need && g.done.filter(Boolean).length === g.have));
   const valid = s => s && [s.spare, s.link].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.fuse === undefined || Array.isArray(s.fuse) && s.fuse.every(c => isExtra(s.cells?.[c]))) && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && [s.bought, s.gold].every(n => n === undefined || count(n)) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && thing(l)));
-  return {SIZE, LEVEL, CELLS, lexicon, DEW, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, missing, offer, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, promise, ground, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
+  return {SIZE, LEVEL, CELLS, lexicon, DEW, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, missing, lacking, sought, offer, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, promise, ground, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
 };

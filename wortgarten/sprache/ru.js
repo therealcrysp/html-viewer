@@ -89,10 +89,10 @@ Object.assign(T, {
     Нажми на задание, и под ним появится подсказка.
   `,
 
-  // Anfangsbuchstaben: Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld.
-  // Fehlt nur noch einer, leuchtet er auf.
+  // Gesuchte Buchstaben: Zu mindestens einem davon liegt immer ein Wort im Feld.
+  // Suchst du nur noch einen, leuchtet er auf.
   ruleStart: paragraph`
-    <b>Первые буквы:</b> хотя бы для одной нужной буквы на поле всегда есть слово.
+    <b>Нужные буквы:</b> хотя бы для одной из них на поле всегда есть слово.
     Когда остаётся последняя, она светится.
   `,
 
