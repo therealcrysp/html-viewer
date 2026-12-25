@@ -24,9 +24,9 @@ $("book-open").onclick = () => { drawBook(); $("book").showModal(); $("book").sc
 $("book").onclick = e => { if (e.target === $("book") || e.target.closest("[data-close]")) shut($("book")); };
 /* Noch einmal über die Gärten first bis last fliegen. Danach liegt die Karte dort, wo sie enden. */
 async function tour(first, last) {
-  const own = ++walking, gone = () => own !== walking || $("path").hidden; await shut($("book")); if (gone()) return; let bell = 0;
+  const own = ++walking, gone = () => own !== walking || $("path").hidden; await shut($("book")); if (gone()) return;
   if (calm.matches) { $("road").scrollTop = (chart.stage - last) * chart.h; return fillChart(); }
   drawVista(last); document.body.dataset.land = landOf(last).key; banner(T.lands[landOf(last).key], T.bloomN(last - first + 1), last - first + 1);
-  await fly({from: first - .55, home: last, stops: [{at: last, ms: 700 + 460 * (last - first), stay: 500}], pass: s => { chime(5 + bell++ % 8); const e = yards.get(s)?.[1].querySelector(".plants"); if (e) glitz(e, 7, 0); }});
+  await fly({from: first - .55, home: last, stops: [{at: last, ms: 700 + 460 * (last - first), stay: 500}], pass: ringing()});
   if (!gone()) document.body.dataset.land = landOf(way.stage).key;
 }

@@ -3,13 +3,15 @@
    Auf der Karte stellt der Browser die Zeichnungen selbst dar. Für den Flug braucht es sie als fertige Bilder, sofort und in genau der Größe, die nötig ist.
    paintOn versteht so viel SVG, wie die Zeichnungen benutzen: Pfade, Kreise, Ellipsen, Rechtecke, Gruppen und Text. */
 const TAG = /<(\/?)([a-z]+)([^>]*?)\/?>([^<]*)/g, ATTRIBUTE = /([a-z-]+)="([^"]*)"/g;
+const fadeOf = (p, [, top, bottom, ...colors]) => { const g = p.createLinearGradient(0, top, 0, bottom); colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c)); return g; };
 function turnBy(p, transform) {
   for (const [, how, list] of transform.matchAll(/(\w+)\(([^)]*)\)/g)) {
     const [a, b, c] = list.trim().split(/[ ,]+/).map(Number);
     if (how === "translate") p.translate(a, b || 0); else if (how === "scale") p.scale(a, b ?? a); else if (how === "rotate") { p.translate(b || 0, c || 0); p.rotate(a * Math.PI / 180); p.translate(-b || 0, -c || 0); }
   }
 }
-/* inks: Farbe je Klasse, siehe inksOf. hide: Klassen, die wegbleiben */
+const ruler = document.createElement("canvas").getContext("2d"), textWidth = (text, size) => { ruler.font = `900 ${size}px ${getComputedStyle(document.body).fontFamily}`; return ruler.measureText(text).width; };
+/* inks: Farbe je Klasse, siehe inksOf. hide: Klassen, die wegbleiben. Eine Füllung "fade 0 20 #fff #000" verläuft von der Höhe 0 bis zur Höhe 20 von Weiß nach Schwarz. */
 function paintOn(p, art, inks, hide = new Set()) {
   const outer = []; let now = {fill: "#000", stroke: "none", wide: 1, alpha: 1, off: false};
   for (const [, end, tag, rest, text] of art.matchAll(TAG)) {
@@ -17,7 +19,7 @@ function paintOn(p, art, inks, hide = new Set()) {
     const a = {}; for (const [, name, value] of rest.matchAll(ATTRIBUTE)) a[name] = value; const names = a.class ? a.class.split(" ") : [], off = now.off || names.some(n => hide.has(n)), alpha = now.alpha * (a.opacity ?? 1), wide = +(a["stroke-width"] ?? now.wide);
     if (tag === "g") { outer.push(now); p.save(); now = {fill: a.fill || now.fill, stroke: a.stroke || now.stroke, wide, alpha, off}; if (!off && a.transform) turnBy(p, a.transform); continue; }
     if (off) continue; const ink = names.map(n => inks.get(n)).find(Boolean), thin = names.includes("l"), fill = a.fill || (thin ? "none" : ink || now.fill), stroke = thin ? ink : a.stroke || now.stroke, at = name => +(a[name] || 0), d = new Path2D(a.d || "");
-    if (a.transform) { p.save(); turnBy(p, a.transform); } p.globalAlpha = alpha; p.fillStyle = fill;
+    if (a.transform) { p.save(); turnBy(p, a.transform); } p.globalAlpha = alpha; p.fillStyle = fill.startsWith("fade") ? fadeOf(p, fill.split(" ")) : fill;
     if (tag === "text") { p.font = `900 ${a["font-size"]}px ${getComputedStyle(document.body).fontFamily}`; p.textAlign = "center"; p.fillText(text, at("x"), at("y")); }
     else {
       if (tag === "circle") d.arc(at("cx"), at("cy"), at("r"), 0, 2 * Math.PI); else if (tag === "ellipse") d.ellipse(at("cx"), at("cy"), at("rx"), at("ry"), 0, 0, 2 * Math.PI); else if (tag === "rect") d.roundRect(at("x"), at("y"), at("width"), at("height"), at("rx"));
@@ -32,7 +34,7 @@ function inksOf(box) {
   const known = new Map(), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); box.append(svg);
   return art => {
     const names = [...new Set([...art.matchAll(/class="([^"]+)"/g)].flatMap(m => m[1].split(" ")))].filter(n => !known.has(n)), marks = names.map(n => { const e = svg.appendChild(document.createElementNS(svg.namespaceURI, "path")); e.setAttribute("class", n); return getComputedStyle(e); });
-    names.forEach((n, i) => { const [r, g, b, a = 1] = marks[i].fill.match(/[\d.]+/g)?.map(Number) || [], much = marks[i].fill.startsWith("color(") ? 255 : 1; known.set(n, marks[i].getPropertyValue("--c") && b !== undefined ? `rgba(${Math.round(r * much)},${Math.round(g * much)},${Math.round(b * much)},${a})` : ""); });
+    names.forEach((n, i) => { const [r, g, b, a = 1] = marks[i].fill.match(/[\d.]+(e-?\d+)?/g)?.map(Number) || [], much = marks[i].fill.startsWith("color(") ? 255 : 1; known.set(n, marks[i].getPropertyValue("--c") && b !== undefined ? `rgba(${Math.round(r * much)},${Math.round(g * much)},${Math.round(b * much)},${a})` : ""); });
     svg.replaceChildren(); return known;
   };
 }

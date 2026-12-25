@@ -61,7 +61,7 @@
   </form>
 </div>
 <div id="path" hidden>
-  <div id="vista" aria-hidden="true"></div>
+  <div id="vista" aria-hidden="true"></div><canvas id="film" aria-hidden="true" hidden></canvas>
   <div id="road" tabindex="-1" aria-label="{{map}}"><div id="hill"><div id="land" aria-hidden="true"></div><div id="tops" aria-hidden="true"></div><div id="rover" aria-hidden="true"></div></div></div>
   <div id="mist"></div>
   <div class="bar"><button id="path-back" class="icon" type="button" aria-label="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="rank" role="status"><span>{{stage}} <b></b></span><small></small></div><button class="icon" type="button" data-rules aria-label="{{rules}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg></button></div>
@@ -171,6 +171,8 @@
 <script src="weg.js"></script>
 <script src="gaerten.js"></script>
 <script src="../gemeinsam/karte.js"></script>
+<script src="../gemeinsam/malen.js"></script>
+<script src="../gemeinsam/flug.js"></script>
 <script src="landschaft.js"></script>
 <script src="ferne.js"></script>
 <script src="buch.js"></script>

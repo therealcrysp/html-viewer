@@ -39,7 +39,9 @@ function fitWords() {
   list.toggle("small", space >= 80 && space < 175); list.toggle("line", space < 80);
   $("game").style.setProperty("--rows", Math.max(1, Math.floor((space - 52) / 27)));
 }
-addEventListener("resize", () => { fitWords(); if (!$("path").hidden && !chart.flight) drawPath(); });
+addEventListener("resize", () => {
+  fitWords(); if ($("path").hidden || chart.flight && $("road").clientWidth === chart.W && $("road").clientHeight === chart.H) return; chart.flight?.skip(); drawPath();
+});
 const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
 for (const b of [$("help"), ...document.querySelectorAll("[data-rules],[data-help]")]) b.onclick = openRules;
 /* Darstellung: jeder wählt für sich, sie bleibt auf dem Gerät und wird nicht übertragen. */
