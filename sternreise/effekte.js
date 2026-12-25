@@ -12,8 +12,19 @@ function glowOf(color) {
   g.addColorStop(0, "#fff"); g.addColorStop(.28, color); g.addColorStop(1, `${color.length < 7 ? color + color.slice(1) : color}00`); p.fillStyle = g; p.fillRect(0, 0, 64, 64); return glows[color] = c;
 }
 function bit(kind, x, y, color, more = {}) {
-  if (calm.matches || bits.length >= MOST) return;
-  bits.push({kind, x, y, color: paint(color), vx: 0, vy: 0, g: 0, drag: 0, size: .1, life: 500, wait: 0, turn: 0, spin: 0, ...more}); if (!frame) { drawnAt = performance.now(); frame = requestAnimationFrame(tick); }
+  if (calm.matches || bits.length >= MOST && kind !== "ray") return;
+  bits[kind === "ray" ? "unshift" : "push"]({kind, x, y, color: paint(color), vx: 0, vy: 0, g: 0, drag: 0, size: .1, life: 500, wait: 0, turn: 0, spin: 0, ...more}); if (!frame) { drawnAt = performance.now(); frame = requestAnimationFrame(tick); }
+}
+/* Lichtstrahl von einem Feld aus: turn in Bogenmaß, far und thick in Feldern. Alle Strahlen liegen auf der einen Zeichenfläche, unter den Teilchen.
+   Als eigene Elemente belegten sie bei Regenbogen mit Nova fast 1 GB, und iPhones beendeten das Spiel. */
+function ray(cell, turn, far, color, thick = .06) {
+  const crowd = bits.filter(b => b.kind === "ray").length > 16; // Im Gedränge feiner, sonst sieht man das Feld nicht mehr
+  bit("ray", cell % SIZE + .5, (cell / SIZE | 0) + .5, color, {turn, far, size: thick * (crowd ? .5 : 1), glow: crowd ? .15 : .28, life: 480 * pace()});
+}
+/* Leuchtstreifen, quer verlaufend von durchsichtig über die Farbe nach durchsichtig, wird auf die Länge des Strahls gezogen */
+function streakOf(color) {
+  const key = `streak${color}`; if (glows[key]) return glows[key]; const c = document.createElement("canvas"), p = c.getContext("2d"), g = p.createLinearGradient(0, 0, 0, 64), clear = `${color.length < 7 ? color + color.slice(1) : color}00`; c.width = 4; c.height = 64;
+  g.addColorStop(0, clear); g.addColorStop(.34, color); g.addColorStop(.66, color); g.addColorStop(1, clear); p.fillStyle = g; p.fillRect(0, 0, 4, 64); return glows[key] = c;
 }
 /* Ein Schwung Teilchen in alle Richtungen. speed: Felder je Sekunde */
 function spray(x, y, n, colors, {speed = 5, wait = 0, size = .1, life = 600, kinds = ["dot", "dot", "twinkle", "strip"]} = {}) {
@@ -28,6 +39,7 @@ function tick(now) {
     pen.setTransform(cell, 0, 0, cell, box.offsetLeft * dots + b.x * cell, box.offsetTop * dots + b.y * cell); pen.fillStyle = pen.strokeStyle = b.color; pen.globalAlpha = p < .55 ? 1 : (1 - p) / .45;
     const s = b.size * (p < .12 ? .4 + p * 5 : 1 - Math.max(0, p - .5) * .8);
     if (b.kind === "glow") { pen.globalAlpha = (1 - p) * .85; const r = b.size * (.55 + p * .6); pen.drawImage(glowOf(b.color), -r, -r, 2 * r, 2 * r); }
+    else if (b.kind === "ray") { const long = b.far * Math.min(1, .3 + p * 5), w = b.size * (1 - p * .5), glow = w + b.glow; pen.rotate(b.turn); pen.globalAlpha = p < .15 ? p / .15 : p < .5 ? 1 : (1 - p) * 2; pen.drawImage(streakOf(b.color), 0, -glow, long, 2 * glow); pen.fillStyle = "#fff"; pen.fillRect(0, -w, long, 2 * w); }
     else if (b.kind === "ring") { const out = 1 - (1 - p) ** 3; pen.globalAlpha = 1 - p; pen.lineWidth = Math.max(.015, .2 * (1 - p)); pen.beginPath(); pen.arc(0, 0, b.size * out, 0, 7); pen.stroke(); }
     else if (b.kind === "dot") { pen.beginPath(); pen.arc(0, 0, s, 0, 7); pen.fill(); }
     else if (b.kind === "strip") { pen.rotate(b.turn); pen.scale(1, Math.cos(b.age / 70 + b.spin)); pen.fillRect(-s, -s * .55, 2 * s, 1.1 * s); }
@@ -145,9 +157,7 @@ async function shoot(b) {
   const {NOVA, GIANT, LASERS} = Rules, star = b.kind === NOVA || b.kind === GIANT, wide = b.kind === GIANT || b.kind === LASERS, x = b.cell % SIZE + .5, y = (b.cell / SIZE | 0) + .5, core = effect("bomb", b.cell); core.innerHTML = ICON[star ? "$" : "x"];
   await core.animate([{transform: "scale(1)"}, {transform: "scale(.7) rotate(-20deg)", offset: .45}, {transform: `scale(${star ? 2 : 1.6}) rotate(${star ? 90 : 0}deg)`}], {duration: 240 * pace(), easing: "ease-in"}).finished; core.remove();
   for (let i = 0; i < 8; i++) {
-    if (!star && !(i % 2)) continue; const a = i * Math.PI / 4, color = star ? PARTY[i] : i % 4 === 1 ? "#ff3da5" : "#2ee0d0", e = effect("trace", b.cell);
-    e.style.setProperty("--turn", `${a}rad`); e.style.setProperty("--far", SIZE * 1.5); e.style.setProperty("--ray", paint(color)); e.style.setProperty("--thick", wide ? "26%" : "9%");
-    e.animate([{opacity: 0}, {opacity: 1, offset: .15}, {opacity: 1, offset: .5}, {opacity: 0}], {duration: 480 * pace(), fill: "both"}).onfinish = () => e.remove();
+    if (!star && !(i % 2)) continue; const a = i * Math.PI / 4, color = star ? PARTY[i] : i % 4 === 1 ? "#ff3da5" : "#2ee0d0"; ray(b.cell, a, SIZE * 1.5, color, wide ? .26 : .09);
     for (let d = .4; d < SIZE * 1.3; d += .45) { const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; if (px < 0 || py < 0 || px > SIZE || py > SIZE) break; bit(any(["dot", "twinkle", "strip"]), px, py, any([color, "#fff", any(PARTY)]), {vx: around(-2.6, 2.6), vy: around(-3, 1.4), g: 7, size: around(.07, .14), life: around(450, 850), wait: d * 18}); }
   }
   bit("glow", x, y, star ? "#ffd23c" : "#ff3da5", {size: star ? 3 : 2, life: 480}); ["#fff", ...PARTY].slice(0, star ? 6 : 2).forEach((c, i) => bit("ring", x, y, c, {size: star ? SIZE * .7 - i * .5 : 1.8, life: 560, wait: i * 55}));
@@ -171,9 +181,8 @@ async function shineOut(b) {
   const center = effect("bomb", b.cell), targets = [...b.cells, ...b.next.map(n => n.cell)], x = b.cell % SIZE, y = b.cell / SIZE | 0; center.innerHTML = ICON["@"];
   sparks(b.cell); const spin = center.animate([{transform: "scale(1)"}, {transform: "scale(1.5) rotate(360deg)"}], {duration: 460 * pace(), easing: "ease-in-out", fill: "forwards"});
   for (const [i, c] of targets.entries()) {
-    const ray = paint(PARTY[i % PARTY.length]), wait = 200 * pace(), e = effect("trace", b.cell), dx = c % SIZE - x, dy = (c / SIZE | 0) - y; e.style.setProperty("--turn", `${Math.atan2(dy, dx)}rad`); e.style.setProperty("--far", Math.hypot(dx, dy)); e.style.setProperty("--ray", ray);
+    const wait = 200 * pace(), dx = c % SIZE - x, dy = (c / SIZE | 0) - y; ray(b.cell, Math.atan2(dy, dx), Math.hypot(dx, dy), PARTY[i % PARTY.length]);
     bit("glow", c % SIZE + .5, (c / SIZE | 0) + .5, PARTY[i % PARTY.length], {size: 1, life: 420, wait}); bit("ring", c % SIZE + .5, (c / SIZE | 0) + .5, PARTY[i % PARTY.length], {size: .9, life: 420, wait});
-    e.animate([{opacity: 0}, {opacity: .9, offset: .4}, {opacity: 0}], {duration: 460 * pace(), fill: "both"}).onfinish = () => e.remove();
   }
   await beat(260);
   if (b.turn) for (const n of b.next) { const old = n.tile; n.tile = makeTile(n.kind, n.cell); n.tile.style.zIndex = 1; old.remove(); n.tile.firstChild.animate([{transform: "scale(.2)"}, {transform: "scale(1.2)", offset: .7}, {transform: "none"}], 260 * pace()); }

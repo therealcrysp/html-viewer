@@ -113,17 +113,19 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     if (!part || part === "extras") await step("Alle Extras und Kombinationen", async () => {
       const R = createRules(8, "mittel"), base = Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]), names = {"|": "spalte", "-": "reihe", "*": "bombe", "@": "regenbogen", "%": "komet", x: "laser", "$": "nova", f: "farbe"};
       const work = [..."|-*@%x$"].map(x => [x]).concat([..."-*@%x$f"].map(y => ["@", y]), [..."-*%x$"].map(y => ["%", y]), [["-", "|"], ["-", "*"], ["*", "*"], ["x", "x"], ["x", "-"], ["x", "*"], ["$", "$"], ["$", "-"], ["$", "*"], ["$", "x"]]);
-      await Promise.all([1, 2, 3].map(async n => { // Drei Geräte teilen sich die Arbeit
+      let most = 0; await Promise.all([1, 2, 3].map(async n => { // Drei Geräte teilen sich die Arbeit
         const page = await device({}, `extras ${n}`); await page.goto(`${url}sternreise/`); await free(page); await calm(page, solo);
+        /* Jede Ebene kostet Bildspeicher. Zu viele auf einmal, und ein iPhone beendet das Spiel. Gemessen wird in Bildschirmgrößen. */
+        const cdp = await page.context().newCDPSession(page); let layers = 0; cdp.on("LayerTree.layerTreeDidChange", e => { layers = Math.max(layers, (e.layers || []).filter(l => l.drawsContent).reduce((n, l) => n + l.width * l.height, 0) / (390 * 745)); }); await cdp.send("DOM.enable"); await cdp.send("LayerTree.enable");
         for (let pair; (pair = work.shift());) {
           const [x, y] = pair, cells = [...base]; cells[27] = x; if (y && y !== "f") cells[28] = y; // Auf 28 liegt schon ein f
           await page.click("#menu"); await wait(450); await put(page, cells, {goal: 100000, score: 0, count: 5, hay: [0, 60]}); await free(page); await calm(page, solo);
           if (y) await swipe(page, 27, 28, 8); else await page.mouse.click(...await spot(page, 27, 8));
           await until(async () => (await solo(page)).count === 6, `${x}${y || ""} zündet`); await wait(330); await shot(page, `extra-${names[x]}-${names[y] || "allein"}`); const s = await calm(page, solo); assert.ok(s.score > 0); assert.ok(R.valid(s));
-          assert.equal(await page.locator("#field .effect").count(), 0, "Effekte sind aufgeräumt");
+          assert.equal(await page.locator("#field .effect").count(), 0, "Effekte sind aufgeräumt"); assert.ok(layers > 1 && layers < 30, `${x}${y || ""} belegt ${Math.round(layers)} Bildschirme`); most = Math.max(most, layers); layers = 0;
         }
         await page.context().close();
-      }));
+      })); console.log(`    höchstens ${Math.round(most)} Bildschirmgrößen Bildspeicher`);
     });
     if (!part || part === "gesten") await step("Wischen: Menüs nach unten zu, Ansichten nach rechts zurück", async () => {
       const page = await device({}, "gesten"), cdp = await page.context().newCDPSession(page); page.on("dialog", d => d.accept()); await page.addInitScript(() => { localStorage.setItem("steinrennen-eingerichtet", "1"); localStorage.setItem("steinrennen-beutel", JSON.stringify({coins: 7, rest: 0, items: {}})); });
