@@ -178,6 +178,12 @@ Object.assign(T, {
     used ? "Dieses Level neu beginnen? Eingesetzte Extras sind dann weg." : "Dieses Level neu beginnen?",
   restartGame: "Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.",
 
+  /* ---------- Vorführung vor einem Level ---------- */
+  skip: "Überspringen",
+  howTo: "So geht’s", // Überschrift, wenn die Grundlagen gezeigt werden
+  pageOf: (page, all) => `${page} von ${all}`,
+  showMe: name => `${name}: vorführen`, // Knopf in den Regeln, zum Vorlesen
+
   /* ---------- Menüs ---------- */
   done: "Fertig",
   settings: "Einstellungen",

@@ -160,6 +160,31 @@ Object.assign(T, {
     "%": "Trifft alles ringsum, bringt aber nur halb so viel.",
   },
 
+  // Kleines Feld der Vorführung: zwei Wörter mit drei Buchstaben, eins mit vier und 13 Buchstaben zum Auffüllen
+  demoWords: ["REH", "TAL", "ROSE"],
+  demoRest: "NUMBIGDKFWAPO",
+
+  // Grundlagen: Name, Beschreibung. Stehen neben der Vorführung vor den ersten drei Leveln
+  basics: {
+    word: [
+      "Wörter ziehen",
+      paragraph`
+        Ziehe mit dem Finger von Buchstabe zu Buchstabe, auch schräg und um die Ecke.
+        Ergibt es ein Wort, verschwindet es, und neue Buchstaben fallen nach.
+      `,
+    ],
+
+    dew: ["Tau", "Jedes Wort kostet 1 Tropfen. Nutzt du einen Buchstaben mit Tau, bekommst du 3 zurück."],
+
+    gift: [
+      "Extras",
+      paragraph`
+        Lange Wörter lassen ein Extra liegen.
+        Tippe es an, dann zündet es: Die Rakete räumt ihre Reihe und ihre Spalte.
+      `,
+    ],
+  },
+
   // Hindernisse und Besonderes: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten Mal
   // vorkommen
   hurdles: {

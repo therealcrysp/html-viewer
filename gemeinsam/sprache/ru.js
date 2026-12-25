@@ -221,6 +221,12 @@ Object.assign(T, {
 
   restartGame: "Начать новую игру? Очки обнулятся.", // Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.
 
+  /* ---------- Vorführung vor einem Level ---------- */
+  skip: "Пропустить", // Überspringen
+  howTo: "Как это работает", // So geht’s (Überschrift, wenn die Grundlagen gezeigt werden)
+  pageOf: (page, all) => `${page} из ${all}`, // … von …
+  showMe: name => `${name}: показать`, // …: vorführen (Knopf in den Regeln, zum Vorlesen)
+
   /* ---------- Menüs ---------- */
   done: "Готово", // Fertig
   settings: "Настройки", // Einstellungen

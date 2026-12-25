@@ -161,6 +161,27 @@ Object.assign(T, {
     Ohne Garantie.
   `,
 
+  // Grundlagen: Name, Beschreibung. Stehen neben der Vorführung vor den ersten drei Leveln
+  basics: {
+    swap: [
+      "Steine tauschen",
+      paragraph`
+        Wische von einem Stein zu seinem Nachbarn.
+        Liegen dann drei gleiche in einer Linie oder vier im Quadrat, verschwinden sie.
+      `,
+    ],
+
+    energy: ["Energie", "Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, bekommst du 3 zurück."],
+
+    gift: [
+      "Extras",
+      paragraph`
+        Vier oder mehr auf einmal lassen ein Extra liegen.
+        Tippe es an, dann zündet es: Die Rakete räumt ihre ganze Bahn.
+      `,
+    ],
+  },
+
   // Hindernisse und besondere Steine: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten
   // Mal vorkommen
   hurdles: {

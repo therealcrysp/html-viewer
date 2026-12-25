@@ -20,14 +20,12 @@ function freshLevel() { const plan = planNow(); useSize(plan.size, plan.level); 
 function openLevel() {
   if (solo || net || !lex) return; solo = trail = true; settings = soloSettings; if (way.game) { state = way.game; useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshLevel(); enterSolo();
 }
-/* Was in einem Level zum ersten Mal vorkommt, wird davor kurz erklärt. Gemerkt wird nur, was man schon kennt. */
+/* Was in einem Level zum ersten Mal vorkommt, wird davor vorgeführt, in den ersten drei Leveln auch die Grundlagen. Gemerkt wird nur, was man schon kennt. */
 const KNOWN = "wortregen-bekannt", known = new Set(way.stage > 9 ? ["block", "seed", "weed"] : []); try { for (const k of parse(localStorage.getItem(KNOWN)).list || []) known.add(k); } catch (e) {}
-function hurdleRow(key) { const row = make("div", "gift hurdle"), p = make("p"), [title, text] = T.hurdles[key]; row.innerHTML = THING[PICTURE[key]]; p.append(make("b", "", title), make("br"), text); row.append(p); return row; }
 function meet() {
-  if (!lex) return; const plan = planNow(), news = way.game ? [] : [...plan.still ? ["riddle"] : [], ...partsIn(plan)].filter(k => !known.has(k)); if (!news.length) return openLevel();
-  $("news-list").replaceChildren(...news.map(hurdleRow)); $("news").onclose = () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} openLevel(); }; $("news").showModal(); $("news").scrollTop = 0;
+  if (!lex) return; const plan = planNow(), news = way.game ? [] : [Object.keys(T.basics)[way.stage - 1], plan.still && "riddle", ...partsIn(plan)].filter(k => k && !known.has(k)); if (!news.length) return openLevel();
+  explain(news, () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} openLevel(); });
 }
-$("news").onclick = e => { if (e.target === $("news") || e.target.closest("[data-close]")) shut($("news")); };
 /* Baut fehlende Level in kleinen Schritten, solange kein Spiel läuft. So ruckelt nichts, und die nächsten Gärten sind meist schon fertig. */
 let sowing = false;
 async function sow() {

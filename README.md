@@ -16,13 +16,13 @@ Oben rechts zeigt eine Flagge die Sprache. Dahinter lassen sich Deutsch und Russ
 
 Bis Fassung 18 und 6 hießen die Spiele Wortregen und Steinrennen. Die Speicherplätze heißen weiter so, damit niemand seinen Spielstand verliert, und die alten Adressen leiten weiter.
 
-Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet. Das Spielen mit anderen braucht es nur zum Verbinden. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen. Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse, aber keine Namen, Spielzüge oder Punkte. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
+Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Kommt in einem Level etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet. Das Spielen mit anderen braucht es nur zum Verbinden. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen. Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse, aber keine Namen, Spielzüge oder Punkte. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
 
 ## Aufbau
 
 - `index.html` und `launcher/`: der Launcher und seine Texte in jeder Sprache
-- `gemeinsam/`: was beide Spiele brauchen, darunter Sprachwahl (`sprache.js`), Verbindung und gemeinsame Texte
-- `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Die Wörter liegen in `wortgarten/woerter/`, gezeichnete Level in `bauplaene.js`
+- `gemeinsam/`: was beide Spiele brauchen, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`) und gemeinsame Texte
+- `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Die Wörter liegen in `wortgarten/woerter/`, gezeichnete Level in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`
 
 ### Texte und Wörter ändern
 
@@ -40,7 +40,7 @@ Der Launcher lädt eine Standardapp einmal mit allen Dateien und in allen Sprach
 
 ## Tests
 
-`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit beider Spiele und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/steinrennen.browser.js` und `node tests/wortregen.browser.js` spielen beide Spiele im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich beide Spiele auf Russisch in allen Bildschirmgrößen an. Alle vier brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `gesten`, `weg` oder `zusammen` (Wortgarten: `frei`, `gesten`, `weg`, `aufgaben` oder `zusammen`) läuft nur dieser Teil, so gehen alle auch gleichzeitig.
+`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit beider Spiele, die Vorführungen und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/steinrennen.browser.js` und `node tests/wortregen.browser.js` spielen beide Spiele im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich beide Spiele auf Russisch in allen Bildschirmgrößen an. Alle vier brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `gesten`, `weg` oder `zusammen` (Wortgarten: `frei`, `gesten`, `weg`, `aufgaben` oder `zusammen`) läuft nur dieser Teil, so gehen alle auch gleichzeitig.
 
 ## Lizenz
 

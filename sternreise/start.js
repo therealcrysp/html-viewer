@@ -112,7 +112,7 @@ $("leave-lobby").onclick = $("leave-result").onclick = () => { if (net.host && r
 $("leave-game").onclick = () => { if (confirm(net.host ? T.endRace : T.quitRace)) quit(); };
 
 useSize(8);
-for (const key of Object.keys(T.hurdles)) $("hurdles").append(hurdleRow(key));
+for (const key of Object.keys(T.hurdles)) $("hurdles").append(hurdleRow(key, PICTURE[key]));
 /* Zahlen kommen aus den Spielregeln, damit der Text immer dazu passt */
 document.querySelectorAll("[data-rule]").forEach(e => { e.textContent = Rules[e.dataset.rule]; });
 for (const {kind, title, rows, text} of SHAPE) {

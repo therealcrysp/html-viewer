@@ -81,25 +81,27 @@ function makeTile(kind, cell) {
 }
 const KINDS = {[SLIME]: "wall slime", [POD]: "pod", [SHIELD]: "wall shield", [PRISM]: "pod prism", [MAGMA]: "pod magma"};
 function dress(tile, kind) {
-  tile.kind = kind; tile.className = `tile ${Rules.isExtra(kind) ? `extra${kind === Rules.ROW ? " lying" : ""}` : isIce(kind) ? `${melt(kind)} ice` : KINDS[kind] || (IMPS.includes(kind) ? "wall imp" : THING[kind] ? "wall" : kind)}`;
-  tile.innerHTML = `<i>${Rules.isExtra(kind) ? ICON[kind] : THING[kind] || gemArt(melt(kind)) + (isIce(kind) ? ICE : "")}</i>`;
+  tile.kind = kind; tile.className = `tile ${kind in ICON ? `extra${kind === "-" ? " lying" : ""}` : isIce(kind) ? `${melt(kind)} ice` : KINDS[kind] || (IMPS.includes(kind) ? "wall imp" : THING[kind] ? "wall" : kind)}`;
+  tile.innerHTML = `<i>${kind in ICON ? ICON[kind] : THING[kind] || gemArt(melt(kind)) + (isIce(kind) ? ICE : "")}</i>`;
 }
 /* Feldform und Mulden eines Levels. Eine Ecke ist rund, wenn dort kein Nachbar liegt. In #gates liegt, was über den Steinen zu sehen ist: Wurmlöcher und das Glitzern des Sternenstaubs. */
 const GATE = ["#2ee0d0", "#ff6bd0", "#ffd23c", "#a78bff"];
 function layGround() {
-  const box = $("ground"), gates = $("gates"), {cells, goals, warps = [], dust = []} = state; $("board").classList.toggle("shaped", !!goals); box.replaceChildren(); gates.replaceChildren(); if (!goals) return;
-  const all = [...cells.keys()].filter(c => cells[c] !== HOLE), on = (r, c) => r >= 0 && c >= 0 && r < SIZE && c < SIZE && cells[r * SIZE + c] !== HOLE;
+  const {cells, goals, warps, dust} = state; $("board").classList.toggle("shaped", !!goals); for (const id of ["ground", "gates"]) $(id).setAttribute("viewBox", `0 0 ${SIZE} ${SIZE}`);
+  [$("ground").innerHTML, $("gates").innerHTML] = goals ? groundArt(SIZE, cells, {warps, dust, exits: goals.some(g => g.type === "pod") ? cells.flatMap((l, c) => l !== HOLE && Rules.lowest(cells, c, warps) ? [c] : []) : []}) : ["", ""];
+}
+/* Zeichnet Boden und Tore. exits: Hier verlassen Kapseln das Feld */
+function groundArt(size, cells, {warps = [], dust = [], exits = []}) {
+  const all = [...cells.keys()].filter(c => cells[c] !== HOLE), on = (r, c) => r >= 0 && c >= 0 && r < size && c < size && cells[r * size + c] !== HOLE;
   const plate = (c, by, radius) => {
-    const r = c / SIZE | 0, k = c % SIZE, [n, e, s, w] = [on(r - 1, k), on(r, k + 1), on(r + 1, k), on(r, k - 1)], a = r - by, b = k + 1 + by, d = r + 1 + by, f = k - by, q = (x, y) => x || y ? 0 : radius, [nw, ne, se, sw] = [q(n, w), q(n, e), q(s, e), q(s, w)];
+    const r = c / size | 0, k = c % size, [n, e, s, w] = [on(r - 1, k), on(r, k + 1), on(r + 1, k), on(r, k - 1)], a = r - by, b = k + 1 + by, d = r + 1 + by, f = k - by, q = (x, y) => x || y ? 0 : radius, [nw, ne, se, sw] = [q(n, w), q(n, e), q(s, e), q(s, w)];
     return `M${f + nw} ${a}H${b - ne}Q${b} ${a} ${b} ${a + ne}V${d - se}Q${b} ${d} ${b - se} ${d}H${f + sw}Q${f} ${d} ${f} ${d - sw}V${a + nw}Q${f} ${a} ${f + nw} ${a}z`;
   };
-  for (const e of [box, gates]) e.setAttribute("viewBox", `0 0 ${SIZE} ${SIZE}`);
-  box.innerHTML = `<path class="rim" d="${all.map(c => plate(c, .09, .32)).join("")}"/><path class="floor" d="${all.map(c => plate(c, .015, .26)).join("")}"/><path class="dent" d="${all.map(c => `M${c % SIZE + .06} ${(c / SIZE | 0) + .5}a.44.44 0 1 0 .88 0a.44.44 0 1 0-.88 0z`).join("")}"/>`
-    + dust.map(c => `<path class="dust" data-c="${c}" d="${plate(c, -.04, .2)}"/>`).join("")
-    + (goals.some(g => g.type === "pod") ? `<path class="exit" d="${all.filter(c => Rules.lowest(cells, c, warps)).map(c => `M${c % SIZE + .12} ${(c / SIZE | 0) + 1.03}h.76l-.38.2z`).join("")}"/>` : "");
   /* Ein Wurmloch: unten der Eingang, oben der Ausgang in derselben Farbe und mit gleich vielen Punkten */
-  const gate = (c, y, i) => { const x = c % SIZE + .5, h = (c / SIZE | 0) + y; return `<g style="--c:${GATE[i % 4]}"><ellipse cx="${x}" cy="${h}" rx=".47" ry=".2"/>${Array.from({length: i % 4 + 1}, (_, k) => `<circle cx="${x + (k - (i % 4) / 2) * .16}" cy="${h}" r=".045"/>`).join("")}</g>`; };
-  gates.innerHTML = dust.map(c => `<path class="star" data-c="${c}" d="${[[.14, .14, .13], [.87, .86, .13], [.87, .15, .08], [.13, .86, .08]].map(([x, y, r]) => twinkle(c % SIZE + x, (c / SIZE | 0) + y, r)).join("")}"/>`).join("") + warps.map(([a, b], i) => gate(a, .97, i) + gate(b, .06, i)).join("");
+  const gate = (c, y, i) => { const x = c % size + .5, h = (c / size | 0) + y; return `<g style="--c:${GATE[i % 4]}"><ellipse cx="${x}" cy="${h}" rx=".47" ry=".2"/>${Array.from({length: i % 4 + 1}, (_, k) => `<circle cx="${x + (k - (i % 4) / 2) * .16}" cy="${h}" r=".045"/>`).join("")}</g>`; };
+  return [`<path class="rim" d="${all.map(c => plate(c, .09, .32)).join("")}"/><path class="floor" d="${all.map(c => plate(c, .015, .26)).join("")}"/><path class="dent" d="${all.map(c => `M${c % size + .06} ${(c / size | 0) + .5}a.44.44 0 1 0 .88 0a.44.44 0 1 0-.88 0z`).join("")}"/>`
+    + dust.map(c => `<path class="dust" data-c="${c}" d="${plate(c, -.04, .2)}"/>`).join("") + (exits.length ? `<path class="exit" d="${exits.map(c => `M${c % size + .12} ${(c / size | 0) + 1.03}h.76l-.38.2z`).join("")}"/>` : ""),
+  dust.map(c => `<path class="star" data-c="${c}" d="${[[.14, .14, .13], [.87, .86, .13], [.87, .15, .08], [.13, .86, .08]].map(([x, y, r]) => twinkle(c % size + x, (c / size | 0) + y, r)).join("")}"/>`).join("") + warps.map(([a, b], i) => gate(a, .97, i) + gate(b, .06, i)).join("")];
 }
 /* Aufgaben eines Levels: Bild, Zahl und Satz */
 const FORM_KIND = ["%", "-", "*", "x", "@", "$"];
@@ -149,18 +151,20 @@ async function drop(moves, cells) {
 }
 /* In Leveln mit Löchern und Blöcken geht jeder Stein seinen eigenen Weg, Takt für Takt. So überholt keiner den anderen. */
 async function wind(list) {
-  const beat = 66 * pace(), at = (c, by = 0) => `translate(${c % SIZE * 100}%,${(Math.floor(c / SIZE) + by) * 100}%)`; let longest = 0; if (list.some(([, , , path]) => path.some(p => p.warp))) sound.warp();
-  for (const [t, from, to, path] of list) {
-    place(t, to); if (calm.matches) continue; const end = path.at(-1).at, first = path[0], frames = []; longest = Math.max(longest, end); let old = from < 0 ? first.cell - SIZE : from;
-    frames.push({transform: at(old), offset: 0, ...(from < 0 && {opacity: 0})}); if (from < 0 && !first.start) frames[0].opacity = .3;
-    for (const p of path) {
-      if (p.start) frames.push({transform: at(old), offset: p.start / end, opacity: from < 0 && p === first ? 0 : 1});
-      if (p.warp) { const offset = (p.start + p.at) / 2 / end; frames.push({transform: at(old, .6), offset, opacity: 0}, {transform: at(p.cell, -.6), offset, opacity: 0}); } // Hinein in das Wurmloch und am anderen Ende heraus
-      frames.push({transform: at(p.cell), offset: p.at / end, opacity: 1}); old = p.cell;
-    }
-    t.animate(frames, {duration: end * beat, fill: "backwards"}); t.firstChild.animate([{transform: "none"}, {transform: "translateY(6%) scale(1.07,.9)"}, {transform: "none"}], {duration: 150, delay: end * beat});
-  }
+  const beat = 66 * pace(); let longest = 0; if (list.some(([, , , path]) => path.some(p => p.warp))) sound.warp();
+  for (const [t, from, to, path] of list) { place(t, to); if (!calm.matches) { longest = Math.max(longest, path.at(-1).at); travel(t, from, path, SIZE, beat); } }
   await pause(longest * beat + 40); sound.land();
+}
+/* Bewegt einen Stein auf seinem Weg. path: siehe flow in den Regeln, beat: Dauer eines Takts */
+function travel(tile, from, path, size, beat) {
+  const at = (c, by = 0) => `translate(${c % size * 100}%,${(Math.floor(c / size) + by) * 100}%)`, end = path.at(-1).at, first = path[0], frames = []; let old = from < 0 ? first.cell - size : from;
+  frames.push({transform: at(old), offset: 0, ...(from < 0 && {opacity: 0})}); if (from < 0 && !first.start) frames[0].opacity = .3;
+  for (const p of path) {
+    if (p.start) frames.push({transform: at(old), offset: p.start / end, opacity: from < 0 && p === first ? 0 : 1});
+    if (p.warp) { const offset = (p.start + p.at) / 2 / end; frames.push({transform: at(old, .6), offset, opacity: 0}, {transform: at(p.cell, -.6), offset, opacity: 0}); } // Hinein in das Wurmloch und am anderen Ende heraus
+    frames.push({transform: at(p.cell), offset: p.at / end, opacity: 1}); old = p.cell;
+  }
+  tile.animate(frames, {duration: end * beat, fill: "backwards"}); tile.firstChild.animate([{transform: "none"}, {transform: "translateY(6%) scale(1.07,.9)"}, {transform: "none"}], {duration: 150, delay: end * beat});
 }
 /* Austeilen: Alle Steine fallen gestaffelt von oben herein. */
 async function deal() {

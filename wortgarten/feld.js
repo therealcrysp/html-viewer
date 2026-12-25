@@ -110,15 +110,11 @@ function collect(was, {letters, cells, hits, cold, wet, last, time = () => 0}) {
 function place(tile, cell, ms = 0) {
   tile.style.setProperty("--t", `${ms}ms`); tile.style.setProperty("--c", (cell % SIZE + SIZE) % SIZE); tile.style.setProperty("--r", Math.floor(cell / SIZE));
 }
-function makeTile(letter) {
-  if (Rules.isExtra(letter)) {
-    const tile = document.createElement("div"); tile.className = "tile extra"; tile.innerHTML = `<i>${ICON[letter]}</i>`; tile.kind = letter; $("field").append(tile);
-    return tile;
-  }
-  if (letter in THING) { const tile = document.createElement("div"); tile.className = "tile thing"; tile.innerHTML = `<i>${THING[letter]}</i>`; tile.kind = letter; $("field").append(tile); return tile; }
-  const v = Rules.VALUES[letter], tile = document.createElement("div"), face = document.createElement("i"), small = document.createElement("small");
-  tile.kind = letter; tile.className = `tile v${tintOf(letter)}`; small.textContent = v; face.append(letter, small); tile.append(face); $("field").append(tile);
-  return tile;
+function makeTile(letter) { const tile = tileOf(letter, Rules.VALUES[letter]); $("field").append(tile); return tile; }
+/* Zeichnet einen Stein: Buchstabe mit Wert, Extra oder Hindernis */
+function tileOf(letter, value) {
+  const thing = letter in ICON ? ICON[letter] : THING[letter], tile = make("div", thing ? `tile ${letter in ICON ? "extra" : "thing"}` : `tile v${tintOf(letter)}`), face = make("i"); tile.kind = letter;
+  if (thing) face.innerHTML = thing; else face.append(letter, make("small", "", value)); tile.append(face); return tile;
 }
 let shownScore = 0, scoreRun = 0;
 function countUp(to) {
@@ -171,13 +167,17 @@ function shift(moves) {
 }
 /* Der Boden unter den Steinen. In Leveln zeigt er die Form des Felds. */
 function layGround() {
-  const box = $("ground"), {cells, goals} = state; $("board").classList.toggle("shaped", !!goals); const all = [...cells.keys()].filter(c => cells[c] !== HOLE), on = (r, c) => r >= 0 && c >= 0 && r < SIZE && c < SIZE && cells[r * SIZE + c] !== HOLE;
+  const {cells, goals, dry} = state, used = [...cells.keys()].filter(c => cells[c] !== HOLE).map(c => c % SIZE); $("board").classList.toggle("shaped", !!goals); $("ground").innerHTML = groundArt(SIZE, cells, dry, !!goals);
+  $("board").classList.toggle("dusty", !!dry?.length); $("field").style.translate = `${(SIZE - 1 - Math.min(...used) - Math.max(...used)) * 50 / SIZE}% 0`; // Schmale Formen stehen in der Mitte
+}
+/* shaped: mit Rand und Fläche in der Form des Felds, sonst nur die Mulden und die trockene Erde */
+function groundArt(size, cells, dry = [], shaped = false) {
+  const all = [...cells.keys()].filter(c => cells[c] !== HOLE), on = (r, c) => r >= 0 && c >= 0 && r < size && c < size && cells[r * size + c] !== HOLE;
   const plate = (c, by, radius) => {
-    const r = c / SIZE | 0, k = c % SIZE, [n, e, s, w] = [on(r - 1, k), on(r, k + 1), on(r + 1, k), on(r, k - 1)], a = r - by, b = k + 1 + by, d = r + 1 + by, f = k - by, q = (x, y) => x || y ? 0 : radius, [nw, ne, se, sw] = [q(n, w), q(n, e), q(s, e), q(s, w)];
+    const r = c / size | 0, k = c % size, [n, e, s, w] = [on(r - 1, k), on(r, k + 1), on(r + 1, k), on(r, k - 1)], a = r - by, b = k + 1 + by, d = r + 1 + by, f = k - by, q = (x, y) => x || y ? 0 : radius, [nw, ne, se, sw] = [q(n, w), q(n, e), q(s, e), q(s, w)];
     return `M${f + nw} ${a}H${b - ne}Q${b} ${a} ${b} ${a + ne}V${d - se}Q${b} ${d} ${b - se} ${d}H${f + sw}Q${f} ${d} ${f} ${d - sw}V${a + nw}Q${f} ${a} ${f + nw} ${a}z`;
   };
-  box.innerHTML = (goals ? `<defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${SIZE}"><stop style="stop-color:var(--b1)"/><stop offset="1" style="stop-color:var(--b2)"/></linearGradient></defs><path class="rim" d="${all.map(c => plate(c, .1, .34)).join("")}"/><path class="floor" d="${all.map(c => plate(c, .05, .3)).join("")}"/>` : "") + `<path class="dent" d="${all.map(c => { const x = c % SIZE + .07, y = (c / SIZE | 0) + .07; return `M${x + .22} ${y}h.42q.22 0 .22.22v.42q0 .22-.22.22h-.42q-.22 0-.22-.22v-.42q0-.22.22-.22z`; }).join("")}"/>` + (state.dry || []).map(c => `<g class="arid" data-c="${c}" transform="translate(${c % SIZE} ${c / SIZE | 0}) scale(${c % 2 ? -1 : 1} ${c / SIZE & 1 ? -1 : 1}) translate(${c % 2 ? -1 : 0} ${c / SIZE & 1 ? -1 : 0})"><rect width="1" height="1" rx=".2"/><path d="M0 .3L.3 .36.4 0M.3 .36L.36 .7 .1 1M.36 .7L.7 .66 .8 1M.7 .66L.74 .4 1 .3M.74 .4L.6 .2 .72 0"/></g>`).join("");
-  $("board").classList.toggle("dusty", !!state.dry?.length); const used = all.map(c => c % SIZE); $("field").style.translate = `${(SIZE - 1 - Math.min(...used) - Math.max(...used)) * 50 / SIZE}% 0`; // Schmale Formen stehen in der Mitte
+  return (shaped ? `<defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${size}"><stop style="stop-color:var(--b1)"/><stop offset="1" style="stop-color:var(--b2)"/></linearGradient></defs><path class="rim" d="${all.map(c => plate(c, .1, .34)).join("")}"/><path class="floor" d="${all.map(c => plate(c, .05, .3)).join("")}"/>` : "") + `<path class="dent" d="${all.map(c => { const x = c % size + .07, y = (c / size | 0) + .07; return `M${x + .22} ${y}h.42q.22 0 .22.22v.42q0 .22-.22.22h-.42q-.22 0-.22-.22v-.42q0-.22.22-.22z`; }).join("")}"/>` + dry.map(c => `<g class="arid" data-c="${c}" transform="translate(${c % size} ${c / size | 0}) scale(${c % 2 ? -1 : 1} ${c / size & 1 ? -1 : 1}) translate(${c % 2 ? -1 : 0} ${c / size & 1 ? -1 : 0})"><rect width="1" height="1" rx=".2"/><path d="M0 .3L.3 .36.4 0M.3 .36L.36 .7 .1 1M.36 .7L.7 .66 .8 1M.7 .66L.74 .4 1 .3M.74 .4L.6 .2 .72 0"/></g>`).join("");
 }
 /* Hält Spalten an, bis alles in ihnen geplatzt ist. Erst wenn die letzte Sperre weg ist, fällt die Spalte. */
 const columns = cells => [...new Set(cells.map(c => c % SIZE))], topRow = col => { let n = 0; while (n < SIZE && state.cells[n * SIZE + col] === HOLE) n++; return n; }; // Oberste Zeile, die zum Feld gehört

@@ -152,7 +152,7 @@ for (const kind of [Rules.ROCKET, Rules.BOMB, Rules.STORM, Rules.MINI]) {
   const row = make("div", "gift"), p = document.createElement("p");
   row.innerHTML = ICON[kind]; p.append(make("b", "", NAME[kind]), document.createElement("br"), T.gifts[kind]); row.append(p); $("gifts").append(row);
 }
-for (const key of Object.keys(T.hurdles)) $("hurdles").append(hurdleRow(key));
+for (const key of Object.keys(T.hurdles)) $("hurdles").append(hurdleRow(key, THING[PICTURE[key]]));
 for (let i = 0; i < 22; i++) { const e = make("i"); e.style.cssText = `--x:${around(-2, 104).toFixed(1)}%;--z:${around(.7, 1.3).toFixed(2)};--w:${around(-10, 0).toFixed(2)}s`; $("weather").append(e); }
 $("tank").prepend(document.querySelector("#solo-go .cloudy").cloneNode(true));
 

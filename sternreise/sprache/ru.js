@@ -228,6 +228,32 @@ Object.assign(T, {
     Без гарантий.
   `,
 
+  // Grundlagen: Name, Beschreibung. Stehen neben der Vorführung vor den ersten drei Leveln
+  basics: {
+    // Steine tauschen: Wische von einem Stein zu seinem Nachbarn.
+    // Liegen dann drei gleiche in einer Linie oder vier im Quadrat, verschwinden sie.
+    swap: [
+      "Меняй камешки местами",
+      paragraph`
+        Проведи пальцем от камешка к соседнему.
+        Если три одинаковых встанут в ряд или четыре — в квадрат, они исчезнут.
+      `,
+    ],
+
+    // Energie: Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, bekommst du 3 zurück.
+    energy: ["Энергия", "Каждый ход тратит 1 литр топлива. Убери камешек с энергией — и получишь 3 литра обратно."],
+
+    // Extras: Vier oder mehr auf einmal lassen ein Extra liegen.
+    // Tippe es an, dann zündet es: Die Rakete räumt ihre ganze Bahn.
+    gift: [
+      "Бонусы",
+      paragraph`
+        Четыре камешка сразу или больше оставляют бонус.
+        Нажми на него, и он сработает: ракета очистит всю свою линию.
+      `,
+    ],
+  },
+
   // Hindernisse und besondere Steine: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten
   // Mal vorkommen
   hurdles: {

@@ -13,6 +13,7 @@
      ohne Garantie: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
      Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md -->
 <link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="../gemeinsam/vorfuehrung.css">
 <script src="../gemeinsam/sprache.js" data-pakete="../gemeinsam/sprache/*.js sprache/*.js"></script>
 </head>
 <body>
@@ -98,9 +99,10 @@
   <p>{{shopUse}}</p>
 </dialog>
 <dialog id="news" aria-labelledby="news-title">
-  <h2 id="news-title">{{news}}</h2>
-  <div id="news-list"></div>
-  <button class="wide" type="button" data-close autofocus>{{gotIt}}</button>
+  <div class="top"><p id="news-note"></p><button id="news-skip" class="second" type="button" data-close>{{skip}}</button></div>
+  <div id="demo" aria-hidden="true"><svg id="demo-ground" viewBox="0 0 4 4"></svg><div id="demo-field"></div><svg id="demo-gates" viewBox="0 0 4 4"></svg></div>
+  <div aria-live="polite"><h2 id="news-title"></h2><p id="news-text"></p></div>
+  <button id="news-next" class="wide" type="button" autofocus></button>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
   <h2 id="result-title" tabindex="-1" autofocus></h2><p id="result-why"></p><p id="result-coins" class="coin" hidden></p>
@@ -163,6 +165,8 @@
 <script src="zug.js"></script>
 <script src="rennen.js"></script>
 <script src="einzelspiel.js"></script>
+<script src="../gemeinsam/vorfuehrung.js"></script>
+<script src="vorfuehrung.js"></script>
 <script src="weg.js"></script>
 <script src="start.js"></script>
 </body>

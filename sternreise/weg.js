@@ -36,14 +36,12 @@ function openLevel() {
   if (way.game) { state = way.game; useSize(Math.sqrt(state.cells.length), state.level); } else freshLevel();
   clearField(); $("over").hidden = true; view("game"); scrollTo(0, 0); return dealSolo();
 }
-/* Was in einem Level zum ersten Mal vorkommt, wird davor kurz erklärt. Gemerkt wird nur, was man schon kennt. */
+/* Was in einem Level zum ersten Mal vorkommt, wird davor vorgeführt, in den ersten drei Leveln auch die Grundlagen. Gemerkt wird nur, was man schon kennt. */
 const KNOWN = "steinrennen-bekannt", known = new Set(way.stage > 9 ? ["block", "slime", "pod"] : []); try { for (const k of parse(localStorage.getItem(KNOWN)).list || []) known.add(k); } catch (e) {}
-function hurdleRow(key) { const row = make("div", "gift hurdle"), p = make("p"), [title, text] = T.hurdles[key]; row.innerHTML = `<span>${PICTURE[key]}</span>`; p.append(make("b", "", title), make("br"), text); row.append(p); return row; }
 function meet() {
-  const plan = planNow(), news = way.game ? [] : [...partsIn(plan), ...(plan.still ? ["riddle"] : [])].filter(k => !known.has(k)).sort((a, b) => (b === "riddle") - (a === "riddle")); if (!news.length) return openLevel();
-  $("news-list").replaceChildren(...news.map(hurdleRow)); $("news").onclose = () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} openLevel(); }; $("news").showModal(); $("news").scrollTop = 0;
+  const plan = planNow(), news = way.game ? [] : [Object.keys(T.basics)[way.stage - 1], plan.still && "riddle", ...partsIn(plan)].filter(k => k && !known.has(k)); if (!news.length) return openLevel();
+  explain(news, () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} openLevel(); });
 }
-$("news").onclick = e => { if (e.target === $("news") || e.target.closest("[data-close]")) shut($("news")); };
 /* Kleines Bild vom Feld eines Levels */
 const markOf = l => l === null ? "on" : l === EMPTY ? "no" : BLOCKS.includes(l) ? `m${l}` : {[SLIME]: "ms", [POD]: "mp", [SHIELD]: "me", [MAGMA]: "mm", [FROST]: "mf"}[l] || (CORES.includes(l) ? "mc" : IMPS.includes(l) ? "mi" : isIce(l) ? "mf" : "on");
 const mini = ({size, cells, dust = []}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${markOf(l)}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}${dust.map(c => `<circle class="md" cx="${c % size + .5}" cy="${(c / size | 0) + .5}" r=".24"/>`).join("")}</svg>`;

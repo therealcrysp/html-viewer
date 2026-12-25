@@ -1,6 +1,6 @@
 /* Beide Spiele auf Russisch in allen Ansichten und Bildschirmgrößen: node tests/sprachen.browser.js [Ordner für Bilder] [wortgarten oder sternreise]
    Geprüft wird, ob jeder Text ins Bild und in sein Feld passt und nirgends Deutsch übrig ist. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {serve} = require("./laden.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, serve} = require("./laden.js");
 const shots = process.argv[2], only = process.argv[3], wait = ms => new Promise(done => setTimeout(done, ms));
 const SIZES = [[320, 568], [375, 667], [390, 745], [430, 932], [740, 340]], KEYS = {wortgarten: ["wortregen", "wortregen-weg", "wortregen-eingerichtet"], sternreise: ["steinrennen", "steinrennen-weg", "steinrennen-eingerichtet"]};
 /* Läuft in der Seite: Texte, die über den Rand, ihr Feld oder einen Knopf hinausragen */
@@ -20,7 +20,7 @@ const look = () => {
 (async () => {
   const {server, url} = await serve(), browser = await chromium.launch(), problems = new Set();
   const run = async (game, [width, height]) => {
-    const context = await browser.newContext({viewport: {width, height}, hasTouch: true, locale: "ru-RU", reducedMotion: "reduce"}), page = await context.newPage(), name = `${game}-${width}`; let seen = 0;
+    const context = await browser.newContext({viewport: {width, height}, hasTouch: true, locale: "ru-RU", reducedMotion: "reduce"}), page = await context.newPage(), name = `${game}-${width}`; const {T} = packOf(["gemeinsam/sprache/*.js", `${game}/sprache/*.js`], "ru"); let seen = 0;
     page.setDefaultTimeout(20000); page.on("pageerror", e => problems.add(`${name}: ${e.message}`)); page.on("dialog", d => { if (/[äöüß„]/.test(d.message())) problems.add(`${name}: ${d.message()}`); d.accept(); });
     await context.routeWebSocket(/peerjs/, ws => { setTimeout(() => ws.send(JSON.stringify({type: "OPEN"})), 20); ws.onMessage(() => {}); });
     const check = async what => { await wait(350); seen++; for (const p of await page.evaluate(look)) problems.add(`${name} ${what}: ${p}`); if (shots) await page.screenshot({path: path.join(shots, `${name}-${what}.png`)}); };
@@ -30,9 +30,10 @@ const look = () => {
     if (await page.locator("#setup").count()) { await check("aussehen"); await page.click("#setup-next"); await check("steine"); await page.click("#setup-next"); await wait(400); }
     await page.waitForFunction(() => !document.querySelector("#solo-go").disabled); await check("start"); await page.click("#multi-go"); await check("rolle"); await page.click("#be-guest"); await check("beitreten"); await page.click("#back"); await wait(400);
     await page.click("#be-host"); await wait(300); await page.fill("#name", "Екатерина"); await page.click("#create"); await page.waitForFunction(() => /^\d{4}$/.test(document.querySelector("#lobby-code").textContent.trim())); await check("lobby"); await page.evaluate(() => scrollTo(0, 1e5)); await check("lobby-unten"); await page.click("#leave-lobby"); await wait(400);
-    for (const stage of [13, 20, 41]) { await at(stage); if (stage === 13) await check("weg"); await page.click("#level-go"); if (await page.locator("#news[open]").count()) { await wait(300); await check(`neu-${stage}`); await page.click("#news button"); } await page.locator("#board").waitFor(); await wait(300); await check(`level-${stage}`); }
+    for (const stage of [13, 20, 41]) { await at(stage); if (stage === 13) await check("weg"); await page.click("#level-go"); if (await page.locator("#news[open]").count()) { await wait(300); await check(`neu-${stage}`); await page.click("#news-skip"); } await page.locator("#board").waitFor(); await wait(300); await check(`level-${stage}`); }
     await popup("#help", "regeln"); await popup("#settings-open", "einstellungen"); await page.click("#menu"); await wait(500); await popup("#path [data-shop]", "shop"); await popup("#path [data-looks]", "aussehen-wahl");
     await page.click("#free-go"); await page.locator("#board").waitFor(); await check("frei"); await popup("#settings-open", "einstellungen-frei"); await popup("#help", "regeln-frei");
+    await page.evaluate(() => explain(Object.keys(SCENES), () => {})); for (const key of [...Object.keys(T.basics), ...Object.keys(T.hurdles)]) { await check(`vorfuehrung-${key}`); assert.ok(await page.evaluate(() => document.querySelector("#news-next").getBoundingClientRect().bottom <= innerHeight), `${key}: Knopf ist ohne Rollen zu sehen`); await page.click("#news-next"); } assert.ok(await page.waitForFunction(() => !document.querySelector("#news").open));
     assert.ok(seen >= 20, `${seen} Ansichten`); await context.close();
   };
   const jobs = Object.keys(KEYS).filter(g => !only || g === only).flatMap(g => SIZES.map(s => [g, s])); await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) try { await run(...j); console.log(`ok  ${j[0]} ${j[1].join("x")}`); } catch (e) { problems.add(`${j}: ${e.message.slice(0, 500)}`); } }));

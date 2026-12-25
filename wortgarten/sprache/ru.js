@@ -224,6 +224,36 @@ Object.assign(T, {
     "%": "Задевает всё вокруг, но очков даёт вдвое меньше.", // Trifft alles ringsum, bringt aber nur halb so viel.
   },
 
+  // Kleines Feld der Vorführung: zwei Wörter mit drei Buchstaben, eins mit vier und 13 Buchstaben zum Auffüllen
+  demoWords: ["САД", "ЛУГ", "РОЗА"], // Garten, Wiese, Rose
+  demoRest: "МИНТЕБКОВПЫЯЧ",
+
+  // Grundlagen: Name, Beschreibung. Stehen neben der Vorführung vor den ersten drei Leveln
+  basics: {
+    // Wörter ziehen: Ziehe mit dem Finger von Buchstabe zu Buchstabe, auch schräg und um die Ecke.
+    // Ergibt es ein Wort, verschwindet es, und neue Buchstaben fallen nach.
+    word: [
+      "Собирай слова",
+      paragraph`
+        Веди пальцем от буквы к букве, можно наискосок и с поворотом.
+        Если получилось слово, оно исчезнет, а сверху упадут новые буквы.
+      `,
+    ],
+
+    // Tau: Jedes Wort kostet 1 Tropfen. Nutzt du einen Buchstaben mit Tau, bekommst du 3 zurück.
+    dew: ["Роса", "Каждое слово стоит 1 каплю. Возьми в слово букву с росой — и получишь 3 капли обратно."],
+
+    // Extras: Lange Wörter lassen ein Extra liegen.
+    // Tippe es an, dann zündet es: Die Rakete räumt ihre Reihe und ihre Spalte.
+    gift: [
+      "Бонусы",
+      paragraph`
+        Длинные слова оставляют бонус.
+        Нажми на него, и он сработает: ракета очистит свой ряд и столбец.
+      `,
+    ],
+  },
+
   // Hindernisse und Besonderes: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten Mal
   // vorkommen
   hurdles: {
