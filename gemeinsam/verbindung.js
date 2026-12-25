@@ -32,6 +32,9 @@ const best = players => { const first = players.find(p => p.finish === 1); retur
 const leaders = players => { const left = players.filter(p => !p.gone), top = Math.max(...left.map(p => p.score)); return left.filter(p => p.score === top).map(p => p.id); };
 const post = (dc, m) => { if (dc?.readyState === "open") try { dc.send(JSON.stringify(m)); } catch (e) {} };
 
+/* Alle außer dem Host müssen sich vor jedem Rennen bereit machen. unready: wer noch fehlt */
+const unready = () => room.players.filter(p => p.id && !p.gone && !p.ready);
+
 /* room: der gemeinsame Stand. Beim Host ist er das Original, bei den anderen die letzte Kopie. */
 let room = null, me = 0, net = null;
 const SESSION = `${GAME.id}-sitzung`;
@@ -84,6 +87,7 @@ function openLobby(name, saved) {
       asking.push(peer); post(peer.dc, {type: "ask"}); apply();
     } else if (m.type === "clock") post(peer.dc, {type: "clock", t: m.t, now: Date.now()});
     else if (m.type === "me" && peer.player) { peer.player.online = true; progress(peer.player, m); }
+    else if (m.type === "ready") { if (peer.player && room.phase === "lobby" && peer.player.ready !== !!m.ready) { peer.player.ready = !!m.ready; change(); } }
     else if (m.type === "pet") { peer.pet = cleanPet(m.pet); if (peer.player && peer.player.pet !== peer.pet) { peer.player.pet = peer.pet; change(); } }
     else if (m.type === "bye") {
       const p = peer.player; drop(peer);
@@ -130,12 +134,13 @@ function openLobby(name, saved) {
     refuse(peer) { dismiss(peer, "refused"); apply(); },
     remove(player) { const peer = [...peers].find(p => p.player === player); room.players = room.players.filter(p => p !== player); if (peer) dismiss(peer, "removed"); change(); },
     start() {
+      if (unready().length || room.players.length < 2) return;
       for (const p of [...asking]) dismiss(p, "running");
-      room.players = room.players.filter(p => !p.gone); room.players.forEach(p => Object.assign(p, {score: 0, count: 0, ...GAME.extra(), finish: 0}));
+      room.players = room.players.filter(p => !p.gone); room.players.forEach(p => Object.assign(p, {score: 0, count: 0, ...GAME.extra(), finish: 0, ready: false}));
       room.game = {id: randomId(), seed: crypto.getRandomValues(new Int32Array(1))[0]}; room.winners = [];
       room.startsAt = Date.now() + COUNTDOWN; room.endsAt = room.startsAt + room.options.minutes * 60000; room.phase = "race"; change();
     },
-    lobby() { room.players = room.players.filter(p => !p.gone); room.phase = "lobby"; change(); },
+    lobby() { room.players = room.players.filter(p => !p.gone); for (const p of room.players) p.ready = false; room.phase = "lobby"; change(); },
     pet() { room.players[0].pet = pet; change(); },
     report: m => progress(room.players[0], m),
     close() { clearInterval(beat); clearInterval(referee); clearTimeout(timer); link.close(); for (const p of peers) post(p.dc, {type: "bye"}); setTimeout(() => peers.forEach(p => p.pc.close()), 400); }
@@ -188,7 +193,7 @@ function enterLobby(code, name, token = randomId()) {
       if (!admitted) { admitted = true; remember({role: "guest", code, token, name}); link.close(); for (let i = 0; i < 6; i++) setTimeout(askClock, i * 150); }
       self.lost = false; me = m.you;
       room = {code, phase: m.phase, options: cleanOptions(m.options), game: m.game, winners: m.winners || [], why: m.why, startsAt: fixed ? room.startsAt : own(m.startsAt), endsAt: fixed ? room.endsAt : own(m.endsAt),
-        players: m.players.filter(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < SEATS).slice(0, SEATS).map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), score: whole(p.score), count: whole(p.count), ...GAME.extra(p), online: !!p.online, gone: !!p.gone, finish: whole(p.finish)}))};
+        players: m.players.filter(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < SEATS).slice(0, SEATS).map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), score: whole(p.score), count: whole(p.count), ...GAME.extra(p), online: !!p.online, gone: !!p.gone, ready: !!p.ready, finish: whole(p.finish)}))};
       apply(); self.report(progressNow());
     }
   }
@@ -197,7 +202,7 @@ function enterLobby(code, name, token = randomId()) {
     // Der Host schweigt nach dem Ablauf: Ergebnis selbst aus dem letzten bekannten Stand bilden, bis er wieder da ist
     if (room.phase === "race" && Date.now() > room.endsAt + ALONE) { const mine = room.players.find(p => p.id === me); if (mine) Object.assign(mine, GAME.mine()); room = {...room, phase: "done", winners: best(room.players), why: "alone"}; apply(); }
     if (admitted && !self.lost && dc && ++missed > MISSED) failed(); else if (room.phase === "ask") { post(dc, {type: "wait"}); if (++missed > MISSED * 2) missed = 0; } }, 1000);
-  const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), pet: () => post(dc, {type: "pet", pet}), close() { clearInterval(beat); clearTimeout(timer); post(dc, {type: "bye"}); const old = pc; attempt++; clearTimeout(limit); link?.close(); setTimeout(() => old?.close(), 400); }};
+  const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), pet: () => post(dc, {type: "pet", pet}), prepare: on => post(dc, {type: "ready", ready: on}), close() { clearInterval(beat); clearTimeout(timer); post(dc, {type: "bye"}); const old = pc; attempt++; clearTimeout(limit); link?.close(); setTimeout(() => old?.close(), 400); }};
   dial(); apply();
 }
 function quit(message = "") {

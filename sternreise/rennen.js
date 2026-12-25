@@ -53,17 +53,18 @@ function renderLobby() {
   $("lobby-title").textContent = net.lost ? T.lost : phase === "connect" ? T.searching : phase === "ask" ? T.asked : net.host ? ready ? T.yourRace : T.opening : T.youreIn;
   $("code-card").hidden = !ready; redraw("lobby-code", room.code, () => bricks(room.code)); $("lobby-code").setAttribute("aria-label", T.code([...room.code].join(" ")));
   $("wait").hidden = inside && ready && !net.lost;
-  $("lobby-note").textContent = net.host ? T.codeNote : inside ? T.hostWillStart : "";
+  const mine = room.players.find(p => p.id === me); $("lobby-note").textContent = net.host ? T.codeNote : !inside ? "" : mine?.ready ? T.hostWillStart : T.readyNote;
   $("people-card").hidden = $("options-card").hidden = $("pet-card").hidden = !inside;
   const asking = net.host && inside ? net.asking() : [];
   redraw("requests", asking.map(a => a.token), () => asking.map(a => {
     const card = make("div", "card"), two = make("div", "two");
     card.append(make("h2", "", T.wantsIn(a.name))); two.append(button(T.refuse, "second", () => net.refuse(a)), button(T.admit, "", () => net.admit(a))); card.append(two); return card;
   }));
-  redraw("people", [room.players.map(p => [p.id, p.name, p.online, petOf(p)]), me, net.host], () => [...Array(SEATS).keys()].map(id => {
+  redraw("people", [room.players.map(p => [p.id, p.name, p.online, p.ready, petOf(p)]), me, net.host], () => [...Array(SEATS).keys()].map(id => {
     const p = room.players.find(p => p.id === id), stall = make("div", `stall p${id}${p ? " full" : ""}${p && !p.online ? " off" : ""}`);
     if (!p) { stall.append(make("span", "free", T.free)); return stall; }
-    stall.append(racer(id, petOf(p)), make("span", "name", p.name), make("small", "", !p.online ? T.offline : id === me ? T.you : id === 0 ? T.host : ""));
+    stall.append(racer(id, petOf(p)), make("span", "name", p.name), make("small", "", !p.online ? T.offline : id === me ? T.you : id === 0 ? T.host : p.ready ? T.ready : T.notReady));
+    if (id && p.ready) { const tick = make("span", "set"); tick.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg>'; stall.append(tick); }
     if (net.host && id) { const b = button("", "out", () => net.remove(p)); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>'; b.setAttribute("aria-label", T.kick(p.name)); stall.append(b); }
     return stall;
   }));
@@ -72,8 +73,9 @@ function renderLobby() {
   $("summary").textContent = T.summary(o);
   if (net.host) for (const [k, v] of Object.entries(o)) for (const i of document.querySelectorAll(`#options [name="${k}"]`)) i.checked = i.value === String(v);
   document.querySelector('#options [data-option="wait"]').hidden = !o.tips;
-  const enough = room.players.filter(p => p.online).length > 1;
-  $("start-race").hidden = !net.host; $("start-race").disabled = !enough || !ready; $("start-race").textContent = enough ? T.startRace : T.waiting;
+  const enough = room.players.filter(p => p.online).length > 1, late = unready();
+  $("start-race").hidden = !net.host; $("start-race").disabled = !enough || !ready || !!late.length; $("start-race").textContent = !enough ? T.waiting : late.length ? T.waitFor(late.map(p => p.name)) : T.startRace;
+  $("ready").hidden = net.host || !inside; $("ready").disabled = !!net.lost; $("ready").setAttribute("aria-pressed", !!mine?.ready); $("ready").textContent = mine?.ready ? T.imReady : T.getReady;
 }
 
 /* Das eigene Feld. race.id gehört zum laufenden Rennen, der Stand wird gespeichert und übersteht ein Neuladen. */

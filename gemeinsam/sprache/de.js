@@ -53,6 +53,7 @@ Object.assign(T, {
   youreIn: "Du bist dabei!",
   code: code => `Code ${code}`,
   codeNote: "Diesen Code geben die anderen ein.",
+  readyNote: "Tippe auf „Bereit“, wenn es für dich losgehen kann.",
   hostWillStart: "Der Spielleiter startet das Rennen.",
   wantsIn: name => `${name || "Jemand"} möchte mitspielen`, // in der Lobby
   refuse: "Ablehnen",
@@ -60,11 +61,16 @@ Object.assign(T, {
   free: "frei",
   offline: "nicht verbunden",
   you: "du",
+  ready: "bereit", // unter dem Namen in der Lobby
+  notReady: "nicht bereit",
+  getReady: "Bereit", // Knopf für alle außer dem Spielleiter
+  imReady: "Du bist bereit", // derselbe Knopf, nachdem man getippt hat
   kick: name => `${name} entfernen`,
   theRace: "Das Rennen",
   moreOptions: "Mehr einstellen",
   startRace: "Rennen starten",
   waiting: "Warte auf Mitspieler",
+  waitFor: names => (names.length > 1 ? `Noch ${names.length} nicht bereit` : `Warte auf ${names[0]}`),
   leaveLobby: "Lobby verlassen",
   closeLobby: "Lobby für alle schließen?",
 

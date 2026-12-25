@@ -236,6 +236,14 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       for (const p of [ben, cleo]) { await p.fill("#code", code); await p.click("#enter"); await host.locator("#requests button", {hasText: "Zulassen"}).click({timeout: 15000}); await until(async () => (await p.textContent("#lobby-title")) === "Du bist dabei!", "zugelassen"); }
       await host.locator('#options [name="goal"][value="300"]').evaluate(i => i.click()); await until(async () => /bis 300 Punkte/.test(await ben.textContent("#summary")), "Einstellungen kommen an"); await shot(host, "lobby"); await shot(cleo, "lobby-klein");
     });
+    await step("Erst wenn alle bereit sind, kann es losgehen", async () => {
+      const start = host.locator("#start-race"), says = async (text, free) => { await until(async () => (await start.textContent()) === text, text); assert.equal(await start.isEnabled(), free, text); };
+      await says("Noch 2 nicht bereit", false); assert.equal(await host.locator("#ready").isVisible(), false); await shot(ben, "bereit-frage");
+      await host.evaluate(() => net.start()); await wait(300); assert.equal(await host.locator("#lobby").isVisible(), true, "Ohne alle geht es nicht los");
+      await ben.click("#ready"); await says("Warte auf Cleo", false); await until(async () => (await ben.textContent("#ready")) === "Du bist bereit" && (await cleo.locator(".stall .set").count()) === 1, "Alle sehen, wer bereit ist"); await shot(cleo, "bereit-klein");
+      await cleo.click("#ready"); await says("Rennen starten", true); await shot(host, "bereit"); await shot(ben, "bereit-dunkel");
+      await ben.click("#ready"); await says("Warte auf Ben", false); await ben.click("#ready"); await says("Rennen starten", true);
+    });
     await step("Rennen: gleiches Startfeld, Punkte bei allen", async () => {
       await host.click("#start-race"); await wait(1500); await shot(host, "countdown"); const start = await Promise.all(all.map(p => calm(p, field))); assert.deepEqual(start[0].cells, start[1].cells); assert.deepEqual(start[0].cells, start[2].cells); assert.deepEqual(start[0].hay, start[1].hay);
       await best(ben, field); const s = await calm(ben, field); for (const p of all) await until(async () => (await p.textContent('.lane[data-id="1"] b')) === String(s.score), "Punkte von Ben"); for (const [p, n] of [[host, "rennen"], [ben, "rennen-dunkel"], [cleo, "rennen-klein"]]) await shot(p, n);
@@ -249,7 +257,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       let end = false; const run = async p => { while (!end && !await p.locator("#result").isVisible() && !await p.locator("#over").isVisible()) await best(p, field).catch(e => { if (!end) return wait(300); }); };
       const watch = until(() => host.locator("#result").isVisible(), "Ergebnis", 280000).finally(() => { end = true; }); await Promise.all([watch, ...all.map(run)]); await wait(2600);
       const titles = await Promise.all(all.map(p => p.textContent("#result-title"))); assert.equal(titles.filter(t => t === "Du hast gewonnen!").length, 1); await shot(host, "ergebnis"); await shot(cleo, "ergebnis-klein"); assert.match(await host.textContent("#ranking"), /Züge, bester: \d+ Punkte/); for (const p of all) { const got = (await field(p))?.gold || 0; if (got) assert.equal(await p.textContent("#result-coins"), `+${got} für den Shop`); assert.equal((await read(p, "steinrennen-beutel"))?.coins || 0, got); }
-      await host.click("#again"); await until(() => ben.locator("#lobby").isVisible(), "Lobby"); await ben.click("#leave-lobby"); await until(async () => (await host.locator(".stall.full").count()) === 2, "Ben ist weg");
+      await host.click("#again"); await until(() => ben.locator("#lobby").isVisible(), "Lobby"); assert.equal(await host.textContent("#start-race"), "Noch 2 nicht bereit", "Vor jedem Rennen neu"); await ben.click("#leave-lobby"); await until(async () => (await host.locator(".stall.full").count()) === 2, "Ben ist weg");
     });
     for (const p of all) await p.context().close();
 

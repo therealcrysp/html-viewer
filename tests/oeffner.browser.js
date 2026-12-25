@@ -164,13 +164,13 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
     },
     async "Rennen zu zweit geht auch im Öffner"() {
       await Promise.all(["Sternreise", "Wortgarten"].map(async game => {
-        const {host, ben, enter} = await pair(game, "de", "de"); await enter(); await until(async () => /dabei/.test(await ben.app.locator("#lobby-title").textContent()), `${game}: zugelassen`); await shot(ben.page, `lobby-${game}`);
+        const {host, ben, enter} = await pair(game, "de", "de"); await enter(); await until(async () => /dabei/.test(await ben.app.locator("#lobby-title").textContent()), `${game}: zugelassen`); await shot(ben.page, `lobby-${game}`); await ben.app.locator("#ready").click();
         await host.app.locator("#start-race").click(); await until(() => ben.app.locator("#board").isVisible(), `${game}: Rennen läuft`); assert.equal(await ben.page.locator("#ask[open]").count(), 0, "Standardapps fragen nicht nach Internet");
       }));
     },
     async "Rennen in zwei Sprachen: Sternreise geht, Wortgarten erklärt, warum nicht"() {
       await Promise.all([(async () => {
-        const {host, ben, enter} = await pair("Sternreise", "de", "ru"); await enter(); await until(async () => (await ben.app.locator("#lobby-title").textContent()).trim() && /Ben/.test(await host.app.locator("#lobby").textContent()), "Beide in der Lobby");
+        const {host, ben, enter} = await pair("Sternreise", "de", "ru"); await enter(); await until(async () => (await ben.app.locator("#lobby-title").textContent()).trim() && /Ben/.test(await host.app.locator("#lobby").textContent()), "Beide in der Lobby"); assert.doesNotMatch(await ben.app.locator("#lobby").innerText(), GERMAN); await ben.app.locator("#ready").click(); await shot(ben.page, "bereit-ru");
         await host.app.locator("#start-race").click(); await until(() => ben.app.locator("#board").isVisible(), "Rennen läuft"); await wait(4500); await shot(ben.page, "rennen-ru"); assert.doesNotMatch(await ben.app.locator("body").innerText(), GERMAN);
       })(), (async () => {
         const {ben} = await pair("Wortgarten", "de", "ru"); await until(async () => /Эта гонка идёт на немецком/.test(await ben.app.locator("body").innerText()), "Hinweis auf die andere Sprache"); await shot(ben.page, "andere-sprache");

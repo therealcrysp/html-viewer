@@ -140,6 +140,7 @@ $("resume-drop").onclick = () => {
 };
 $("resume-go").onclick = () => { const s = recall(); if (!s || !usable()) return showHome(); awake(); if (s.role === "host" && s.room) openLobby("", s); else enterLobby(s.code, s.name, s.token); };
 $("start-race").onclick = () => { awake(); net.start(); };
+$("ready").onclick = () => { awake(); net.prepare(!room.players.find(p => p.id === me)?.ready); };
 $("again").onclick = () => net.lobby();
 $("leave-lobby").onclick = $("leave-result").onclick = () => { if (net.host && room.players.length > 1 && !confirm(T.closeLobby)) return; quit(); };
 $("leave-game").onclick = () => { if (confirm(net.host ? T.endRace : T.quitRace)) quit(); };

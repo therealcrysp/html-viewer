@@ -60,6 +60,7 @@ Object.assign(T, {
   youreIn: "Ты в игре!", // Du bist dabei!
   code: code => `Код ${code}`, // Code …
   codeNote: "Этот код вводят остальные.", // Diesen Code geben die anderen ein.
+  readyNote: "Нажми «Готово», когда можно начинать.", // Tippe auf „Bereit“, wenn es für dich losgehen kann.
   hostWillStart: "Гонку начнёт ведущий.", // Der Spielleiter startet das Rennen.
   wantsIn: name => `${name || "Кто-то"} хочет играть`, // … möchte mitspielen (in der Lobby)
   refuse: "Отказать", // Ablehnen
@@ -67,11 +68,19 @@ Object.assign(T, {
   free: "свободно", // frei
   offline: "нет связи", // nicht verbunden
   you: "ты", // du
+  ready: "готово", // bereit (unter dem Namen in der Lobby)
+  notReady: "ещё ждём", // nicht bereit
+  getReady: "Готово", // Bereit (Knopf für alle außer dem Spielleiter)
+  imReady: "Готово, ждём начала", // Du bist bereit (derselbe Knopf, nachdem man getippt hat)
   kick: name => `Удалить: ${name}`, // … entfernen
   theRace: "Гонка", // Das Rennen
   moreOptions: "Другие настройки", // Mehr einstellen
   startRace: "Начать гонку", // Rennen starten
   waiting: "Ждём игроков", // Warte auf Mitspieler
+
+  // [Noch … nicht bereit | Warte auf …]
+  waitFor: names => (names.length > 1 ? `Ещё не готовы: ${names.length}` : `Ждём: ${names[0]}`),
+
   leaveLobby: "Выйти из комнаты", // Lobby verlassen
   closeLobby: "Закрыть комнату для всех?", // Lobby für alle schließen?
 
