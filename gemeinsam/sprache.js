@@ -1,0 +1,22 @@
+"use strict";
+/* Wählt die Sprache und lädt ihre Pakete. Jede Sprache hat eigene Dateien mit denselben Schlüsseln, sie füllen T.
+   Der HTML-Öffner setzt die gewählte Sprache samt Paketen schon ein (data-sprache). Direkt geöffnet gilt, was dort zuletzt gewählt wurde, sonst die Sprache des Geräts.
+   data-pakete: vor dem Aufbau der Seite, data-spaeter: erst auf Abruf mit later(). Der Stern steht für die Sprache. */
+const LANGS = ["de", "ru"], packs = document.currentScript.dataset, T = {};
+const LANG = packs.sprache || (() => { let l = ""; try { l = localStorage.getItem("html-viewer-sprache"); } catch (e) {} return LANGS.includes(l) ? l : /^ru\b/i.test(navigator.language) ? "ru" : "de"; })();
+document.documentElement.lang = LANG;
+if (!packs.sprache) { document.documentElement.classList.add("wait"); for (const p of packs.pakete.split(" ")) document.write(`<script src="${p.replace("*", LANG)}"><\/script>`); }
+const later = () => packs.sprache ? Promise.resolve() : new Promise((done, failed) => { const s = document.createElement("script"); s.src = packs.spaeter.replace("*", LANG); s.onload = done; s.onerror = failed; document.head.append(s); });
+
+/* Zahlen und Mehrzahl. Deutsch hat zwei Formen, Russisch drei: 1 слово, 2 слова, 5 слов. */
+const LOCALE = {de: "de-DE", ru: "ru-RU"}[LANG], kindOf = new Intl.PluralRules(LANG), num = n => n.toLocaleString(LOCALE);
+const word = (n, forms) => forms[Math.min(forms.length - 1, {one: 0, few: 1}[kindOf.select(n)] ?? 2)], many = (n, forms) => `${num(n)} ${word(n, forms)}`, listed = list => [...list].join(", ").replace(/, ([^,]*)$/, ` ${T.and} $1`);
+
+/* Setzt die Texte in die Seite ein. {{schlüssel}} steht im HTML als Text oder in einem Attribut. Texte kommen nur aus den Sprachpaketen, deshalb dürfen sie selbst HTML enthalten. */
+function fillTexts(root = document.body) {
+  const put = t => t.replace(/\{\{(\w+)\}\}/g, (_, k) => T[k]), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), open = [];
+  while (walk.nextNode()) if (walk.currentNode.data.includes("{{") && walk.currentNode.parentNode.localName !== "script") open.push(walk.currentNode);
+  for (const n of open) { const t = put(n.data); if (/[<&]/.test(t)) { const box = document.createElement("template"); box.innerHTML = t; n.replaceWith(box.content); } else n.data = t; }
+  for (const e of root.querySelectorAll('[aria-label*="{{"]')) e.setAttribute("aria-label", put(e.getAttribute("aria-label")));
+  document.title = T.title; document.documentElement.classList.remove("wait");
+}

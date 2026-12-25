@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Allein gespielt bleibt alles auf dem Gerät. Nur beim Spielen mit anderen vermittelt der eine erlaubte Server die Verbindung. Namen, Wörter und Punkte gehen direkt von Gerät zu Gerät. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src wss://0.peerjs.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e4ecf4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1828" media="(prefers-color-scheme: dark)">
+<title>Wortgarten</title>
+<link rel="apple-touch-icon" href="symbol.svg">
+<!-- Wortspiel, Copyright (c) 2026 therealcrysp, https://github.com/therealcrysp/html-viewer
+     Lizenziert unter CC BY-NC-SA 4.0 (Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen),
+     ohne Garantie: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+     Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md
+     Die Wortliste ist davon ausgenommen, siehe oben. -->
+<link rel="stylesheet" href="stil.css">
+<script src="../gemeinsam/sprache.js" data-pakete="../gemeinsam/sprache/*.js sprache/*.js" data-spaeter="woerter/*.js"></script>
+</head>
+<body>
+<script src="vorab.js"></script>
+<div id="sky" aria-hidden="true"><i class="orb"></i><svg class="drift" viewBox="0 0 400 200"><path d="M36 60a15 15 0 0 1 5-29 22 22 0 0 1 42-3 17 17 0 0 1 10 32z"/><path d="M268 96a11 11 0 0 1 4-21 17 17 0 0 1 31-2 12 12 0 0 1 8 23z"/><path d="M150 168a9 9 0 0 1 3-17 13 13 0 0 1 25-2 10 10 0 0 1 6 19z"/></svg><div id="weather"></div></div>
+<svg id="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="only halloween"><path class="bat" transform="translate(168 92) scale(0.7)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/><path class="bat" transform="translate(222 76) scale(0.55)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/><path class="bat" transform="translate(246 104) scale(0.5)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/></g>
+  <path class="far" d="M0 128c60-34 112-34 170-14 80 26 150-24 230 10v96H0z"/>
+  <path class="mid" d="M0 162c90-30 170-22 240-4 60-16 110-14 160 0v62H0z"/>
+  <g class="only weihnachten"><g transform="translate(92 160) scale(1)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(120 163) scale(0.7)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(286 160) scale(0.8)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(312 164) scale(1.05)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g></g>
+  <g class="only halloween"><path class="bare" d="M104 176q4-30-2-52-14-6-20-22M102 126q2-18 14-28M103 140q14-6 26-22M116 98l-2-12M116 98l10-7M82 102l-9-4M82 102l1-11"/></g>
+  <g class="only fruehling"><path class="bark" d="M300 176q3-24 0-46M300 146l-16-14M301 140l16-14"/><g class="blossom"><circle cx="284" cy="116" r="17"/><circle cx="316" cy="112" r="18"/><circle cx="300" cy="98" r="20"/><circle cx="298" cy="120" r="17"/></g></g>
+  <g class="fence"><path d="M-4 170h408M-4 183h408"/><path d="M18 160v36M68 160v36M118 160v36M168 160v36M218 160v36M268 160v36M318 160v36M368 160v36"/></g>
+  <path class="near" d="M0 194c120-10 280-10 400 0v26H0z"/>
+  <g class="only weihnachten"><g class="bulbs"><circle cx="30" cy="177" r="3.500" fill="#d8323c"/><circle cx="43" cy="179" r="3.500" fill="#ffc93c"/><circle cx="56" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="80" cy="177" r="3.500" fill="#d8323c"/><circle cx="93" cy="179" r="3.500" fill="#ffc93c"/><circle cx="106" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="130" cy="177" r="3.500" fill="#d8323c"/><circle cx="143" cy="179" r="3.500" fill="#ffc93c"/><circle cx="156" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="180" cy="177" r="3.500" fill="#d8323c"/><circle cx="193" cy="179" r="3.500" fill="#ffc93c"/><circle cx="206" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="230" cy="177" r="3.500" fill="#d8323c"/><circle cx="243" cy="179" r="3.500" fill="#ffc93c"/><circle cx="256" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="280" cy="177" r="3.500" fill="#d8323c"/><circle cx="293" cy="179" r="3.500" fill="#ffc93c"/><circle cx="306" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="330" cy="177" r="3.500" fill="#d8323c"/><circle cx="343" cy="179" r="3.500" fill="#ffc93c"/><circle cx="356" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="380" cy="177" r="3.500" fill="#d8323c"/><circle cx="393" cy="179" r="3.500" fill="#ffc93c"/><circle cx="406" cy="177" r="3.500" fill="#2f9a5c"/></g></g>
+  <g class="only halloween"><g transform="translate(126 176) scale(0.85)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g><g transform="translate(166 186) scale(0.55)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g><g transform="translate(272 174) scale(0.9)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g></g>
+  <g class="only fruehling"><g transform="translate(24 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(56 202) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(92 192) scale(0.9)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(142 200) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(196 192) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(244 200) scale(0.95)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(292 192) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(338 202) scale(0.85)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(376 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g></g>
+</svg>
+<main>
+<div id="setup" hidden>
+  <h1 id="setup-title" tabindex="-1" aria-live="polite"></h1>
+  <div id="sample" aria-hidden="true"><div id="sample-field"></div></div>
+  <fieldset id="setup-look" aria-labelledby="setup-title"><div class="choice"></div></fieldset>
+  <fieldset id="setup-stones" aria-labelledby="setup-title" hidden><div class="choice"></div></fieldset>
+  <div class="row2"><button id="setup-back" class="second" type="button" hidden>{{back}}</button><button id="setup-next" type="button"></button></div>
+</div>
+<div id="home">
+  <button id="back" class="back" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{{back}}</button>
+  <h1 class="logo" aria-label="{{title}}"></h1>
+  <p id="error" class="alert" role="alert" hidden></p>
+  <div id="mode">
+    <div id="resume" class="card" hidden><h2>{{running}}</h2><div class="resume"><button id="resume-go" class="wide" type="button">{{playOn}}</button><button id="resume-drop" class="wide second" type="button" aria-label="{{dropRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5.500M14 11v5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+    <button id="solo-go" class="role" type="button"><span class="art"><svg class="cloudy" viewBox="0 0 62 46" aria-hidden="true"><g class="drops"><path class="drop" d="M17 33l-3 8"/><path class="drop" d="M31 34l-3 9"/><path class="drop" d="M45 33l-3 8"/></g><g class="body"><path class="puff" d="M15 30a11 11 0 0 1-1-22 16 16 0 0 1 29-3 13 13 0 0 1 4 25z"/><path class="shine" d="M9 16a7 7 0 0 1 7-5M20 6a11 11 0 0 1 8-5"/><g class="face"><circle cx="24" cy="17" r="2.400"/><circle cx="37" cy="17" r="2.400"/><path d="M27 22.500q3.500 3.500 7 0"/></g><circle class="cheek" cx="19.500" cy="22" r="2.600"/><circle class="cheek" cx="41.500" cy="22" r="2.600"/></g></svg></span><span><b>{{alone}}</b><small id="solo-note"></small></span></button>
+    <button id="multi-go" class="role guest" type="button"><span class="art"></span><span><b>{{together}}</b><small>{{togetherNote}}</small></span></button>
+    <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button><button class="link" type="button" data-looks>{{looks}}</button></p>
+  </div>
+  <div id="role" hidden>
+    <h2 class="ask">{{whoAreYou}}</h2>
+    <button id="be-host" class="role" type="button"><span class="art"></span><span><b>{{host}}</b><small>{{hostNote}}</small></span></button>
+    <button id="be-guest" class="role guest" type="button"><span class="art"></span><span><b>{{guest}}</b><small>{{guestNote}}</small></span></button>
+    <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button></p>
+  </div>
+  <form id="join" class="card" novalidate hidden>
+    <h2 id="step-title" tabindex="-1"></h2>
+    <label class="field">{{yourName}}<input id="name" type="text" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
+    <fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset>
+    <div id="code-step"><label class="field" for="code">{{hostCode}}</label>
+      <div class="code"><i></i><i></i><i></i><i></i><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="go"></div>
+      <button id="enter" class="wide" type="submit">{{join}}</button></div>
+    <button id="create" class="wide" type="button">{{openRace}}</button>
+    <p class="note">{{sameWifi}}<button class="link" type="button" data-help>{{connectHelp}}</button></p>
+  </form>
+</div>
+<div id="path" hidden>
+  <div class="bar"><button id="path-back" class="icon" type="button" aria-label="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="rank" role="status">{{stage}} <b></b></div><button class="icon" type="button" data-rules aria-label="{{rules}}">?</button></div>
+  <div id="road"><svg id="land" aria-hidden="true"></svg><div id="mist"></div><div id="hill"></div></div>
+  <p class="center"><button id="free-go" class="link" type="button">{{freeGame}}</button><button class="link coin" type="button" data-shop><b data-coins>0</b> {{shop}}</button><button class="link" type="button" data-looks>{{looks}}</button></p>
+</div>
+<div id="lobby" hidden>
+  <h1 id="lobby-title" role="status"></h1>
+  <div id="wait" aria-hidden="true"></div>
+  <div id="code-card"><p id="lobby-code" class="tiles"></p><p id="lobby-note"></p></div>
+  <div id="requests" aria-live="polite"></div>
+  <div id="people-card" class="card"><h2>{{stalls}}</h2><div id="people"></div></div>
+  <div id="pet-card" class="card"><fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset></div>
+  <div id="options-card" class="card"><h2>{{theRace}}</h2><div id="options"><details id="more"><summary>{{moreOptions}}</summary></details></div><p id="summary" style="margin:0"></p></div>
+  <button id="start-race" type="button">{{startRace}}</button>
+  <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button><button class="link" type="button" data-looks>{{looks}}</button><button id="leave-lobby" class="link" type="button">{{leaveLobby}}</button></p>
+</div>
+<div id="game" hidden>
+<header><button id="menu" class="icon for-solo" type="button" aria-label="{{toMenu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="for-multi"><span>{{time}}</span><b id="time">0:00</b></div><div id="tank" class="for-level"><span>{{drops}}</span><b id="fuel">0</b></div><div class="for-level"><span>{{stage}}</span><b id="stage">1</b></div><div class="for-free"><span>{{points}}</span><b><span id="score">0</span><small id="goal"></small></b></div><div class="for-solo for-free words"><span>{{words}}</span><b id="count">0</b></div><button class="icon look for-multi" type="button" data-looks aria-label="{{looks}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h7.500M12 13h9M12 18h6"/></svg></button><button id="help" class="icon" type="button" aria-label="{{rules}}">?</button><button id="settings-open" class="icon for-solo" type="button" aria-label="{{settings}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button><button id="new" class="for-solo" type="button" aria-label="{{newGame}}">{{fresh}}</button><button id="leave-game" class="icon for-multi" type="button" aria-label="{{leaveRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div id="course" class="for-multi"><div id="track" aria-label="{{track}}"></div><div id="net" role="status" hidden>{{netLost}}</div></div>
+<ul id="goals" class="for-level" aria-label="{{goals}}"></ul>
+<div id="say" role="status"><div id="word"></div><div id="info"></div></div>
+<div id="board" aria-label="{{board}}"><div id="field"><svg id="ground" viewBox="0 0 8 8" aria-hidden="true"></svg><svg id="trail" viewBox="0 0 8 8" aria-hidden="true"><g id="line"></g></svg></div>
+  <div id="over" hidden><span id="over-text"></span><span id="earned" class="coin" hidden></span><button id="shuffle" type="button">{{shuffle}}</button><button id="solo-again" type="button" hidden>{{newGame}}</button></div></div>
+<div id="under"><div id="strip"><dl id="records" hidden><div><dt>{{longest}}</dt><dd id="longest"></dd></div><div class="for-multi"><dt>{{best}}</dt><dd id="best"></dd></div></dl><button id="coins" class="for-solo coin" type="button" data-shop><b data-coins>0</b><span>{{shop}}</span></button></div>
+<div id="items" class="for-solo" role="group" aria-label="{{yourExtras}}"></div>
+<ul id="last" aria-label="{{lastWords}}"></ul></div>
+</div>
+</main>
+<canvas id="glitter" aria-hidden="true"></canvas>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="top"><h2 id="settings-title">{{settings}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div class="for-free"><h3>{{game}}</h3>
+  <div id="game-options"></div>
+  <div id="pending" role="status" hidden><p>{{pending}}</p><button id="restart" type="button">{{restart}}</button></div></div>
+  <h3>{{help}}</h3>
+  <div id="view-options"></div>
+  <button class="second wide" type="button" data-looks>{{looksSounds}}</button>
+</dialog>
+<dialog id="looks" aria-labelledby="looks-title">
+  <div class="top"><h2 id="looks-title">{{looksSounds}}</h2><button type="button" data-close>{{done}}</button></div>
+  <p>{{onlyHere}}</p>
+  <div class="looks"></div>
+  <fieldset><legend>{{theme}}</legend><div class="choice seasons"></div></fieldset>
+  <fieldset><legend>{{stones}}</legend><div class="choice"><label><input type="radio" name="stones" value="bunt"><span>{{colored}}</span></label><label><input type="radio" name="stones" value="weiss"><span>{{white}}</span></label></div></fieldset>
+  <fieldset><legend>{{sounds}}</legend><div class="choice"><label><input type="radio" name="sounds" value="an"><span>{{on}}</span></label><label><input type="radio" name="sounds" value="aus"><span>{{off}}</span></label></div></fieldset>
+</dialog>
+<dialog id="shop" aria-labelledby="shop-title">
+  <div class="top"><h2 id="shop-title">{{shop}}</h2><span class="purse coin" role="status"><b data-coins>0</b></span><button type="button" data-close>{{done}}</button></div>
+  <p>{{shopNote}}</p>
+  <div id="goods"></div>
+  <p>{{shopUse}}</p>
+</dialog>
+<dialog id="result" aria-labelledby="result-title">
+  <h2 id="result-title" tabindex="-1" autofocus></h2><p id="result-why"></p><p id="result-coins" class="coin" hidden></p>
+  <div id="podium" aria-hidden="true"></div>
+  <div id="ranking" class="podium"></div>
+  <p id="result-wait" class="muted" style="text-align:center;margin:12px 0">{{hostStarts}}</p>
+  <button id="again" class="wide" type="button" style="margin:12px 0 8px">{{nextRace}}</button>
+  <button id="leave-result" class="second wide" type="button">{{leaveLobby}}</button>
+</dialog>
+<dialog id="rules" aria-labelledby="rules-title">
+  <div class="top"><h2 id="rules-title">{{rules}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div data-for="solo"><h3>{{ruleWay}}</h3>
+  <p>{{ruleWayText}}</p>
+  <p>{{ruleDrops}}</p>
+  <p>{{ruleStart}}</p>
+  <div id="hurdles"></div>
+  <h3>{{freeGame}}</h3>
+  <p>{{ruleFree}}</p>
+  <h3>{{coinsShop}}</h3>
+  <p>{{coinsNote}}</p>
+  <p>{{ruleShop}}</p></div>
+  <div data-for="multi"><h3>{{together}}</h3>
+  <p>{{ruleRace}}</p>
+  <p>{{ruleHay}}</p></div>
+  <h3>{{words}}</h3>
+  <p>{{ruleWords}}</p>
+  <h3>{{points}}</h3>
+  <p>{{rulePoints}}</p>
+  <div data-if="extras=true"><h3>{{extras}}</h3>
+  <p>{{ruleExtras}}</p>
+  <div id="gifts"></div>
+  <p>{{ruleChain}}</p>
+  <p>{{ruleFinale}}</p></div>
+  <div data-for="multi">
+  <h3 id="connect-help">{{connect}}</h3>
+  <p>{{connectNote}}</p>
+  <p>{{serverNote}}</p>
+  </div>
+  <h3>{{licence}}</h3>
+  <p>{{licenceNote}}</p>
+</dialog>
+<script src="../gemeinsam/helfer.js"></script>
+<script src="angaben.js"></script>
+<script src="../gemeinsam/ansichten.js"></script>
+<script src="../gemeinsam/verbindung.js"></script>
+<script src="regeln.js"></script>
+<script src="level.js"></script>
+<script src="feld.js"></script>
+<script src="muenzen.js"></script>
+<script src="effekte.js"></script>
+<script src="toene.js"></script>
+<script src="zug.js"></script>
+<script src="rennen.js"></script>
+<script src="einzelspiel.js"></script>
+<script src="weg.js"></script>
+<script src="landschaft.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

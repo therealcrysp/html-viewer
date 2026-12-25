@@ -1,15 +1,15 @@
 /* Sternreise im echten Browser prüfen: node tests/steinrennen.browser.js [Ordner für Bilder] [allein|extras|gesten|weg|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), http = require("node:http"), path = require("node:path");
-const root = path.join(__dirname, ".."), shots = process.argv[2], part = process.argv[3], html = fs.readFileSync(path.join(root, "Steinrennen.html"), "utf8");
-const {createRules, makeStage, softer} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules, makeStage, softer}`)();
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {rulesOf, versionOf, serve, read: source} = require("./laden.js");
+const shots = process.argv[2], part = process.argv[3];
+const {createRules, makeStage, softer} = rulesOf("sternreise", "createRules, makeStage, softer");
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function until(test, what, ms = 15000) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
 
 (async () => {
-  const server = http.createServer((q, a) => { const f = path.join(root, path.basename(new URL(q.url, "http://x").pathname) || "index.html"); if (!fs.existsSync(f)) { a.statusCode = 404; return a.end(); } a.setHeader("content-type", f.endsWith(".js") ? "text/javascript" : f.endsWith(".png") ? "image/png" : "text/html; charset=utf-8"); a.end(fs.readFileSync(f)); }).listen(0);
-  const url = `http://localhost:${server.address().port}/`, browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], clients = new Map(); let reachable = true;
+  const {server, asked, url} = await serve();
+  const browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], clients = new Map(); let reachable = true;
   async function device(more = {}, name = "") {
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, ...more}), page = await context.newPage();
     page.on("pageerror", e => problems.push(`${name} ${e.message}`)); page.on("console", m => { if (m.type() === "error" && !/favicon|WebSocket|Blocked autofocusing/.test(m.text())) problems.push(`${name} ${m.text()}`); });
@@ -38,7 +38,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     if (!part || part === "allein") {
     const page = await device({}, "allein");
     await step("Startseite und Einzelspiel", async () => {
-      await page.goto(`${url}Steinrennen.html`); await wait(700); await shot(page, "start"); await free(page); const s = await calm(page, solo); assert.equal(s.count, 0); await shot(page, "allein");
+      await page.goto(`${url}sternreise/`); await wait(700); await shot(page, "start"); await free(page); const s = await calm(page, solo); assert.equal(s.count, 0); await shot(page, "allein");
     });
     await step("Wischen, Antippen und ungültiger Tausch", async () => {
       let s = await best(page, solo), next = await calm(page, solo); assert.equal(next.count, 1); assert.ok(next.score > 0); await until(async () => await page.textContent("#score") === next.score.toLocaleString("de-DE"), "Punkte zählen hoch");
@@ -97,6 +97,8 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     await step("Hilfe wackelt, Mischen geht von selbst", async () => {
       await page.click("#settings-open"); await page.locator('[name="solo-wait"][value="5"]').evaluate(i => i.click()); await page.locator('[name="solo-size"][value="8"]').evaluate(i => i.click()); await page.locator('[name="solo-level"][value="mittel"]').evaluate(i => i.click()); await page.click("#settings [data-close]"); await calm(page, solo);
       await until(() => page.evaluate(() => document.querySelectorAll("#field .tile i").length === 64 && [...document.querySelectorAll("#field .tile i")].filter(i => i.getAnimations().some(a => a.playState === "running")).length >= 3), "Tipp", 9000);
+      assert.deepEqual(await page.evaluate(() => { const a = [...document.querySelectorAll("#field .tile i")].flatMap(i => i.getAnimations())[0].effect.getTiming(); return [a.iterations, a.duration <= 700]; }), [3, true]);
+      const rest = async on => until(() => page.evaluate(on => [...document.querySelectorAll("#field .tile i")].some(i => i.getAnimations().some(a => a.playState === "running")) === on, on), on ? "nächster Tipp" : "Ruhe", 9000); await rest(false); const t = Date.now(); await rest(true); assert.ok(Date.now() - t > 4300, `Ruhe nur ${Date.now() - t} ms`);
       await page.click("#menu"); await wait(450); const R = createRules(8, "mittel"), stuck = Array.from({length: 64}, (_, i) => "abcdef"[(i % 8 + 2 * (i >> 3)) % 6]); assert.ok(!R.matches(stuck).length && !R.options(stuck).length);
       await put(page, stuck, {hay: []}); await free(page); await until(async () => (await solo(page)).cells.join() !== stuck.join(), "Mischen"); assert.ok(!R.stuck(await calm(page, solo)));
     });
@@ -104,7 +106,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       const colors = p => p.evaluate(() => { const c = document.querySelector("#glitter"), d = c.width ? c.getContext("2d").getImageData(0, 0, c.width, c.height).data : [], found = new Set(); for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) found.add(`${d[i] >> 6}${d[i + 1] >> 6}${d[i + 2] >> 6}`); return found.size; });
       await page.evaluate(() => document.querySelector('[name="look"][value="galaxie"]').click());
       await best(page, solo); await until(async () => await colors(page) >= 8, "bunte Teilchen", 1500); await calm(page, solo); await until(async () => await colors(page) === 0, "leere Zeichenfläche", 4000);
-      const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(`${url}Steinrennen.html`); await free(still); await best(still, solo); for (let i = 0; i < 6; i++) { assert.equal(await colors(still), 0); await wait(50); } await still.context().close();
+      const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(`${url}sternreise/`); await free(still); await best(still, solo); for (let i = 0; i < 6; i++) { assert.equal(await colors(still), 0); await wait(50); } await still.context().close();
     });
     await page.context().close();
     }
@@ -112,7 +114,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       const R = createRules(8, "mittel"), base = Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]), names = {"|": "spalte", "-": "reihe", "*": "bombe", "@": "regenbogen", "%": "komet", x: "laser", "$": "nova", f: "farbe"};
       const work = [..."|-*@%x$"].map(x => [x]).concat([..."-*@%x$f"].map(y => ["@", y]), [..."-*%x$"].map(y => ["%", y]), [["-", "|"], ["-", "*"], ["*", "*"], ["x", "x"], ["x", "-"], ["x", "*"], ["$", "$"], ["$", "-"], ["$", "*"], ["$", "x"]]);
       await Promise.all([1, 2, 3].map(async n => { // Drei Geräte teilen sich die Arbeit
-        const page = await device({}, `extras ${n}`); await page.goto(`${url}Steinrennen.html`); await free(page); await calm(page, solo);
+        const page = await device({}, `extras ${n}`); await page.goto(`${url}sternreise/`); await free(page); await calm(page, solo);
         for (let pair; (pair = work.shift());) {
           const [x, y] = pair, cells = [...base]; cells[27] = x; if (y && y !== "f") cells[28] = y; // Auf 28 liegt schon ein f
           await page.click("#menu"); await wait(450); await put(page, cells, {goal: 100000, score: 0, count: 5, hay: [0, 60]}); await free(page); await calm(page, solo);
@@ -128,7 +130,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       /* Ein echter Finger: von a nach b in ms, wahlweise mit einer Pause vor dem Loslassen */
       const touch = async (a, b, ms = 140, hold = 0) => { const send = (type, p) => cdp.send("Input.dispatchTouchEvent", {type, touchPoints: p ? [{x: p[0], y: p[1]}] : []}); await send("touchStart", a); const t = Date.now(); for (let k; (k = Math.min(1, (Date.now() - t) / ms)) < 1; await wait(12)) await send("touchMove", [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); await send("touchMove", b); if (hold) await wait(hold); await send("touchEnd"); };
       const open = async (id, press) => { await press(); await until(() => page.locator(`#${id}[open]`).count(), `${id} geht auf`); await wait(380); }, gone = (id, how) => until(async () => !await page.locator(`#${id}`).isVisible(), `${id} schließt: ${how}`, 2500);
-      await page.goto(`${url}Steinrennen.html`); await page.click("#solo-go"); await until(() => page.locator("#level-go").isVisible(), "Weg", 40000); await wait(500);
+      await page.goto(`${url}sternreise/`); await page.click("#solo-go"); await until(() => page.locator("#level-go").isVisible(), "Weg", 40000); await wait(500);
       const tap = s => () => page.locator(s).first().click(), all = [["shop", tap("#path [data-shop]")], ["looks", tap("#path [data-looks]")], ["rules", tap("#path [data-rules]")]];
       const everywhere = async list => { for (const [id, press] of list) for (const at of [.03, .5, .9]) { await open(id, press); const b = await page.locator(`#${id}`).boundingBox(), x = b.x + b.width * .45, y = b.y + Math.max(16, b.height * at); await touch([x, y], [x + 8, Math.min(740, y + 230)]); await gone(id, `ab ${at}`); } }; await everywhere(all);
       /* Auch auf einem gesperrten Knopf. Kurz und langsam gezogen bleibt offen, kurzer Schwung schließt. */
@@ -140,7 +142,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       await touch(side, [120, 730], 250, 160); await wait(400); assert.ok(await page.locator("#game").isVisible(), "Zu kurz"); assert.equal(await page.evaluate(() => document.querySelector("#game").style.translate), "");
       await touch(side, [300, 726]); await isle("#path", "zurück auf den Weg"); assert.ok(!await page.locator("#game").isVisible()); assert.equal(await page.evaluate(() => scrollX), 0); await shot(page, "zurueck"); await touch([60, 500], [300, 505]); await isle("#home", "zurück zum Start"); assert.ok(!await page.locator("#path").isVisible());
       await touch([60, 600], [300, 600]); await wait(400); assert.ok(await page.locator("#solo-go").isVisible()); await page.click("#multi-go"); await wait(500); await page.click("#be-guest"); await wait(500); for (const s of ["#be-guest", "#solo-go"]) { await touch([60, 700], [300, 700]); await until(() => page.locator(s).isVisible(), `zurück bis ${s}`); await wait(480); } assert.ok(await page.evaluate(() => [...document.querySelectorAll("#home,#path,#game")].every(e => !e.style.translate && !e.inert)));
-      const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(`${url}Steinrennen.html`); await still.context().close(); await page.context().close();
+      const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(`${url}sternreise/`); await still.context().close(); await page.context().close();
     });
     if (!part || part === "weg") {
       /* Liest das Feld eines Levels aus den Steinen, die man sieht. Löcher und leere Felder sind null. */
@@ -154,10 +156,10 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
         if (all.b === undefined) await page.mouse.click(...await spot(page, all.a, R.SIZE)); else await swipe(page, all.a, all.b, R.SIZE);
         await until(async () => { const g = (await way(page)).game; return !g || g.count > s.count; }, "Zug zählt"); return true;
       }
-      const start = async (page, stage, more = {}) => { await page.goto(`${url}Steinrennen.html`); await page.evaluate(w => localStorage.setItem("steinrennen-weg", JSON.stringify(w)), {stage, base: 777, tries: 0, game: null, ...more}); await page.reload(); await page.click("#solo-go"); await page.click("#level-go"); };
+      const start = async (page, stage, more = {}) => { await page.goto(`${url}sternreise/`); await page.evaluate(w => localStorage.setItem("steinrennen-weg", JSON.stringify(w)), {stage, base: 777, tries: 0, game: null, ...more}); await page.reload(); await page.click("#solo-go"); await page.click("#level-go"); };
       const run = async (name, work) => { const page = await device({}, name); await work(page); await page.context().close(); };
       await step("Der Weg: drei Level, spielen, aufsteigen, weiterfliegen", () => run("Weg", async page => {
-        await page.goto(`${url}Steinrennen.html`); await page.click("#solo-go"); await until(async () => await page.locator(".stop .tell .mini").count() === 4, "Level sind gebaut"); await wait(300); await shot(page, "weg");
+        await page.goto(`${url}sternreise/`); await page.click("#solo-go"); await until(async () => await page.locator(".stop .tell .mini").count() === 4, "Level sind gebaut"); await wait(300); await shot(page, "weg");
         const shown = () => page.evaluate(() => { const r = document.querySelector("#road").getBoundingClientRect(); return [...document.querySelectorAll(".stop .planet")].filter(p => { const b = p.getBoundingClientRect(); return b.top > r.top - 2 && b.bottom < r.bottom + 2; }).map(p => p.textContent); });
         assert.deepEqual((await shown()).sort(), ["1", "2", "3"]); const first = await way(page); assert.equal(first.stage, 1); assert.ok(Number.isInteger(first.base));
         for (let tries = 0; ; tries++) { assert.ok(tries < 4, "Stufe 1 ist zu schaffen"); if (tries) await page.click("#solo-again"); else await page.click("#level-go"); while (await move(page)); if ((await way(page)).stage === 2) break; }
@@ -209,7 +211,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
 
     const names = ["Anna", "Ben", "Cleo"], [host, ben, cleo] = await Promise.all(names.map((n, i) => device(i === 1 ? {colorScheme: "dark"} : i === 2 ? {viewport: {width: 320, height: 568}} : {}, n))), all = [host, ben, cleo];
     await step("Lobby: eröffnen, beitreten, zulassen", async () => {
-      for (const [i, p] of all.entries()) { await p.goto(`${url}Steinrennen.html`); await p.click("#multi-go"); await wait(400); if (!i) await shot(p, "rolle"); await p.click(i ? "#be-guest" : "#be-host"); await wait(400); await p.fill("#name", names[i]); await p.locator(`.pets input[value="${["ufo", "krake", "robo"][i]}"]`).first().evaluate(i => i.click()); }
+      for (const [i, p] of all.entries()) { await p.goto(`${url}sternreise/`); await p.click("#multi-go"); await wait(400); if (!i) await shot(p, "rolle"); await p.click(i ? "#be-guest" : "#be-host"); await wait(400); await p.fill("#name", names[i]); await p.locator(`.pets input[value="${["ufo", "krake", "robo"][i]}"]`).first().evaluate(i => i.click()); }
       await host.click("#create"); await until(async () => (await host.textContent("#lobby-title")) === "Dein Rennen", "Lobby offen"); const code = (await host.textContent("#lobby-code")).trim(); assert.match(code, /^\d{4}$/);
       for (const p of [ben, cleo]) { await p.fill("#code", code); await p.click("#enter"); await host.locator("#requests button", {hasText: "Zulassen"}).click({timeout: 15000}); await until(async () => (await p.textContent("#lobby-title")) === "Du bist dabei!", "zugelassen"); }
       await host.locator('#options [name="goal"][value="300"]').evaluate(i => i.click()); await until(async () => /bis 300 Punkte/.test(await ben.textContent("#summary")), "Einstellungen kommen an"); await shot(host, "lobby"); await shot(cleo, "lobby-klein");
@@ -234,7 +236,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     await step("Als Standardapp im HTML-Öffner", async () => {
       const p = await device({}, "Öffner"); await p.goto(url); await p.click("#first-standard"); await shot(p, "oeffner"); await p.locator(".standard", {hasText: "Sternreise"}).click(); await p.locator(".app", {hasText: "Sternreise"}).click(); const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await until(() => app.locator("#field .tile").count().then(n => n === 64), "Feld im Öffner"); await wait(1500); await shot(p, "oeffner-spiel");
       await p.click("#handle"); await p.click("#menu-home"); await p.locator(".app", {hasText: "Sternreise"}).click(); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await wait(600); assert.equal(await app.locator("#field .tile").count(), 64);
-      const v = html.match(/VERSION = (\d+)/)[1], index = fs.readFileSync(path.join(root, "index.html"), "utf8"); assert.equal(index.match(/file: "Steinrennen\.html".*?version: (\d+)/)[1], v, "Fassung in beiden Dateien gleich");
+      assert.equal(+source("index.html").match(/file: "Steinrennen\.html".*?version: (\d+)/)[1], versionOf("sternreise"), "Fassung in beiden Dateien gleich");
     });
     }
     console.log("Alles bestanden");

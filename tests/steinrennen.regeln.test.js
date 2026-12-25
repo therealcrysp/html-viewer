@@ -1,8 +1,6 @@
 /* Spielregeln von Sternreise ohne Browser prüfen: node --test tests/*.test.js */
-const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
-const html = fs.readFileSync(path.join(__dirname, "..", "Steinrennen.html"), "utf8");
-const source = html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"));
-const {createRules, makeStage, rehearse, softer, trend, rise} = new Function(`"use strict"; ${source}; return {createRules, makeStage, rehearse, softer, trend, rise}`)();
+const test = require("node:test"), assert = require("node:assert/strict"), {rulesOf} = require("./laden.js");
+const {createRules, makeStage, rehearse, softer, trend, rise} = rulesOf("sternreise", "createRules, makeStage, rehearse, softer, trend, rise");
 const R = createRules(8, "mittel"), at = (r, c) => r * 8 + c;
 /* Ein Feld ohne jede Dreierlinie und ohne Quadrat, in das einzelne Steine gelegt werden. Es benutzt nur d, e und f, damit a bis c frei sind. */
 const base = () => Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]);

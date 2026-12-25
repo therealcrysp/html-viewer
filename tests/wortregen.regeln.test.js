@@ -1,10 +1,8 @@
 /* Spielregeln von Wortgarten ohne Browser prüfen: node --test tests/*.test.js */
-const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), zlib = require("node:zlib");
-const html = fs.readFileSync(path.join(__dirname, "..", "Wortregen.html"), "utf8"), box = id => html.match(new RegExp(`id="${id}">([^<]*)<`))[1].trim();
-const {createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO}`)();
-/* Wortliste auspacken wie loadWords() im Spiel */
-const list = []; { let last = ""; for (const [, n, rest] of zlib.inflateRawSync(Buffer.from(box("words"), "base64")).toString().matchAll(/([A-P])([^A-P]*)/g)) list.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest); }
-const words = createRules(8, "mittel").lexicon(list, ...["common", "hard", "easy"].map(id => box(id).split(" "))), lexOf = level => ({...words, tips: words.deal[level].tips});
+const test = require("node:test"), assert = require("node:assert/strict"), {rulesOf, wordsOf} = require("./laden.js");
+const {createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO} = rulesOf("wortgarten", "createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO", "de");
+const packed = wordsOf("de"), {list} = packed;
+const words = createRules(8, "mittel").lexicon(list, packed.common, packed.hard, packed.easy), lexOf = level => ({...words, tips: words.deal[level].tips});
 const R = createRules(8, "leicht"), lex = lexOf("leicht"), copy = s => JSON.parse(JSON.stringify(s));
 const HOLE = " ", SEED = "&", BLOOM = "+", WEED = "#", fixed = l => "123#".includes(l);
 /* Ein Feld aus Zeilen, die übrigen Buchstaben ergeben kein Wort */

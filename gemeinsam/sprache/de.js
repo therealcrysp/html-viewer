@@ -1,0 +1,49 @@
+"use strict";
+/* Deutsch: Texte, die beide Spiele brauchen. Dieselben Schlüssel stehen in ru.js. */
+Object.assign(T, {
+  and: "und",
+  pts: n => many(n, ["Punkt", "Punkte"]), minutes: n => many(n, ["Minute", "Minuten"]), within: n => many(n, ["Minute", "Minuten"]), seconds: n => `${n} s`,
+  /* Startseite und Beitreten */
+  back: "Zurück", running: "Dein Rennen läuft noch", playOn: "Weiterspielen", dropRace: "Rennen verwerfen", rulesLink: "Spielregeln", whoAreYou: "Wer bist du?",
+  host: "Spielleiter", hostNote: "Du eröffnest das Rennen und spielst mit.", guestNote: "Du hast einen Code bekommen.", youHost: "Du bist Spielleiter",
+  yourName: "Dein Name", yourPet: "Deine Figur", hostCode: "Code vom Spielleiter", join: "Mitspielen", openRace: "Rennen eröffnen", sameWifi: "Seid ihr alle im selben WLAN?", connectHelp: "Hilfe beim Verbinden",
+  badCode: "Der Code besteht aus 4 Ziffern.", noRtc: "Dieser Browser unterstützt keine Direktverbindungen.",
+  dropHost: "Rennen verwerfen? Du bist der Spielleiter, ohne dich können die anderen es nicht zu Ende bringen.", dropGuest: "Rennen verwerfen? Du kannst dann nicht mehr zurück.",
+  /* Lobby */
+  lost: "Verbindung unterbrochen …", searching: "Lobby wird gesucht …", asked: "Warte, bis dich der Spielleiter reinlässt", yourRace: "Dein Rennen", opening: "Rennen wird eröffnet …", youreIn: "Du bist dabei!",
+  code: c => `Code ${c}`, codeNote: "Diesen Code geben die anderen ein.", hostWillStart: "Der Spielleiter startet das Rennen.", wantsIn: name => `${name || "Jemand"} möchte mitspielen`, refuse: "Ablehnen", admit: "Zulassen",
+  free: "frei", offline: "nicht verbunden", you: "du", kick: name => `${name} entfernen`, theRace: "Das Rennen", moreOptions: "Mehr einstellen", startRace: "Rennen starten", waiting: "Warte auf Mitspieler", leaveLobby: "Lobby verlassen", closeLobby: "Lobby für alle schließen?",
+  summary: o => `${T.minutes(o.minutes)} oder bis ${T.pts(o.goal)}. Schwierigkeit ${T.levels[o.level] || T.levels.mittel}. Feld ${o.size} × ${o.size}, ${o.extras ? "mit" : "ohne"} Extras, ${o.tips ? `Hilfe nach ${o.wait} Sekunden` : "ohne Hilfe"}${o.blue === false ? ", gültige Wörter werden nicht hervorgehoben" : ""}.`,
+  player: n => `Spieler ${n}`,
+  /* Verbindung */
+  noServer: "Keine Verbindung zum Vermittlungsserver. Hast du gerade Internet?", serverGone: "Der Vermittlungsserver hat die Verbindung getrennt. Versuch es noch einmal.", hostGone: "Der Spielleiter ist nicht mehr erreichbar.",
+  notFound: "Die Geräte finden sich nicht. Seid ihr alle im selben WLAN? Gäste-WLANs sperren das oft. Im Hotspot eines anderen Handys müssen deine mobilen Daten aus sein.",
+  hostBroke: "Die Verbindung zum Spielleiter ist abgebrochen.", failed: "Die Verbindung ist fehlgeschlagen.", noLobby: "Es gibt keine Lobby mit diesem Code.", noEntry: "Du kannst dieser Lobby nicht beitreten.", hostClosed: "Der Spielleiter hat die Lobby geschlossen.",
+  reasons: {
+    refused: "Der Spielleiter hat dich nicht zugelassen.", removed: "Der Spielleiter hat dich aus der Lobby entfernt.", running: "Dieses Rennen läuft schon. Versuch es danach noch einmal.", full: "Die Lobby ist schon voll.",
+    language: "Dieses Rennen läuft auf Russisch. Zusammen spielt ihr nur in derselben Sprache. Du wählst sie im HTML-Öffner oben rechts bei der Flagge.",
+    get old() { return `Deine Version von ${T.title} ist veraltet. Schließ den HTML-Öffner ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.`; },
+    get oldHost() { return `Der Spielleiter hat eine veraltete Version von ${T.title}. Dort muss der HTML-Öffner ganz geschlossen und mit Internet neu gestartet werden, danach das Rennen neu eröffnen.`; }
+  },
+  /* Im Rennen und danach */
+  leaveRace: "Rennen verlassen", track: "Rennbahn", netLost: "Verbindung unterbrochen, spiel weiter", firstTo: n => `Wer zuerst ${T.pts(n)} hat, gewinnt.`, home: place => place ? `Im Ziel, Platz ${place}!` : "Im Ziel!", othersRun: " Die anderen laufen noch.",
+  timeUp: "Die Zeit ist um.", endRace: "Rennen für alle beenden?", quitRace: "Rennen verlassen? Du kannst nicht mehr zurück.",
+  draw: names => `Gleichstand: ${names.join(" und ")}`, won: "Du hast gewonnen!", hasWon: name => `${name || "Niemand"} hat gewonnen`,
+  whyGoal: n => `Als Erstes ${T.pts(n)} erreicht.`, whyAlone: "Die Zeit ist um. Der Spielleiter ist nicht erreichbar, das Ergebnis ist vorläufig.", whyTime: "Die Zeit ist um, die meisten Punkte zählen.",
+  forShop: n => `+${num(n)} für den Shop`, youTag: " (du)", leftRace: ", ausgestiegen", hostStarts: "Der Spielleiter startet das nächste Rennen.", nextRace: "Nächstes Rennen",
+  /* Im Spiel */
+  toMenu: "Zum Menü", stage: "Stufe", stageN: n => `Stufe ${num(n)}`, onward: n => `Weiter auf Stufe ${num(n)}`, newGame: "Neues Spiel", goals: "Aufgaben", board: "Spielfeld", yourExtras: "Deine Extras", points: "Punkte",
+  next: "Weiter", go: "Los!", left: "übrig", hard: ["", "Schwer", "Sehr schwer"], reached: "Geschafft!", atGoal: "Am Ziel!", finale: "Finale!", allOut: "Alles raus!", goesOn: "Weiter geht’s!", lastExtras: "Und zum Schluss alle Extras!",
+  restartLevel: used => used ? "Dieses Level neu beginnen? Eingesetzte Extras sind dann weg." : "Dieses Level neu beginnen?", restartGame: "Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.",
+  /* Menüs */
+  done: "Fertig", settings: "Einstellungen", rules: "Regeln", help: "Hilfe", freeGame: "Freies Spiel", restart: "Jetzt neu starten", pending: "Diese Änderungen gelten ab dem nächsten Spiel. Startest du jetzt neu, endet dein laufendes Spiel.",
+  onlyHere: "Gilt nur auf deinem Gerät.", sounds: "Töne", on: "An", off: "Aus", yes: "Ja", no: "Nein",
+  minutesLabel: "Zeit in Minuten", goalLabel: "Ziel in Punkten", soloGoal: "Punkteziel", levelLabel: "Schwierigkeit", levels: {leicht: "Leicht", mittel: "Mittel", schwer: "Schwer"}, sizeLabel: "Feldgröße", extras: "Extras", waitLabel: "Hilfe nach",
+  /* Shop */
+  shop: "Shop", coinsShop: "Münzen und Shop", shopNote: "In Leveln und Rennen bekommst du je 100 Punkte eine Goldmünze, im freien Spiel je 200. Echtes Geld kostet hier nichts.",
+  coinsNote: "In Leveln und im Wettrennen bekommst du je 100 Punkte eine Goldmünze, im freien Spiel je 200. Im Shop tauschst du sie gegen Extras.",
+  shopLabel: n => `Shop, ${many(n, ["Goldmünze", "Goldmünzen"])}`, useLabel: (name, n) => `${name} einsetzen, ${n} übrig`, shopFor: name => `${name} im Shop kaufen`, buyLabel: (name, price) => `${name} für ${price} Goldmünzen kaufen`, owned: n => `Du hast ${n}`,
+  /* Regeln */
+  connect: "Verbinden", connectNote: "Alle müssen im selben WLAN oder Hotspot sein, mit Internet beim Beitreten. Gäste-WLANs klappen oft nicht. Beim Hotspot schalten die anderen ihre mobilen Daten aus. Reißt die Verbindung ab, spiel einfach weiter, sie kommt von selbst zurück.",
+  licence: "Lizenz"
+});

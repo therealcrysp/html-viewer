@@ -16,7 +16,9 @@
 <title>HTML-Öffner</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<script src="gemeinsam/sprache.js" data-pakete="oeffner/*.js"></script>
 <style>
+.wait body{visibility:hidden}
 :root{color-scheme:light dark;--bg:#f2f2f7;--panel:#fff;--fill:#7676801f;--line:#3c3c4329;--muted:#62626a;--text:#111114;--accent:#1267c4;--on:#fff;--danger:#c4231a}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--panel:#1c1c1e;--fill:#7676803d;--line:#54545899;--muted:#a1a1a8;--text:#fff;--accent:#5eb0ff;--on:#001a33;--danger:#ff8a80}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -46,6 +48,10 @@ button:active,.pick:active{opacity:.65}
 h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}#standards{display:grid;gap:8px;margin:12px 0 18px}
 .standard{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;text-align:left}.standard .icon{width:48px;height:48px;border-radius:12px;font-size:22px;flex:none}.standard span span,.standard b{display:block}.standard:disabled{opacity:.6}
 #about{display:grid;place-items:center;width:44px;padding:0;margin:0 auto 0 4px}#about svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* Sprache: Flagge oben rechts, dahinter die Auswahl */
+.flag{display:block;width:30px;height:21px;border-radius:5px;stroke:none;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 1px 3px #0002}#flag{display:grid;place-items:center;width:44px;padding:0;margin-right:-7px}
+#languages{margin:14px 0 8px}#languages button{display:flex;align-items:center;gap:14px;text-align:left}#languages .flag{width:36px;height:25px}#languages .check{margin-left:auto;color:var(--accent)}
+.head button{white-space:nowrap;flex:none}:lang(ru) .head{gap:4px}:lang(ru) h1{font-size:clamp(20px,6.500vw,27px);overflow-wrap:normal}:lang(ru) #edit{font-size:16px}
 ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:4px}#prompt{background:var(--fill);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;-webkit-user-select:text;user-select:text}
 details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 #viewer{position:fixed;inset:0;background:var(--app,var(--panel));z-index:2}
@@ -76,24 +82,24 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
 </head>
 <body>
 <main id="home">
-  <div class="head"><h1>Apps</h1><button id="about" class="plain" type="button" aria-label="Wofür ist diese App?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button><button id="edit" class="plain" type="button" aria-pressed="false" hidden>Bearbeiten</button></div>
-  <input id="file" class="vh" type="file" multiple tabindex="-1" aria-label="HTML-Datei auswählen">
-  <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>Öffne deine erste App</h2><p class="muted">Wähle eine HTML-Datei aus. Sie erscheint danach hier als App.</p><div class="stack"><button id="first" class="main" type="button">Datei auswählen</button><button id="first-standard" type="button">Standardapp hinzufügen</button></div></div>
+  <div class="head"><h1>{{apps}}</h1><button id="about" class="plain" type="button" aria-label="{{aboutTitle}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button><button id="edit" class="plain" type="button" aria-pressed="false" hidden>{{edit}}</button><button id="flag" class="plain" type="button" aria-haspopup="dialog"></button></div>
+  <input id="file" class="vh" type="file" multiple tabindex="-1" aria-label="{{pickHtml}}">
+  <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>{{emptyTitle}}</h2><p class="muted">{{emptyText}}</p><div class="stack"><button id="first" class="main" type="button">{{pickFile}}</button><button id="first-standard" type="button">{{addStandard}}</button></div></div>
   <div id="apps" hidden></div>
-  <details><summary>Datenschutz und Hinweise</summary>
-  <p class="small">Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch. Sie und die Daten der Apps werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
-  <p class="small">Die Seite selbst liegt bei GitHub Pages. Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
-  <p class="small">Öffne nur Dateien, denen du vertraust, und gib in fremden Apps nichts Persönliches ein.</p>
-  <p class="small">Standardapps kommen von dieser Seite. Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser. Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du in Wortgarten oder Sternreise mit anderen zusammen, sieht der öffentliche Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse. Namen, Spielzüge und Punkte gehen direkt an die Geräte deiner Mitspieler.</p>
-  <p class="small">Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.</p>
-  <p class="small"><a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">HTML-Öffner</a> und Standardapps von therealcrysp sind lizenziert unter <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener">Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International</a>, ohne Garantie. Ausnahmen und Einzelheiten stehen in der <a href="https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md" target="_blank" rel="noopener">Lizenzübersicht</a>. Deine eigenen Dateien sind davon nicht betroffen.</p></details>
+  <details><summary>{{privacy}}</summary>
+  <p class="small">{{privacy1}}</p>
+  <p class="small">{{privacy2}}</p>
+  <p class="small">{{privacy3}}</p>
+  <p class="small">{{privacy4}}</p>
+  <p class="small">{{privacy5}}</p>
+  <p class="small">{{privacy6}}</p></details>
 </main>
-<div id="viewer" hidden><div id="frame"></div><button id="handle" type="button" aria-haspopup="dialog" aria-label="Menü: alle Apps, neu laden"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></i></button></div>
+<div id="viewer" hidden><div id="frame"></div><button id="handle" type="button" aria-haspopup="dialog" aria-label="{{handle}}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></i></button></div>
 <dialog id="menu" aria-labelledby="menu-title">
   <div class="who"><div id="menu-icon"></div><div><h2 id="menu-title" tabindex="-1" autofocus></h2><p id="menu-info" class="small"></p></div></div>
-  <div class="stack"><button id="menu-home" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle Apps</button>
-  <button id="menu-reload" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg>Neu laden</button>
-  <button id="menu-net" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Internet erlauben</button></div>
+  <div class="stack"><button id="menu-home" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{{allApps}}</button>
+  <button id="menu-reload" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg>{{reload}}</button>
+  <button id="menu-net" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>{{allowNet}}</button></div>
 </dialog>
 <dialog id="ask" aria-labelledby="ask-title" aria-describedby="ask-text">
   <h2 id="ask-title" tabindex="-1" autofocus></h2>
@@ -103,32 +109,35 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
 </dialog>
 <dialog id="app-dialog" aria-labelledby="app-title"><form id="app-form" novalidate>
   <div class="who"><div id="app-icon"></div><div><h2 id="app-title" tabindex="-1" autofocus></h2><p id="app-info" class="small"></p><p id="app-web" class="small"></p></div></div>
-  <label class="field"><span>Name</span><input id="app-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
-  <label class="field"><span>Emoji als Symbol (optional)</span><input id="app-emoji" type="text" autocomplete="off" enterkeyhint="done"></label>
-  <div class="stack"><div class="two"><button id="app-cancel" type="button">Abbrechen</button><button class="main" type="submit">Sichern</button></div>
-  <button id="app-net" type="button">Internetfreigaben zurücksetzen</button><button id="app-replace" type="button">Neue Version auswählen</button><button id="app-delete" class="danger" type="button">App löschen</button></div>
+  <label class="field"><span>{{name}}</span><input id="app-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
+  <label class="field"><span>{{emoji}}</span><input id="app-emoji" type="text" autocomplete="off" enterkeyhint="done"></label>
+  <div class="stack"><div class="two"><button id="app-cancel" type="button">{{cancel}}</button><button class="main" type="submit">{{save}}</button></div>
+  <button id="app-net" type="button">{{resetNet}}</button><button id="app-replace" type="button">{{newVersion}}</button><button id="app-delete" class="danger" type="button">{{deleteApp}}</button></div>
 </form></dialog>
 <dialog id="about-dialog" aria-labelledby="about-title">
-  <h2 id="about-title" tabindex="-1" autofocus>Wofür ist diese App?</h2>
-  <p>Hier startest du kleine eigene HTML-Programme, die du mit einer KI entwickelt hast, zum Beispiel Spiele, Listen oder Rechner. Sie liegen wie Apps auf dieser Seite.</p>
-  <ol><li>Kopiere den Text unten in deine KI und ergänze am Ende deine Idee.</li><li>Speichere die fertige HTML-Datei auf deinem Gerät.</li><li>Füge sie hier als App hinzu.</li></ol>
-  <h3 id="prompt-title">Text für die KI</h3>
-  <p id="prompt" tabindex="0" role="region" aria-labelledby="prompt-title">Erstelle eine kleine App als eine einzige HTML-Datei. CSS und JavaScript stehen direkt in dieser Datei, ohne externe Dateien oder Bibliotheken. Die App soll ohne Internet funktionieren und sich auf dem Smartphone gut mit dem Finger bedienen lassen. Speichere Daten nur mit localStorage. Gib mir die vollständige Datei zum Herunterladen.
-
-Das soll die App können: </p>
-  <div class="stack"><button id="copy" class="main" type="button">Text kopieren</button><button id="about-close" type="button">Schließen</button></div>
+  <h2 id="about-title" tabindex="-1" autofocus>{{aboutTitle}}</h2>
+  <p>{{aboutText}}</p>
+  <ol><li>{{step1}}</li><li>{{step2}}</li><li>{{step3}}</li></ol>
+  <h3 id="prompt-title">{{promptTitle}}</h3>
+  <p id="prompt" tabindex="0" role="region" aria-labelledby="prompt-title">{{prompt}}</p>
+  <div class="stack"><button id="copy" class="main" type="button">{{copy}}</button><button id="about-close" type="button">{{close}}</button></div>
 </dialog>
 <dialog id="add-dialog" aria-labelledby="add-title">
   <h2 id="add-title" tabindex="-1" autofocus></h2>
-  <div class="stack"><button id="add-file" class="main" type="button">Eigene Datei auswählen</button></div>
-  <h3 id="add-heading">Standardapps</h3>
+  <div class="stack"><button id="add-file" class="main" type="button">{{ownFile}}</button></div>
+  <h3 id="add-heading">{{standardApps}}</h3>
   <div id="standards"></div>
-  <div class="stack"><button id="add-cancel" type="button">Abbrechen</button></div>
+  <div class="stack"><button id="add-cancel" type="button">{{cancel}}</button></div>
+</dialog>
+<dialog id="language-dialog" aria-labelledby="language-title">
+  <h2 id="language-title" tabindex="-1" autofocus>{{language}}</h2>
+  <div id="languages" class="stack"></div>
+  <div class="stack"><button id="language-close" type="button">{{cancel}}</button></div>
 </dialog>
 <dialog id="same-dialog" aria-labelledby="same-title"><form method="dialog">
   <h2 id="same-title" tabindex="-1" autofocus></h2>
-  <p class="muted">Ersetze sie nur, wenn die Datei eine neue Version derselben App ist. Sie erhält dann Zugriff auf alle gespeicherten Daten der App, auch auf Zugangsschlüssel, und behält ihre Internetfreigaben.</p>
-  <div class="stack"><button class="main" value="new">Als neue App hinzufügen</button><button value="replace">Bestehende App ersetzen</button><button value="">Abbrechen</button></div>
+  <p class="muted">{{sameText}}</p>
+  <div class="stack"><button class="main" value="new">{{addNew}}</button><button value="replace">{{replace}}</button><button value="">{{cancel}}</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -137,6 +146,7 @@ addEventListener("keydown", e => { if (e.key === "Tab" || e.key.startsWith("Arro
 addEventListener("pointerdown", () => { delete document.documentElement.dataset.keys; }, true);
 (() => {
 const $ = id => document.getElementById(id);
+fillTexts(); document.querySelector('meta[name="apple-mobile-web-app-title"]').content = T.title;
 const IS_HTML = /\.(?:html?|xhtml|htmltoapp)$/i;
 /* „run“ gilt für ein einzelnes Öffnen: abgelehnte Fragen, gewünschte Server und schnelle Neustarts */
 let current = null, title = "", page = "", data = {}, size = 0, frame = null, run = null, toastTimer;
@@ -218,17 +228,17 @@ async function css(text, missing, depth = 0) {
   return out + text.slice(at);
 }
 async function build(file) {
-  const text = decode(file.buffer), doc = new DOMParser().parseFromString(text, "text/html"), missing = new Set();
+  const s = current.files.length > 1 && standardOf(current), text = s ? weave(current, s) : decode(file.buffer), doc = parse(text), missing = new Set();
   let changed = false;
-  for (const [attr, selector] of [["src", "img,script,source,audio,video,input,embed"], ["poster", "video"], ["href", 'link[rel~="stylesheet" i]']])
+  if (!s) for (const [attr, selector] of [["src", "img,script,source,audio,video,input,embed"], ["poster", "video"], ["href", 'link[rel~="stylesheet" i]']])
     for (const el of doc.querySelectorAll(selector)) { const url = await resolve(el.getAttribute(attr), missing); if (url) { el.setAttribute(attr, url); changed = true; } }
-  for (const el of doc.querySelectorAll("[srcset]")) {
+  if (!s) for (const el of doc.querySelectorAll("[srcset]")) {
     const parts = [];
     for (const p of el.getAttribute("srcset").startsWith("data:") ? [] : el.getAttribute("srcset").split(",")) { const [ref, ...size] = p.trim().split(/\s+/); parts.push([await resolve(ref, missing) || ref, ...size].join(" ")); }
     if (parts.some(p => p.startsWith("data:"))) { el.setAttribute("srcset", parts.join(", ")); changed = true; }
   }
-  for (const el of doc.querySelectorAll("style")) { const s = await css(el.textContent, missing); if (s !== el.textContent) { el.textContent = s; changed = true; } }
-  for (const el of doc.querySelectorAll("[style*='url(' i]")) { const s = await css(el.getAttribute("style"), missing); if (s !== el.getAttribute("style")) { el.setAttribute("style", s); changed = true; } }
+  if (!s) for (const el of doc.querySelectorAll("style")) { const s = await css(el.textContent, missing); if (s !== el.textContent) { el.textContent = s; changed = true; } }
+  if (!s) for (const el of doc.querySelectorAll("[style*='url(' i]")) { const s = await css(el.getAttribute("style"), missing); if (s !== el.getAttribute("style")) { el.setAttribute("style", s); changed = true; } }
   const html = changed ? (doc.doctype ? "<!doctype html>" : "") + doc.documentElement.outerHTML : text;
   const color = [...doc.querySelectorAll('meta[name="theme-color" i]')].find(m => matchMedia(m.getAttribute("media") || "all").matches)?.content || "";
   return {html, missing: [...missing], color, cover: /viewport-fit\s*=\s*cover/i.test(doc.querySelector('meta[name="viewport" i]')?.content)};
@@ -245,7 +255,7 @@ function hostOf(url) {
   if (url === PEER) return PEER;
   try { const u = new URL(url); return /^(?:https?|wss?):$/.test(u.protocol) && /^[a-z\d.-]+(?::\d+)?$/.test(u.host) ? u.host : ""; } catch (e) { return ""; }
 }
-const nameOf = host => host === PEER ? "Andere Geräte, direkt verbunden" : host;
+const nameOf = host => host === PEER ? T.peer : host;
 function policy(hosts) {
   const web = hosts.filter(h => h !== PEER), https = web.map(h => ` https://${h}`).join(""), wss = web.map(h => ` wss://${h}`).join(""), own = `data: blob:${https}`;
   return ["default-src 'none'", `script-src 'unsafe-inline' 'unsafe-eval' ${own}`, `style-src 'unsafe-inline' ${own}`, `img-src ${own}`, `font-src ${own}`, `media-src ${own}`, `worker-src ${own}`,
@@ -274,7 +284,7 @@ function guard() {
 }
 
 /* Läuft in der App: stellt localStorage bereit und verbindet sie mit dem Öffner. */
-function bridge(seed, limit, peer) {
+function bridge(seed, limit, peer, text) {
   const home = parent.parent, send = m => home.postMessage(m, "*");
   send({viewer: "start"});
   const make = (init, persist) => {
@@ -286,7 +296,7 @@ function bridge(seed, limit, peer) {
       setItem: (k, v) => {
         k = String(k); v = String(v);
         const more = v.length - (map.has(k) ? map.get(k).length : -k.length);
-        if (more > 0 && used + more > limit) throw new DOMException("Der Speicher der App ist voll.", "QuotaExceededError");
+        if (more > 0 && used + more > limit) throw new DOMException(text.full, "QuotaExceededError");
         used += more; map.set(k, v); sync({key: k, value: v});
       },
       removeItem: k => { if (drop(String(k))) sync({key: String(k)}); },
@@ -314,7 +324,7 @@ function bridge(seed, limit, peer) {
   const locate = (ok, no, o) => request("geo", {options: {enableHighAccuracy: !!o?.enableHighAccuracy, timeout: o?.timeout, maximumAge: o?.maximumAge}},
     m => m.position ? ok(m.position) : no?.({code: m.code, message: "", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3}));
   define(navigator, "geolocation", {value: {getCurrentPosition: (ok, no, o) => { locate(ok, no, o); }, watchPosition: locate, clearWatch: id => { waiting.delete(id); }}});
-  if (navigator.clipboard) define(navigator.clipboard, "readText", {value: () => new Promise((ok, no) => request("paste", {}, m => typeof m.text === "string" ? ok(m.text) : no(new DOMException("Nicht erlaubt.", "NotAllowedError"))))});
+  if (navigator.clipboard) define(navigator.clipboard, "readText", {value: () => new Promise((ok, no) => request("paste", {}, m => typeof m.text === "string" ? ok(m.text) : no(new DOMException(text.denied, "NotAllowedError"))))});
   addEventListener("message", e => {
     if (e.source !== home || !e.data?.viewer) return;
     e.stopImmediatePropagation();
@@ -323,7 +333,7 @@ function bridge(seed, limit, peer) {
 
   // Server, die noch nicht freigegeben sind
   addEventListener("securitypolicyviolation", e => send({viewer: "blocked", url: e.blockedURI}));
-  if (!peer) define(window, "RTCPeerConnection", {writable: true, value: function () { send({viewer: "blocked", url: "peer"}); throw new DOMException("Nicht erlaubt.", "NotAllowedError"); }});
+  if (!peer) define(window, "RTCPeerConnection", {writable: true, value: function () { send({viewer: "blocked", url: "peer"}); throw new DOMException(text.denied, "NotAllowedError"); }});
 
   // Links und Dateien zum Sichern gehen über den Öffner
   const blobs = new Map(), {createObjectURL, revokeObjectURL} = URL;
@@ -385,13 +395,13 @@ function hold(html, name, sandbox, allow) {
 const inline = v => JSON.stringify(v).replace(/</g, "\\u003c");
 function shell(html) {
   const hosts = allowed(current), peer = hosts.includes(PEER), csp = `<meta http-equiv="Content-Security-Policy" content="${policy(hosts)}">`;
-  const inner = `<!doctype html>${csp}<script>${peer ? "" : `(${guard})();`}(${bridge})(${inline(data)},${LIMIT},${peer});document.currentScript.remove()<\/script>${peer ? html : html.replace(/shadowrootmode/gi, "data-$&")}`;
+  const inner = `<!doctype html>${csp}<script>${peer ? "" : `(${guard})();`}(${bridge})(${inline(data)},${LIMIT},${peer},${inline({full: T.full, denied: T.denied})});document.currentScript.remove()<\/script>${peer ? html : html.replace(/shadowrootmode/gi, "data-$&")}`;
   return `<!doctype html><meta charset="utf-8">${csp}<style>html,body,iframe{display:block;width:100%;height:100%;margin:0;border:0;overflow:hidden}</style><body><script>(${hold})(${[inner, title, SANDBOX, ALLOW].map(inline)})<\/script>`;
 }
 
 /* Alle Rückfragen laufen nacheinander über ein Fenster. Antwort: ja, nein oder null, wenn nicht gefragt wurde. */
 let asking = Promise.resolve();
-function ask(kind, {title, text, list = [], no = "Nicht erlauben", yes = "Erlauben", href = "", download}) {
+function ask(kind, {title, text, list = [], no = T.no, yes = T.yes, href = "", download}) {
   const mine = run, d = $("ask"), go = $("ask-go"), stop = () => run !== mine || mine.refused[kind] >= 2;
   if (stop() || mine.queue >= 5) return Promise.resolve(null);
   mine.queue++; let closed;
@@ -414,35 +424,35 @@ async function askNet(again) {
   const app = current, mine = run, hosts = [...mine.wanted].filter(h => !allowed(app).includes(h) && (again || !denied(app).includes(h))).slice(0, 20);
   if (!hosts.length) return;
   if (again) mine.refused.net = 0;
-  const yes = await ask("net", {title: "Ins Internet lassen?", text: `„${title}“ möchte diese Adressen erreichen und kann dorthin alles schicken, was du in der App eingibst. Erlaube es nur, wenn du der Datei vertraust. Danach startet die App neu.`, list: hosts.map(nameOf), no: "Gesperrt lassen"});
+  const yes = await ask("net", {title: T.netTitle, text: T.netText(title), list: hosts.map(nameOf), no: T.keepOut});
   if (yes === null || run !== mine) return;
   const rest = list => list.filter(h => !hosts.includes(h));
   app.net = {allow: [...rest(allowed(app)), ...yes ? hosts : []], deny: [...rest(denied(app)), ...yes ? [] : hosts].slice(-100)};
-  await put("files", app.name, app).catch(() => toast("Die Auswahl gilt nur bis zum Schließen, sie konnte nicht gespeichert werden."));
+  await put("files", app.name, app).catch(() => toast(T.netNotSaved));
   if (yes && run === mine) reload();
 }
 function askLink(url) {
   let u; try { u = new URL(url); } catch (e) { return; }
-  const what = {"https:": `${u.host} öffnen?`, "http:": `${u.host} öffnen?`, "mailto:": "E-Mail schreiben?", "tel:": "Anrufen?", "sms:": "Nachricht schreiben?"}[u.protocol];
-  if (what) return ask("link", {title: what, text: `Das möchte „${title}“. Die Adresse kann Angaben aus der App enthalten.`, list: [u.href.length > 400 ? `${u.href.slice(0, 400)}… (${u.href.length} Zeichen)` : u.href], no: "Abbrechen", yes: "Öffnen", href: u.href});
+  const what = {"https:": T.openLink(u.host), "http:": T.openLink(u.host), "mailto:": T.mail, "tel:": T.call, "sms:": T.sms}[u.protocol];
+  if (what) return ask("link", {title: what, text: T.linkText(title), list: [u.href.length > 400 ? `${u.href.slice(0, 400)}… ${T.chars(u.href.length)}` : u.href], no: T.cancel, yes: T.open, href: u.href});
 }
 async function askSave(name, blob) {
   if (!(blob instanceof Blob)) return;
-  name = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, "_").trim().slice(-120) || "Datei";
+  name = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, "_").trim().slice(-120) || T.file;
   const href = URL.createObjectURL(new Blob([blob], {type: "application/octet-stream"})), kb = Math.max(1, Math.round(blob.size / 1024));
-  await ask("save", {title: "Datei sichern?", text: `„${title}“ möchte diese Datei auf deinem Gerät ablegen.`, list: [`${name} (${kb < 1000 ? `${kb} KB` : `${(kb / 1024).toLocaleString("de-DE", {maximumFractionDigits: 1})} MB`})`], no: "Abbrechen", yes: "Sichern", href, download: name});
+  await ask("save", {title: T.saveTitle, text: T.saveText(title), list: [`${name} (${kb < 1000 ? `${kb} ${T.kb}` : `${(kb / 1024).toLocaleString(LOCALE, {maximumFractionDigits: 1})} ${T.mb}`})`], no: T.cancel, yes: T.save, href, download: name});
   setTimeout(() => URL.revokeObjectURL(href), 60000);
 }
 const inside = () => frame?.contentWindow?.length ? frame.contentWindow[0] : null;
 async function sharePaste(target, id) {
-  const yes = await ask("paste", {title: "Zwischenablage lesen?", text: `„${title}“ möchte lesen, was du zuletzt kopiert hast. Das kann auch ein Passwort sein.`});
+  const yes = await ask("paste", {title: T.pasteTitle, text: T.pasteText(title)});
   const text = yes ? await navigator.clipboard.readText().catch(() => null) : null;
   if (inside() === target) target.postMessage({viewer: "paste", id, text}, "*");
 }
 async function shareLocation(target, {id, options}) {
   const mine = run, reply = m => { if (inside() === target) target.postMessage({viewer: "geo", id, ...m}, "*"); };
   if (!navigator.geolocation) return reply({code: 2});
-  mine.geo ||= ask("geo", {title: "Standort verwenden?", text: `„${title}“ möchte wissen, wo du bist. Die Erlaubnis gilt, bis du die App schließt.`});
+  mine.geo ||= ask("geo", {title: T.geoTitle, text: T.geoText(title)});
   if (!await mine.geo) { mine.geo = null; return reply({code: 1}); }
   const o = {enableHighAccuracy: options?.enableHighAccuracy === true};
   for (const k of ["timeout", "maximumAge"]) if (Number.isFinite(options?.[k])) o[k] = options[k];
@@ -478,7 +488,7 @@ async function show(file, quiet) {
   frame = f; $("frame").classList.remove("ready"); $("frame").replaceChildren(f);
   setTimeout(() => { if (frame === f) showApp(); }, 1500);
   $("viewer").hidden = false; $("home").hidden = true; f.getBoundingClientRect();
-  if (missing.length && !quiet) toast(`Nicht mit ausgewählt: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? ` und ${missing.length - 4} mehr` : ""}`);
+  if (missing.length && !quiet) toast(T.notPicked(missing));
 }
 /* Erst sichtbar, wenn die App steht. Tasten gehen dann gleich an sie, etwa bei einem Spiel. */
 function showApp() {
@@ -492,7 +502,7 @@ async function left(url) {
   if (f.left) return;
   f.left = true; $("frame").classList.remove("ready");
   mine.quick = Date.now() - mine.shown < 3000 ? mine.quick + 1 : 0;
-  if (mine.quick > 3) { close(); toast(`„${name}“ hat sich ständig neu geladen und wurde geschlossen.`); return; }
+  if (mine.quick > 3) { close(); toast(T.looping(name)); return; }
   if (url) await askLink(url);
   if (frame === f) reload(true);
 }
@@ -506,12 +516,12 @@ async function open(entry, tile) {
   await show(main); greet();
   entry.time = Date.now(); entry.added ||= entry.time;
   try { await put("files", entry.name, entry); }
-  catch (e) { toast("Die App ist geöffnet, konnte aber nicht für später gespeichert werden."); }
+  catch (e) { toast(T.openNotSaved); }
   if (!current) renderApps(); // Schon vor dem Speichern geschlossen: Kachel nachholen.
 }
 function close() {
   current = frame = run = null; data = {}; $("menu").close(); $("ask").close(); $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false; tint("");
-  document.title = "HTML-Öffner"; history.replaceState(null, ""); setEdit(false); renderApps();
+  document.title = T.title; history.replaceState(null, ""); setEdit(false); renderApps();
 }
 
 /* ---------- Griff und Menü ---------- */
@@ -523,7 +533,7 @@ function place() { handle.classList.toggle("left", spot.left); handle.style.setP
 function wake(ms) { handle.classList.add("awake"); clearTimeout(restTimer); restTimer = setTimeout(() => { if (!drag) handle.classList.remove("awake"); }, ms); }
 function greet() {
   wake(spot.known ? 2200 : 7000);
-  if (!spot.known) { spot.known = true; keepSpot(); toast("Über den Griff am Rand kommst du zurück zu allen Apps. Du kannst ihn verschieben."); }
+  if (!spot.known) { spot.known = true; keepSpot(); toast(T.greeting); }
 }
 place();
 handle.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY}; dragged = false; try { handle.setPointerCapture(e.pointerId); } catch (x) {} });
@@ -539,7 +549,7 @@ handle.addEventListener("keydown", e => {
   place(); keepSpot();
 });
 handle.addEventListener("click", () => { if (dragged) { dragged = false; return; } openMenu(); });
-const netInfo = app => isStandard(app) ? "Internet nur zum Spielen mit anderen" : allowed(app).length ? `Internet: ${allowed(app).map(nameOf).join(", ")}` : "Kein Zugriff aufs Internet";
+const netInfo = app => isStandard(app) ? T.netStandard : allowed(app).length ? T.netList(allowed(app).map(nameOf)) : T.netNone;
 function openMenu() {
   const d = $("menu"), r = handle.getBoundingClientRect(), rest = [...run.wanted].filter(h => !allowed(current).includes(h));
   $("menu-icon").replaceChildren(icon(current)); $("menu-title").textContent = title; $("menu-info").textContent = netInfo(current);
@@ -553,7 +563,7 @@ $("menu-reload").onclick = () => { $("menu").close(); reload(); };
 $("menu-net").onclick = () => { $("menu").close(); askNet(true); };
 const askSame = app => new Promise(ok => {
   const d = $("same-dialog");
-  $("same-title").textContent = `„${look(app).title}“ hat denselben Dateinamen`;
+  $("same-title").textContent = T.sameName(look(app).title);
   d.returnValue = ""; d.onclose = () => ok(d.returnValue); d.showModal();
 });
 async function pick(list, target) {
@@ -562,7 +572,7 @@ async function pick(list, target) {
     const files = await Promise.all([...list].map(async f => ({name: f.name, type: f.type, buffer: await f.arrayBuffer()})));
     const pages = files.filter(f => IS_HTML.test(f.name));
     const main = pages.find(f => /^index\./i.test(f.name)) || pages[0] || files.find(f => typeOf(f) !== "image/svg+xml" && /^\uFEFF?\s*<(?:!doctype html|!--|html|head|body)/i.test(decode(f.buffer.slice(0, 1024))));
-    if (!main) { toast("Das ist keine HTML-Datei."); return; }
+    if (!main) { toast(T.notHtml); return; }
     // „name“ bleibt die feste Kennung einer App, damit eine neue Version Daten, Name und Symbol behält.
     const same = !target && (await all("files").catch(() => [])).find(a => mainName(a) === main.name || a.name === main.name);
     const choice = same && await askSame(same);
@@ -572,7 +582,7 @@ async function pick(list, target) {
     const app = known ? {...known, files, main: main.name} : {name: `${main.name}#${Date.now()}`, main: main.name, files};
     if (target) $("app-dialog").close();
     await open(app);
-  } catch (e) { toast("Die Datei konnte nicht geöffnet werden."); }
+  } catch (e) { toast(T.cannotOpen); }
 }
 /* Apps */
 const mainName = app => app.main || app.name;
@@ -580,17 +590,17 @@ const COLORS = [["#4f9df7", "#1457c0"], ["#ff8f5a", "#c93a12"], ["#3fc58a", "#0f
 function base64(buffer) { const b = new Uint8Array(buffer); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }
 /* Name und Symbol stehen in der Datei selbst; eigene Angaben haben Vorrang. */
 function look(app) {
-  let image = null, name = "";
+  let image = null, name = ""; const s = standardOf(app);
   try { // Eine unlesbare Datei darf nicht die ganze Startseite leeren.
-    const main = app.files.find(f => f.name === mainName(app)), doc = new DOMParser().parseFromString(decode(main.buffer), "text/html");
-    name = doc.title.replace(/\s+/g, " ").trim().slice(0, 60);
+    const main = app.files.find(f => f.name === mainName(app)), doc = parse(decode(main.buffer));
+    name = s ? T.standards[s.id].title : doc.title.replace(/\s+/g, " ").trim().slice(0, 60);
     const icons = [...doc.querySelectorAll('link[rel~="apple-touch-icon" i],link[rel~="icon" i]')].sort((a, b) => /apple/i.test(b.rel) - /apple/i.test(a.rel)).map(l => l.getAttribute("href") || "");
     for (const ref of icons) {
-      const f = isLocal(ref) && find(ref, app.files);
+      const f = isLocal(ref) && (s ? app.files.find(f => f.name === pathOf(s, ref)) : find(ref, app.files));
       if (/^data:image\//i.test(ref)) image = ref; else if (f && /^image\//.test(typeOf(f))) image = `data:${typeOf(f)};base64,${base64(f.buffer)}`;
       if (image) break;
     }
-  } catch (e) { toast(`„${mainName(app)}“ konnte nicht gelesen werden: ${e.message}`); }
+  } catch (e) { toast(T.cannotRead(mainName(app), e.message)); }
   const auto = name || mainName(app).replace(IS_HTML, "").replace(/[_-]+/g, " ").trim() || "App";
   return {title: app.title || auto, auto, emoji: app.emoji || "", image};
 }
@@ -602,22 +612,34 @@ function icon(app, l = look(app)) {
   if (l.image && !l.emoji) { const i = new Image(); i.alt = ""; i.draggable = false; i.onerror = () => e.replaceChildren(letter); i.src = l.image; e.append(i); } else e.append(letter);
   return e;
 }
-/* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Bei einer neuen Datei „version“ erhöhen,
+/* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Jede liegt in einem eigenen Ordner und besteht aus mehreren Dateien. Bei jeder Änderung „version“ hier und in angaben.js erhöhen,
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
-   Der Dateiname ist die Kennung der App und bleibt für immer. former: So hieß sie früher. */
-const STANDARD = [
-  {file: "Wortregen.html", title: "Wortgarten", former: "Wortregen", text: "Allein oder zusammen Wörter verbinden", version: 20, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%234db5ff'/%3E%3Cstop offset='1' stop-color='%23d3f4ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%237ed957'/%3E%3Cstop offset='1' stop-color='%233fae3a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23a)'/%3E%3Cg fill='%23fff' opacity='.85'%3E%3Cpath d='M7 27a7 7 0 0 1 2-13.700 9.500 9.500 0 0 1 18-1.500 7.500 7.500 0 0 1 3 15.200z'/%3E%3Cpath d='M98 22a5.500 5.500 0 0 1 1.500-10.700 7.500 7.500 0 0 1 14-1 6 6 0 0 1 2.500 11.700z'/%3E%3C/g%3E%3Cpath d='M0 88q28-15 62-7t58-5v44H0z' fill='%23a6e67a'/%3E%3Cpath d='M0 97q30-11 60-5t60-3v31H0z' fill='url(%23g)'/%3E%3Cpath d='M60 64Q57 84 60 103' fill='none' stroke='%232f9e44' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M0 0C4.2 -9.450000000000001 16.8 -11.55 23.1 -7.3500000000000005C17.85 2.1 7.3500000000000005 4.2 0 0z' transform='translate(60 95) rotate(4)' fill='%232f9e44'/%3E%3Cpath d='M0 0C-4.2 -9.450000000000001 -16.8 -11.55 -23.1 -7.3500000000000005C-17.85 2.1 -7.3500000000000005 4.2 0 0z' transform='translate(60 95) rotate(-4)' fill='%232f9e44'/%3E%3Cpath d='M22 88v17M98 86v18' fill='none' stroke='%232f9e44' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M0 0C2.0 -4.5 8.0 -5.5 11.0 -3.5C8.5 1.0 3.5 2.0 0 0z' transform='translate(22 102) rotate(0)' fill='%232f9e44'/%3E%3Cpath d='M0 0C-2.0 -4.5 -8.0 -5.5 -11.0 -3.5C-8.5 1.0 -3.5 2.0 0 0z' transform='translate(98 101) rotate(0)' fill='%232f9e44'/%3E%3Cellipse cx='60' cy='106' rx='25' ry='6.500' fill='%238a5a33'/%3E%3Cellipse cx='22' cy='106' rx='12' ry='4' fill='%238a5a33'/%3E%3Cellipse cx='98' cy='105' rx='12' ry='4' fill='%238a5a33'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(22.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(67.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(112.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(157.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(202.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(247.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(292.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(337.5 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(0.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(45.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(90.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(135.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(180.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(225.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(270.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(315.0 60 47)'/%3E%3Cg transform='translate(60 47) rotate(-5)'%3E%3Crect x='-17.5' y='-14.3' width='35' height='35' rx='9.8' fill='%23d9dfe8'/%3E%3Crect x='-17.5' y='-17.5' width='35' height='35' rx='9.8' fill='%23fff'/%3E%3Cpath d='M-11.500-9L-6 9.500 0-4 6 9.500 11.500-9' fill='none' stroke='%2314233a' stroke-width='5.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(22 80) rotate(-7)'%3E%3Crect x='-9.5' y='-7.8' width='19' height='19' rx='5.3' fill='%23d9a21c'/%3E%3Crect x='-9.5' y='-9.5' width='19' height='19' rx='5.3' fill='%23ffd75e'/%3E%3Cpath d='M-4.700 5.500L0-6 4.700 5.500M-2.900 1.900H2.900' fill='none' stroke='%2314233a' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(98 78) rotate(7)'%3E%3Crect x='-9.5' y='-7.8' width='19' height='19' rx='5.3' fill='%23d96f49'/%3E%3Crect x='-9.5' y='-9.5' width='19' height='19' rx='5.3' fill='%23ff9d7a'/%3E%3Cpath d='M-3.300-5.500V5.500H.8a3 3 0 0 0 0-6H-3.300H.3a2.600 2.600 0 0 0 0-5z' fill='none' stroke='%2314233a' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E"},
-  {file: "Steinrennen.html", title: "Sternreise", former: "Steinrennen", text: "Level für Level oder im Wettrennen Steine tauschen", version: 8, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='h' x2='1' y2='1'%3E%3Cstop stop-color='%231a0b52'/%3E%3Cstop offset='.55' stop-color='%234a1fa8'/%3E%3Cstop offset='1' stop-color='%23b32bc4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23fff08a'/%3E%3Cstop offset='1' stop-color='%23ffb300'/%3E%3C/linearGradient%3E%3CradialGradient id='p' cx='.35' cy='.3' r='.8'%3E%3Cstop stop-color='%239ff3ff'/%3E%3Cstop offset='.5' stop-color='%2327b6e8'/%3E%3Cstop offset='1' stop-color='%230d4fb0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23h)'/%3E%3Cpath d='M20 13.5q0.9 5.6 6.5 6.5q-5.6 0.9 -6.5 6.5q-0.9 -5.6 -6.5 -6.5q5.6 -0.9 6.5 -6.5z' fill='%23fff' opacity='1'/%3E%3Cpath d='M47 9q0.6 3.4 4 4q-3.4 0.6 -4 4q-0.6 -3.4 -4 -4q3.4 -0.6 4 -4z' fill='%23fff' opacity='0.8'/%3E%3Cpath d='M108 102.5q0.6 3.9 4.5 4.5q-3.9 0.6 -4.5 4.5q-0.6 -3.9 -4.5 -4.5q3.9 -0.6 4.5 -4.5z' fill='%23fff' opacity='0.9'/%3E%3Ccircle cx='34' cy='40' r='1.800' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='13' cy='55' r='1.500' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='108' cy='14' r='1.800' fill='%23fff' opacity='.7'/%3E%3Cg fill='none' stroke-linecap='butt'%3E%3Cpath d='M-17.0 72.0Q26.5 72.0 69.5 33.0' stroke='%23ff4757' stroke-width='9.6'/%3E%3Cpath d='M-15.8 81.6Q29.5 80.0 72.5 38.6' stroke='%23ff8b2b' stroke-width='9.6'/%3E%3Cpath d='M-14.6 91.2Q32.5 88.0 75.5 44.2' stroke='%23ffd23c' stroke-width='9.6'/%3E%3Cpath d='M-13.4 100.8Q35.5 96.0 78.5 49.8' stroke='%233ccb5a' stroke-width='9.6'/%3E%3Cpath d='M-12.2 110.4Q38.5 104.0 81.5 55.4' stroke='%232e9bff' stroke-width='9.6'/%3E%3Cpath d='M-11.0 120.0Q41.5 112.0 84.5 61.0' stroke='%23b06bff' stroke-width='9.6'/%3E%3C/g%3E%3Cg transform='rotate(-18 88 92)'%3E%3Cpath d='M61 92a27 7.500 0 0 1 54 0' fill='none' stroke='%23ffd9a0' stroke-width='4.500'/%3E%3Ccircle cx='88' cy='92' r='17' fill='url(%23p)'/%3E%3Cpath d='M72.500 86q15 5 31-1M72 96q16 5 32-1' fill='none' stroke='%23fff' stroke-width='2.600' opacity='.35'/%3E%3Cpath d='M61 92a27 7.500 0 0 0 54 0' fill='none' stroke='%23ffd9a0' stroke-width='4.500' stroke-linecap='round'/%3E%3C/g%3E%3Cg stroke-linejoin='round' stroke-width='9'%3E%3Cpath d='M83.0 18.1L86.0 37.4L104.0 45.0L86.6 53.8L84.9 73.3L71.1 59.5L52.1 63.9L61.0 46.5L51.0 29.8L70.2 32.8z' transform='translate(0 5)' fill='%23a85a00' stroke='%23a85a00'/%3E%3Cpath d='M83.0 18.1L86.0 37.4L104.0 45.0L86.6 53.8L84.9 73.3L71.1 59.5L52.1 63.9L61.0 46.5L51.0 29.8L70.2 32.8z' fill='url(%23s)' stroke='url(%23s)'/%3E%3C/g%3E%3Cpath d='M63 38q3-7 9-12' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' opacity='.9'/%3E%3Cg fill='%234a2500'%3E%3Cellipse cx='69' cy='48' rx='3.400' ry='4.600'/%3E%3Cellipse cx='84' cy='45' rx='3.400' ry='4.600'/%3E%3C/g%3E%3Cpath d='M73 56q6 4.500 10.500-2' fill='none' stroke='%234a2500' stroke-width='3.200' stroke-linecap='round'/%3E%3Cg fill='%23ff7a5c' opacity='.75'%3E%3Ccircle cx='62.500' cy='55.500' r='3.600'/%3E%3Ccircle cx='91' cy='50' r='3.600'/%3E%3C/g%3E%3C/svg%3E"}
-];
-const isStandard = app => app.standard !== undefined;
+   id gehört zu den Texten in oeffner/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. */
+const STANDARD = [{file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], version: 21}, {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], version: 9}];
+const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
 /* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */
-const own = (list, s) => list.find(a => !isStandard(a) && mainName(a) === s.file && [s.title, s.former].includes(look(a).auto));
+const own = (list, s) => list.find(a => !isStandard(a) && mainName(a) === s.file && s.former.includes(look(a).auto));
+/* Holt die Startseite und alles, was sie nennt. Sprachpakete kommen in allen Sprachen mit, damit man auch ohne Internet wechseln kann. */
+const parse = text => new DOMParser().parseFromString(text, "text/html"), pathOf = (s, ref) => new URL(ref, `https://app/${s.id}/`).pathname.slice(1), packsOf = (doc, langs) => { const {pakete, spaeter = ""} = doc.querySelector("script[data-pakete]").dataset; return langs.flatMap(l => [pakete, spaeter].map(p => p.replaceAll("*", l).split(" ").filter(Boolean))); };
+async function fetchFiles(s) {
+  const load = async (path, name = path) => { const r = await fetch(`${path}?v=${s.version}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); return {name, type: "", buffer: await r.arrayBuffer()}; };
+  const main = await load(`${s.id}/index.html`, s.file), doc = parse(decode(main.buffer));
+  const refs = [...[...doc.querySelectorAll("script[src],link[href]")].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, LANGS).flat()];
+  return [main, ...await Promise.all([...new Set(refs.map(ref => pathOf(s, ref)))].map(path => load(path)))];
+}
+/* Setzt eine Standardapp in der gewählten Sprache zu einer Seite zusammen. */
+function weave(app, s) {
+  const doc = parse(decode(app.files.find(f => f.name === s.file).buffer)), text = ref => decode(app.files.find(f => f.name === pathOf(s, ref)).buffer), [first, late] = packsOf(doc, [LANG]);
+  const script = ref => Object.assign(doc.createElement("script"), {textContent: text(ref)}), scripts = [...doc.querySelectorAll("script[src]")];
+  for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) l.replaceWith(Object.assign(doc.createElement("style"), {textContent: text(l.getAttribute("href"))}));
+  for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = LANG; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
+  for (const l of doc.querySelectorAll("link")) l.remove();
+  const rule = doc.querySelector('meta[http-equiv="Content-Security-Policy"]'); rule.content = rule.content.replace("script-src 'self'", "script-src 'unsafe-inline'").replace("style-src 'self'", "style-src");
+  return `<!doctype html>${doc.documentElement.outerHTML}`;
+}
 async function loadStandard(s, update) {
-  const r = await fetch(`${s.file}?v=${s.version}`);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const files = [{name: s.file, type: "text/html", buffer: await r.arrayBuffer()}], list = await all("files");
-  const app = added(list, s) || !update && own(list, s);
+  const files = await fetchFiles(s), list = await all("files"), app = added(list, s) || !update && own(list, s);
   if (update && !app) return; // Während des Ladens entfernt
   await put("files", app?.name || s.file, {name: s.file, added: Date.now(), time: 0, ...app, main: s.file, files, standard: s.version});
   if (!current) await renderApps();
@@ -628,17 +650,17 @@ async function updateStandards() {
 }
 async function openAdd(withFile) {
   const list = await all("files").catch(() => []);
-  $("add-title").textContent = withFile ? "App hinzufügen" : "Standardapp hinzufügen";
+  $("add-title").textContent = withFile ? T.addApp : T.addStandard;
   $("add-file").parentElement.hidden = $("add-heading").hidden = !withFile;
   $("standards").replaceChildren(...STANDARD.map(s => {
     const b = document.createElement("button"), text = document.createElement("span"), title = document.createElement("b"), info = document.createElement("span");
-    b.type = "button"; b.className = "standard"; title.textContent = s.title; info.className = "small";
-    b.disabled = !!added(list, s); info.textContent = b.disabled ? "Schon hinzugefügt" : own(list, s) ? "Aktualisiert deine vorhandene App, ihre Daten bleiben" : s.text;
-    text.append(title, info); b.append(icon({name: s.file}, {title: s.title, image: s.image}), text);
+    b.type = "button"; b.className = "standard"; title.textContent = T.standards[s.id].title; info.className = "small";
+    b.disabled = !!added(list, s); info.textContent = b.disabled ? T.alreadyAdded : own(list, s) ? T.takesOver : T.standards[s.id].text;
+    text.append(title, info); b.append(icon({name: s.file}, {title: T.standards[s.id].title, image: `${s.id}/symbol.svg`}), text);
     b.onclick = async () => {
-      const before = info.textContent; b.disabled = true; info.textContent = "Wird geladen …";
+      const before = info.textContent; b.disabled = true; info.textContent = T.loading;
       try { await loadStandard(s); $("add-dialog").close(); }
-      catch (e) { b.disabled = false; info.textContent = before; toast(`„${s.title}“ konnte nicht geladen werden. Prüfe deine Internetverbindung.`); }
+      catch (e) { b.disabled = false; info.textContent = before; toast(T.loadFailed(T.standards[s.id].title)); }
     };
     return b;
   }));
@@ -646,7 +668,7 @@ async function openAdd(withFile) {
 }
 
 let editing = false, selected = null, target = null;
-function setEdit(on) { editing = on; $("apps").classList.toggle("edit", on); $("edit").textContent = on ? "Fertig" : "Bearbeiten"; $("edit").setAttribute("aria-pressed", String(on)); }
+function setEdit(on) { editing = on; $("apps").classList.toggle("edit", on); $("edit").textContent = on ? T.done : T.edit; $("edit").setAttribute("aria-pressed", String(on)); }
 function choose(app = null) { target = app; $("file").click(); }
 async function renderApps() {
   let list = []; try { list = (await all("files")).sort((a, b) => (a.added || a.time) - (b.added || b.time)); } catch (e) {}
@@ -659,54 +681,64 @@ async function renderApps() {
     b.addEventListener("pointerdown", () => { held = false; stop(); timer = setTimeout(() => { held = true; openDetails(app); }, 550); });
     for (const t of ["pointerup", "pointercancel", "pointerleave", "pointermove"]) b.addEventListener(t, e => { if (t !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) stop(); });
     b.addEventListener("contextmenu", e => { e.preventDefault(); stop(); if (!held) { held = true; openDetails(app); } });
-    b.addEventListener("click", () => { stop(); if (held) { held = false; return; } if (editing) openDetails(app); else open(app, b).catch(() => toast("Die App konnte nicht geöffnet werden.")); });
+    b.addEventListener("click", () => { stop(); if (held) { held = false; return; } if (editing) openDetails(app); else open(app, b).catch(() => toast(T.appFailed)); });
     return b;
   });
   const plus = document.createElement("div"); plus.className = "icon"; plus.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  const add = tile(plus, "Hinzufügen", "app add"); add.addEventListener("click", () => openAdd(true));
+  const add = tile(plus, T.add, "app add"); add.addEventListener("click", () => openAdd(true));
   $("apps").replaceChildren(...tiles, add);
 }
 function openDetails(app) {
   if ($("app-dialog").open) return;
   selected = app; const l = look(app);
   $("app-icon").replaceChildren(icon(app, l)); $("app-title").textContent = l.title; $("app-name").value = l.title; $("app-emoji").value = l.emoji;
-  $("app-info").textContent = `${isStandard(app) ? "Standardapp" : mainName(app)} · ${app.time ? `zuletzt geöffnet am ${new Date(app.time).toLocaleDateString("de-DE", {dateStyle: "medium"})}` : "noch nicht geöffnet"}`;
+  $("app-info").textContent = `${isStandard(app) ? T.standardApp : mainName(app)} · ${app.time ? T.openedAt(new Date(app.time).toLocaleDateString(LOCALE, {dateStyle: "medium"})) : T.neverOpened}`;
   $("app-web").textContent = netInfo(app); $("app-net").hidden = isStandard(app) || !allowed(app).length && !denied(app).length;
   $("app-replace").hidden = isStandard(app); // Aktualisiert sich selbst
   resetDelete(); $("app-dialog").showModal();
 }
 let sure = false;
-function resetDelete() { sure = false; $("app-delete").textContent = selected && isStandard(selected) ? "App entfernen" : "App löschen"; }
+function resetDelete() { sure = false; $("app-delete").textContent = selected && isStandard(selected) ? T.removeApp : T.deleteApp; }
 $("app-form").onsubmit = async e => {
   e.preventDefault();
   const auto = look(selected).auto, title = $("app-name").value.replace(/\s+/g, " ").trim(), emoji = $("app-emoji").value.trim();
-  const first = emoji && (window.Intl?.Segmenter ? [...new Intl.Segmenter("de").segment(emoji)][0].segment : [...emoji][0]);
-  try { await put("files", selected.name, {...selected, title: title === auto ? "" : title, emoji: first}); } catch (err) { toast("Die Änderung konnte nicht gespeichert werden."); }
+  const first = emoji && (window.Intl?.Segmenter ? [...new Intl.Segmenter(LANG).segment(emoji)][0].segment : [...emoji][0]);
+  try { await put("files", selected.name, {...selected, title: title === auto ? "" : title, emoji: first}); } catch (err) { toast(T.notSaved); }
   $("app-dialog").close(); renderApps();
 };
 $("app-cancel").onclick = () => $("app-dialog").close();
 $("app-net").onclick = async () => {
   delete selected.net;
-  try { await put("files", selected.name, selected); $("app-net").hidden = true; $("app-web").textContent = netInfo(selected); $("app-title").focus(); } catch (e) { toast("Die Änderung konnte nicht gespeichert werden."); }
+  try { await put("files", selected.name, selected); $("app-net").hidden = true; $("app-web").textContent = netInfo(selected); $("app-title").focus(); } catch (e) { toast(T.notSaved); }
 };
 $("app-replace").onclick = () => choose(selected);
 $("app-delete").onclick = async () => {
-  if (!sure) { sure = true; $("app-delete").textContent = `Mit allen App-Daten ${isStandard(selected) ? "entfernen" : "löschen"}?`; return; }
-  try { await del("files", selected.name); await del("data", selected.name); } catch (e) { toast("Löschen fehlgeschlagen."); }
+  if (!sure) { sure = true; $("app-delete").textContent = isStandard(selected) ? T.removeAll : T.deleteAll; return; }
+  try { await del("files", selected.name); await del("data", selected.name); } catch (e) { toast(T.deleteFailed); }
   $("app-dialog").close(); renderApps();
 };
 $("app-dialog").onclose = resetDelete;
 $("edit").onclick = () => setEdit(!editing);
 $("first").onclick = () => choose();
-$("about").onclick = () => { $("copy").textContent = "Text kopieren"; $("about-dialog").showModal(); $("about-dialog").scrollTop = 0; };
+$("about").onclick = () => { $("copy").textContent = T.copy; $("about-dialog").showModal(); $("about-dialog").scrollTop = 0; };
 $("about-close").onclick = () => $("about-dialog").close();
 $("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText($("prompt").textContent); $("copy").textContent = "Kopiert"; }
-  catch (e) { getSelection().selectAllChildren($("prompt")); $("copy").textContent = "Text ist markiert, bitte selbst kopieren"; }
+  try { await navigator.clipboard.writeText($("prompt").textContent); $("copy").textContent = T.copied; }
+  catch (e) { getSelection().selectAllChildren($("prompt")); $("copy").textContent = T.copyYourself; }
 };
 $("first-standard").onclick = () => openAdd(false);
 $("add-file").onclick = () => { $("add-dialog").close(); choose(); };
 $("add-cancel").onclick = () => $("add-dialog").close();
+/* Sprache: gilt für den Öffner und die Standardapps und bleibt auf diesem Gerät */
+const TONGUES = {de: ["Deutsch", ["#111", "#d8232a", "#ffce2e"]], ru: ["Русский", ["#fff", "#1c4fb5", "#d8232a"]]};
+const flagOf = l => `<svg class="flag" viewBox="0 0 30 21" preserveAspectRatio="none" aria-hidden="true">${TONGUES[l][1].map((c, i) => `<path fill="${c}" d="M0 ${i * 7}h30v7.500H0z"/>`).join("")}</svg>`;
+$("flag").innerHTML = flagOf(LANG); $("flag").setAttribute("aria-label", `${T.language}: ${TONGUES[LANG][0]}`);
+$("languages").replaceChildren(...LANGS.map(l => {
+  const b = document.createElement("button"), on = l === LANG; b.type = "button"; b.lang = l; b.setAttribute("aria-pressed", String(on)); b.innerHTML = `${flagOf(l)}<span>${TONGUES[l][0]}</span>${on ? '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : ""}`;
+  b.onclick = () => { $("language-dialog").close(); if (on) return; try { localStorage.setItem("html-viewer-sprache", l); } catch (e) { return toast(T.notSaved); } location.reload(); };
+  return b;
+}));
+$("flag").onclick = () => $("language-dialog").showModal(); $("language-close").onclick = () => $("language-dialog").close();
 /* Meldungen aus der App */
 let netTimer;
 addEventListener("message", e => {
@@ -721,7 +753,7 @@ addEventListener("message", e => {
     const had = !m.clear && Object.hasOwn(data, m.key) ? m.key.length + data[m.key].length : 0, more = m.clear ? -size : (typeof m.value === "string" ? m.key.length + m.value.length : 0) - had;
     if (more > 0 && size + more > LIMIT) return;
     size += more; applyChange(data, change);
-    saveChange(current.name, change).catch(() => toast("Die Daten der App konnten nicht gespeichert werden."));
+    saveChange(current.name, change).catch(() => toast(T.dataNotSaved));
   } else if (m.viewer === "color") { if (typeof m.color === "string") tint(m.color); showApp(); }
   else if (m.viewer === "geo") shareLocation(e.source, m);
   else if (m.viewer === "paste") sharePaste(e.source, m.id);
@@ -733,15 +765,15 @@ addEventListener("message", e => {
     run.wanted.add(host); clearTimeout(netTimer); netTimer = setTimeout(() => { if (run) askNet(); }, 500); // Mehrere Server in einer Frage sammeln
   } else if (m.viewer === "open" && typeof m.ref === "string") {
     const f = find(m.ref);
-    if (f && IS_HTML.test(f.name)) show(f); else toast(`„${(baseName(m.ref) || m.ref).slice(0, 80)}“ wurde nicht mit ausgewählt.`);
+    if (f && IS_HTML.test(f.name)) show(f); else toast(T.notPickedOne((baseName(m.ref) || m.ref).slice(0, 80)));
   }
 });
-addEventListener("unhandledrejection", e => toast(`Unerwarteter Fehler: ${e.reason?.message || e.reason}`));
+addEventListener("unhandledrejection", e => toast(T.unexpected(e.reason?.message || e.reason)));
 /* Auf Android löst schon ein Wischen vom Rand „Zurück“ aus, etwa mitten im Spiel. Deshalb schließt dort erst das zweite. */
 let backAt = 0;
 addEventListener("popstate", () => {
   if (!current || history.state?.viewer) return;
-  if (/Android/i.test(navigator.userAgent) && Date.now() - backAt > 4000) { backAt = Date.now(); history.pushState({viewer: true}, ""); toast("Noch einmal zurück, um die App zu schließen."); return; }
+  if (/Android/i.test(navigator.userAgent) && Date.now() - backAt > 4000) { backAt = Date.now(); history.pushState({viewer: true}, ""); toast(T.backAgain); return; }
   backAt = 0; close();
 });
 $("file").onchange = async e => { const app = target; target = null; await pick(e.target.files, app); e.target.value = ""; };

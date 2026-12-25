@@ -1,17 +1,16 @@
 /* Wortgarten im echten Browser prüfen: node tests/wortregen.browser.js [Ordner für Bilder] [frei|gesten|weg|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), http = require("node:http"), path = require("node:path"), zlib = require("node:zlib");
-const root = path.join(__dirname, ".."), shots = process.argv[2], part = process.argv[3], html = fs.readFileSync(path.join(root, "Wortregen.html"), "utf8"), box = id => html.match(new RegExp(`id="${id}">([^<]*)<`))[1].trim();
-const {createRules, makeStage, softer, rulesFor} = new Function(`"use strict"; ${html.slice(html.indexOf("const LEVELS = {"), html.indexOf("/* ---------- Anzeige ---------- */"))}; return {createRules, makeStage, softer, rulesFor}`)();
-const list = []; { let last = ""; for (const [, n, rest] of zlib.inflateRawSync(Buffer.from(box("words"), "base64")).toString().matchAll(/([A-P])([^A-P]*)/g)) list.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest); }
-const words = createRules(8, "mittel").lexicon(list, ...["common", "hard", "easy"].map(id => box(id).split(" "))), lexOf = level => ({...words, tips: words.deal[level].tips});
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {rulesOf, wordsOf, versionOf, serve, read: source} = require("./laden.js");
+const shots = process.argv[2], part = process.argv[3], packed = wordsOf("de"), {list} = packed;
+const {createRules, makeStage, softer, rulesFor} = rulesOf("wortgarten", "createRules, makeStage, softer, rulesFor", "de");
+const words = createRules(8, "mittel").lexicon(list, packed.common, packed.hard, packed.easy), lexOf = level => ({...words, tips: words.deal[level].tips});
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function until(test, what, ms = 15000) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
 
 (async () => {
-  const server = http.createServer((q, a) => { const f = path.join(root, path.basename(new URL(q.url, "http://x").pathname) || "index.html"); if (!fs.existsSync(f)) { a.statusCode = 404; return a.end(); } a.setHeader("content-type", f.endsWith(".js") ? "text/javascript" : "text/html; charset=utf-8"); a.end(fs.readFileSync(f)); }).listen(0); await wait(100);
-  const url = `http://localhost:${server.address().port}/`, app = `${url}Wortregen.html`, browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], clients = new Map(); let reachable = true;
+  const {server, asked, url} = await serve();
+  const app = `${url}wortgarten/`, browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], clients = new Map(); let reachable = true;
   async function device(more = {}, name = "") {
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, ...more}), page = await context.newPage(); await page.addInitScript(() => { try { localStorage.getItem("wortregen-eingerichtet") ?? localStorage.setItem("wortregen-eingerichtet", "1"); } catch (e) {} });
     page.on("pageerror", e => problems.push(`${name} ${e.stack}`)); page.on("console", m => { if (m.type() === "error" && !/favicon|WebSocket|Blocked autofocusing/.test(m.text())) problems.push(`${name} ${m.text()}`); });
@@ -30,7 +29,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
   const seen = page => page.evaluate(() => {
     const s = +getComputedStyle(document.querySelector("#board")).getPropertyValue("--s"), out = Array(s * s).fill(" "), f = document.querySelector("#field").getBoundingClientRect();
     for (const t of document.querySelectorAll("#field>.tile:not([aria-hidden])")) {
-      if (t.getAnimations().length || t.firstChild.getAnimations().some(a => a.animationName !== "wanted")) return null; /* Das Leuchten hört nicht auf */ const b = t.getBoundingClientRect(), c = Math.round((b.left - f.left) / b.width), r = Math.round((b.top - f.top) / b.height), text = t.firstChild.firstChild?.data;
+      if (t.getAnimations().length || t.firstChild.getAnimations().length) return null; const b = t.getBoundingClientRect(), c = Math.round((b.left - f.left) / b.width), r = Math.round((b.top - f.top) / b.height), text = t.firstChild.firstChild?.data;
       if (r < 0 || out[r * s + c] !== " " || text !== undefined && text !== t.kind || text === undefined && !t.querySelector("svg")) return null; out[r * s + c] = t.kind;
     }
     return out;
@@ -117,7 +116,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
         await free(page); const s = await calm(page, solo); if (!choices(s).length) return; await move(page, solo); await until(async () => await paints(page) >= 5, "bunte Teilchen", 1500); await calm(page, solo); await until(async () => await paints(page) === 0, "leere Zeichenfläche", 5000);
         const still = await device({reducedMotion: "reduce"}, "ruhig"); await still.goto(app); await free(still); for (let i = 0; i < 3; i++) await move(still, solo); assert.equal(await paints(still), 0); assert.equal(await still.locator(".cheer,.arch,.flying,.plus").count(), 0); await calm(still, solo); await still.context().close();
       });
-      await step("Hüpfende Hilfe", async () => { const p = await device({}, "Hilfe"); await p.goto(app); await p.evaluate(() => localStorage.setItem("wortregen-einstellungen", JSON.stringify({wait: 15}))); await p.reload(); await free(p); await calm(p, solo); await until(() => p.evaluate(() => [...document.querySelectorAll("#field .tile i")].filter(i => i.getAnimations().length).length >= 3), "Tipp", 20000); await p.context().close(); });
+      await step("Hüpfende Hilfe: dreimal kurz hintereinander, dann wieder die eingestellte Zeit Ruhe", async () => { const p = await device({}, "Hilfe"); await p.addInitScript(() => { window.hopped = []; const real = Element.prototype.animate; Element.prototype.animate = function (k, o) { if (o?.duration === 420 && o.delay === 0) window.hopped.push(performance.now()); return real.call(this, k, o); }; }); await p.goto(app); await p.evaluate(() => localStorage.setItem("wortregen-einstellungen", JSON.stringify({wait: 15}))); await p.reload(); await free(p); await calm(p, solo); await until(() => p.evaluate(() => [...document.querySelectorAll("#field .tile i")].filter(i => i.getAnimations().length).length >= 3), "Tipp", 20000); await until(() => p.evaluate(() => window.hopped.length > 3), "zweiter Tipp", 24000); const t = await p.evaluate(() => window.hopped); assert.ok(t[1] - t[0] < 1900 && t[2] - t[1] < 1900 && t[3] - t[2] > 15000, t.join()); await p.context().close(); });
       await page.context().close();
     }
     if (!part || part === "gesten") await step("Wischen: Menüs nach unten zu, Ansichten nach rechts zurück", async () => {
@@ -246,7 +245,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       await step("Als Standardapp im HTML-Öffner", async () => {
         const p = await device({}, "Öffner"); await p.goto(url); await p.click("#first-standard"); await p.locator(".standard", {hasText: "Wortgarten"}).click(); await p.locator(".app", {hasText: "Wortgarten"}).click(); const frame = p.frameLocator("#frame iframe").frameLocator("iframe"); await until(async () => await frame.locator("#setup").isVisible() || await frame.locator("#home").isVisible(), "App offen"); if (await frame.locator("#setup").isVisible()) { await wait(500); await frame.locator("#setup-next").click(); await wait(500); await frame.locator("#setup-next").click(); }
         await frame.locator("#solo-go").click({timeout: 15000}); await frame.locator("#level-go").click({timeout: 40000}); await wait(1500); assert.ok(await frame.locator("#field .tile").count() > 40); const sky = await frame.locator("body").evaluate(e => getComputedStyle(e).backgroundColor); await until(() => p.evaluate(c => getComputedStyle(document.body).backgroundColor === c, sky), "Leiste bei der Uhrzeit hat die Farbe des Himmels"); await shot(p, "oeffner");
-        const v = html.match(/VERSION = (\d+)/)[1], index = fs.readFileSync(path.join(root, "index.html"), "utf8"); assert.equal(index.match(/file: "Wortregen\.html".*?version: (\d+)/)[1], v, "Fassung in beiden Dateien gleich"); await p.context().close();
+        assert.equal(+source("index.html").match(/file: "Wortregen\.html".*?version: (\d+)/)[1], versionOf("wortgarten"), "Fassung in beiden Dateien gleich"); await p.context().close();
       });
     }
     console.log("Alles bestanden");
