@@ -83,7 +83,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <details><summary>Datenschutz und Hinweise</summary>
   <p class="small">Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch. Sie und die Daten der Apps werden nur in diesem Browser gespeichert. Safari kann sie löschen, wenn du die Seite länger nicht besuchst. Behalte deshalb immer das Original.</p>
   <p class="small">Die Seite selbst liegt bei GitHub Pages. Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
-  <p class="small">Apps laufen abgeschottet: Sie sehen weder diese Seite noch andere Apps und kommen zunächst nicht ins Internet. Will eine App einen Server erreichen, deinen Standort oder deine Zwischenablage lesen, einen Link öffnen oder eine Datei sichern, wirst du vorher gefragt. Ganz ausschließen lässt sich ein Schaden trotzdem nicht. Gib in Apps, denen du nicht vertraust, nichts Persönliches ein.</p>
+  <p class="small">Öffne nur Dateien, denen du vertraust, und gib in fremden Apps nichts Persönliches ein.</p>
   <p class="small">Standardapps kommen von dieser Seite. Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser. Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du in Wortgarten oder Sternreise mit anderen zusammen, sieht der öffentliche Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse. Namen, Spielzüge und Punkte gehen direkt an die Geräte deiner Mitspieler.</p>
   <p class="small">Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.</p>
   <p class="small"><a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">HTML-Öffner</a> und Standardapps von therealcrysp sind lizenziert unter <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener">Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International</a>, ohne Garantie. Ausnahmen und Einzelheiten stehen in der <a href="https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md" target="_blank" rel="noopener">Lizenzübersicht</a>. Deine eigenen Dateien sind davon nicht betroffen.</p></details>
@@ -234,11 +234,8 @@ async function build(file) {
   return {html, missing: [...missing], color, cover: /viewport-fit\s*=\s*cover/i.test(doc.querySelector('meta[name="viewport" i]')?.content)};
 }
 
-/* ---------- Schutz vor bösartigen Dateien ----------
-   Jede App steckt in zwei Rahmen. Der äußere („Hülle“) gehört uns und trägt die Richtlinie der App. Der innere mit der App
-   erbt sie. Weil die Hülle auch bestimmt, wohin der innere Rahmen wechseln darf, kommt die App nicht einmal dadurch ins Netz,
-   dass sie sich selbst auf eine fremde Adresse umleitet. */
-const SANDBOX = "allow-scripts allow-forms allow-modals"; // Kein Zugriff auf diese Seite, keine Fenster, keine Downloads
+/* ---------- Rahmen der Apps ---------- */
+const SANDBOX = "allow-scripts allow-forms allow-modals";
 const ALLOW = "clipboard-write *; web-share *; fullscreen *; autoplay *; screen-wake-lock *";
 const LIMIT = 10e6; // Zeichen, die eine App höchstens speichern darf
 const PEER = "peer", STANDARD_NET = ["0.peerjs.com", PEER];
@@ -255,14 +252,12 @@ function policy(hosts) {
     `connect-src ${own}${wss}`, `frame-src${https || " 'none'"}`, `form-action${https || " 'none'"}`, "object-src 'none'", "base-uri 'none'"].join("; ");
 }
 
-/* Läuft als Erstes in der App und in jedem Rahmen, den sie selbst anlegt. Direkte Verbindungen zwischen Geräten (WebRTC)
-   kennt keine Richtlinie, deshalb verschwinden sie hier. */
 function guard() {
   for (const k of ["RTCPeerConnection", "webkitRTCPeerConnection"]) try { delete window[k]; } catch (e) {}
   for (const o of [Element.prototype, window.ShadowRoot?.prototype, Document]) for (const k of ["setHTMLUnsafe", "parseHTMLUnsafe"]) if (o) delete o[k];
   const tag = "<script>(" + guard + ")()<\/script>", seen = new WeakSet();
   const fix = f => {
-    if (/^javascript:/i.test(f.getAttribute("src")?.replace(/[\0- ]+/g, ""))) f.removeAttribute("src"); // Browser überlesen Umbrüche mitten im Wort
+    if (/^javascript:/i.test(f.getAttribute("src")?.replace(/[\0- ]+/g, ""))) f.removeAttribute("src");
     const s = f.getAttribute("srcdoc"), type = s?.match(/^\s*<!doctype[^>]*>/i)?.[0] || "";
     if (s && !s.startsWith(tag, type.length)) f.setAttribute("srcdoc", type + tag + s.slice(type.length).replace(/shadowrootmode/gi, "data-$&"));
   };
@@ -278,8 +273,7 @@ function guard() {
   watch(document);
 }
 
-/* Läuft in der App. Sie hat keinen Zugriff auf diese Seite oder andere Dateien; localStorage wird deshalb nachgebildet
-   und pro App gespeichert. Was der Rahmen verbietet, beantragt die Brücke beim Öffner, und der fragt dich. */
+/* Läuft in der App: stellt localStorage bereit und verbindet sie mit dem Öffner. */
 function bridge(seed, limit, peer) {
   const home = parent.parent, send = m => home.postMessage(m, "*");
   send({viewer: "start"});
@@ -314,7 +308,7 @@ function bridge(seed, limit, peer) {
   define(window, "sessionStorage", {value: make({}, false)});
   define(document, "cookie", {get: () => "", set() {}});
 
-  // Standort und Zwischenablage: Der Öffner fragt dich und reicht die Antwort weiter.
+  // Standort und Zwischenablage
   const waiting = new Map(); let calls = 0;
   const request = (viewer, more, done) => { waiting.set(++calls, done); send({viewer, id: calls, ...more}); return calls; };
   const locate = (ok, no, o) => request("geo", {options: {enableHighAccuracy: !!o?.enableHighAccuracy, timeout: o?.timeout, maximumAge: o?.maximumAge}},
@@ -327,7 +321,7 @@ function bridge(seed, limit, peer) {
     const done = waiting.get(e.data.id); waiting.delete(e.data.id); done?.(e.data);
   });
 
-  // Gesperrte Server melden, damit der Öffner sie auf Wunsch freigeben kann
+  // Server, die noch nicht freigegeben sind
   addEventListener("securitypolicyviolation", e => send({viewer: "blocked", url: e.blockedURI}));
   if (!peer) define(window, "RTCPeerConnection", {writable: true, value: function () { send({viewer: "blocked", url: "peer"}); throw new DOMException("Nicht erlaubt.", "NotAllowedError"); }});
 
@@ -380,12 +374,10 @@ function bridge(seed, limit, peer) {
   addEventListener("load", tint);
 }
 
-/* Läuft in der Hülle und meldet, wenn die App ihren Rahmen verlässt oder neu lädt. */
 function hold(html, name, sandbox, allow) {
   const f = document.createElement("iframe"); let loaded = false;
   f.title = name; f.setAttribute("sandbox", sandbox); f.setAttribute("allow", allow); f.srcdoc = html;
   addEventListener("securitypolicyviolation", e => parent.postMessage({viewer: "left", url: e.blockedURI}, "*"));
-  // Hat die Richtlinie eine Umleitung gestoppt, soll die Meldung mit der Adresse zuerst ankommen.
   f.addEventListener("load", () => { if (loaded) setTimeout(() => parent.postMessage({viewer: "left"}, "*"), 100); loaded = true; });
   addEventListener("focus", () => f.focus());
   document.body.append(f); f.getBoundingClientRect(); // Sofort ausmessen, sonst sieht eine App beim Start in Firefox die Größe 0
@@ -393,17 +385,15 @@ function hold(html, name, sandbox, allow) {
 const inline = v => JSON.stringify(v).replace(/</g, "\\u003c");
 function shell(html) {
   const hosts = allowed(current), peer = hosts.includes(PEER), csp = `<meta http-equiv="Content-Security-Policy" content="${policy(hosts)}">`;
-  // Vor unseren Skripten steht nichts aus der Datei. Schon ein vermeintlicher Kommentar könnte sonst ein Skript enthalten.
   const inner = `<!doctype html>${csp}<script>${peer ? "" : `(${guard})();`}(${bridge})(${inline(data)},${LIMIT},${peer});document.currentScript.remove()<\/script>${peer ? html : html.replace(/shadowrootmode/gi, "data-$&")}`;
   return `<!doctype html><meta charset="utf-8">${csp}<style>html,body,iframe{display:block;width:100%;height:100%;margin:0;border:0;overflow:hidden}</style><body><script>(${hold})(${[inner, title, SANDBOX, ALLOW].map(inline)})<\/script>`;
 }
 
-/* Alle Rückfragen laufen nacheinander über ein Fenster. Es kommt immer vom Öffner, nie aus der App. Nach zwei Absagen fragt
-   eine App bis zum nächsten Öffnen nicht noch einmal dasselbe. Antwort: ja, nein oder null, wenn nicht gefragt wurde. */
+/* Alle Rückfragen laufen nacheinander über ein Fenster. Antwort: ja, nein oder null, wenn nicht gefragt wurde. */
 let asking = Promise.resolve();
 function ask(kind, {title, text, list = [], no = "Nicht erlauben", yes = "Erlauben", href = "", download}) {
   const mine = run, d = $("ask"), go = $("ask-go"), stop = () => run !== mine || mine.refused[kind] >= 2;
-  if (stop() || mine.queue >= 5) return Promise.resolve(null); // Sonst könnte eine App die Schlange mit Anfragen verstopfen.
+  if (stop() || mine.queue >= 5) return Promise.resolve(null);
   mine.queue++; let closed;
   const turn = asking.then(() => stop() ? null : new Promise(ok => {
     closed = new Promise(done => d.addEventListener("close", done, {once: true}));
@@ -413,7 +403,6 @@ function ask(kind, {title, text, list = [], no = "Nicht erlauben", yes = "Erlaub
     $("ask-list").hidden = !list.length; $("ask-list").replaceChildren(...list.map(t => Object.assign(document.createElement("li"), {textContent: t})));
     $("ask-no").textContent = no; $("ask-yes").textContent = go.textContent = yes; $("ask-yes").hidden = !!href; go.hidden = !href;
     for (const [k, v] of [["href", href], ["download", download], ["target", /^https?:/.test(href) && "_blank"], ["rel", "noopener noreferrer"]]) if (v) go.setAttribute(k, v); else go.removeAttribute(k);
-    // Eine App soll dich nicht dazu bringen können, blind auf „Erlauben“ zu tippen, während das Fenster gerade erst aufgeht.
     $("ask-yes").onclick = go.onclick = e => { if (performance.now() - start < 500) e.preventDefault(); else settle(true); };
     $("ask-no").onclick = () => settle(false); d.onclose = () => settle(false);
     $("menu").close(); d.showModal();
@@ -439,13 +428,12 @@ function askLink(url) {
 }
 async function askSave(name, blob) {
   if (!(blob instanceof Blob)) return;
-  // Steuerzeichen könnten eine andere Dateiendung vortäuschen. Ohne festen Typ kann die Datei nie als Seite dieser Adresse aufgehen.
   name = String(name || "").replace(/[\\/:*?"<>|\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, "_").trim().slice(-120) || "Datei";
   const href = URL.createObjectURL(new Blob([blob], {type: "application/octet-stream"})), kb = Math.max(1, Math.round(blob.size / 1024));
   await ask("save", {title: "Datei sichern?", text: `„${title}“ möchte diese Datei auf deinem Gerät ablegen.`, list: [`${name} (${kb < 1000 ? `${kb} KB` : `${(kb / 1024).toLocaleString("de-DE", {maximumFractionDigits: 1})} MB`})`], no: "Abbrechen", yes: "Sichern", href, download: name});
   setTimeout(() => URL.revokeObjectURL(href), 60000);
 }
-const inside = () => frame?.contentWindow?.length ? frame.contentWindow[0] : null; // Das Fenster der App in der Hülle
+const inside = () => frame?.contentWindow?.length ? frame.contentWindow[0] : null;
 async function sharePaste(target, id) {
   const yes = await ask("paste", {title: "Zwischenablage lesen?", text: `„${title}“ möchte lesen, was du zuletzt kopiert hast. Das kann auch ein Passwort sein.`});
   const text = yes ? await navigator.clipboard.readText().catch(() => null) : null;
@@ -498,7 +486,7 @@ function showApp() {
   $("frame").classList.add("ready"); if (!document.querySelector("dialog[open]")) frame.focus();
 }
 const reload = quiet => { const f = current?.files.find(x => x.name === page); if (f) return show(f, quiet); };
-/* Die App hat sich neu geladen oder wollte ihren Rahmen auf eine andere Adresse umleiten. Beides baut sie mit den aktuellen Daten neu auf. */
+/* Baut die App mit den aktuellen Daten neu auf. */
 async function left(url) {
   const mine = run, f = frame, name = title;
   if (f.left) return;
@@ -563,7 +551,6 @@ for (const id of ["menu", "ask"]) $(id).addEventListener("close", () => { if (!$
 $("menu-home").onclick = () => close();
 $("menu-reload").onclick = () => { $("menu").close(); reload(); };
 $("menu-net").onclick = () => { $("menu").close(); askNet(true); };
-/* Gleicher Dateiname heißt nicht gleiche App: Eine fremde Datei darf nicht ungefragt an gespeicherte Daten kommen. */
 const askSame = app => new Promise(ok => {
   const d = $("same-dialog");
   $("same-title").textContent = `„${look(app).title}“ hat denselben Dateinamen`;
@@ -581,7 +568,7 @@ async function pick(list, target) {
     const choice = same && await askSame(same);
     if (choice === "") return;
     const known = target || (choice === "replace" && same);
-    if (known) delete known.standard; // Eine eigene Datei an der Stelle einer Standardapp bekommt deren Internetzugang nicht.
+    if (known) delete known.standard;
     const app = known ? {...known, files, main: main.name} : {name: `${main.name}#${Date.now()}`, main: main.name, files};
     if (target) $("app-dialog").close();
     await open(app);
@@ -619,8 +606,8 @@ function icon(app, l = look(app)) {
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
    Der Dateiname ist die Kennung der App und bleibt für immer. former: So hieß sie früher. */
 const STANDARD = [
-  {file: "Wortregen.html", title: "Wortgarten", former: "Wortregen", text: "Allein oder zusammen Wörter verbinden", version: 19, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%234db5ff'/%3E%3Cstop offset='1' stop-color='%23d3f4ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%237ed957'/%3E%3Cstop offset='1' stop-color='%233fae3a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23a)'/%3E%3Cg fill='%23fff' opacity='.85'%3E%3Cpath d='M7 27a7 7 0 0 1 2-13.700 9.500 9.500 0 0 1 18-1.500 7.500 7.500 0 0 1 3 15.200z'/%3E%3Cpath d='M98 22a5.500 5.500 0 0 1 1.500-10.700 7.500 7.500 0 0 1 14-1 6 6 0 0 1 2.500 11.700z'/%3E%3C/g%3E%3Cpath d='M0 88q28-15 62-7t58-5v44H0z' fill='%23a6e67a'/%3E%3Cpath d='M0 97q30-11 60-5t60-3v31H0z' fill='url(%23g)'/%3E%3Cpath d='M60 64Q57 84 60 103' fill='none' stroke='%232f9e44' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M0 0C4.2 -9.450000000000001 16.8 -11.55 23.1 -7.3500000000000005C17.85 2.1 7.3500000000000005 4.2 0 0z' transform='translate(60 95) rotate(4)' fill='%232f9e44'/%3E%3Cpath d='M0 0C-4.2 -9.450000000000001 -16.8 -11.55 -23.1 -7.3500000000000005C-17.85 2.1 -7.3500000000000005 4.2 0 0z' transform='translate(60 95) rotate(-4)' fill='%232f9e44'/%3E%3Cpath d='M22 88v17M98 86v18' fill='none' stroke='%232f9e44' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M0 0C2.0 -4.5 8.0 -5.5 11.0 -3.5C8.5 1.0 3.5 2.0 0 0z' transform='translate(22 102) rotate(0)' fill='%232f9e44'/%3E%3Cpath d='M0 0C-2.0 -4.5 -8.0 -5.5 -11.0 -3.5C-8.5 1.0 -3.5 2.0 0 0z' transform='translate(98 101) rotate(0)' fill='%232f9e44'/%3E%3Cellipse cx='60' cy='106' rx='25' ry='6.500' fill='%238a5a33'/%3E%3Cellipse cx='22' cy='106' rx='12' ry='4' fill='%238a5a33'/%3E%3Cellipse cx='98' cy='105' rx='12' ry='4' fill='%238a5a33'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(22.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(67.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(112.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(157.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(202.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(247.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(292.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(337.5 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(0.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(45.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(90.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(135.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(180.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(225.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(270.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(315.0 60 47)'/%3E%3Cg transform='translate(60 47) rotate(-5)'%3E%3Crect x='-17.5' y='-14.3' width='35' height='35' rx='9.8' fill='%23d9dfe8'/%3E%3Crect x='-17.5' y='-17.5' width='35' height='35' rx='9.8' fill='%23fff'/%3E%3Cpath d='M-11.500-9L-6 9.500 0-4 6 9.500 11.500-9' fill='none' stroke='%2314233a' stroke-width='5.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(22 80) rotate(-7)'%3E%3Crect x='-9.5' y='-7.8' width='19' height='19' rx='5.3' fill='%23d9a21c'/%3E%3Crect x='-9.5' y='-9.5' width='19' height='19' rx='5.3' fill='%23ffd75e'/%3E%3Cpath d='M-4.700 5.500L0-6 4.700 5.500M-2.900 1.900H2.900' fill='none' stroke='%2314233a' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(98 78) rotate(7)'%3E%3Crect x='-9.5' y='-7.8' width='19' height='19' rx='5.3' fill='%23d96f49'/%3E%3Crect x='-9.5' y='-9.5' width='19' height='19' rx='5.3' fill='%23ff9d7a'/%3E%3Cpath d='M-3.300-5.500V5.500H.8a3 3 0 0 0 0-6H-3.300H.3a2.600 2.600 0 0 0 0-5z' fill='none' stroke='%2314233a' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E"},
-  {file: "Steinrennen.html", title: "Sternreise", former: "Steinrennen", text: "Level für Level oder im Wettrennen Steine tauschen", version: 7, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='h' x2='1' y2='1'%3E%3Cstop stop-color='%231a0b52'/%3E%3Cstop offset='.55' stop-color='%234a1fa8'/%3E%3Cstop offset='1' stop-color='%23b32bc4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23fff08a'/%3E%3Cstop offset='1' stop-color='%23ffb300'/%3E%3C/linearGradient%3E%3CradialGradient id='p' cx='.35' cy='.3' r='.8'%3E%3Cstop stop-color='%239ff3ff'/%3E%3Cstop offset='.5' stop-color='%2327b6e8'/%3E%3Cstop offset='1' stop-color='%230d4fb0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23h)'/%3E%3Cpath d='M20 13.5q0.9 5.6 6.5 6.5q-5.6 0.9 -6.5 6.5q-0.9 -5.6 -6.5 -6.5q5.6 -0.9 6.5 -6.5z' fill='%23fff' opacity='1'/%3E%3Cpath d='M47 9q0.6 3.4 4 4q-3.4 0.6 -4 4q-0.6 -3.4 -4 -4q3.4 -0.6 4 -4z' fill='%23fff' opacity='0.8'/%3E%3Cpath d='M108 102.5q0.6 3.9 4.5 4.5q-3.9 0.6 -4.5 4.5q-0.6 -3.9 -4.5 -4.5q3.9 -0.6 4.5 -4.5z' fill='%23fff' opacity='0.9'/%3E%3Ccircle cx='34' cy='40' r='1.800' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='13' cy='55' r='1.500' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='108' cy='14' r='1.800' fill='%23fff' opacity='.7'/%3E%3Cg fill='none' stroke-linecap='butt'%3E%3Cpath d='M-17.0 72.0Q26.5 72.0 69.5 33.0' stroke='%23ff4757' stroke-width='9.6'/%3E%3Cpath d='M-15.8 81.6Q29.5 80.0 72.5 38.6' stroke='%23ff8b2b' stroke-width='9.6'/%3E%3Cpath d='M-14.6 91.2Q32.5 88.0 75.5 44.2' stroke='%23ffd23c' stroke-width='9.6'/%3E%3Cpath d='M-13.4 100.8Q35.5 96.0 78.5 49.8' stroke='%233ccb5a' stroke-width='9.6'/%3E%3Cpath d='M-12.2 110.4Q38.5 104.0 81.5 55.4' stroke='%232e9bff' stroke-width='9.6'/%3E%3Cpath d='M-11.0 120.0Q41.5 112.0 84.5 61.0' stroke='%23b06bff' stroke-width='9.6'/%3E%3C/g%3E%3Cg transform='rotate(-18 88 92)'%3E%3Cpath d='M61 92a27 7.500 0 0 1 54 0' fill='none' stroke='%23ffd9a0' stroke-width='4.500'/%3E%3Ccircle cx='88' cy='92' r='17' fill='url(%23p)'/%3E%3Cpath d='M72.500 86q15 5 31-1M72 96q16 5 32-1' fill='none' stroke='%23fff' stroke-width='2.600' opacity='.35'/%3E%3Cpath d='M61 92a27 7.500 0 0 0 54 0' fill='none' stroke='%23ffd9a0' stroke-width='4.500' stroke-linecap='round'/%3E%3C/g%3E%3Cg stroke-linejoin='round' stroke-width='9'%3E%3Cpath d='M83.0 18.1L86.0 37.4L104.0 45.0L86.6 53.8L84.9 73.3L71.1 59.5L52.1 63.9L61.0 46.5L51.0 29.8L70.2 32.8z' transform='translate(0 5)' fill='%23a85a00' stroke='%23a85a00'/%3E%3Cpath d='M83.0 18.1L86.0 37.4L104.0 45.0L86.6 53.8L84.9 73.3L71.1 59.5L52.1 63.9L61.0 46.5L51.0 29.8L70.2 32.8z' fill='url(%23s)' stroke='url(%23s)'/%3E%3C/g%3E%3Cpath d='M63 38q3-7 9-12' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' opacity='.9'/%3E%3Cg fill='%234a2500'%3E%3Cellipse cx='69' cy='48' rx='3.400' ry='4.600'/%3E%3Cellipse cx='84' cy='45' rx='3.400' ry='4.600'/%3E%3C/g%3E%3Cpath d='M73 56q6 4.500 10.500-2' fill='none' stroke='%234a2500' stroke-width='3.200' stroke-linecap='round'/%3E%3Cg fill='%23ff7a5c' opacity='.75'%3E%3Ccircle cx='62.500' cy='55.500' r='3.600'/%3E%3Ccircle cx='91' cy='50' r='3.600'/%3E%3C/g%3E%3C/svg%3E"}
+  {file: "Wortregen.html", title: "Wortgarten", former: "Wortregen", text: "Allein oder zusammen Wörter verbinden", version: 20, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%234db5ff'/%3E%3Cstop offset='1' stop-color='%23d3f4ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%237ed957'/%3E%3Cstop offset='1' stop-color='%233fae3a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23a)'/%3E%3Cg fill='%23fff' opacity='.85'%3E%3Cpath d='M7 27a7 7 0 0 1 2-13.700 9.500 9.500 0 0 1 18-1.500 7.500 7.500 0 0 1 3 15.200z'/%3E%3Cpath d='M98 22a5.500 5.500 0 0 1 1.500-10.700 7.500 7.500 0 0 1 14-1 6 6 0 0 1 2.500 11.700z'/%3E%3C/g%3E%3Cpath d='M0 88q28-15 62-7t58-5v44H0z' fill='%23a6e67a'/%3E%3Cpath d='M0 97q30-11 60-5t60-3v31H0z' fill='url(%23g)'/%3E%3Cpath d='M60 64Q57 84 60 103' fill='none' stroke='%232f9e44' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M0 0C4.2 -9.450000000000001 16.8 -11.55 23.1 -7.3500000000000005C17.85 2.1 7.3500000000000005 4.2 0 0z' transform='translate(60 95) rotate(4)' fill='%232f9e44'/%3E%3Cpath d='M0 0C-4.2 -9.450000000000001 -16.8 -11.55 -23.1 -7.3500000000000005C-17.85 2.1 -7.3500000000000005 4.2 0 0z' transform='translate(60 95) rotate(-4)' fill='%232f9e44'/%3E%3Cpath d='M22 88v17M98 86v18' fill='none' stroke='%232f9e44' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M0 0C2.0 -4.5 8.0 -5.5 11.0 -3.5C8.5 1.0 3.5 2.0 0 0z' transform='translate(22 102) rotate(0)' fill='%232f9e44'/%3E%3Cpath d='M0 0C-2.0 -4.5 -8.0 -5.5 -11.0 -3.5C-8.5 1.0 -3.5 2.0 0 0z' transform='translate(98 101) rotate(0)' fill='%232f9e44'/%3E%3Cellipse cx='60' cy='106' rx='25' ry='6.500' fill='%238a5a33'/%3E%3Cellipse cx='22' cy='106' rx='12' ry='4' fill='%238a5a33'/%3E%3Cellipse cx='98' cy='105' rx='12' ry='4' fill='%238a5a33'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(22.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(67.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(112.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(157.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(202.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(247.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(292.5 60 47)'/%3E%3Cellipse cx='60' cy='23' rx='11.5' ry='15' fill='%23d6336c' transform='rotate(337.5 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(0.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(45.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(90.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(135.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(180.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(225.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(270.0 60 47)'/%3E%3Cellipse cx='60' cy='24' rx='11' ry='14.5' fill='%23ff6b9d' transform='rotate(315.0 60 47)'/%3E%3Cg transform='translate(60 47) rotate(-5)'%3E%3Crect x='-17.5' y='-14.3' width='35' height='35' rx='9.8' fill='%23d9dfe8'/%3E%3Crect x='-17.5' y='-17.5' width='35' height='35' rx='9.8' fill='%23fff'/%3E%3Cpath d='M-11.500-9L-6 9.500 0-4 6 9.500 11.500-9' fill='none' stroke='%2314233a' stroke-width='5.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(22 80) rotate(-7)'%3E%3Crect x='-9.5' y='-7.8' width='19' height='19' rx='5.3' fill='%23d9a21c'/%3E%3Crect x='-9.5' y='-9.5' width='19' height='19' rx='5.3' fill='%23ffd75e'/%3E%3Cpath d='M-4.700 5.500L0-6 4.700 5.500M-2.900 1.900H2.900' fill='none' stroke='%2314233a' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='translate(98 78) rotate(7)'%3E%3Crect x='-9.5' y='-7.8' width='19' height='19' rx='5.3' fill='%23d96f49'/%3E%3Crect x='-9.5' y='-9.5' width='19' height='19' rx='5.3' fill='%23ff9d7a'/%3E%3Cpath d='M-3.300-5.500V5.500H.8a3 3 0 0 0 0-6H-3.300H.3a2.600 2.600 0 0 0 0-5z' fill='none' stroke='%2314233a' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E"},
+  {file: "Steinrennen.html", title: "Sternreise", former: "Steinrennen", text: "Level für Level oder im Wettrennen Steine tauschen", version: 8, image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='h' x2='1' y2='1'%3E%3Cstop stop-color='%231a0b52'/%3E%3Cstop offset='.55' stop-color='%234a1fa8'/%3E%3Cstop offset='1' stop-color='%23b32bc4'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x2='0' y2='1'%3E%3Cstop stop-color='%23fff08a'/%3E%3Cstop offset='1' stop-color='%23ffb300'/%3E%3C/linearGradient%3E%3CradialGradient id='p' cx='.35' cy='.3' r='.8'%3E%3Cstop stop-color='%239ff3ff'/%3E%3Cstop offset='.5' stop-color='%2327b6e8'/%3E%3Cstop offset='1' stop-color='%230d4fb0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23h)'/%3E%3Cpath d='M20 13.5q0.9 5.6 6.5 6.5q-5.6 0.9 -6.5 6.5q-0.9 -5.6 -6.5 -6.5q5.6 -0.9 6.5 -6.5z' fill='%23fff' opacity='1'/%3E%3Cpath d='M47 9q0.6 3.4 4 4q-3.4 0.6 -4 4q-0.6 -3.4 -4 -4q3.4 -0.6 4 -4z' fill='%23fff' opacity='0.8'/%3E%3Cpath d='M108 102.5q0.6 3.9 4.5 4.5q-3.9 0.6 -4.5 4.5q-0.6 -3.9 -4.5 -4.5q3.9 -0.6 4.5 -4.5z' fill='%23fff' opacity='0.9'/%3E%3Ccircle cx='34' cy='40' r='1.800' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='13' cy='55' r='1.500' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='108' cy='14' r='1.800' fill='%23fff' opacity='.7'/%3E%3Cg fill='none' stroke-linecap='butt'%3E%3Cpath d='M-17.0 72.0Q26.5 72.0 69.5 33.0' stroke='%23ff4757' stroke-width='9.6'/%3E%3Cpath d='M-15.8 81.6Q29.5 80.0 72.5 38.6' stroke='%23ff8b2b' stroke-width='9.6'/%3E%3Cpath d='M-14.6 91.2Q32.5 88.0 75.5 44.2' stroke='%23ffd23c' stroke-width='9.6'/%3E%3Cpath d='M-13.4 100.8Q35.5 96.0 78.5 49.8' stroke='%233ccb5a' stroke-width='9.6'/%3E%3Cpath d='M-12.2 110.4Q38.5 104.0 81.5 55.4' stroke='%232e9bff' stroke-width='9.6'/%3E%3Cpath d='M-11.0 120.0Q41.5 112.0 84.5 61.0' stroke='%23b06bff' stroke-width='9.6'/%3E%3C/g%3E%3Cg transform='rotate(-18 88 92)'%3E%3Cpath d='M61 92a27 7.500 0 0 1 54 0' fill='none' stroke='%23ffd9a0' stroke-width='4.500'/%3E%3Ccircle cx='88' cy='92' r='17' fill='url(%23p)'/%3E%3Cpath d='M72.500 86q15 5 31-1M72 96q16 5 32-1' fill='none' stroke='%23fff' stroke-width='2.600' opacity='.35'/%3E%3Cpath d='M61 92a27 7.500 0 0 0 54 0' fill='none' stroke='%23ffd9a0' stroke-width='4.500' stroke-linecap='round'/%3E%3C/g%3E%3Cg stroke-linejoin='round' stroke-width='9'%3E%3Cpath d='M83.0 18.1L86.0 37.4L104.0 45.0L86.6 53.8L84.9 73.3L71.1 59.5L52.1 63.9L61.0 46.5L51.0 29.8L70.2 32.8z' transform='translate(0 5)' fill='%23a85a00' stroke='%23a85a00'/%3E%3Cpath d='M83.0 18.1L86.0 37.4L104.0 45.0L86.6 53.8L84.9 73.3L71.1 59.5L52.1 63.9L61.0 46.5L51.0 29.8L70.2 32.8z' fill='url(%23s)' stroke='url(%23s)'/%3E%3C/g%3E%3Cpath d='M63 38q3-7 9-12' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' opacity='.9'/%3E%3Cg fill='%234a2500'%3E%3Cellipse cx='69' cy='48' rx='3.400' ry='4.600'/%3E%3Cellipse cx='84' cy='45' rx='3.400' ry='4.600'/%3E%3C/g%3E%3Cpath d='M73 56q6 4.500 10.500-2' fill='none' stroke='%234a2500' stroke-width='3.200' stroke-linecap='round'/%3E%3Cg fill='%23ff7a5c' opacity='.75'%3E%3Ccircle cx='62.500' cy='55.500' r='3.600'/%3E%3Ccircle cx='91' cy='50' r='3.600'/%3E%3C/g%3E%3C/svg%3E"}
 ];
 const isStandard = app => app.standard !== undefined;
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
@@ -720,7 +707,7 @@ $("copy").onclick = async () => {
 $("first-standard").onclick = () => openAdd(false);
 $("add-file").onclick = () => { $("add-dialog").close(); choose(); };
 $("add-cancel").onclick = () => $("add-dialog").close();
-/* Meldungen aus der Hülle und aus der App. Alles darin kann gefälscht sein, deshalb wird jede Angabe geprüft. */
+/* Meldungen aus der App */
 let netTimer;
 addEventListener("message", e => {
   const m = e.data, outer = frame?.contentWindow;

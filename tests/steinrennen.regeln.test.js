@@ -185,8 +185,8 @@ test("Farbfolge: nur die Farbe, die dran ist, zählt", () => {
   assert.ok(!L.valid({...hit, goals: [{type: "code", what: "a?", need: 2, have: 0}]})); assert.ok(!L.valid({...hit, goals: [{type: "code", what: "a", need: 2, have: 0}]})); assert.ok(!L.valid({...hit, goals: [{type: "color", what: "z", need: 2, have: 0}]}));
 });
 
-test("Treibstoff: jeder Zug kostet 1, Energie bringt 1 zurück, leer ist Schluss", () => {
-  const rows = withRows({5: "edacdeb", 6: "aabcbcd"}), swap = [5 * 7 + 2, 6 * 7 + 2], dry = staged(rows, block(9)); let r = L.play(dry, ...swap); const eaten = m => m.steps.reduce((n, s) => n + s.eaten.length, 0); assert.equal(dry.fuel, 19 + eaten(r));
+test("Treibstoff: jeder Zug kostet 1, Energie bringt 3 zurück, leer ist Schluss", () => {
+  const rows = withRows({5: "edacdeb", 6: "aabcbcd"}), swap = [5 * 7 + 2, 6 * 7 + 2], dry = staged(rows, block(9)); let r = L.play(dry, ...swap); const eaten = m => 3 * m.steps.reduce((n, s) => n + s.eaten.length, 0); assert.equal(dry.fuel, 19 + eaten(r));
   const fed = staged(rows, block(9), {hay: [42], fuel: 1}); r = L.play(fed, ...swap); assert.ok(r.steps[0].eaten.includes(42)); assert.equal(fed.fuel, eaten(r)); assert.ok(!L.over(fed), "Mit dem letzten Tropfen noch nachgetankt");
   const s = staged(calmField, block(1), {fuel: 0}); assert.ok(L.over(s) && !L.won(s)); const o = L.options(s.cells)[0]; assert.equal(L.play(s, o.a, o.b).ok, false);
 });
@@ -249,7 +249,7 @@ test("Generator: gleiche Zahlen ergeben dasselbe Level, jedes ist gültig und zu
   const types = new Set(), sizes = new Set();
   for (const base of [1, -99]) for (const stage of base > 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 13] : [9, 20, 33, 47]) {
     const plan = makeStage(base, stage); if (stage % 4 === 1) assert.deepEqual(plan, makeStage(base, stage)); const R = createRules(plan.size, plan.level); plan.goals.forEach(g => { types.add(g.type); assert.ok(g.need > 0); }); sizes.add(plan.cells.filter(l => l !== " ").length);
-    assert.ok(plan.fuel >= 9 && plan.fuel <= 45); let won = 0; for (let i = 0; i < 8; i++) { const n = rehearse(plan, 1000 + i, 90); won += n > 0 && n <= plan.fuel + 10; } assert.ok(won >= 3, `Stufe ${stage}: nur ${won} von 8`);
+    assert.ok(plan.fuel >= 8 && plan.fuel <= 45); let won = 0; for (let i = 0; i < 8; i++) { const n = rehearse(plan, 1000 + i, 90); won += n > 0 && n <= plan.fuel + 10; } assert.ok(won >= 3, `Stufe ${stage}: nur ${won} von 8`);
     const s = R.create(stage, {plan}); assert.ok(R.valid(JSON.parse(JSON.stringify(s)))); assert.ok(!R.won(s));
   }
   assert.equal(types.size, 8, "Alle Aufgaben kommen vor"); assert.ok(sizes.size > 6, "Verschiedene Feldformen");

@@ -26,9 +26,9 @@ test("Freies Spiel: gleiche Startzahl, gleiches Feld, immer gültig", () => {
   }
 });
 
-test("Jedes Wort kostet einen Tropfen, Tau bringt einen zurück, ein voller Regenbogen kostet nichts", () => {
+test("Jedes Wort kostet einen Tropfen, Tau bringt drei zurück, ein voller Regenbogen kostet nichts", () => {
   let s = staged(plain, score); assert.equal(R.play(lex, s, row(7, 0, 5)).ok, true); assert.equal(s.fuel, 8);
-  s = staged(plain, score, {hay: [at(7, 1)]}); const r = R.play(lex, s, row(7, 0, 5)); assert.equal(s.fuel, 9); assert.equal(r.points.dew, 1); assert.equal(r.points.hay, 0);
+  s = staged(plain, score, {hay: [at(7, 1)]}); const r = R.play(lex, s, row(7, 0, 5)); assert.equal(s.fuel, 11); assert.equal(r.points.dew, 3); assert.equal(r.points.hay, 0);
   s = staged({7: "BLUMENXQ", 6: "XXXXXXXQ"}, score); assert.ok(R.play(lex, s, row(7, 0, 6)).ok); assert.equal(s.fuel, 8);
   s = staged({7: "GARTENSQ"}, score); if (R.isWord(list, [..."GARTENS"])) { assert.ok(R.play(lex, s, row(7, 0, 7)).ok); assert.equal(s.fuel, 9); }
   s = staged({7: "KARTOFFE", 6: "XQXQXQLX"}, score); assert.ok(R.play(lex, s, [...row(7, 0, 8).slice(0, 7), at(6, 6), at(7, 7)]).ok === R.isWord(list, [..."KARTOFFLE"]));
@@ -93,7 +93,7 @@ test("Generator: gleiche Zahlen ergeben dasselbe Level, alle Aufgaben kommen vor
   const types = new Set(), sizes = new Set();
   for (let stage = 1; stage <= 40; stage += stage < 12 ? 1 : 3) {
     const plan = makeStage(words, -3, stage); if (stage % 6 === 1) assert.deepEqual(plan, makeStage(words, -3, stage)); assert.equal(plan.hard, stage % 10 === 0 ? 2 : stage % 5 === 0 ? 1 : 0); if (stage <= INTRO.length) assert.equal(plan.goals[0].type, INTRO[stage - 1]);
-    plan.goals.forEach(g => { types.add(g.type); assert.ok(g.need > 0); }); sizes.add(plan.cells.filter(l => l !== HOLE).length); assert.ok(plan.fuel >= 7 && plan.fuel <= 36);
+    plan.goals.forEach(g => { types.add(g.type); assert.ok(g.need > 0); }); sizes.add(plan.cells.filter(l => l !== HOLE).length); assert.ok(plan.fuel >= 6 && plan.fuel <= 36);
   }
   assert.equal(types.size, INTRO.length); assert.ok(sizes.size > 6);
 });
@@ -104,6 +104,21 @@ test("Die Grundschwierigkeit ist eine Welle, die immer weiter steigt", () => {
   /* Normale Level: Anteil der Probespiele eines Anfängers, die mit den Tropfen des Levels gelingen */
   const rate = stages => { let won = 0, all = 0; for (const base of [31, 32]) for (const stage of stages) { const p = makeStage(words, base, stage); for (let i = 0; i < 8; i++, all++) { const n = rehearse(words, p, 700 + i, 60, 2); won += n > 0 && n <= p.fuel; } } return won / all; };
   const start = rate([1, 2, 3, 4]), late = rate([101, 104, 106, 109]); assert.ok(start > .8 && start > late + .25 && late > .1, `${start} ${late}`);
+});
+
+test("Anfangsbuchstaben: Zu mindestens einem offenen liegt immer ein Wort im Feld", () => {
+  let checked = 0, turned = 0;
+  for (let b = 1; checked < 220; b++) {
+    const stage = 9 + b * 7 % 140, plan = makeStage(words, b * 31, 1 + b % 3), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), what = ["REGEN", "STERN", "WALD", "KRAKE", "BERG"][b % 5];
+    const s = R.create(lex, b, {solo: true, plan: {...plan, stage, fuel: 99, goals: [{type: "start", what, need: what.length}]}}); let dice = b; const rnd = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) % n;
+    const ready = () => R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH && R.missing(s).includes(s.cells[p[0]])); assert.ok(ready().length, `Feld ${b} am Anfang`);
+    for (let k = 0; k < 12 && !R.over(s); k++) {
+      const all = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH), x = s.cells.findIndex(R.isExtra), before = [...s.cells], open = R.missing(s), path = k % 3 ? all[rnd(all.length)] : ready()[0], r = x >= 0 && k % 4 === 3 ? R.trigger(lex, s, x) : R.play(lex, s, path); assert.ok(r.ok); if (r.letters && open.includes(before[path[0]])) assert.ok(s.goals[0].have > 0);
+      if (R.over(s)) break; const old = [...s.cells], swapped = R.offer(lex, s); if (swapped.length) turned++; assert.ok(swapped.length < 6); assert.ok(s.cells.every((l, c) => l === old[c] || swapped.includes(c) && R.VALUES[old[c]] && R.VALUES[l]), "Nur Buchstaben ändern sich"); assert.ok(ready().length, `Feld ${b}, Zug ${k}`); assert.deepEqual(R.offer(lex, s), []); assert.ok(R.valid(copy(s))); checked++;
+    }
+  }
+  assert.ok(turned < checked * .15, `${turned} von ${checked} mit sichtbarem Tausch`);
+  const plain = R.create(lex, 5, {solo: true}), old = copy(plain); assert.deepEqual(R.offer(lex, plain), []); assert.deepEqual(copy(plain), old, "Ohne solche Aufgabe ändert sich nichts");
 });
 
 test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen Schritten", () => {
@@ -131,7 +146,7 @@ test("Am Ende zünden alle übrigen Extras von selbst und umsonst", () => {
   /* Das zählt noch: Die letzte Aufgabe kann so gelingen */
   s = staged(plain, [{type: "boom", need: 2}], {fuel: 0}); s.cells[0] = R.BOMB; s.cells[7] = R.BOMB; assert.ok(R.finale(lex, s).ok); assert.ok(R.won(s));
   /* Ein getroffener Tautropfen bringt das Spiel wieder in Gang */
-  s = staged(plain, score, {fuel: 0, hay: [at(1, 1)]}); s.cells[0] = R.BOMB; assert.ok(R.finale(lex, s).ok); assert.equal(s.fuel, 1); assert.ok(!R.over(s));
+  s = staged(plain, score, {fuel: 0, hay: [at(1, 1)]}); s.cells[0] = R.BOMB; assert.ok(R.finale(lex, s).ok); assert.equal(s.fuel, 3); assert.ok(!R.over(s));
   /* Auch nach einem Sieg zünden sie noch */
   s = staged(plain, [{type: "boom", need: 1, have: 0}]); s.goals[0].have = 1; s.cells[0] = R.BOMB; assert.ok(R.won(s)); assert.ok(R.finale(lex, s).ok); assert.ok(R.won(s));
 });

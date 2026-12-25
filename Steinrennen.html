@@ -109,7 +109,7 @@ header{display:flex;align-items:center;gap:7px;min-height:48px}.solo .for-multi,
 .ring{fill:none;stroke:color-mix(in srgb,#fff 70%,var(--e));stroke-width:2.800;stroke-linecap:round}.band{fill:none;stroke:var(--e);stroke-width:2.400;stroke-linecap:round;opacity:.45}
 .form{fill:var(--accent)}
 #records{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0 0}#records div{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0;height:34px;line-height:34px;border-radius:99px;background:var(--glass);white-space:nowrap}#records dt{font-size:12px;color:var(--muted)}#records dd{margin:0;font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}.tight #records{display:none}
-.flying{position:fixed;z-index:5;width:34px;height:34px;pointer-events:none}.flying svg{width:100%;height:100%}
+.flying{position:fixed;z-index:5;width:34px;height:34px;pointer-events:none}.flying svg{width:100%;height:100%}.topup{position:fixed;z-index:6;pointer-events:none;font-weight:900;font-size:22px;color:#5ff5ff;text-shadow:0 0 3px #0b3b5c,0 1px 3px #0b3b5c,0 0 10px #0b3b5c}
 /* Der Weg: drei Level, die Figur fliegt nach oben. Eine Zeile ist ein Drittel der Höhe. */
 #path{width:min(100vw - 32px,400px);margin:auto;display:flex;flex-direction:column;min-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#path #road{margin-block:auto}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}#rank{display:flex;align-items:baseline;gap:8px;font-size:17px;font-weight:800;padding:4px 22px;border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1.500px var(--rim)}#rank b{font-size:28px;font-weight:900;line-height:1.3;color:var(--accent);font-variant-numeric:tabular-nums}
 #road{position:relative;height:calc(100dvh - 142px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:360px;max-height:540px;overflow-y:clip}#hill{position:absolute;inset:0}#lane{position:absolute;left:0;top:-33.333%;width:100%;height:166.667%;overflow:visible}#lane path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}.way1{stroke:var(--rim);stroke-width:4;stroke-dasharray:1 11}.way3{stroke:var(--text);stroke-width:4;opacity:.8}
@@ -245,7 +245,7 @@ const LOOKS = {galaxie: "Galaxie", lagune: "Lagune", vulkan: "Vulkan", bonbon: "
   <p>Wisch über einen Stein oder tippe zwei Nachbarn nacheinander an. Der Tausch gilt, wenn dabei drei gleiche in einer Linie oder vier im Quadrat liegen. Geht nichts mehr, wird von selbst gemischt.</p>
   <div data-for="solo"><h3>Solo</h3>
   <p>Auf dem Weg fliegst du Level für Level nach oben. Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank. Schaffst du es, steigst du eine Stufe auf. Sonst versuchst du es einfach noch einmal.</p>
-  <p><b>Treibstoff:</b> Jeder Zug verbraucht 1. Räumst du einen Stein mit Energie ab, bekommst du 1 zurück. So bleibst du länger im Spiel.</p>
+  <p><b>Treibstoff:</b> Jeder Zug verbraucht 1. Räumst du einen Stein mit Energie ab, bekommst du <b data-rule="REFILL"></b> zurück. So bleibst du länger im Spiel.</p>
   <p><b>Farbfolge:</b> Räume Gruppen in der gezeigten Reihenfolge der Farben. Andere Gruppen dazwischen schaden nicht.</p>
   <p><b>Schwere Level:</b> Jedes fünfte ist schwer, jedes zehnte sehr schwer. Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige. Du erkennst sie an den Ringen um den Planeten.</p>
   <p><b>Freies Spiel:</b> Hier brauchst du keinen Treibstoff, und es kracht ständig. Neue Steine fallen in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es mit. Was von selbst verschwindet, zählt dafür nur halb. Erreiche dein Punkteziel mit möglichst wenigen Zügen.</p>
@@ -297,7 +297,7 @@ const createRules = (SIZE, level) => {
   const isWall = l => l === SLIME || BLOCKS.includes(l), loose = l => l === POD || isStone(l) || isExtra(l); // loose: lässt sich tauschen und fällt
   /* Nur im Moment des Zündens: zwei getauschte Extras zusammen */
   const CROSS = "+", WIDE = "#", BLAST = "O", LASERS = "X", GIANT = "N", ALL = "!";
-  const HAY = 10, HAY_MAX = 2, HAY_EVERY = 40, MAX_FACTOR = 5; // HAY_EVERY: nach so vielen neuen Steinen kommt neue Energie nach
+  const HAY = 10, HAY_MAX = 2, HAY_EVERY = 40, MAX_FACTOR = 5, REFILL = 3; // HAY_EVERY: nach so vielen neuen Steinen kommt neue Energie nach. REFILL: so viel Treibstoff bringt eine Energie im Level
   const row = c => c / SIZE | 0, col = c => c % SIZE, ALL_CELLS = Array.from({length: CELLS}, (_, c) => c);
   const near = (a, b) => Math.abs(row(a) - row(b)) + Math.abs(col(a) - col(b)) === 1;
 
@@ -465,8 +465,9 @@ const createRules = (SIZE, level) => {
     }
   }
   /* Energie: Manche Steine tragen etwas, das beim Abräumen HAY Punkte extra bringt. Es fällt mit seinem Stein mit.
-     In Leveln ist Energie auch Treibstoff: Jeder Zug verbraucht 1, jede Energie bringt 1 zurück. Wie viele Züge man hat, steht also nicht fest. */
-  const supply = ({goals}) => !goals ? [HAY_MAX, HAY_EVERY] : goals.some(g => g.type === "energy") ? [4, 14] : [1, 26]; // Höchstens so viele, eine neue nach so vielen Steinen
+     In Leveln ist Energie auch Treibstoff: Jeder Zug verbraucht 1, jede Energie bringt REFILL zurück. Wie viele Züge man hat, steht also nicht fest. */
+  const supply = ({goals}) => !goals ? [HAY_MAX, HAY_EVERY] : goals.some(g => g.type === "energy") ? [4, 28] : [1, 32]; // Höchstens so viele, eine neue nach so vielen Steinen
+  const refill = steps => REFILL * steps.reduce((n, s) => n + s.eaten.length, 0); // So viel Treibstoff kommt dabei zurück
   function grow(state, fresh) {
     const [most, every] = supply(state); if (!most) return;
     state.hayNew = state.hay.length >= most ? 0 : state.hayNew + fresh;
@@ -488,7 +489,7 @@ const createRules = (SIZE, level) => {
   function finish(state, steps, help) {
     const base = steps.reduce((n, s) => n + s.points, 0), extra = Math.max(0, Math.floor(help?.(base) || 0)), points = base + extra, chain = steps.length;
     state.score += points; state.count++; state.chain = Math.max(state.chain, chain); state.top = Math.max(state.top, points); for (const m of steps.flatMap(s => s.made)) state.forms[FORMS.findIndex(f => f.includes(m.kind))]++; measure(state, steps);
-    if (state.goals) state.fuel += steps.reduce((n, s) => n + s.eaten.length, 0) - 1;
+    if (state.goals) state.fuel += refill(steps) - 1;
     grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0));
     return {ok: true, steps, points, help: extra, chain, spread: creep(state, steps)};
   }
@@ -537,7 +538,7 @@ const createRules = (SIZE, level) => {
   function finale(state) {
     const last = over(state) ? ALL_CELLS.filter(c => isExtra(state.cells[c])) : []; if (!last.length) return no;
     const done = won(state), steps = resolve(state, last.map(cell => ({kind: state.cells[cell], cell, cells: [], next: []})), [], false), points = steps.reduce((n, s) => n + s.points, 0);
-    state.score += points; measure(state, steps); if (state.goals && !done) state.fuel += steps.reduce((n, s) => n + s.eaten.length, 0); if (done) for (const s of steps) s.dry = true; // Nach dem Sieg wird nicht mehr getankt
+    state.score += points; measure(state, steps); if (state.goals && !done) state.fuel += refill(steps); if (done) for (const s of steps) s.dry = true; // Nach dem Sieg wird nicht mehr getankt
     grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0)); return {ok: true, steps, points, help: 0, chain: steps.length, spread: -1, done};
   }
   const ready = cells => !matches(cells).length && !stuck({cells});
@@ -573,7 +574,7 @@ const createRules = (SIZE, level) => {
   /* former: Stände der früheren Fassung ohne Formen, dort darf auch schon ein Quadrat liegen. Danach muss gemischt werden. */
   const valid = (s, former) => !!s && typeof s === "object" && (!s.goals || Array.isArray(s.goals)) && s.level === LEVEL && s.goal > 0 && typeof s.extras === "boolean" && Number.isInteger(s.seed) && [s.score, s.count, s.chain, s.top, s.hayNew].every(count)
     && Array.isArray(s.hay) && s.hay.length <= supply(s)[0] && new Set(s.hay).size === s.hay.length && s.hay.every(exists) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => isStone(l) || isExtra(l) || !!s.goals && (l === null || l === HOLE || l === POD || isWall(l))) && (!s.goals || staged(s)) && Array.isArray(s.forms) && s.forms.length === FORMS.length && s.forms.every(count) && [s.long, s.bought, s.gold, s.spare].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (former || !matches(s.cells).length);
-  return {SIZE, LEVEL, COLORS, CELLS, ROW, COL, BOMB, RAINBOW, CROSS, WIDE, BLAST, LASERS, GIANT, ALL, COMET, LASER, NOVA, FORMS, HAY, HAY_MAX, HAY_EVERY, MAX_FACTOR, near, isExtra, isStone, isWall, loose, matches, worth, options, stuck, won, over, lowest, play, tap, put, salute, finale, shuffle, create, valid};
+  return {SIZE, LEVEL, COLORS, CELLS, REFILL, refill, ROW, COL, BOMB, RAINBOW, CROSS, WIDE, BLAST, LASERS, GIANT, ALL, COMET, LASER, NOVA, FORMS, HAY, HAY_MAX, HAY_EVERY, MAX_FACTOR, near, isExtra, isStone, isWall, loose, matches, worth, options, stuck, won, over, lowest, play, tap, put, salute, finale, shuffle, create, valid};
 };
 
 /* ---------- Level für den Weg ----------
@@ -624,7 +625,7 @@ function sketch(base, stage, round, load = 1) { // load: Umfang der Aufgaben
   for (const type of kinds) {
     if (type === "color") { const n = between(1, stage < 5 ? 2 : 3), need = Math.round((24 + 18 * more) * half * [1, .75, .6][n - 1]); for (const what of mingle(dice, R.COLORS).slice(0, n)) goals.push({type, what, need}); }
     if (type === "score") goals.push({type, need: Math.round((240 + 360 * more) * half / 10) * 10});
-    if (type === "energy") goals.push({type, need: Math.round((13 + 8 * more) * half)});
+    if (type === "energy") goals.push({type, need: Math.round((9 + 5 * more) * half)});
     if (type === "form") { const what = stage < 12 ? between(0, 1) : pick(dice, [0, 1, 1, 2, 3]); goals.push({type, what, need: what > 1 ? 1 + (stage > 30) : 4 + Math.round(3 * more)}); }
     if (type === "block") goals.push({type, need: count(l => BLOCKS.includes(l))});
     if (type === "slime") goals.push({type, need: count(l => l === SLIME)});
@@ -651,9 +652,9 @@ function makeStage(base, stage) {
   for (let round = 0; round < 60; round++) {
     const plan = sketch(base, stage, round, load), least = Math.round(goal - round / 5); if (!plan) continue; // Findet sich lange nichts, genügt ein kürzeres Level
     const runs = []; let failed = 0; for (let i = 0; i < REHEARSALS && failed < (runs.length ? 3 : 2) && !(i === 3 && Math.max(0, ...runs) < least); i++) { const n = rehearse(plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (n) runs.push(n); else failed++; }
-    if (failed > (runs.length ? 2 : 1)) { load *= .85; continue; } /* Nicht zu schaffen: der nächste Entwurf wird kleiner */ if (runs.length + failed < REHEARSALS) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < least) continue; // Zu leicht
-    const ease = [2 - 1.2 * high, 1.2 - .5 * mid, .93 - .33 * mid][plan.hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Nie weniger als bei seinem besten Versuch, zu schaffen ist es also immer
-    return {...plan, fuel: Math.min(LONGEST + 5, Math.max(plan.hard ? 9 : 11, runs[0], Math.ceil(middle * ease)))};
+    if (failed > (runs.length ? 2 : 1)) { load *= .85; continue; } /* Nicht zu schaffen: der nächste Entwurf wird kleiner */ if (runs.length + failed < REHEARSALS) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < least) { load = Math.min(2, load * 1.15); continue; } // Zu leicht: der nächste wird größer
+    const ease = [2 - 1.2 * high, 1.15 - .6 * mid, .9 - .4 * mid][plan.hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Nie weniger als bei seinem besten Versuch, zu schaffen ist es also immer
+    return {...plan, fuel: Math.min(LONGEST + 5, Math.max(plan.hard ? 8 : 11, runs[0], Math.ceil(middle * ease)))};
   }
   return {stage, size: 7, level: "leicht", cells: Array(49).fill(null), goals: [{type: "color", what: "a", need: 20}, {type: "color", what: "b", need: 20}], hard: 0, fuel: 25}; // Kommt praktisch nie vor
 }
@@ -1159,7 +1160,7 @@ async function show(step, n, from) {
   heat = n; if (n > 1) shimmer(n); if (n > 2) { cheer(["Super!", "Klasse!", "Wahnsinn!", "Unglaublich!"][Math.min(3, n - 3)]); sound.cheer(n); }
   if (n < 3) for (const m of step.made) if (m.kind === Rules.RAINBOW || m.kind === Rules.NOVA) cheer(NAME[m.kind] + "!");
   for (const g of step.groups) { sound.pop(n, g.cells.length); if (g.cells.length > record[0]) record = [g.cells.length, g.color]; } if (step.made.length) sound.made();
-  step.eaten.forEach(c => feed(before[c])); tiles = [...before];
+  step.eaten.forEach(c => feed(before[c])); if (state.goals && !step.dry) topUp($("meter"), Rules.refill([step])); tiles = [...before];
   for (const g of step.groups) { g.cells.forEach((c, i) => g.kind ? merge(before[c], c, g.at) : burst(before[c], i * 32)); plus(`+${g.points}`, g.cells, TINT[g.color]); }
   if (step.blasts.length) plus(`+${step.points}`, [step.blasts[0].cell]);
   if (state.goals) {
@@ -1168,11 +1169,11 @@ async function show(step, n, from) {
       if (step.have[i] <= have[i]) return; const from = g.type === "color" ? before.flatMap((t, c) => t?.kind === g.what && !step.moves.some(m => m.from === c) ? [c] : []) : g.type === "pod" ? step.home : g.type === "code" ? step.groups.filter(x => g.what.slice(have[i], step.have[i]).includes(x.color)).slice(0, step.have[i] - have[i]).map(x => x.cells[1]) : g.type === "form" ? step.made.map(m => m.cell) : g.type === "energy" ? step.eaten : g.type === "score" ? [] : before.flatMap((t, c) => (g.type === "slime" ? t?.kind === SLIME : BLOCKS.includes(t?.kind)) && !step.moves.some(m => m.from === c) ? [c] : []);
       from.slice(0, 5).forEach((c, n) => carry(c, i, g.type === "code" ? goalArt({type: "color", what: before[c].kind}) : $("goals").children[i].firstChild.outerHTML, n * 60));
     });
-    for (const c of step.home) { sparks(c); before[c]?.remove(); } if (step.home.length) sound.pod(); have = step.have; if (!step.dry) { gauge += step.eaten.length; if (step.eaten.length) sound.fuel(); }
+    for (const c of step.home) { sparks(c); before[c]?.remove(); } if (step.home.length) sound.pod(); have = step.have; if (!step.dry) { gauge += Rules.refill([step]); if (step.eaten.length) sound.fuel(); }
     state.goals.forEach((g, i) => { if (!full[i] && have[i] >= g.need) reached($("goals").children[i]); });
   }
   shown += step.points; stats(); drip(step.points, step.blasts[0]?.cell ?? step.groups[0]?.cells[1] ?? step.home?.[0] ?? 0);
-  const b = step.blasts[0], made = step.made[0], news = [n > 1 && (state.wild ? `Kette aus ${n}` : `Kette ×${step.factor}`), b && (b.turn ? `Lauter ${MANY[b.turn]}!` : b.carry ? `Komet mit ${NAME[b.carry]}` : b.count ? "Drei Kometen" : NAME[b.kind]), made && `${formOf(made.kind).title}: ${NAME[made.kind]}!`, step.eaten.length && (state.goals ? `+${step.eaten.length} Treibstoff` : "Energie!"), step.home?.length && "Kapsel gerettet!"].filter(Boolean);
+  const b = step.blasts[0], made = step.made[0], news = [n > 1 && (state.wild ? `Kette aus ${n}` : `Kette ×${step.factor}`), b && (b.turn ? `Lauter ${MANY[b.turn]}!` : b.carry ? `Komet mit ${NAME[b.carry]}` : b.count ? "Drei Kometen" : NAME[b.kind]), made && `${formOf(made.kind).title}: ${NAME[made.kind]}!`, step.eaten.length && (state.goals ? `+${Rules.refill([step])} Treibstoff` : "Energie!"), step.home?.length && "Kapsel gerettet!"].filter(Boolean);
   say(`+${de(shown - from)}`, news.join(" · "), "good");
   const all = step.blasts.map(async (b, i) => { if (i) await beat(Math.min(i * 130, 900)); return fire(b); }); /* Mehrere zünden kurz nacheinander */ if (step.groups.length) all.push(beat(step.made.length ? 190 : 240)); if (step.home?.length) all.push(beat(260));
   if (step.made.length) all.push((async () => { await beat(170); if (own !== round) return; for (const m of step.made) { const t = tiles[m.cell] = makeTile(m.kind, m.cell); sparks(m.cell); if (!calm.matches) t.firstChild.animate([{transform: "scale(0)"}, {transform: "scale(1.3)", offset: .7}, {transform: "none"}], {duration: 240, easing: "ease-out"}); } })());
@@ -1190,7 +1191,7 @@ async function act(a, b) {
     if (!result.ok) { swap(a, b); await pause(ms); if (own !== round) return; x.style.zIndex = ""; return settle(); }
     x.style.zIndex = "";
   } else if (!result.ok) { busy = false; return idle(); } else save();
-  if (state.goals) { gauge = left - result.steps.reduce((n, s) => n + s.eaten.length, 0); stats(); } // Der Zug ist verbraucht, nachgetankt wird mit jeder Energie
+  if (state.goals) { gauge = left - Rules.refill(result.steps); stats(); } // Der Zug ist verbraucht, nachgetankt wird mit jeder Energie
   for (const [i, step] of result.steps.entries()) { await show(step, i + 1, from); if (own !== round) return; }
   if (result.help) { shown += result.help; drip(result.help, 0); } if (result.help) $("info").textContent = `${$("info").textContent ? `${$("info").textContent} · ` : ""}+${result.help} Aufholhilfe`;
   if (result.spread >= 0) { // Der Schleim verschluckt einen Stein
@@ -1262,7 +1263,7 @@ board.addEventListener("touchstart", e => { if (!e.target.closest("button")) e.p
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
 /* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "steinrennen-", VERSION = 7, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "steinrennen-", VERSION = 8, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
@@ -1680,11 +1681,17 @@ function showHay(hay) {
     const e = make("span", "bale"); e.innerHTML = ENERGY; t.firstChild.append(e); if (!calm.matches) e.animate([{transform: "scale(0)"}, {transform: "scale(1.3)", offset: .7}, {transform: "none"}], {duration: 360, easing: "ease-out"});
   });
 }
-function feed(tile) {
-  if (calm.matches) return; if (solo && !trail) return sparks(+tile.style.getPropertyValue("--c") + SIZE * tile.style.getPropertyValue("--r")); const goal = trail ? $("score") : document.querySelector(".lane.me .racer"); if (!goal) return;
+/* „+3“ steigt an der Anzeige auf, wenn nachgetankt wird */
+function topUp(goal, n) {
+  if (calm.matches || !n || !goal) return; const b = goal.getBoundingClientRect(), e = make("div", "topup", `+${n}`); e.style.cssText = `left:${b.right - 26}px;top:${b.top + b.height / 2}px`; $("game").append(e);
+  e.animate([{transform: "translate(-50%,-50%) scale(.3)", opacity: 0}, {transform: "translate(-50%,-50%) scale(1.5)", opacity: 1, offset: .25}, {transform: "translate(-50%,-50%)", opacity: 1, offset: .7}, {transform: "translate(-50%,40%)", opacity: 0}], {duration: 1100, easing: "ease-out", fill: "both"}).onfinish = () => e.remove();
+}
+function feed(tile, i = 0) {
+  if (calm.matches) return; if (trail && i < Rules.REFILL - 1) feed(tile, i + 1); // Im Level fliegt für jeden Treibstoff ein Blitz
+  if (solo && !trail) return sparks(+tile.style.getPropertyValue("--c") + SIZE * tile.style.getPropertyValue("--r")); const goal = trail ? $("score") : document.querySelector(".lane.me .racer"); if (!goal) return;
   const a = tile.getBoundingClientRect(), b = goal.getBoundingClientRect(), e = make("div", "flying"); e.innerHTML = ENERGY;
   e.style.cssText = `left:${a.left + a.width / 2 - 16}px;top:${a.top + a.height / 2 - 16}px`; $("game").append(e);
-  e.animate([{transform: "scale(.8)"}, {transform: "scale(1.5)", offset: .25}, {transform: `translate(${b.right - 8 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.6)`}], {duration: 750, easing: "ease-in-out"}).onfinish = () => {
+  e.animate([{transform: "scale(.8)"}, {transform: "scale(1.5)", offset: .25}, {transform: `translate(${b.right - 8 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.6)`}], {duration: 750, delay: i * 110, easing: "ease-in-out", fill: "backwards"}).onfinish = () => {
     e.remove(); (trail ? goal : goal.querySelector(".body"))?.animate([{transform: "none"}, {transform: "translateY(-7px)"}, {transform: "none"}, {transform: "translateY(-4px)"}, {transform: "none"}], {duration: 520});
   };
 }

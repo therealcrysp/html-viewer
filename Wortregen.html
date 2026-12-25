@@ -237,8 +237,8 @@ dialog ol{margin:0 0 10px;padding-left:22px}dialog li{margin-bottom:5px}
 [data-season=fruehling]{--haze:#e6f3d6;--g1:#badf94;--g2:#acd685;--g3:#c6e6a2;--leaf:#ffbfd6;--leaf2:#f7a3c2;--hedge:#76b765;--hedge2:#579650;--hedge3:#8cc97a}[data-season=halloween]{--haze:#f1e2c2;--g1:#cdbd74;--g2:#c0ae65;--g3:#d6c884;--leaf:#e59142;--leaf2:#cc7230;--hedge:#a98a3f;--hedge2:#87692c;--hedge3:#bd9f53;--sprout:#8fa04c;--sand:#ecd9b0;--sand2:#cfb27c}[data-season=weihnachten]{--haze:#e3eef7;--g1:#edf4fa;--g2:#e1ecf5;--g3:#f4f9fc;--mow:#c8dbeb52;--leaf:#4f9a7c;--leaf2:#3b8067;--hedge:#5b9b80;--hedge2:#417d66;--hedge3:#6fae92;--sprout:#7fb39b;--sand:#d8e2ea;--sand2:#b9c9d7;--water:#bfe2f4;--water2:#fff;--snow:#fff;--soil:#a58d7c}
 @media (prefers-color-scheme:dark){:root{--haze:#13241f;--g1:#3d7252;--g2:#366849;--g3:#447c5a;--mow:#ffffff0d;--hedge:#2f6b45;--hedge2:#225236;--hedge3:#3a7a50;--leaf:#3f8453;--leaf2:#306b43;--sprout:#569a5f;--sand:#a59a7c;--sand2:#7d7459;--water:#3f86b4;--water2:#7fb6d6;--roof:#a5503f;--roof2:#bb6451;--soil:#5e4331}[data-season=fruehling]{--haze:#16271f;--leaf:#c9829f;--leaf2:#a96583;--g1:#47794f;--g2:#3f6f47;--g3:#4f8358;--hedge:#37724a;--hedge2:#28583a;--hedge3:#438056}[data-season=halloween]{--haze:#241b14;--g1:#6b5d34;--g2:#61532d;--g3:#75663c;--leaf:#b56a2c;--leaf2:#964f22;--hedge:#66532a;--hedge2:#4d3d1f;--hedge3:#766234;--sprout:#7a8240;--sand:#a08a64;--sand2:#78664a}[data-season=weihnachten]{--haze:#17233c;--g1:#56708f;--g2:#4d6685;--g3:#5f7a99;--mow:#ffffff0f;--leaf:#2f6f5d;--leaf2:#245a4c;--hedge:#356f60;--hedge2:#28574b;--hedge3:#40806e;--sprout:#4f8a78;--sand:#8595ab;--sand2:#667790;--water:#6ea5c6;--water2:#cfe3f0;--snow:#d9e6f2;--soil:#5e5049}}
 [data-look=mono]{--haze:#fff}@media (prefers-color-scheme:dark){[data-look=mono]{--haze:#111}}
-[data-view=path]{background:var(--haze)!important}[data-view=path] :is(#sky,#scene),[data-view=path]~#scene{display:none!important}
-#land{position:absolute;z-index:-1;pointer-events:none}#mist{position:fixed;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(var(--haze) env(safe-area-inset-top),color-mix(in srgb,var(--haze) 64%,#0000) calc(env(safe-area-inset-top) + 74px),color-mix(in srgb,var(--haze) 26%,#0000) 42%,#0000 62%)}@media (prefers-color-scheme:dark){#mist{background-color:#0a142452}}[data-look=mono] #land{filter:grayscale(1) contrast(.7) brightness(1.15)}@media (prefers-color-scheme:dark){[data-look=mono] #land{filter:grayscale(1) contrast(.8) brightness(.6)}}
+[data-view=path]{background:var(--haze)!important}[data-view=path]:not(.glide) :is(#sky,#scene){display:none!important}
+#land{position:absolute;z-index:-1;pointer-events:none}#mist{position:absolute;z-index:-1;pointer-events:none;background:linear-gradient(var(--haze) env(safe-area-inset-top),color-mix(in srgb,var(--haze) 64%,#0000) calc(env(safe-area-inset-top) + 74px),color-mix(in srgb,var(--haze) 26%,#0000) 42%,#0000 62%)}@media (prefers-color-scheme:dark){#mist{background-color:#0a142452}}[data-look=mono] #land{filter:grayscale(1) contrast(.7) brightness(1.15)}@media (prefers-color-scheme:dark){[data-look=mono] #land{filter:grayscale(1) contrast(.8) brightness(.6)}}
 :where(#land,.isle) [class]:not([fill],g){fill:var(--c)}#land .l{fill:none;stroke:var(--c);stroke-linecap:round;stroke-linejoin:round}
 .lawn1{--c:var(--g1)}.lawn2{--c:var(--g2)}.lawn3{--c:var(--g3)}.mow{--c:var(--mow)}.hedge{--c:var(--hedge)}.hedge2{--c:var(--hedge2)}.hedge3{--c:var(--hedge3)}.leaf{--c:var(--leaf)}.leaf2{--c:var(--leaf2)}.sprout{--c:var(--sprout)}.tuft{--c:var(--hedge3)}.sand{--c:var(--sand)}.sand2{--c:var(--sand2)}.pebble{--c:var(--sand2)}.water{--c:var(--water)}.water2{--c:var(--water2)}.water3{--c:#eaf8ff}.roof{--c:var(--roof)}.roof2{--c:var(--roof2)}.cap{--c:var(--snow)}.soil{--c:var(--soil)}.trunk{--c:#8a6243}.wood{--c:#b98a5c}.wood2{--c:#94683f}.picket{--c:#fffdf6}.picket2{--c:#d9d3c2}.stone{--c:#d3d0c8}.stone2{--c:#a9a69e}.iron{--c:#4a5468}.lantern{--c:#ffe08a}.glow{--c:#ffe27a66}.pane{--c:#dff3fbb0}.hive{--c:#f0c463}.hive2{--c:#d3a03c}.wall{--c:#f7ead2}.heart{--c:#ffd75e}.shade{--c:#0b142424}.shine{--c:#ffffff38}.isle .rim{fill:none;stroke:#c9c3b6;stroke-width:6;stroke-dasharray:9 2.500}.isle .turf{fill:var(--g1);opacity:0;transition:opacity .8s}.isle.bloom .turf{opacity:1}
 .grown{transform:scale(0)}.bloom .grown{animation:grow .55s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*70ms) both}.bloom.still .grown{animation:none;transform:none}.bloom:not(.still):not(.walked) .trace .grown{animation:none;transform:scale(0)}@media (prefers-reduced-motion:reduce){.bloom .grown{animation:none;transform:none}}
@@ -257,8 +257,9 @@ body:not(.level) #game:not(.level) .for-level,.level .for-free,#game.level .for-
 .pic{display:flex;align-items:center;gap:2px;flex:none}.pic svg{display:block;width:28px;height:28px;overflow:visible}.chips .pic svg{width:21px;height:21px}.pic i{--face:var(--t2);display:grid;place-items:center;min-width:27px;height:27px;padding:0 4px 2px;border-radius:8px;background:linear-gradient(#ffffff73,#fff0 52%),var(--face);color:#14233a;font-style:normal;font-size:17px;font-weight:900;line-height:1;box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--face) 80%,#24386b)}.pic.list i{--face:#fff;min-width:22px;height:25px;padding:0 2px 2px;font-size:15px}.pic.long i{min-width:19px;height:22px;font-size:13px;border-radius:6px}.pic.list i.got{--face:#3ecf5b;color:#0b3318}.chips .pic i{min-width:21px;height:21px;font-size:13px;border-radius:6px}.chips .pic.list i{min-width:17px;height:19px;font-size:12px;padding:0 1px 1px}[data-look=mono] .pic i{background:#fff;box-shadow:inset 0 0 0 1px #777}[data-look=mono] .pic.list i.got{background:#111;color:#fff}[data-look=mono] .pic svg{filter:grayscale(1)}
 #ground .dent{fill:var(--slot)}#ground .floor{fill:url(#gr)}#ground .rim{fill:color-mix(in srgb,#fff 46%,var(--b1))}[data-look=mono] #ground .rim{fill:var(--line)}[data-look=mono] #ground .floor{fill:var(--bg)}#board.shaped{background:none;box-shadow:none;border-radius:0}.shaped .tile[aria-hidden]{visibility:hidden}#board.shaped #over{border-radius:26px}.shaped:has(#over:not([hidden])) .rim{opacity:0}
 .thing{padding:calc(.3*var(--k))}.thing i{background:none!important;box-shadow:none!important;padding:0}.thing svg{display:block;width:100%;height:100%;overflow:visible}[data-look=mono] .thing svg{filter:grayscale(1)}
+.tile.wanted{z-index:2}.tile.wanted:not(.on) i{--face:#ffb01f;box-shadow:inset 0 calc(-.75*var(--k)) 0 #d97800,0 0 0 calc(.45*var(--k)) #fff,0 0 0 calc(1.05*var(--k)) #ff6a00,0 0 calc(2.6*var(--k)) calc(1.1*var(--k)) #ffc400;animation:wanted .6s ease-in-out infinite alternate}@keyframes wanted{from{scale:.96}to{scale:1.09}}@media (prefers-reduced-motion:reduce){.tile.wanted:not(.on) i{animation:none}}[data-look=mono] .tile.wanted:not(.on) i{--face:#fff;box-shadow:0 0 0 calc(.45*var(--k)) #fff,0 0 0 calc(1.2*var(--k)) #000}
 .tile.dew.hay:not(.on) i{background:linear-gradient(#ffffff73,#fff0 52%),radial-gradient(circle at 50% 45%,#0000 34%,#35aaffb0),var(--face);box-shadow:inset 0 0 0 calc(.45*var(--k)) #45b4ff,0 calc(.4*var(--k)) calc(.7*var(--k)) #0b142447}[data-look=mono] .tile.dew.hay:not(.on) i{background:#fff;box-shadow:inset 0 0 0 calc(.7*var(--k)) #555}.dew .bale{background:none;box-shadow:none;left:calc(.1*var(--k));top:calc(-.5*var(--k));width:calc(3.7*var(--k));height:calc(3.7*var(--k));animation:bob2 1.2s ease-in-out infinite alternate}@media (prefers-reduced-motion:reduce){.dew .bale{animation:none}}
-.level #info{line-height:1.25}@media (max-height:640px){.level #info{font-size:13px!important}}.flying.dewy{z-index:7;background:none;box-shadow:none;border-radius:0;display:grid;place-items:center}.flying.dewy svg{width:32px;height:32px}
+.level #info{line-height:1.25}@media (max-height:640px){.level #info{font-size:13px!important}}.flying.dewy{z-index:7;background:none;box-shadow:none;border-radius:0;display:grid;place-items:center}.flying.dewy svg{width:32px;height:32px}.topup{position:fixed;z-index:8;pointer-events:none;font-weight:900;font-size:22px;color:#2b8cf5;text-shadow:0 0 3px #fff,0 0 3px #fff,0 1px 4px #fff}
 :root{--dry:#d9c68c;--fresh:#86c46b}[data-season=weihnachten]{--dry:#dbe5ef;--fresh:#fff}[data-season=fruehling]{--dry:#d6d4a4;--fresh:#9fd487}[data-season=halloween]{--dry:#bda588;--fresh:#cf8f49}.isle .lawn{fill:var(--dry)}.isle.bloom .lawn{fill:var(--fresh)}
 /* Effekte: Funken auf der Zeichenfläche, Lob, Regenbogen und fliegende Zahlen */
 #glitter{position:fixed;inset:0;z-index:6;width:100%;height:100%;pointer-events:none}[data-look=mono] #glitter{filter:grayscale(1)}
@@ -414,7 +415,8 @@ document.documentElement.dataset.season = chosenSeason() || seasonOf();
   <div class="top"><h2 id="rules-title">Regeln</h2><button type="button" data-close>Fertig</button></div>
   <div data-for="solo"><h3>Der Weg</h3>
   <p>Deine Wolke zieht von Garten zu Garten. Schaffst du die Aufgaben, blüht der Garten auf und du steigst eine Stufe höher. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer. Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.</p>
-  <p><b>Tropfen:</b> Jedes Wort kostet einen. Steht ein Tautropfen auf einem Buchstaben, bekommst du für ihn einen Tropfen zurück. Ein Wort ab <b data-rule="RAINBOW_AT"></b> Buchstaben ist ein Regenbogen und kostet nichts. Extras zünden kostet auch nichts. Tippst du eine Aufgabe an, steht darunter, was zu tun ist.</p>
+  <p><b>Tropfen:</b> Jedes Wort kostet einen. Steht ein Tautropfen auf einem Buchstaben, bekommst du für ihn <b data-rule="DEW"></b> Tropfen zurück. Ein Wort ab <b data-rule="RAINBOW_AT"></b> Buchstaben ist ein Regenbogen und kostet nichts. Extras zünden kostet auch nichts. Tippst du eine Aufgabe an, steht darunter, was zu tun ist.</p>
+  <p><b>Anfangsbuchstaben:</b> Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld. Fehlt nur noch einer, leuchtet er auf.</p>
   <div id="hurdles"></div>
   <h3>Freies Spiel</h3>
   <p>Erreiche das Punkteziel mit möglichst wenigen Wörtern. Hier liegen öfter lange Wörter bereit, und es kracht ständig: Liegt ein Extra direkt neben deinem Wort, zündet es mit. Oft fallen brennende Extras nach, zünden beim Landen und bringen wieder neue. Dein Spielstand bleibt gespeichert.</p>
@@ -628,14 +630,30 @@ const createRules = (SIZE, level) => {
   /* Damit nicht ständig dieselben Wörter kommen: Die letzten RECENT gespielten legt das Feld nicht an, und zufällig entstandene machen ein Feld ärmer.
      Gespielt werden dürfen sie trotzdem, zu vollen Punkten. */
   const RECENT = 30, isRecent = (state, letters) => !!state.recent?.includes(encode(letters));
+  const missing = state => [...new Set((state.goals || []).filter(g => g.type === "start").flatMap(g => [...g.what].filter((_, i) => !g.done[i])))]; // Offene Anfangsbuchstaben
+  /* Sorgt dafür, dass mindestens zu einem offenen Anfangsbuchstaben ein gut lesbares Wort im Feld liegt. Sonst sucht es die Stelle, an der sich dafür die wenigsten Buchstaben ändern. Liefert die geänderten Felder.
+     fresh: Nur diese Felder dürfen sich ändern, sie fallen gerade erst herein. */
+  function offer(words, state, fresh) {
+    const want = missing(state), {cells} = state, lex = words.deal[LEVEL]; if (!want.length || over(state) || readable(words.tips, cells).some(p => p.length >= MIN_LENGTH && want.includes(cells[p[0]]))) return [];
+    const start = Math.floor(random(state) * CELLS); let best = [], least = 99;
+    for (const l of want) {
+      const all = lex.first[CODE[l]] || [], short = all.filter(w => w.length <= 5), list = short.length ? short : all;
+      for (let n = 0; list.length && n < 60; n++) { const code = list[Math.floor(random(state) * list.length)];
+        for (let i = 0; i < CELLS; i++) for (const d of [0, 2]) { const swap = []; let c = (start + i) % CELLS, k = 0;
+          for (; k < code.length && c >= 0 && VALUES[cells[c]] && swap.length < least; k++, c = GO[c][d]) if (CODE[cells[c]] !== code[k]) { if (c === state.star || fresh && !fresh.has(c)) break; swap.push([c, LETTER[code[k]]]); }
+          if (k === code.length && swap.length < least) { best = swap; least = swap.length; } }
+      }
+    }
+    for (const [c, l] of best) cells[c] = l; return best.map(([c]) => c);
+  }
   function fill(words, state, given = {}) {
     const lex = {...words.deal[LEVEL], tips: words.tips};
     const known = [...new Set(state.recent)].sort((a, b) => a < b ? -1 : 1), base = state.cells, holes = base.filter(l => !l).length, dealing = !base.some(l => VALUES[l]), isOld = c => dealing || base[c]; if (!holes) return; let best = null, most = -Infinity;
-    const want = [...new Set((state.goals || []).filter(g => g.type === "start").flatMap(g => [...g.what].filter((_, i) => !g.done[i]).map(l => CODE[l])))].filter(l => lex.first[l]); // Diese Anfangsbuchstaben braucht der Spieler noch
-    const fields = state.light ? 1 : Math.round(WORDS.fields * (state.wild ? 1.5 : 1)), enough = WORDS.enough * (state.wild ? 4 : 1); // light: nur für die Probespiele des Generators, dort muss es schnell gehen
+    const want = missing(state).map(l => CODE[l]).filter(l => lex.first[l]); // Diese Anfangsbuchstaben braucht der Spieler noch
+    const fields = state.light ? 1 : Math.round(WORDS.fields * (state.wild ? 1.5 : 1)), SURE = want.length ? 200 : 0, enough = WORDS.enough * (state.wild ? 4 : 1) + SURE; /* SURE: Ein Feld mit einem Wort für einen offenen Anfangsbuchstaben gewinnt immer */ // light: nur für die Probespiele des Generators, dort muss es schnell gehen
     const stretch = path => !state.wild ? 1 : path.length > 6 ? 4 : path.length > 5 ? 3 : path.length > 4 ? 1.5 : .5; // Im freien Spiel sind lange Wörter mehr wert, darum liegen öfter welche bereit
-    const rate = cells => readable(lex.tips, cells).reduce((n, path) => // Wörter der eigenen Stufe und nach dem Geschmack des Spielers zählen mehr. Zufällig entstandene Geschenke möglichst verwerfen
-      n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * stretch(path) * likes(state, path) * (lex.own.has(encode(path.map(c => cells[c]))) ? 1 : .6) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1) * (want.length && want.includes(CODE[cells[path[0]]]) ? 2.2 : 1)), 0) - 15 * readable(known, cells).filter(path => path.some(c => !base[c])).length;
+    const rate = cells => { let sure = 0; return readable(lex.tips, cells).reduce((n, path) => // Wörter der eigenen Stufe und nach dem Geschmack des Spielers zählen mehr. Zufällig entstandene Geschenke möglichst verwerfen
+      n + (!dealing && path.length > 3 && path.filter(isOld).length < OLD_LETTERS ? -60 : worth(path) * stretch(path) * likes(state, path) * (lex.own.has(encode(path.map(c => cells[c]))) ? 1 : .6) * (path.some(c => HARD.has(cells[c])) ? 1.6 : 1) * (want.length && path.length >= MIN_LENGTH && want.includes(CODE[cells[path[0]]]) ? (sure = SURE, 2.2) : 1)), 0) + sure - 15 * readable(known, cells).filter(path => path.some(c => !base[c])).length; };
     for (let n = 0; n < fields && most < enough; n++) {
       if (n && n * 2 === fields && !readable(lex.tips, best).some(p => p.length >= MIN_LENGTH)) given = {}; // Lieber ändert sich ausnahmsweise ein Wert, als dass kein Wort da ist
       const cells = [...base]; let left = holes;
@@ -672,7 +690,7 @@ const createRules = (SIZE, level) => {
     const fine = () => plan ? ++n > 30 || readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).length > 3 : state.cells.some(l => HARD.has(l)); // Der besondere Stein braucht einen schweren Buchstaben
     do { state.cells = [...start]; fill(lex, state); } while (!fine());
     for (let i = 0; i < (plan?.gifts || 0); i++) { const free = state.cells.map((_, c) => c).filter(c => VALUES[state.cells[c]]); state.cells[free[Math.floor(random(state) * free.length)]] = [ROCKET, BOMB][Math.floor(random(state) * 2)]; }
-    state.hay = []; grow(lex, state, []); state.star = -1; shine(lex, state);
+    state.star = null; offer(lex, state); state.hay = []; grow(lex, state, []); state.star = -1; shine(lex, state);
     return state;
   }
   const extraFor = (state, length) => !state.extras || length < ROCKET_AT ? null : length < BOMB_AT ? ROCKET : length < STORM_AT ? BOMB : STORM;
@@ -692,7 +710,7 @@ const createRules = (SIZE, level) => {
   }
   /* ---- Level ----
      goals: Aufgaben {type, what, need, have}. Bei start und ladder merkt sich done, welche Buchstaben oder Längen schon erledigt sind.
-     Jedes Wort kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt einen zurück, ein voller Regenbogen aus RAINBOW_AT Buchstaben kostet nichts. Wie viele Wörter man hat, steht also nicht fest. */
+     Jedes Wort kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt DEW zurück, ein voller Regenbogen aus RAINBOW_AT Buchstaben kostet nichts. Wie viele Wörter man hat, steht also nicht fest. */
   const RAINBOW_AT = 7, LISTED = new Set(["start", "ladder"]), beside = c => [0, 2, 4, 6].map(d => GO[c][d]).filter(x => x >= 0);
   const ground = (cells, c) => { for (let x = c + SIZE; x < CELLS; x += SIZE) if (cells[x] !== HOLE) return false; return true; }; // Unter diesem Feld kommt keines mehr
   const slot = (g, letters) => g.type === "start" ? [...g.what].findIndex((l, i) => !g.done[i] && l === letters[0]) : g.what.findIndex((n, i) => !g.done[i] && (letters.length === n || letters.length > n && n === Math.max(...g.what))); // Die größte Länge der Treppe erfüllt auch ein längeres Wort
@@ -723,7 +741,7 @@ const createRules = (SIZE, level) => {
       const got = LISTED.has(t) ? +(slot(g, letters) >= 0) : t === "letter" ? letters.filter(l => l === g.what).length : t === "long" ? +(letters.length >= g.what) : t === "score" ? points(letters).total : t === "boom" ? .4 * (letters.length >= ROCKET_AT) + .4 * (letters.length >= BOMB_AT)
         : t === "seed" ? path.filter(c => { for (let x = c - SIZE; x >= 0 && !isFixed(state.cells[x]); x -= SIZE) if (state.cells[x] === SEED) return true; return false; }).length / SIZE : [...hits].filter(c => (state.cells[c] === WEED) === (t === "weed")).length * .7;
       return n + Math.min(got, g.need - g.have) / g.need;
-    }, 0) + .04 * fodder(state, path) + .06 * (letters.length >= RAINBOW_AT) + .02 * (letters.length >= ROCKET_AT);
+    }, 0) + .1 * fodder(state, path) + .06 * (letters.length >= RAINBOW_AT) + .02 * (letters.length >= ROCKET_AT);
   }
   /* Merkt sich das längste und das punktbeste Wort des Spiels. Bei Gleichstand entscheidet jeweils der andere Wert. */
   function record(state, entry) {
@@ -742,15 +760,16 @@ const createRules = (SIZE, level) => {
   }
   /* Spielt einen Weg aus Feldnummern. Ab ROCKET_AT Buchstaben bleibt am letzten Feld ein Extra liegen. */
   /* Heu: Zu Beginn liegen ein oder zwei Buchstaben mit Heu auf dem Feld. Verbrauchtes wächst nach HAY_EVERY neuen Steinen nach, möglichst dort, wo gerade ein gut lesbares Wort liegt.
-     state.hay enthält ihre Felder. Das Heu fällt mit seinem Buchstaben mit. */
-  const HAY = 10, HAY_HIT = 5, HAY_EVERY = 12, fallen = moves => moves.filter(m => m.from < 0).length;
+     state.hay enthält ihre Felder. Das Heu fällt mit seinem Buchstaben mit.
+     In Leveln ist es Tau: Er bringt DEW Tropfen und kommt erst nach DEW_EVERY Steinen neu, sonst ginge der Vorrat nie aus. */
+  const HAY = 10, HAY_HIT = 5, HAY_EVERY = 12, DEW = 3, DEW_EVERY = 52, fallen = moves => moves.filter(m => m.from < 0).length;
   function grow(lex, state, moves, eaten = false) {
     if (state.solo && !state.goals) return; // Allein gibt es kein Futter. In Leveln ist es der Tau
     const at = new Map(moves.map(m => [m.from, m.to]));
     state.hay = state.hay.filter(c => at.has(c)).map(c => at.get(c)); // Verbrauchtes Heu ist weg
     // hayNew zählt die neuen Steine, seit zuletzt Heu verbraucht wurde oder nachgewachsen ist
     state.hayNew = eaten || state.hay.length > 1 ? 0 : (state.hayNew ?? 0) + fallen(moves);
-    const due = state.hayNew >= HAY_EVERY, goal = !moves.length ? random(state) < .5 ? 1 : 2 : state.hay.length + due; if (due) state.hayNew = 0;
+    const due = state.hayNew >= (state.goals ? DEW_EVERY : HAY_EVERY), goal = !moves.length ? random(state) < .5 ? 1 : 2 : state.hay.length + due; if (due) state.hayNew = 0;
     const free = c => VALUES[state.cells[c]] && !state.hay.includes(c), useful = state.hay.length < goal ? [...new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat())].filter(free).sort((a, b) => a - b) : [];
     while (state.hay.length < goal) {
       const from = useful.length ? useful : state.cells.map((_, c) => c).filter(free); if (!from.length) break;
@@ -786,14 +805,15 @@ const createRules = (SIZE, level) => {
     if (!Array.isArray(path) || new Set(path).size !== path.length || path.some((c, i) => !NEAR[c] || i && !near(path[i - 1], c))) return {ok: false, letters: []};
     const letters = path.map(c => state.cells[c]);
     if (!isWord(lex.all, letters)) return {ok: false, letters};
-    const p = points(letters, bonus(state, path)); p.dew = state.goals ? fodder(state, path) : 0; p.hay = p.dew ? 0 : fodder(state, path) * HAY; p.total += p.hay; p.help = help?.(p.total) || 0; p.total += p.help;
+    const p = points(letters, bonus(state, path)); p.dew = state.goals ? DEW * fodder(state, path) : 0; p.hay = p.dew ? 0 : fodder(state, path) * HAY; p.total += p.hay; p.help = help?.(p.total) || 0; p.total += p.help;
     observe(lex, state, path, ms);
     const extra = extraFor(state, path.length), last = path[path.length - 1], gone = new Set(path);
     if (extra) { state.cells[last] = extra; gone.delete(last); }
     state.hay = state.hay.filter(c => !path.includes(c)); const hit = state.goals && strike(state, new Set(path.flatMap(beside).filter(c => isFixed(state.cells[c]))), gone);
     const lit = state.wild && state.extras ? [...state.fuse || [], ...path.flatMap(beside).filter(c => isExtra(state.cells[c]) && !path.includes(c))] : null;
     state.recent = [encode(letters), ...(state.recent || [])].slice(0, RECENT);
-    const moves = collapse(lex, state, gone); grow(lex, state, moves, p.hay + p.dew > 0); follow(lex, state, moves, p.star > 0); if (lit) { state.link = 0; kindle(state, moves, lit, .2 + .16 * (path.length - 2)); }
+    const paid = (state.goals || []).filter(g => g.type === "start").map(g => [g, slot(g, letters)]).filter(([, i]) => i >= 0); for (const [g, i] of paid) g.done[i] = true; // Dieser Anfangsbuchstabe ist erledigt, dafür muss kein Wort mehr nachkommen
+    const moves = collapse(lex, state, gone); offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); for (const [g, i] of paid) g.done[i] = false; grow(lex, state, moves, p.hay + p.dew > 0); follow(lex, state, moves, p.star > 0); if (lit) { state.link = 0; kindle(state, moves, lit, .2 + .16 * (path.length - 2)); }
     p.total = gain(state, p.exact = p.total); state.score = after(state, p.exact); state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
@@ -852,9 +872,9 @@ const createRules = (SIZE, level) => {
   }
   function light(lex, state, roots) {
     const done = won(state); // Nach dem Sieg kommen keine Tropfen mehr dazu, und es brennt nichts mehr weiter
-    const {blasts, queue, gone, hits, worth} = reach(state, ...roots), letters = [...gone].map(c => state.cells[c]).filter(l => VALUES[l]), dew = state.goals ? fodder(state, [...gone]) : 0;
+    const {blasts, queue, gone, hits, worth} = reach(state, ...roots), letters = [...gone].map(c => state.cells[c]).filter(l => VALUES[l]), dew = state.goals ? DEW * fodder(state, [...gone]) : 0;
     const lit = bonus(state, [...gone]), hay = state.goals ? 0 : fodder(state, [...gone]) * HAY_HIT, hit = state.goals && strike(state, hits, gone), total = gain(state, worth), burning = state.wild && state.extras && !done, link = burning ? state.link = roots.some(c => state.fuse?.includes(c)) ? (state.link || 0) + 1 : 1 : 1, moves = collapse(lex, state, gone);
-    grow(lex, state, moves, hay + dew > 0); follow(lex, state, moves, lit > 0); if (burning) kindle(state, moves, state.fuse || [], .8 * .86 ** (link - 1)); else if (state.fuse) state.fuse = [];
+    offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); grow(lex, state, moves, hay + dew > 0); follow(lex, state, moves, lit > 0); if (burning) kindle(state, moves, state.fuse || [], .8 * .86 ** (link - 1)); else if (state.fuse) state.fuse = [];
     state.score = after(state, worth); if (state.goals) { if (!done) state.fuel += dew; tally(state, {letters, score: total, seed: bloom(state), boom: queue.length, ...hit}); }
     return {ok: true, blasts, chain: queue.length, link, hay, dew: done ? 0 : dew, points: total, moves, hits: hit ? hit.hits : [], picked: hit ? hit.picked : []};
   }
@@ -885,7 +905,7 @@ const createRules = (SIZE, level) => {
   const WHAT = {letter: l => VALUES[l] > 0, long: n => count(n) && n > 2, start: (w, n) => typeof w === "string" && w.length === n && [...w].every(l => VALUES[l]), ladder: (w, n) => Array.isArray(w) && w.length === n && w.every(x => count(x) && x > 2)};
   const staged = s => count(s.fuel) && count(s.tank) && count(s.stage) && s.goals.length > 0 && s.goals.every(g => g && Object.hasOwn(GOALS, g.type) && count(g.need) && count(g.have) && g.have <= g.need && (!WHAT[g.type] || WHAT[g.type](g.what, g.need)) && (!LISTED.has(g.type) || Array.isArray(g.done) && g.done.length === g.need && g.done.filter(Boolean).length === g.have));
   const valid = s => s && [s.spare, s.link].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.fuse === undefined || Array.isArray(s.fuse) && s.fuse.every(c => isExtra(s.cells?.[c]))) && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && [s.bought, s.gold].every(n => n === undefined || count(n)) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && thing(l)));
-  return {SIZE, LEVEL, CELLS, lexicon, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, promise, ground, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
+  return {SIZE, LEVEL, CELLS, lexicon, DEW, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, missing, offer, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, promise, ground, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
 };
 
 /* ---------- Level für den Weg ----------
@@ -955,7 +975,7 @@ function rehearse(lex, plan, seed, most, look = 4) {
   const state = R.create(own, seed, {solo: true, plan: {...plan, fuel: 999}}); state.light = true;
   while (state.count < most) {
     const extra = state.cells.findIndex(R.isExtra); if (extra >= 0) { R.trigger(own, state, extra); if (R.won(state)) return used; }
-    const words = R.readable(own.tips, state.cells).filter(p => p.length >= R.MIN_LENGTH); if (!words.length) { R.shuffle(own, state); if (!roll(dice)) return 0; state.count++; continue; }
+    R.offer(own, state); const words = R.readable(own.tips, state.cells).filter(p => p.length >= R.MIN_LENGTH); if (!words.length) { R.shuffle(own, state); if (!roll(dice)) return 0; state.count++; continue; }
     const path = mingle(dice, words.filter((p, i) => !i || p.length < 5 || roll(dice) < SEEN[Math.min(7, p.length)])).slice(0, look).map(p => [p, R.promise(state, p)]).reduce((a, b) => b[1] > a[1] ? b : a)[0];
     if (!R.play(own, state, path).ok) return 0; used = Math.max(used, 999 - state.fuel); if (R.won(state)) return used;
   }
@@ -964,15 +984,15 @@ function rehearse(lex, plan, seed, most, look = 4) {
 const REHEARSALS = 5, LONGEST = 28, SEEN = {5: .7, 6: .45, 7: .25}; // SEEN: so oft fällt einem Menschen ein Wort dieser Länge auf
 /* Baut das Level in kleinen Schritten, damit die Anzeige dazwischen weiterläuft. makeStage macht alle Schritte auf einmal. */
 function* stageSteps(lex, base, stage) {
-  const hard = hardOf(stage), high = rise(stage), mid = trend(stage), goal = hard ? 7 + hard + 3 * mid : (stage < 9 ? 4 : 5.5) + 4 * high; let load = 1 + .4 * high;
+  const hard = hardOf(stage), high = rise(stage), mid = trend(stage), goal = hard ? 6 + hard + 2 * mid : (stage < 9 ? 4 : 5) + 3 * high; let load = 1 + .4 * high;
   for (let round = 0; round < 80; round++) {
     const plan = sketch(base, stage, round, load); if (!plan) continue;
     const least = Math.round(goal - round / 5), runs = []; let failed = 0; // Findet sich lange nichts, genügt ein kürzeres Level
     for (let i = 0; i < REHEARSALS && failed < 2 && !(i === 2 && Math.max(0, ...runs) < least); i++) { const n = rehearse(lex, plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (n) runs.push(n); else failed++; yield; }
     if (failed > 1) { load *= .85; continue; } // Nicht zu schaffen: der nächste Entwurf wird kleiner
     runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (runs.length + failed < REHEARSALS || middle < least) { load = Math.min(2.5, load * 1.2); continue; } // Zu leicht: der nächste wird größer
-    const ease = [1.95 - 1.15 * high, 1.25 - .55 * mid, .93 - .33 * mid][hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Nie weniger als bei seinem besten Versuch, zu schaffen ist es also immer
-    return {...plan, fuel: Math.min(LONGEST + 8, Math.max(hard ? 9 - hard : stage < 5 ? 12 : Math.round(11 - 3 * mid), runs[0], Math.ceil(middle * ease)))};
+    const ease = [1.95 - 1.15 * high, 1.15 - .55 * mid, .9 - .35 * mid][hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Nie weniger als bei seinem besten Versuch, zu schaffen ist es also immer
+    return {...plan, fuel: Math.min(LONGEST + 8, Math.max(hard ? 8 - hard : stage < 5 ? 12 : Math.round(11 - 4 * mid), runs[0], Math.ceil(middle * ease)))};
   }
   return {stage, size: 7, level: "leicht", cells: Array(49).fill(null), goals: [{type: "score", need: 150}], hard, fuel: 16}; // Kommt praktisch nie vor
 }
@@ -1206,12 +1226,12 @@ function rest() {
   if (busy && !moving) settle();
 }
 /* Der Stein in der Mitte eines toten Flecks dreht sich um, auf der Rückseite ist die kleine Bombe. */
-async function turn(cell) {
+async function turn(cell, kind = Rules.MINI) {
   const old = tiles[cell], own = round, cols = [cell % SIZE], flip = "perspective(400px) rotateY("; old.lock = true; hold(cols);
   if (!calm.matches) await old.firstChild.animate([{transform: `${flip}0deg)`}, {transform: `${flip}90deg)`}], {duration: 230, fill: "forwards", easing: "ease-in"}).finished;
   else await pause(0);
   if (own !== round) return;
-  sound.pop(5); const tile = makeTile(Rules.MINI); tile.at = old.at; tile.lock = true; place(tile, old.at); tiles[tiles.indexOf(old)] = tile; old.remove();
+  sound.pop(5); const tile = makeTile(kind); tile.at = old.at; tile.lock = true; place(tile, old.at); tiles[tiles.indexOf(old)] = tile; old.remove();
   if (!calm.matches) await tile.firstChild.animate([{transform: `${flip}-90deg)`}, {transform: `${flip}0deg)`}], {duration: 260, easing: "ease-out"}).finished;
   if (own !== round) return;
   tile.lock = false; release(cols);
@@ -1221,6 +1241,7 @@ function deal() {
 }
 function settle() {
   showHay();
+  const swapped = playing() ? Rules.offer(lex, state) : []; if (swapped.length) { save(); frozen = false; say("", "Neue Buchstaben für deine Aufgabe"); for (const c of swapped) turn(c, state.cells[c]); return; } // Danach ist settle noch einmal dran
   const dead = playing() ? Rules.mend(lex, state) : -1;
   if (dead >= 0) { save(); frozen = false; turn(dead); return; } // Danach ist settle noch einmal dran
   if (Rules.due(state)) return outro();
@@ -1530,8 +1551,13 @@ async function rain(gifts) {
 }
 /* Verlässt man das Spiel, bevor sie gezündet haben, zählen sie trotzdem. */
 function wrapUp() { while (Rules.due(state)) { Rules.pour(state); earn(Rules.finale(lex, state).points); } }
-/* Tau fliegt zur Wolke zurück */
-function refill(dew, more, wait) { gauge = Math.max(0, state.fuel - more); countGoals(); dew.forEach((t, i) => { const [x, y] = spotOf(t); carry(Math.min(SIZE * SIZE - 1, Math.max(0, Math.floor(y) * SIZE + Math.floor(x))), $("tank").firstChild, DROP, wait + i * 90, () => { gauge = Math.min(state.fuel, gauge + 1); sound.drop(i); }); }); }
+/* „+3“ steigt an der Anzeige auf, wenn nachgetankt wird */
+function topUp(goal, n) {
+  if (calm.matches || !n || !goal) return; const b = goal.getBoundingClientRect(), e = make("div", "topup", `+${n}`); e.style.cssText = `left:${b.right + 12}px;top:${b.bottom + 8}px`; $("game").append(e);
+  e.animate([{transform: "translate(-50%,-50%) scale(.3)", opacity: 0}, {transform: "translate(-50%,-50%) scale(1.5)", opacity: 1, offset: .25}, {transform: "translate(-50%,-50%)", opacity: 1, offset: .7}, {transform: "translate(-50%,40%)", opacity: 0}], {duration: 1100, easing: "ease-out", fill: "both"}).onfinish = () => e.remove();
+}
+/* Tau fliegt zur Wolke zurück, für jeden Tropfen einer */
+function refill(dew, more, wait) { const own = round; gauge = Math.max(0, state.fuel - more); countGoals(); if (dew.length) setTimeout(() => { if (own === round && state.goals) topUp($("fuel"), dew.length * Rules.DEW); }, wait + 560); dew.flatMap(t => Array(Rules.DEW).fill(t)).forEach((t, i) => { const [x, y] = spotOf(t); carry(Math.min(SIZE * SIZE - 1, Math.max(0, Math.floor(y) * SIZE + Math.floor(x))), $("tank").firstChild, DROP, wait + i * 90, () => { gauge = Math.min(state.fuel, gauge + 1); sound.drop(i); }); }); }
 function help(points) {
   if (solo || !race || !room?.players) return 0;
   const others = room.players.filter(p => p.id !== me && !p.gone).map(p => p.score), ahead = others.filter(s => s > state.score).length;
@@ -1637,7 +1663,7 @@ $("shuffle").onclick = async () => {
    Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
    zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
 /* VERSION ist dieselbe Zahl wie version bei STANDARD in index.html. Zusammen spielen nur gleiche Fassungen. */
-const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 19, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = "wortrennen-", VERSION = 20, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
 const random = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
@@ -1880,10 +1906,10 @@ function slide(from, to, back, change) {
   const box = from.getBoundingClientRect(), now = getComputedStyle(from), style = from.style.cssText, alone = ["solo", "level"].filter(c => document.body.classList.contains(c)), moves = [];
   const keep = {display: now.display, position: "fixed", margin: "0", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`};
   for (const k of ["--size", "--lane", "--hw", "--lanes"]) keep[k] = now.getPropertyValue(k);
-  change(); gliding = [from, to]; from.inert = true; document.querySelector(".logo").classList.add("still");
+  change(); gliding = [from, to]; document.body.classList.add("glide"); /* Himmel und Wiese bleiben stehen, bis die Karte sie verdeckt */ from.inert = true; document.querySelector(".logo").classList.add("still");
   for (const k in keep) from.style.setProperty(k, keep[k], "important");
   if (from.id === "game") from.classList.add(...alone);
-  const end = landed = () => { landed = null; gliding = []; moves.forEach(m => m.cancel()); from.style.cssText = style; from.inert = false; if (from.id === "game") from.classList.remove("solo", "level"); };
+  const end = landed = () => { landed = null; gliding = []; document.body.classList.remove("glide"); moves.forEach(m => m.cancel()); from.style.cssText = style; from.inert = false; if (from.id === "game") from.classList.remove("solo", "level"); };
   queueMicrotask(() => { // Erst nach focus(), sonst scrollt der Browser zum Feld außerhalb des Bildes
     if (landed !== end) return;
     const out = `translateX(${back ? 100 : -100}vw)`, start = `translateX(calc(${back ? -100 : 100}vw + ${ahead}px))`, how = {duration: ahead ? 260 : 340, easing: "cubic-bezier(.3,.7,.2,1)", fill: "both"};
@@ -1925,12 +1951,12 @@ for (const d of document.querySelectorAll("dialog:not(#result)")) {
   addEventListener("touchstart", e => { const t = e.touches[0], out = e.touches.length === 1 && !gliding.length && !document.querySelector("dialog[open]") && !e.target.closest?.("#board,input") && exit(); if (from?.on) return; from = out ? {x: t.clientX, y: t.clientY, view: $(out[0]), button: $(out[1]), on: false} : null; way = trace(); way.add(e.timeStamp, 0); }, {passive: true});
   addEventListener("touchmove", e => {
     if (!from) return; const t = e.touches[0], dx = t.clientX - from.x, dy = t.clientY - from.y;
-    if (!from.on) { if (!e.cancelable || dx <= 0 || dx < Math.abs(dy) * 1.3) { if (dx || dy) from = null; return; } from.on = true; }
+    if (!from.on) { if (!e.cancelable || dx <= 0 || dx < Math.abs(dy) * 1.3) { if (dx || dy) from = null; return; } from.on = true; document.body.classList.add("glide"); }
     if (e.cancelable) e.preventDefault(); pulled = Math.max(0, dx); way.add(e.timeStamp, pulled); if (!calm.matches) from.view.style.translate = `${pulled}px`;
   }, {passive: false});
   const drop = e => {
     if (!from?.on) return void (from = null); const {view, button} = from; from = null; if (e.type === "touchend" && !view.hidden && (pulled > 24 && pulled + 250 * way.speed(e.timeStamp) > 110)) button.click();
-    const rest = pulled; pulled = 0; view.style.translate = ""; if (rest && !view.hidden && !calm.matches && !gliding.includes(view)) view.animate([{translate: `${rest}px`}, {translate: "0px"}], {duration: 200, easing: "ease-out"}); // Zu kurz gewischt: Die Ansicht springt zurück
+    const rest = pulled, tidy = () => { if (!gliding.length) document.body.classList.remove("glide"); }; pulled = 0; view.style.translate = ""; if (rest && !view.hidden && !calm.matches && !gliding.includes(view)) view.animate([{translate: `${rest}px`}, {translate: "0px"}], {duration: 200, easing: "ease-out"}).onfinish = tidy; else tidy(); // Zu kurz gewischt: Die Ansicht springt zurück
   };
   addEventListener("touchend", drop); addEventListener("touchcancel", drop);
 }
@@ -2082,8 +2108,10 @@ function showStar() {
   });
 }
 function showHay() {
+  const open = state?.goals && playing() ? state.goals.filter(g => g.type === "start").flatMap(g => [...g.what].filter((_, i) => !g.done[i])) : []; // Fehlt nur noch ein Anfangsbuchstabe, leuchtet er überall im Feld
   showStar();
   tiles.forEach((t, c) => {
+    t.classList.toggle("wanted", open.length === 1 && t.kind === open[0]);
     const on = state.hay.includes(c); if (t.classList.contains("hay") === on) return;
     t.classList.toggle("hay", on); t.classList.toggle("dew", on && !!state.goals); if (on) { const e = make("span", "bale"); e.innerHTML = state.goals ? DROP : PETS[pet].snack; t.firstChild.append(e); } else t.querySelector(".bale")?.remove();
   });
@@ -2259,6 +2287,8 @@ function layLand(stage) {
     things.push(`<g class="yard ${state}" data-yard="${s}" transform="translate(0 ${short(y)})">${yard}${gate(W, short(at(W / 2)), s)}</g>`);
   }
   $("land").innerHTML = lawns.join("") + line(ways.join(""), "sand2", 31) + line(ways.join(""), "sand", 25) + line(ways.join(""), "pebble", 3, ".1 21") + things.join(""); const e = $("land"); e.setAttribute("viewBox", `0 ${short(from)} ${W} ${short(size)}`); Object.assign(e.style, {left: `${-left}px`, top: `${from}px`, width: `${W}px`, height: `${size}px`});
+  /* Der Dunst liegt über dem ganzen Bildschirm. Mit position: fixed ginge das nicht: Solange die Ansicht gleitet, gälte es nur für ihre schmale Spalte, und man sähe einen dunklen Kasten. */
+  Object.assign($("mist").style, {left: `${-left}px`, top: `${-top}px`, width: `${W}px`, height: `${Math.max(innerHeight, document.documentElement.scrollHeight)}px`});
 }
 /* Hier beginnt der Weg */
 const HOUSE = oval(0, 1, 44, 9, "shade") + shape("M-30 0v-32h60v32z", "wall") + shape("M-38-29l38-30 38 30-5 5h-66z", "roof") + shape("M-34-32l34-27 34 27q-9-5-15-1-19-7-36-1-11-3-17 2z", "cap") + shape("M-7 0v-19q7-6 14 0v19z", "wood2") + shape("M-24-23h11v11h-11zM13-23h11v11h-11z", "lantern") + shape("M14-50h8v14h-8z", "stone2");
