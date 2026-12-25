@@ -21,9 +21,14 @@ function roll(state) { // mulberry32
   t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61);
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 }
-/* Was in Leveln außer Buchstaben und Extras auf dem Feld steht: Loch, Eis in drei Dicken, Samen, Blume und Unkraut.
-   Eis und Unkraut stehen fest und halten auf, was darüber liegt. Darunter wachsen neue Buchstaben aus dem Boden. Samen fallen mit, blühen am Boden auf und sind beim nächsten Wort weg. */
-const HOLE = " ", ICE = ["1", "2", "3"], SEED = "&", BLOOM = "+", WEED = "#", isFixed = l => l === WEED || ICE.includes(l);
+/* Was in Leveln außer Buchstaben und Extras auf dem Feld steht:
+   HOLE Loch, ICE Eisblock in drei Dicken, SEED Samen, BLOOM Blume, WEED Unkraut, VINE Ranke, ROOTS Wurzel mit ein oder zwei Schichten, GNOMES Frostwichtel mit einem bis drei Leben, WORM Raupe, EMPTY leeres Feld im Rätsel.
+   Eis, Unkraut, Ranken, Wurzeln und Wichtel stehen fest und halten auf, was darüber liegt. Darunter wachsen neue Buchstaben aus dem Boden. Ranken verschwinden erst mit der letzten Wurzel.
+   Samen fallen mit, blühen am Boden auf und sind beim nächsten Wort weg. Die Raupe fällt auch mit und frisst nach jedem Wort, was unter ihr liegt. Am Boden wird sie zum Schmetterling und lässt ein Extra da.
+   Eingefrorene Buchstaben (state.frost) stehen auch fest, passen aber in Wörter. Dabei taut der Buchstabe auf und bleibt liegen. FROST steht nur in Bauplänen.
+   Trockene Erde (state.dry) liegt unter den Buchstaben. Gegossen ist ein Feld, sobald sein Buchstabe gebraucht wird. */
+const HOLE = " ", ICE = ["1", "2", "3"], SEED = "&", BLOOM = "+", WEED = "#", VINE = "=", ROOTS = ["5", "6"], GNOMES = ["7", "8", "9"], WORM = "~", EMPTY = ".", FROST = "o";
+const LAYERS = [ICE, ROOTS, GNOMES], layersOf = l => LAYERS.find(list => list.includes(l)), isFixed = l => l === WEED || l === VINE || !!layersOf(l);
 const createRules = (SIZE, level) => {
   const LEVEL = Object.hasOwn(LEVELS, level) ? level : "mittel", WORDS = LEVELS[LEVEL];
   const CELLS = SIZE * SIZE, MIN_LENGTH = WORDS.min, [ROCKET_AT, BOMB_AT] = WORDS.gifts, STORM_AT = 8, DOUBLE_AT = 10, LONG = 9; // LONG: ab hier gilt ein Wort beim Anlegen als ganz lang
@@ -50,7 +55,7 @@ const createRules = (SIZE, level) => {
   }
   const near = (a, b) => a !== b && Math.abs(a % SIZE - b % SIZE) < 2 && Math.abs((a / SIZE | 0) - (b / SIZE | 0)) < 2;
   const NEAR = Array.from({length: CELLS}, (_, a) => Array.from({length: CELLS}, (_, b) => b).filter(b => near(a, b)));
-  CODE[BOMB] = BOMB; CODE[ROCKET] = ROCKET; CODE[STORM] = STORM; CODE[MINI] = MINI; for (const l of [HOLE, ...ICE, SEED, BLOOM, WEED]) CODE[l] = l;
+  CODE[BOMB] = BOMB; CODE[ROCKET] = ROCKET; CODE[STORM] = STORM; CODE[MINI] = MINI; for (const l of [HOLE, SEED, BLOOM, WEED, VINE, WORM, EMPTY, ...LAYERS.flat()]) CODE[l] = l;
   const LETTER = Object.fromEntries(LETTERS.map(l => [CODE[l], l]));
   const encode = letters => letters.map(l => CODE[l]).join("");
   const isWord = (list, letters) => { const key = encode(letters); return letters.length >= MIN_LENGTH && list[lower(list, key)] === key; };
@@ -58,29 +63,31 @@ const createRules = (SIZE, level) => {
   /* Wie ein Entscheidungsbaum: Geht es mit diesen Buchstaben noch zu irgendeinem Wort weiter? */
   const canStart = (list, letters) => { const key = encode(letters); return !!list[lower(list, key)]?.startsWith(key); };
 
-  /* Sucht irgendein Wort und liefert seinen Weg, sonst null */
-  function findWord(list, cells, min = MIN_LENGTH) {
+  /* Sucht irgendein Wort und liefert seinen Weg, sonst null. forward: nur eins, das vorwärts läuft */
+  function findWord(list, cells, min = MIN_LENGTH, forward = false) {
     const used = new Set();
     const walk = (cell, prefix, from) => {
       prefix += CODE[cells[cell]]; const at = lower(list, prefix, from);
       if (at >= list.length || !list[at].startsWith(prefix)) return null;
       used.add(cell);
       let found = list[at] === prefix && prefix.length >= min ? [cell] : null;
-      for (const next of found ? [] : NEAR[cell]) if (!used.has(next)) { const rest = walk(next, prefix, at); if (rest) { found = [cell, ...rest]; break; } }
+      for (const next of found ? [] : NEAR[cell]) if (!used.has(next) && (!forward || STEPS.has(next - cell))) { const rest = walk(next, prefix, at); if (rest) { found = [cell, ...rest]; break; } }
       used.delete(cell); return found;
     };
     for (let i = 0; i < CELLS; i++) { const path = walk(i, "", 0); if (path) return path; }
     return null;
   }
-  /* Die Lupe: geht alle Wörter durch, die gerade im Feld stecken, und liefert die Wege zum längsten und zu dem mit den meisten Punkten. Oft ist es dasselbe. */
+  /* Die Lupe: geht alle Wörter durch, die gerade im Feld stecken, und liefert die Wege zum längsten und zu dem mit den meisten Punkten. Oft ist es dasselbe.
+     Wörter, die überwiegend rückwärts laufen, nimmt sie nur, wenn es gar keine anderen gibt. */
   function search(list, state) {
-    const {cells} = state, path = []; let longest = null, best = null;
+    const {cells} = state, path = []; let longest = null, best = null, good = false;
     const walk = (cell, prefix, from) => {
       prefix += CODE[cells[cell]]; const at = lower(list, prefix, from); if (at >= list.length || !list[at].startsWith(prefix)) return;
       path.push(cell);
       if (list[at] === prefix && path.length >= MIN_LENGTH) {
-        const word = {path: [...path], points: points(path.map(c => cells[c]), bonus(state, path)).total + (state.goals ? 0 : fodder(state, path) * HAY)}, more = (a, b) => a.path.length - b.path.length || a.points - b.points;
-        if (!longest || more(word, longest) > 0) longest = word; if (!best || word.points > best.points || word.points === best.points && more(word, best) > 0) best = word;
+        const word = {path: [...path], points: points(path.map(c => cells[c]), bonus(state, path)).total + (state.goals ? 0 : fodder(state, path) * HAY)}, ahead = path.filter((c, i) => i && !STEPS.has(c - path[i - 1])).length * 3 < path.length, more = (a, b) => a.path.length - b.path.length || a.points - b.points;
+        if (ahead && !good) { good = true; longest = best = null; } if (ahead || !good) {
+        if (!longest || more(word, longest) > 0) longest = word; if (!best || word.points > best.points || word.points === best.points && more(word, best) > 0) best = word; }
       }
       for (const next of NEAR[cell]) if (!path.includes(next)) walk(next, prefix, at); path.pop();
     };
@@ -102,7 +109,7 @@ const createRules = (SIZE, level) => {
   const FORWARD = [0, 2, 1, 7, 3], CHANCE = [.4, .36, .12, .06, .06], STEPS = new Set(FORWARD.map(d => DIRS[d][0] * SIZE + DIRS[d][1]));
   const isForward = path => path.every((c, i) => !i || STEPS.has(c - path[i - 1]));
 
-  /* Alle gut lesbaren geläufigen Wörter mit ihrem Weg */
+  /* Alle gut lesbaren geläufigen Wörter mit ihrem Weg. Rückwärts gelesene gehören nicht dazu: Das Feld legt sie nicht an, und kein Tipp zeigt sie. Spielen darf man sie trotzdem. */
   function readable(common, cells, loose = false) { // loose: auch mit einem beliebigen Knick
     const found = new Map(), path = [];
     const walk = (cell, prefix, from, dir, left) => {
@@ -110,9 +117,9 @@ const createRules = (SIZE, level) => {
       prefix += CODE[cells[cell]]; const at = lower(common, prefix, from);
       if (at >= common.length || !common[at].startsWith(prefix)) return;
       path.push(cell);
-      if (common[at] === prefix && !(found.has(prefix) && isForward(found.get(prefix)))) found.set(prefix, [...path]);
-      if (dir < 0) for (let d = 0; d < 8; d++) walk(GO[cell][d], prefix, at, d, loose ? 1 : d % 2 ? 0 : WORDS.bends);
-      else for (const t of !left ? [0] : loose ? LOOSE : TURNS) walk(GO[cell][(dir + t) % 8], prefix, at, (dir + t) % 8, left - (t > 0));
+      if (common[at] === prefix && !found.has(prefix)) found.set(prefix, [...path]);
+      if (dir < 0) for (const d of FORWARD) walk(GO[cell][d], prefix, at, d, loose ? 1 : d % 2 ? 0 : WORDS.bends);
+      else for (const t of !left ? [0] : loose ? LOOSE : TURNS) if (FORWARD.includes((dir + t) % 8)) walk(GO[cell][(dir + t) % 8], prefix, at, (dir + t) % 8, left - (t > 0));
       path.pop();
     };
     for (let i = 0; i < CELLS; i++) walk(i, "", 0, -1, 0);
@@ -131,8 +138,8 @@ const createRules = (SIZE, level) => {
     for (const d of Object.values(deal)) { const memo = {}; d.first = {}; for (const w of d.words) (d.first[w[0]] ??= []).push(w); d.holding = code => memo[code] ??= d.words.filter(w => w.includes(code)); } // holding: alle mit diesem Buchstaben
     return {all, deal, tips: deal[LEVEL].tips};
   }
-  /* Wie viel ein gut lesbares Wort zum Spielspaß beiträgt: je nach Stufe zählen kurze oder lange, rückwärts gelesene kaum */
-  const worth = path => WORDS.worth[Math.max(0, Math.min(path.length, LONG) - 4)] * (isForward(path) ? 1 : .2);
+  /* Wie viel ein gut lesbares Wort zum Spielspaß beiträgt: je nach Stufe zählen kurze oder lange */
+  const worth = path => WORDS.worth[Math.max(0, Math.min(path.length, LONG) - 4)];
 
   /* Geschmack: Das Spiel beobachtet, welche der gut lesbaren Wörter der Spieler findet und welche er liegen lässt, getrennt nach Länge, Leserichtung und Ecken.
      state.taste enthält je Merkmal [gefunden, angeboten], Älteres verblasst. Was er öfter findet, als es angeboten wird, kommt häufiger, damit er weniger suchen muss. Schnell Gefundenes zählt mehr. Gilt nur für dieses Spiel und bleibt auf dem Gerät. */
@@ -154,12 +161,12 @@ const createRules = (SIZE, level) => {
 
   /* Sucht für ein Wort einen gut lesbaren Weg durch passende Buchstaben und leere Felder. So verbindet es alte mit neuen Steinen. */
   function fit(state, cells, code, empty, isOld, given) {
-    const path = [], start = Math.floor(random(state) * CELLS), backward = random(state) < .08;
+    const path = [], start = Math.floor(random(state) * CELLS);
     const bend = random(state), none = WORDS.corners[0] * Math.min(1, taste(state, "e0")) + Math.max(0, taste(state, "e0") - 1) * .4, two = WORDS.corners[1] * Math.min(1, taste(state, "e2")), // Mehr Ecken als auf der Stufe üblich werden es nie
        corners = bend < two ? 2 : bend < two + none ? 0 : 1, slanted = random(state) < .0015 ? 1 : 0; // Je schwerer, desto verwinkelter: Auf Mittel haben 9 von 10 Wörtern höchstens eine Ecke. Von 100 schrägen hat etwa eins eine. Wege mit Ecken passen öfter, darum sind die Chancen kleiner als der Anteil im Ergebnis
     const chance = CHANCE.map((p, i) => p * taste(state, headed(FORWARD[i])));
     let at = random(state) * chance.reduce((a, b) => a + b), first = chance.findIndex(p => (at -= p) < 0); if (first < 0) first = 0;
-    const all = backward ? [4, 6, 5] : [FORWARD[first], ...FORWARD.filter((_, i) => i !== first)]; // Nur selten rückwärts
+    const all = [FORWARD[first], ...FORWARD.filter((_, i) => i !== first)]; // Nie rückwärts
     const ways = corners || random(state) < .25 ? all : all.filter(d => d % 2 < 1); // Sonst weicht ein Wort ohne Ecke zu oft auf die Schräge aus
     const walk = (cell, dir, left) => { // left: so viele Ecken sind noch erlaubt
       if (cell < 0 || path.includes(cell) || (cells[cell] ? CODE[cells[cell]] !== code[path.length] : given[cell] && VALUES[LETTER[code[path.length]]] !== given[cell])) return false;
@@ -188,20 +195,26 @@ const createRules = (SIZE, level) => {
     const start = missing(state).filter(l => lex.first[CODE[l]]), all = (state.trial ? [] : lacking(state)).map(l => ({fits: (path, cells) => path.some(c => cells[c] === l), list: () => lex.holding(CODE[l]), rare: cells => cells.filter(x => x === l).length < 2}));
     if (start.length) all.unshift({fits: (path, cells) => start.includes(cells[path[0]]), list: dice => lex.first[CODE[start[Math.floor(dice * start.length)]]], rare: () => true, start: true}); return all;
   }
+  /* Steht zu einer offenen Aufgabe etwas auf dem Feld, soll auch ein Wort daran vorbeiführen. Liefert höchstens einen Wunsch, at: Diese Felder helfen. */
+  const isCold = (state, c) => !!state.frost?.includes(c), TARGETS = {block: l => ICE.includes(l), weed: l => l === WEED, root: l => ROOTS.includes(l), gnome: l => GNOMES.includes(l)};
+  function aims(lex, state) {
+    if (state.trial) return []; const at = new Set(); for (const g of state.goals || []) if (g.have < g.need) { if (g.type === "frost") state.frost?.forEach(c => at.add(c)); if (g.type === "dry") state.dry?.forEach(c => at.add(c)); if (TARGETS[g.type]) state.cells.forEach((l, c) => { if (TARGETS[g.type](l)) beside(c).forEach(x => at.add(x)); }); }
+    for (const c of at) if (!VALUES[state.cells[c]]) at.delete(c); return at.size ? [{at, fits: path => path.some(c => at.has(c)), list: () => lex.words, rare: () => false}] : [];
+  }
   /* Rechnet vor, was ein Zug für die gesuchten Buchstaben bringt, damit für Erledigtes nichts mehr nachkommt. Liefert, womit man es zurücknimmt, denn gezählt wird erst am Ende des Zugs. */
   function foresee(state, got) { const old = (state.goals || []).map(g => [g, g.have, g.done && [...g.done]]); tally(state, got); return () => { for (const [g, have, done] of old) { g.have = have; if (done) g.done = done; } }; }
   /* Sorgt dafür, dass zu jedem Wunsch ein gut lesbares Wort im Feld liegt. Sonst sucht es die Stelle, an der sich dafür die wenigsten Buchstaben ändern. Liefert die geänderten Felder.
      fresh: Nur diese Felder dürfen sich ändern, sie fallen gerade erst herein. */
   function offer(words, state, fresh) {
-    const {cells} = state, lex = words.deal[LEVEL], open = over(state) ? [] : wishes(lex, state), changed = []; if (!open.length) return changed;
+    const {cells} = state, lex = words.deal[LEVEL], open = over(state) || state.still ? [] : [...wishes(lex, state), ...aims(lex, state)], changed = []; if (!open.length) return changed;
     const easy = readable(words.tips, cells).filter(p => p.length >= MIN_LENGTH), keep = new Set(), unmet = open.filter(w => { const path = easy.find(p => w.fits(p, cells)); path?.forEach(c => keep.add(c)); return !path; }); // keep: Wörter für die anderen Wünsche bleiben liegen, sonst nähme einer dem anderen das Wort weg
     if (!fresh && unmet.length < open.length) return changed; // Liegt schon alles da, wird nur getauscht, wenn der Spieler gar nichts Gesuchtes findet
     for (const w of unmet) {
       const start = Math.floor(random(state) * CELLS); let best = null, least = 99;
       for (let n = 0; n < 120 && least > 1; n++) { const all = w.list(random(state)), code = all[Math.floor(random(state) * all.length)]; if (!code || code.length > 5 && least < 99) continue; // Kurze Wörter ändern weniger
         for (let i = 0; i < CELLS; i++) for (const d of [0, 2]) { const swap = [], path = []; let c = (start + i) % CELLS, k = 0;
-          for (; k < code.length && c >= 0 && VALUES[cells[c]] && swap.length < least; k++, c = GO[c][d]) { path.push(c); if (CODE[cells[c]] !== code[k]) { if (c === state.star || keep.has(c) || fresh && !fresh.has(c)) break; swap.push([c, LETTER[code[k]]]); } }
-          if (k === code.length && swap.length < least) { best = {swap, path}; least = swap.length; } }
+          for (; k < code.length && c >= 0 && VALUES[cells[c]] && swap.length < least; k++, c = GO[c][d]) { path.push(c); if (CODE[cells[c]] !== code[k]) { if (c === state.star || keep.has(c) || isCold(state, c) || fresh && !fresh.has(c)) break; swap.push([c, LETTER[code[k]]]); } }
+          if (k === code.length && swap.length < least && (!w.at || w.fits(path))) { best = {swap, path}; least = swap.length; } }
       }
       if (best) { for (const [c, l] of best.swap) { cells[c] = l; changed.push(c); } best.path.forEach(c => keep.add(c)); }
     }
@@ -246,26 +259,27 @@ const createRules = (SIZE, level) => {
   function ahead(state) { state.next = (state.next || Array(SIZE).fill(null)).map(l => l || draw(state)); }
   /* plan: ein Level aus makeStage. Es gibt Form, Hindernisse, Aufgaben und Tropfen vor, die Buchstaben kommen aus seed. */
   function create(lex, seed, {goal = 500, extras = true, solo = false, wild = false, trial = false, plan} = {}) {
-    const start = plan ? plan.cells : Array(CELLS).fill(null), state = {level: LEVEL, goal, extras, ...(solo && {solo}), ...(wild && {wild}), ...(trial && {trial}), seed: seed | 0, cells: [], score: 0, count: 0, last: [], longest: null, best: null}; let n = 0;
-    if (plan) Object.assign(state, {stage: plan.stage, fuel: plan.fuel, tank: plan.fuel, goals: plan.goals.map(g => ({...g, have: 0, ...(LISTED.has(g.type) && {done: Array(g.need).fill(false)})}))});
+    const start = plan ? plan.cells.map(l => l === FROST ? null : l) : Array(CELLS).fill(null), cold = plan ? plan.cells.flatMap((l, c) => l === FROST ? [c] : []) : [], state = {level: LEVEL, goal, extras, ...(solo && {solo}), ...(wild && {wild}), ...(trial && {trial}), ...(plan?.still && {still: true}), seed: seed | 0, cells: [], score: 0, count: 0, last: [], longest: null, best: null}; let n = 0;
+    if (plan) Object.assign(state, {stage: plan.stage, fuel: plan.fuel, tank: plan.fuel, goals: plan.goals.map(g => ({...g, have: 0, ...(LISTED.has(g.type) && {done: Array(g.need).fill(false)})})), ...(cold.length && {frost: cold}), ...(plan.dry?.length && {dry: [...plan.dry]})});
+    if (state.still) { Object.assign(state, {cells: [...start], star: null, hay: []}); return state; } // Im Rätsel liegt alles schon fest
     const fine = () => plan ? ++n > 30 || readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).length > 3 : state.cells.some(l => HARD.has(l)); // Der besondere Stein braucht einen schweren Buchstaben
     do { state.cells = [...start]; fill(lex, state); } while (!fine());
-    for (let i = 0; i < (plan?.gifts || 0); i++) { const free = state.cells.map((_, c) => c).filter(c => VALUES[state.cells[c]]); state.cells[free[Math.floor(random(state) * free.length)]] = [ROCKET, BOMB][Math.floor(random(state) * 2)]; }
+    for (let i = 0; i < (plan?.gifts || 0); i++) { const free = state.cells.map((_, c) => c).filter(c => VALUES[state.cells[c]] && !isCold(state, c)); state.cells[free[Math.floor(random(state) * free.length)]] = [ROCKET, BOMB][Math.floor(random(state) * 2)]; }
     state.star = null; offer(lex, state); state.hay = []; grow(lex, state, []); state.star = -1; shine(lex, state);
     return state;
   }
   const extraFor = (state, length) => !state.extras || length < ROCKET_AT ? null : length < BOMB_AT ? ROCKET : length < STORM_AT ? BOMB : STORM;
-  /* Entfernt Felder, lässt alles darüber nachrutschen und füllt auf. moves: {from, to}, from < 0 heißt: fällt neu von oben herein, mit grow wächst es an seinem Platz. */
+  /* Entfernt Felder, lässt alles darüber nachrutschen und füllt auf. moves: {from, to}, from < 0 heißt: fällt neu von oben herein, mit grow wächst es an seinem Platz. Im Rätsel kommt nichts nach. */
   function collapse(lex, state, gone) {
-    const old = state.cells, moves = [], open = [], given = {}, next = old.map(l => l === HOLE ? HOLE : null);
+    const old = state.cells, moves = [], open = [], given = {}, next = old.map(l => l === HOLE ? HOLE : state.still ? EMPTY : null), stays = at => isFixed(old[at]) || isCold(state, at);
     for (let c = 0; c < SIZE; c++) {
       let free = []; // Freie Felder dieses Abschnitts von unten nach oben
       for (let r = SIZE - 1; r >= 0; r--) {
-        const at = r * SIZE + c; if (old[at] === HOLE) continue;
-        if (isFixed(old[at]) && !gone.has(at)) { for (const to of free) open.push({from: -Infinity, to, grow: true}); free = []; next[at] = old[at]; moves.push({from: at, to: at}); continue; }
+        const at = r * SIZE + c; if (old[at] === HOLE) continue; if (old[at] === EMPTY) { free.push(at); continue; }
+        if (stays(at) && !gone.has(at)) { if (!state.still) for (const to of free) open.push({from: -Infinity, to, grow: true}); free = []; next[at] = old[at]; moves.push({from: at, to: at}); continue; }
         free.push(at); if (!gone.has(at)) { const to = free.shift(); next[to] = old[at]; moves.push({from: at, to}); }
       }
-      if (free.length) { given[free[0]] = VALUES[state.next[c]]; state.next[c] = null; free.forEach((to, i) => open.push({from: c - (i + 1) * SIZE, to})); }
+      if (free.length && !state.still) { given[free[0]] = VALUES[state.next[c]]; state.next[c] = null; free.forEach((to, i) => open.push({from: c - (i + 1) * SIZE, to})); }
     }
     state.cells = next; fill(lex, state, given); return [...moves, ...open];
   }
@@ -273,7 +287,7 @@ const createRules = (SIZE, level) => {
      goals: Aufgaben {type, what, need, have}. Bei start und ladder merkt sich done, welche Buchstaben oder Längen schon erledigt sind.
      Jedes Wort kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt DEW zurück, ein voller Regenbogen aus RAINBOW_AT Buchstaben kostet nichts. Wie viele Wörter man hat, steht also nicht fest. */
   const RAINBOW_AT = 7, LISTED = new Set(["start", "ladder"]), beside = c => [0, 2, 4, 6].map(d => GO[c][d]).filter(x => x >= 0);
-  const ground = (cells, c) => { for (let x = c + SIZE; x < CELLS; x += SIZE) if (cells[x] !== HOLE) return false; return true; }; // Unter diesem Feld kommt keines mehr
+  const highest = (cells, c) => { for (let x = c - SIZE; x >= 0; x -= SIZE) if (cells[x] !== HOLE) return false; return true; }, ground = (cells, c) => { for (let x = c + SIZE; x < CELLS; x += SIZE) if (cells[x] !== HOLE) return false; return true; }; // Unter diesem Feld kommt keines mehr
   const slot = (g, letters) => g.type === "start" ? [...g.what].findIndex((l, i) => !g.done[i] && l === letters[0]) : g.what.findIndex((n, i) => !g.done[i] && (letters.length === n || letters.length > n && n === Math.max(...g.what))); // Die größte Länge der Treppe erfüllt auch ein längeres Wort
   /* Trägt ein, was ein Wort oder ein Extra für die Aufgaben gebracht hat. got: letters = weggeräumte Buchstaben, word = Wort, sonst Anzahlen */
   function tally(state, got) {
@@ -282,16 +296,39 @@ const createRules = (SIZE, level) => {
       const n = g.type === "letter" ? got.letters.filter(l => l === g.what).length : g.type === "long" ? +(got.word?.length >= g.what) : got[g.type] || 0; g.have = Math.min(g.need, g.have + n);
     }
   }
-  /* Trifft Eis und Unkraut. Was weg ist, kommt zu gone. */
+  /* Trifft, was fest steht: Eis, Unkraut und Wurzeln verlieren eine Schicht, der Wichtel ein Leben, eingefrorene Buchstaben tauen auf. Was weg ist, kommt zu gone. Mit der letzten Wurzel gehen alle Ranken (swept). */
   function strike(state, hits, gone) {
-    const n = {block: 0, weed: 0, hits: [...hits], picked: []};
-    for (const c of hits) { const l = state.cells[c]; if (l === WEED) { n.weed++; gone.add(c); } else if (l === "1") { n.block++; gone.add(c); } else state.cells[c] = String(l - 1); }
+    const n = {block: 0, weed: 0, root: 0, gnome: 0, frost: 0, hits: [...hits], swept: [], picked: []};
+    for (const c of hits) {
+      if (isCold(state, c)) { n.frost++; state.frost = state.frost.filter(x => x !== c); continue; } const l = state.cells[c], list = layersOf(l), left = list ? list.indexOf(l) : 0;
+      if (left) state.cells[c] = list[left - 1]; else gone.add(c); if (l === WEED) n.weed++; else if (list === GNOMES) n.gnome++; else if (!left) n[list === ICE ? "block" : "root"]++; // Beim Wichtel zählt jeder Treffer
+    }
+    if (n.root && !state.cells.some((l, c) => ROOTS.includes(l) && !gone.has(c))) state.cells.forEach((l, c) => { if (l === VINE) { gone.add(c); n.swept.push(c); } });
     state.cells.forEach((l, c) => { if (l === BLOOM) { gone.add(c); n.picked.push(c); } }); return n;
   }
-  /* Samen am Boden blühen auf. Wurde kein Unkraut getroffen, breitet es sich um ein Feld aus. */
-  function bloom(state) { let n = 0; state.cells.forEach((l, c) => { if (l === SEED && ground(state.cells, c)) { state.cells[c] = BLOOM; n++; } }); return n; }
+  /* Trockene Felder, deren Buchstabe gebraucht wurde, sind gegossen. Liefert ihre Anzahl. */
+  function water(state, used) { if (!state.dry) return 0; const n = state.dry.length; state.dry = state.dry.filter(c => !used.has(c)); return n - state.dry.length; }
+  /* Jede Raupe frisst, was nach dem Wort unter ihr liegt: einen Buchstaben oder Unkraut. Auf allem anderen wartet sie. Kommt zu gone, liefert die Felder. */
+  function munch(state, gone) {
+    const eaten = []; if (!state.cells.includes(WORM)) return eaten;
+    for (let c = CELLS - 1; c >= 0; c--) { if (state.cells[c] !== WORM) continue; let x = c + SIZE; while (x < CELLS && (state.cells[x] === HOLE || state.cells[x] === EMPTY || gone.has(x))) x += SIZE; if (x < CELLS && (VALUES[state.cells[x]] || state.cells[x] === WEED) && !isCold(state, x)) { gone.add(x); eaten.push(x); } }
+    return eaten;
+  }
+  /* Der Wichtel springt nach jedem Treffer und sonst nach jedem zweiten Wort. Er tauscht mit einem Buchstaben, und der friert ein. */
+  const FREEZE = 8; // Liegen schon so viele im Eis, kommt keiner mehr dazu
+  function leap(state, hit, word) {
+    const leaps = [], here = state.cells.flatMap((l, c) => GNOMES.includes(l) ? [c] : []); if (!here.length || won(state)) return leaps; if (word) state.hop = (state.hop || 0) + 1;
+    for (const c of here) {
+      if (!hit.includes(c) && (!word || state.hop % 2)) continue;
+      const free = state.cells.flatMap((l, x) => VALUES[l] && !state.hay.includes(x) && x !== state.star && !isCold(state, x) && Math.abs(x % SIZE - c % SIZE) + Math.abs((x / SIZE | 0) - (c / SIZE | 0)) > 2 && !highest(state.cells, x) ? [x] : []); if (!free.length) continue;
+      const to = free[Math.floor(random(state) * free.length)]; [state.cells[c], state.cells[to]] = [state.cells[to], state.cells[c]]; if ((state.frost?.length || 0) < FREEZE) state.frost = [...state.frost || [], c]; leaps.push({from: c, to});
+    }
+    return leaps;
+  }
+  /* Samen am Boden blühen auf, und aus einer Raupe wird dort ein Schmetterling. Wurde kein Unkraut getroffen, breitet es sich um ein Feld aus. */
+  function bloom(state) { let n = 0; state.cells.forEach((l, c) => { if (l === SEED && ground(state.cells, c)) { state.cells[c] = BLOOM; n++; } if (l === WORM && ground(state.cells, c)) state.cells[c] = random(state) < .6 ? ROCKET : BOMB; }); return n; }
   function spread(state) {
-    const next = [...new Set(state.cells.flatMap((l, c) => l === WEED ? beside(c) : []))].filter(c => VALUES[state.cells[c]] && !state.hay.includes(c) && c !== state.star); if (!next.length) return -1;
+    const next = [...new Set(state.cells.flatMap((l, c) => l === WEED ? beside(c) : []))].filter(c => VALUES[state.cells[c]] && !state.hay.includes(c) && c !== state.star && !isCold(state, c)); if (!next.length) return -1;
     const c = next[Math.floor(random(state) * next.length)]; state.cells[c] = WEED; for (const g of state.goals) if (g.type === "weed") g.need++; return c;
   }
   /* Schätzt, wie viel ein Wort den Aufgaben hilft: für die Tipps und für die Probespiele */
@@ -300,9 +337,10 @@ const createRules = (SIZE, level) => {
     return state.goals.reduce((n, g) => {
       if (g.have >= g.need) return n; const t = g.type;
       const got = LISTED.has(t) ? +(slot(g, letters) >= 0) : t === "letter" ? letters.filter(l => l === g.what).length : t === "long" ? +(letters.length >= g.what) : t === "score" ? points(letters).total : t === "boom" ? .4 * (letters.length >= ROCKET_AT) + .4 * (letters.length >= BOMB_AT)
-        : t === "seed" ? path.filter(c => { for (let x = c - SIZE; x >= 0 && !isFixed(state.cells[x]); x -= SIZE) if (state.cells[x] === SEED) return true; return false; }).length / SIZE : [...hits].filter(c => (state.cells[c] === WEED) === (t === "weed")).length * .7;
+        : t === "seed" ? path.filter(c => { for (let x = c - SIZE; x >= 0 && !isFixed(state.cells[x]) && !isCold(state, x); x -= SIZE) if (state.cells[x] === SEED) return true; return false; }).length / SIZE
+        : t === "frost" ? path.filter(c => isCold(state, c)).length : t === "dry" ? path.filter(c => state.dry?.includes(c)).length : [...hits].filter(c => TARGETS[t](state.cells[c])).length * .7;
       return n + Math.min(got, g.need - g.have) / g.need;
-    }, 0) + .1 * fodder(state, path) + .06 * (letters.length >= RAINBOW_AT) + .02 * (letters.length >= ROCKET_AT);
+    }, 0) + .1 * fodder(state, path) + .06 * (letters.length >= RAINBOW_AT) + .02 * (letters.length >= ROCKET_AT) + .03 * path.filter(c => isCold(state, c)).length;
   }
   /* Merkt sich das längste und das punktbeste Wort des Spiels. Bei Gleichstand entscheidet jeweils der andere Wert. */
   function record(state, entry) {
@@ -331,7 +369,7 @@ const createRules = (SIZE, level) => {
     // hayNew zählt die neuen Steine, seit zuletzt Heu verbraucht wurde oder nachgewachsen ist
     state.hayNew = eaten || state.hay.length > 1 ? 0 : (state.hayNew ?? 0) + fallen(moves);
     const due = state.hayNew >= (state.goals ? DEW_EVERY : HAY_EVERY), goal = !moves.length ? random(state) < .5 ? 1 : 2 : state.hay.length + due; if (due) state.hayNew = 0;
-    const free = c => VALUES[state.cells[c]] && !state.hay.includes(c), useful = state.hay.length < goal ? [...new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat())].filter(free).sort((a, b) => a - b) : [];
+    const free = c => VALUES[state.cells[c]] && !state.hay.includes(c) && !isCold(state, c), useful = state.hay.length < goal ? [...new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat())].filter(free).sort((a, b) => a - b) : [];
     while (state.hay.length < goal) {
       const from = useful.length ? useful : state.cells.map((_, c) => c).filter(free); if (!from.length) break;
       const c = from[Math.floor(random(state) * from.length)]; state.hay.push(c); if (useful.length) useful.splice(useful.indexOf(c), 1);
@@ -340,11 +378,11 @@ const createRules = (SIZE, level) => {
   /* Besonderer Stein: ein schwerer Buchstabe. state.star ist sein Feld, null nach dem Verbrauchen, bis STAR_EVERY neue Steine gefallen sind, und -1, solange dann noch kein schwerer Buchstabe da ist.
      Er nutzt den gemeinsamen Zufall nur lesend, damit alle Felder gleich bleiben. */
   const STAR = starFor(SIZE), STAR_EVERY = 2 * HAY_EVERY;
-  function shine(lex, state) { glow(lex, state); ahead(state); }
+  function shine(lex, state) { glow(lex, state); if (!state.still) ahead(state); }
   function glow(lex, state) {
-    if (state.goals && !state.goals.some(g => g.type === "score")) { state.star = null; return; } // Ohne Punkteziel bringt er nichts
+    if (state.still || state.goals && !state.goals.some(g => g.type === "score")) { state.star = null; return; } // Ohne Punkteziel bringt er nichts
     if (state.star === null || state.star >= 0 && HARD.has(state.cells[state.star])) return;
-    const hard = state.cells.map((_, c) => c).filter(c => HARD.has(state.cells[c])), good = new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat());
+    const hard = state.cells.map((_, c) => c).filter(c => HARD.has(state.cells[c]) && !isCold(state, c)), good = new Set(readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH).flat());
     const best = [c => good.has(c) && !state.hay.includes(c), c => good.has(c), c => true].map(f => hard.filter(f)).find(l => l.length); // Am liebsten dort, wo gerade ein gut lesbares Wort liegt
     state.star = best ? best[(state.seed >>> 0) % best.length] : -1;
   }
@@ -358,7 +396,10 @@ const createRules = (SIZE, level) => {
   const bonus = (state, cells) => state.star !== null && cells.includes(state.star) ? STAR - VALUES[state.cells[state.star]] : 0;
   const fodder = (state, cells) => cells.filter(c => state.hay.includes(c)).length;
   const won = state => state.goals ? state.goals.every(g => g.have >= g.need) : state.score >= state.goal;
-  const over = state => won(state) || !!state.goals && state.fuel <= 0; // Was dann noch an Extras liegt, zündet in finale() von selbst
+  /* Ein Rätsel ist zu Ende, wenn kein Wort mehr übrig oder keines mehr zu finden ist und kein Extra mehr liegt. state.stuck merkt es sich nach jedem Zug.
+     blocked: Hier hilft auch Mischen nicht mehr, weil kaum noch Buchstaben da sind. */
+  const stop = (lex, state) => { if (state.still) state.stuck = !won(state) && !state.cells.some(isExtra) && (state.fuel <= 0 || !findWord(lex.all, state.cells)); };
+  const blocked = state => !!state.goals && (state.still ? !!state.stuck : !state.cells.some(isExtra) && state.cells.filter(l => VALUES[l]).length < MIN_LENGTH), over = state => won(state) || !!state.goals && !state.still && state.fuel <= 0 || blocked(state); // Was dann noch an Extras liegt, zündet in finale() von selbst
   /* Der Punktestand zählt Bruchteile mit, sichtbar ist er immer abgerundet. Liefert, um wie viel der sichtbare Stand steigt. */
   const after = (state, points) => Math.round((state.score + points) * 100) / 100, gain = (state, points) => Math.floor(after(state, points)) - Math.floor(state.score);
   function play(lex, state, path, help, ms = 0) { // ms: so lange hat der Spieler gesucht
@@ -367,17 +408,18 @@ const createRules = (SIZE, level) => {
     const letters = path.map(c => state.cells[c]);
     if (!isWord(lex.all, letters)) return {ok: false, letters};
     const p = points(letters, bonus(state, path)); p.dew = state.goals ? DEW * fodder(state, path) : 0; p.hay = p.dew ? 0 : fodder(state, path) * HAY; p.total += p.hay; p.help = help?.(p.total) || 0; p.total += p.help;
-    observe(lex, state, path, ms);
+    if (!state.still) observe(lex, state, path, ms);
     const extra = extraFor(state, path.length), last = path[path.length - 1], gone = new Set(path);
     if (extra) { state.cells[last] = extra; gone.delete(last); }
-    state.hay = state.hay.filter(c => !path.includes(c)); const hit = state.goals && strike(state, new Set(path.flatMap(beside).filter(c => isFixed(state.cells[c]))), gone);
+    state.hay = state.hay.filter(c => !path.includes(c)); const thawed = path.filter(c => isCold(state, c)), hit = state.goals && strike(state, new Set([...thawed, ...path.flatMap(beside).filter(c => isFixed(state.cells[c]) && state.cells[c] !== VINE)]), gone); if (extra) thawed.splice(0, thawed.length, ...thawed.filter(c => c !== last)); thawed.forEach(c => gone.delete(c));
+    const eaten = state.goals ? munch(state, gone) : [], food = eaten.map(c => state.cells[c]).filter(l => VALUES[l]), dry = water(state, new Set([...path, ...eaten])); p.dew += state.goals ? DEW * fodder(state, eaten) : 0;
     const lit = state.wild && state.extras ? [...state.fuse || [], ...path.flatMap(beside).filter(c => isExtra(state.cells[c]) && !path.includes(c))] : null;
     state.recent = [encode(letters), ...(state.recent || [])].slice(0, RECENT);
-    const back = foresee(state, {letters, word: letters}), moves = collapse(lex, state, gone); offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); back(); grow(lex, state, moves, p.hay + p.dew > 0); follow(lex, state, moves, p.star > 0); if (lit) { state.link = 0; kindle(state, moves, lit, .2 + .16 * (path.length - 2)); }
+    const back = foresee(state, {letters: [...letters, ...food], word: letters}), moves = collapse(lex, state, gone); offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); back(); grow(lex, state, moves, p.hay + p.dew > 0); follow(lex, state, moves, p.star > 0 || eaten.includes(state.star)); if (lit) { state.link = 0; kindle(state, moves, lit, .2 + .16 * (path.length - 2)); }
     p.total = gain(state, p.exact = p.total); state.score = after(state, p.exact); state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
-    if (state.goals) { const wild = !hit.weed && state.cells.includes(WEED) ? spread(state) : -1; p.drops = p.dew + (path.length >= RAINBOW_AT); state.fuel += p.drops - 1; tally(state, {letters, word: letters, score: p.total, seed: bloom(state), ...hit}); return {ok: true, letters, points: p, extra, moves, wild, hits: hit.hits, picked: hit.picked}; }
+    if (state.goals) { const wild = !hit.weed && eaten.length === food.length && state.cells.includes(WEED) ? spread(state) : -1; p.drops = state.still ? 0 : p.dew + (path.length >= RAINBOW_AT); state.fuel += p.drops - 1; hit.weed += eaten.length - food.length; tally(state, {letters: [...letters, ...food], word: letters, score: p.total, seed: bloom(state), dry, ...hit}); const leaps = leap(state, hit.hits, true); stop(lex, state); return {ok: true, letters, points: p, extra, moves, wild, thawed, eaten, leaps, hits: hit.hits, swept: hit.swept, picked: hit.picked}; }
     return {ok: true, letters, points: p, extra, moves};
   }
   /* Zündet ein Extra. Die Bombe trifft alle Nachbarn, die Rakete alles in ihrer Reihe und Spalte,
@@ -395,8 +437,8 @@ const createRules = (SIZE, level) => {
       }
       for (const c of line) {
         if (gone.has(c) || hits.has(c)) continue;
-        if (isFixed(state.cells[c])) { hits.add(c); b.hits.push(c); continue; }
-        if (!VALUES[state.cells[c]] && !isExtra(state.cells[c])) continue; // Loch, Samen oder Blume
+        if (state.cells[c] === VINE) continue; if (isFixed(state.cells[c]) || isCold(state, c)) { hits.add(c); b.hits.push(c); continue; }
+        if (!VALUES[state.cells[c]] && !isExtra(state.cells[c])) continue; // Loch, Samen, Raupe oder Blume
         gone.add(c);
         if (isExtra(state.cells[c])) { const n = node(c); b.next.push(n); queue.push(n); } else { b.cells.push(c); worth += share * (VALUES[state.cells[c]] + bonus(state, [c]) + (state.goals ? 0 : fodder(state, [c]) * HAY)); }
       }
@@ -414,56 +456,57 @@ const createRules = (SIZE, level) => {
   const lot = (state, list) => { let at = random(state) * list.reduce((n, [, w]) => n + w, 0); return list.find(([, w]) => (at -= w) < 0)?.[0] ?? list[0][0]; };
   /* Level geschafft: Jeder übrige Tropfen wird zu einem zufälligen Extra auf einem zufälligen Buchstaben. Je stärker ein Extra, desto seltener kommt es. Gezündet werden sie gleich danach in finale().
      state.spare zählt mit, wie viele es waren. */
-  const LUCK = [[BOMB, 50], [ROCKET, 34], [STORM, 16]], soil = state => state.cells.flatMap((l, c) => VALUES[l] && !state.hay.includes(c) && c !== state.star ? [c] : []);
-  const ripe = state => !!state.goals && won(state) && state.extras && state.fuel > 0 && soil(state).length > 0;
+  const LUCK = [[BOMB, 50], [ROCKET, 34], [STORM, 16]], soil = state => state.cells.flatMap((l, c) => VALUES[l] && !state.hay.includes(c) && c !== state.star && !isCold(state, c) ? [c] : []);
+  const ripe = state => !!state.goals && !state.still && won(state) && state.extras && state.fuel > 0 && soil(state).length > 0;
   function pour(state) {
     if (!ripe(state)) return []; const gifts = mingle(state, soil(state)).slice(0, state.fuel).map(cell => ({cell, kind: lot(state, LUCK)}));
     for (const {cell, kind} of gifts) state.cells[cell] = kind; state.fuel -= gifts.length; state.spare = (state.spare || 0) + gifts.length; return gifts;
   }
-  const due = state => over(state) && (state.cells.some(isExtra) || ripe(state)); // Zum Schluss gibt es noch etwas zu zünden
+  const due = state => over(state) && !state.still && (state.cells.some(isExtra) || ripe(state)); // Zum Schluss gibt es noch etwas zu zünden
   /* Ist das Spiel zu Ende, zünden alle übrigen Extras von selbst und umsonst. Das zählt noch für Punkte und Aufgaben: So kann auf den letzten Drücker noch alles gut werden, oder ein Tautropfen bringt das Spiel wieder in Gang. */
   function finale(lex, state) {
     const last = over(state) ? state.cells.flatMap((l, c) => isExtra(l) ? [c] : []) : []; return last.length ? light(lex, state, last) : {ok: false};
   }
   /* Setzt ein gekauftes Extra an die Stelle eines Buchstabens. Der verschwindet samt Tau und bringt nichts. Einen Tropfen kostet das nicht. */
   function put(state, cell, kind) {
-    if (over(state) || !state.extras || !VALUES[state.cells[cell]] || !isExtra(kind)) return false;
+    if (over(state) || !state.extras || state.still || !VALUES[state.cells[cell]] || isCold(state, cell) || !isExtra(kind)) return false;
     state.cells[cell] = kind; state.hay = state.hay.filter(c => c !== cell); if (state.star === cell) { state.star = null; state.starNew = 0; } state.bought = (state.bought || 0) + 1; return true;
   }
   function light(lex, state, roots) {
     const done = won(state); // Nach dem Sieg kommen keine Tropfen mehr dazu, und es brennt nichts mehr weiter
-    const {blasts, queue, gone, hits, worth} = reach(state, ...roots), letters = [...gone].map(c => state.cells[c]).filter(l => VALUES[l]), dew = state.goals ? DEW * fodder(state, [...gone]) : 0;
+    const {blasts, queue, gone, hits, worth} = reach(state, ...roots), letters = [...gone].map(c => state.cells[c]).filter(l => VALUES[l]), dry = water(state, new Set([...gone, ...[...hits].filter(c => isCold(state, c))])), dew = state.goals ? DEW * fodder(state, [...gone]) : 0;
     const lit = bonus(state, [...gone]), hay = state.goals ? 0 : fodder(state, [...gone]) * HAY_HIT, hit = state.goals && strike(state, hits, gone), total = gain(state, worth), burning = state.wild && state.extras && !done, link = burning ? state.link = roots.some(c => state.fuse?.includes(c)) ? (state.link || 0) + 1 : 1 : 1, back = foresee(state, {letters}), moves = collapse(lex, state, gone);
     offer(lex, state, new Set(moves.filter(m => m.from < 0).map(m => m.to))); back(); grow(lex, state, moves, hay + dew > 0); follow(lex, state, moves, lit > 0); if (burning) kindle(state, moves, state.fuse || [], .8 * .86 ** (link - 1)); else if (state.fuse) state.fuse = [];
-    state.score = after(state, worth); if (state.goals) { if (!done) state.fuel += dew; tally(state, {letters, score: total, seed: bloom(state), boom: queue.length, ...hit}); }
-    return {ok: true, blasts, chain: queue.length, link, hay, dew: done ? 0 : dew, points: total, moves, hits: hit ? hit.hits : [], picked: hit ? hit.picked : []};
+    state.score = after(state, worth); if (state.goals) { if (!done) state.fuel += dew; tally(state, {letters, score: total, seed: bloom(state), boom: queue.length, dry, ...hit}); } const leaps = hit ? leap(state, hit.hits, false) : []; stop(lex, state);
+    return {ok: true, blasts, chain: queue.length, link, hay, dew: done ? 0 : dew, points: total, moves, leaps, hits: hit ? hit.hits : [], swept: hit ? hit.swept : [], picked: hit ? hit.picked : []};
   }
   /* Toter Fleck: ein Bereich von 3 × 3 Steinen, in dem kein geläufiges Wort beginnt oder kein Stein zu einem gut lesbaren Wort gehört.
      Dort sucht man lange vergeblich, darum wird sein mittlerer Stein zur kleinen Bombe.
      Es liegt höchstens eine im Feld, und Futter oder der besondere Stein werden nicht ersetzt. Liefert das Feld oder -1. */
   function mend(lex, state) {
-    if (!state.extras || state.cells.includes(MINI)) return -1;
+    if (!state.extras || state.still || state.cells.includes(MINI)) return -1;
     const {cells} = state, known = [], handy = new Set(readable(lex.tips, cells, true).filter(p => p.length >= MIN_LENGTH).flat());
     const go = path => { const letters = path.map(c => cells[c]); return canStart(lex.tips, letters) && (isWord(lex.tips, letters) || NEAR[path[path.length - 1]].some(c => !path.includes(c) && go([...path, c]))); };
     const begins = c => known[c] ??= go([c]);
     const dead = area => area.every(c => VALUES[cells[c]]) && (!area.some(c => handy.has(c)) || !area.some(begins)); // Wo schon ein Extra liegt, ist der Fleck nicht tot
-    const cell = cells.findIndex((_, c) => NEAR[c].length === 8 && c !== state.star && !state.hay.includes(c) && dead([c, ...NEAR[c]]));
+    const cell = cells.findIndex((_, c) => NEAR[c].length === 8 && c !== state.star && !state.hay.includes(c) && !isCold(state, c) && dead([c, ...NEAR[c]]));
     if (cell >= 0) cells[cell] = MINI;
     return cell;
   }
   /* Mischt, bis wieder ein Wort möglich ist. Geht das mit diesen Buchstaben gar nicht, werden einzelne ersetzt. */
   function shuffle(lex, state) {
-    let order = state.cells.map((_, i) => i); const own = order.filter(c => VALUES[state.cells[c]] || isExtra(state.cells[c])); // Eis, Samen und Unkraut bleiben, wo sie sind
+    let order = state.cells.map((_, i) => i); const own = order.filter(c => (VALUES[state.cells[c]] || isExtra(state.cells[c])) && !isCold(state, c)); // Alles andere bleibt, wo es ist
     for (let n = 1; ; n++) {
       for (let i = own.length - 1; i > 0; i--) { const j = Math.floor(random(state) * (i + 1)), a = own[i], b = own[j]; [order[a], order[b]] = [order[b], order[a]]; }
       const cells = order.map(i => state.cells[i]);
       if (findWord(lex.all, cells)) { state.cells = cells; if (state.fuse) state.fuse = []; state.hay = state.hay.map(c => order.indexOf(c)); if (state.star !== null) state.star = order.indexOf(state.star); shine(lex, state); return order; }
-      if (n % 20 === 0) { const i = own[Math.floor(random(state) * own.length)]; if (!isExtra(state.cells[i])) { state.cells[i] = null; state.cells[i] = draw(state); } }
+      if (n === 600 && own.length) state.cells[own[0]] = BOMB; if (n > 600) { shine(lex, state); return state.cells.map((_, i) => i); } // Zu wenig Platz für irgendein Wort: Dann hilft eine Bombe
+      if (n % 20 === 0 && own.length) { const i = own[Math.floor(random(state) * own.length)]; if (!isExtra(state.cells[i])) { state.cells[i] = null; state.cells[i] = draw(state); } }
     }
   }
-  const count = n => Number.isInteger(n) && n >= 0, thing = l => l === HOLE || l === SEED || l === BLOOM || isFixed(l);
+  const count = n => Number.isInteger(n) && n >= 0, thing = l => l === HOLE || l === SEED || l === BLOOM || l === WORM || isFixed(l), places = (s, name, fits) => s[name] === undefined || !!s.goals && Array.isArray(s[name]) && new Set(s[name]).size === s[name].length && s[name].every(c => count(c) && c < CELLS && fits(s.cells?.[c]));
   const WHAT = {letter: l => VALUES[l] > 0, long: n => count(n) && n > 2, start: (w, n) => typeof w === "string" && w.length === n && [...w].every(l => VALUES[l]), ladder: (w, n) => Array.isArray(w) && w.length === n && w.every(x => count(x) && x > 2)};
   const staged = s => count(s.fuel) && count(s.tank) && count(s.stage) && s.goals.length > 0 && s.goals.every(g => g && Object.hasOwn(GOALS, g.type) && count(g.need) && count(g.have) && g.have <= g.need && (!WHAT[g.type] || WHAT[g.type](g.what, g.need)) && (!LISTED.has(g.type) || Array.isArray(g.done) && g.done.length === g.need && g.done.filter(Boolean).length === g.have));
-  const valid = s => s && [s.spare, s.link].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.fuse === undefined || Array.isArray(s.fuse) && s.fuse.every(c => isExtra(s.cells?.[c]))) && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && [s.bought, s.gold].every(n => n === undefined || count(n)) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && thing(l)));
-  return {SIZE, LEVEL, CELLS, lexicon, DEW, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, mend, missing, lacking, sought, offer, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, promise, ground, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
+  const valid = s => s && [s.still, s.stuck].every(b => b === undefined || !!s.goals && typeof b === "boolean") && places(s, "frost", l => VALUES[l]) && places(s, "dry", l => l !== HOLE) && [s.spare, s.link, s.hop].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.fuse === undefined || Array.isArray(s.fuse) && s.fuse.every(c => isExtra(s.cells?.[c]))) && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && [s.bought, s.gold].every(n => n === undefined || count(n)) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && thing(l) || !!s.still && l === EMPTY));
+  return {SIZE, LEVEL, CELLS, lexicon, DEW, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, isCold, mend, missing, lacking, sought, offer, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, blocked, promise, ground, highest, beside, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
 };

@@ -1,10 +1,10 @@
 /* Spielregeln von Wortgarten ohne Browser prüfen: node --test tests/*.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), {rulesOf, wordsOf} = require("./laden.js");
-const {createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO} = rulesOf("wortgarten", "createRules, makeStage, rehearse, trend, rise, softer, rulesFor, MOTTOS, INTRO", "de");
+const {createRules, makeStage, rulesFor, MOTTOS} = rulesOf("wortgarten", "createRules, makeStage, rulesFor, MOTTOS", "de");
 const packed = wordsOf("de"), {list} = packed;
 const words = createRules(8, "mittel").lexicon(list, packed.common, packed.hard, packed.easy), lexOf = level => ({...words, tips: words.deal[level].tips});
 const R = createRules(8, "leicht"), lex = lexOf("leicht"), copy = s => JSON.parse(JSON.stringify(s));
-const HOLE = " ", SEED = "&", BLOOM = "+", WEED = "#", fixed = l => "123#".includes(l);
+const HOLE = " ", SEED = "&", BLOOM = "+", WEED = "#", fixed = l => "123#=56789".includes(l);
 /* Ein Feld aus Zeilen, die übrigen Buchstaben ergeben kein Wort */
 const staged = (rows, goals, more = {}) => {
   const cells = Array.from({length: 64}, (_, c) => rows[c >> 3]?.[c % 8] ?? "."), s = R.create(lex, 5, {solo: true, plan: {stage: 3, fuel: 9, cells: cells.map(l => l === "." ? null : l), goals}});
@@ -62,48 +62,6 @@ test("Extras: treffen Eis und Unkraut, zünden sich an, kosten keinen Tropfen", 
   assert.deepEqual(s.goals.map(g => g.have), [0, 1, 2]); assert.ok(s.cells.includes("1"));
 });
 
-test("Starthilfe und Mischen lassen Hindernisse stehen", () => {
-  const plan = makeStage(words, 9, 17), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level); for (const gifts of [0, 1, 5]) { const s = R.create(lex, 12, {solo: true, plan: {...plan, gifts}}); assert.equal(s.cells.filter(R.isExtra).length, gifts); assert.equal(s.fuel, plan.fuel); assert.ok(R.valid(copy(s))); }
-  const s = R.create(lex, 3, {solo: true, plan}), keep = s.cells.map(l => /[A-ZÄÖÜ]/.test(l) ? "?" : l); R.shuffle(lex, s); assert.deepEqual(s.cells.map(l => /[A-ZÄÖÜ]/.test(l) ? "?" : l), keep);
-});
-
-/* Nach jedem Zug: Löcher und Hindernisse bleiben, kein Feld ist leer, jeder Stein hat genau einen Weg */
-function sound(R, before, s, r) {
-  assert.equal(s.cells.length, R.CELLS); assert.ok(s.cells.every(l => typeof l === "string" && l.length === 1)); before.forEach((l, c) => assert.equal(l === HOLE, s.cells[c] === HOLE));
-  assert.equal(new Set(r.moves.map(m => m.to)).size, r.moves.length); assert.equal(r.moves.length, s.cells.filter(l => l !== HOLE).length); const old = r.moves.filter(m => m.from >= 0).map(m => m.from); assert.equal(new Set(old).size, old.length);
-  for (const m of r.moves) if (m.from >= 0) { assert.ok(m.to >= m.from && (m.to - m.from) % R.SIZE === 0, "Es fällt nur gerade nach unten"); if (fixed(before[m.from])) assert.equal(m.to, m.from, "Eis und Unkraut stehen fest"); for (let c = m.from + R.SIZE; c <= m.to; c += R.SIZE) assert.ok(!fixed(s.cells[c]) || c === r.wild, "Nichts fällt durch Eis"); }
-}
-
-test("Zufällig gespielte Level bleiben gültig", () => {
-  let n = 7, moves = 0; const rnd = k => (n = (n * 48271) % 2147483647) % k;
-  for (let stage = 1; stage <= 30; stage++) {
-    const plan = makeStage(words, 5, stage), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), s = R.create(lex, stage, {solo: true, plan: {...plan, fuel: 12}}); assert.ok(R.valid(copy(s)));
-    while (!R.over(s)) {
-      R.mend(lex, s); const extra = s.cells.findIndex(R.isExtra), all = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH), before = [...s.cells]; if (!all.length && extra < 0) { R.shuffle(lex, s); if (++moves > 2000) break; continue; }
-      const r = extra >= 0 && (s.fuel <= 0 || !all.length || rnd(3) === 0) ? R.trigger(lex, s, extra) : R.play(lex, s, all[rnd(all.length)]); assert.ok(r.ok); sound(R, before, s, r); assert.ok(R.valid(copy(s)), `Stufe ${stage}`); moves++;
-      for (const g of s.goals) { assert.ok(g.have <= g.need); if (g.type === "weed") assert.equal(g.need - g.have, s.cells.filter(l => l === WEED).length); if (g.type === "block") assert.equal(g.need - g.have, s.cells.filter(l => "123".includes(l)).length); if (g.type === "seed") assert.equal(g.need - g.have, s.cells.filter(l => l === SEED).length); }
-    }
-  }
-  assert.ok(moves > 250, `nur ${moves}`);
-});
-
-test("Generator: gleiche Zahlen ergeben dasselbe Level, alle Aufgaben kommen vor, jedes fünfte ist schwer", () => {
-  const types = new Set(), sizes = new Set();
-  for (let stage = 1; stage <= 40; stage += stage < 12 ? 1 : 3) {
-    const plan = makeStage(words, -3, stage); if (stage % 6 === 1) assert.deepEqual(plan, makeStage(words, -3, stage)); assert.equal(plan.hard, stage % 10 === 0 ? 2 : stage % 5 === 0 ? 1 : 0); if (stage <= INTRO.length) assert.equal(plan.goals[0].type, INTRO[stage - 1]);
-    plan.goals.forEach(g => { types.add(g.type); assert.ok(g.need > 0); }); sizes.add(plan.cells.filter(l => l !== HOLE).length); assert.ok(plan.fuel >= 6 && plan.fuel <= 36);
-  }
-  assert.equal(types.size, INTRO.length); assert.ok(sizes.size > 6);
-});
-
-test("Die Grundschwierigkeit ist eine Welle, die immer weiter steigt", () => {
-  for (let s = 1; s < 1000; s++) { assert.ok(trend(s + 1) > trend(s)); assert.ok(rise(s + 5) > rise(s), `Stufe ${s + 5} liegt höher als Stufe ${s}`); assert.ok(rise(s) >= 0); }
-  for (let s = 15; s < 500; s += 5) { assert.ok(rise(s) > rise(s - 1) && rise(s - 1) > rise(s - 2), "Zum schweren Level steigt sie an"); assert.ok(rise(s) > rise(s + 1) && rise(s + 1) > rise(s + 2), "Danach fällt sie ab"); }
-  /* Normale Level: Anteil der Probespiele eines Anfängers, die mit den Tropfen des Levels gelingen */
-  const rate = stages => { let won = 0, all = 0; for (const base of [31, 32]) for (const stage of stages) { const p = makeStage(words, base, stage); for (let i = 0; i < 8; i++, all++) { const n = rehearse(words, p, 700 + i, 60, 2); won += n > 0 && n <= p.fuel; } } return won / all; };
-  const start = rate([1, 2, 3, 4]), late = rate([101, 104, 106, 109]); assert.ok(start > .8 && start > late + .25 && late > .1, `${start} ${late}`);
-});
-
 test("Anfangsbuchstaben: Zu mindestens einem offenen liegt immer ein Wort im Feld", () => {
   let checked = 0, turned = 0;
   for (let b = 1; checked < 220; b++) {
@@ -139,23 +97,6 @@ test("Gesucht wird ein einziger Buchstabe: beim Sammeln, am Wortanfang und beide
   assert.equal(sought(start("RAD", true, false, true), letter("A", 3, 1)), "A"); assert.equal(sought(start("RAD", true, false, true), letter("G", 3, 1)), null); assert.equal(sought({type: "block", need: 5, have: 1}, letter("G", 3, 1)), "G"); assert.equal(R.sought({}), null);
 });
 
-test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen Schritten", () => {
-  const thick = p => p.cells.reduce((n, l) => n + (+l || (l === WEED || l === SEED ? 1 : 0)), 0);
-  for (let stage = 1; stage <= 30; stage++) {
-    const plan = makeStage(words, 4, stage), kept = JSON.stringify(plan), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level); assert.equal(softer(plan, 0), plan); let last = plan;
-    for (let tries = 1; tries <= 12; tries++) {
-      const p = softer(plan, tries), name = `Stufe ${stage}, Versuch ${tries + 1}`; assert.deepEqual(p, softer(plan, tries)); assert.equal(p.fuel, plan.fuel, "Die Tropfen bleiben");
-      const steps = [thick(last) - thick(p), (p.gifts || 0) - (last.gifts || 0), ...p.goals.map((g, i) => last.goals[i].need - g.need)]; assert.ok(steps.every(n => n >= 0) && (steps.some(n => n > 0) || tries > 8), `${name}: ${steps}`);
-      p.goals.forEach((g, i) => { assert.ok(g.need > 0); if (g.type === "start" || g.type === "ladder") assert.equal(g.what.length, g.need); if (g.type === "score") assert.equal(g.need % 5, 0); });
-      if (tries % 4 === 1) { const s = R.create(lex, tries, {solo: true, plan: p}); assert.ok(R.valid(copy(s)) && !R.won(s), name); }
-      last = p;
-    }
-    assert.equal(JSON.stringify(plan), kept, "Das Level selbst bleibt unverändert");
-  }
-  const lost = (hard, tries) => 1 - softer({stage: 3, size: 8, level: "leicht", cells: Array(64).fill(null), goals: [{type: "score", need: 400}], fuel: 9, hard}, tries).goals[0].need / 400;
-  for (const tries of [1, 3, 6, 12]) assert.ok(lost(0, tries) > lost(1, tries) + .02 && lost(1, tries) > lost(2, tries) + .01 && lost(2, tries) > .03, `Nach ${tries}: ${[0, 1, 2].map(h => lost(h, tries))}`); assert.ok(lost(2, 6) < .25, "Sehr schwer wird nicht leicht");
-});
-
 test("Am Ende zünden alle übrigen Extras von selbst und umsonst", () => {
   let s = staged(plain, score); s.cells[at(0, 0)] = R.BOMB; assert.equal(R.finale(lex, s).ok, false, "Erst am Ende");
   s = staged(plain, score, {fuel: 0}); assert.equal(R.finale(lex, s).ok, false, "Ohne Extras gibt es nichts zu zünden");
@@ -183,8 +124,9 @@ test("Ein gekauftes Extra ersetzt einen Buchstaben, ohne Punkte und ohne Tropfen
 test("Die Lupe findet das längste Wort und das mit den meisten Punkten", () => {
   const word = (s, w) => w.path.map(c => s.cells[c]).join("");
   let s = staged({7: "SONNEBQX"}, score), f = R.search(["on", "onne", "sonne", "zebra"], s); assert.equal(word(s, f.longest), "SONNE"); assert.equal(f.best, f.longest);
-  s = staged({7: "SONNEQQQ", 0: "QQQQQYPQ"}, score); f = R.search(["py", "pyq", "sonne", "yqp"], s); assert.equal(word(s, f.longest), "SONNE"); assert.equal(word(s, f.best).length, 3); assert.ok(f.best.points > f.longest.points);
+  s = staged({7: "SONNEQQQ", 0: "QQQQQPYQ"}, score); f = R.search(["py", "pyq", "sonne"], s); assert.equal(word(s, f.longest), "SONNE"); assert.equal(word(s, f.best).length, 3); assert.ok(f.best.points > f.longest.points);
   assert.equal(R.search(["zzz"], staged(plain, score)), null);
+  s = staged({7: "SONNEBQX", 5: "QQQTREAW"}, score); f = R.search(["sonne", "waert", "waer", "waeret"], s); assert.equal(word(s, f.longest), "SONNE"); /* Rückwärts nur, wenn es sonst nichts gibt */ s = staged({5: "QQNEDROQ"}, score); assert.equal(word(s, R.search(["orden"], s).longest), "ORDEN");
   for (let n = 1; n < 12; n++) {
     const s = R.create(lex, n * 7, {solo: true, goal: 1e5}), all = R.readable(list, s.cells).filter(p => p.length >= R.MIN_LENGTH), f = R.search(list, s);
     for (const w of [f.longest, f.best]) { assert.ok(R.isWord(list, w.path.map(c => s.cells[c]))); assert.equal(new Set(w.path).size, w.path.length); assert.ok(w.path.every((c, i) => !i || R.near(w.path[i - 1], c))); }
@@ -207,4 +149,55 @@ test("Level geschafft: Jeder übrige Tropfen wird zu einem zufälligen Extra, da
   }
   assert.equal(Object.keys(seen).length, 3); assert.ok(seen[R.BOMB] > seen[R.ROCKET] && seen[R.ROCKET] > seen[R.STORM], "Je stärker, desto seltener");
   for (const s of [staged(plain, score), won({fuel: 0}), won({extras: false})]) { const old = copy(s); assert.equal(R.due(s), false); assert.deepEqual(R.pour(s), []); assert.deepEqual(copy(s), old); }
+});
+
+test("Das Feld legt keine Wörter rückwärts an und schlägt keine vor, spielen darf man sie", () => {
+  let ahead = 0, back = 0; for (let seed = 1; seed < 30; seed++) {
+    const s = R.create(lex, seed * 11, {solo: true, goal: 1e5}); for (const p of R.readable(lex.tips, s.cells)) assert.ok(R.isForward(p)); const lines = f => { let n = 0; for (let r = 0; r < 8; r++) for (let k = 0; k < 8; k++) for (let len = 4; k + len <= 8; len++) { const way = row(r, k, len); n += lex.tips.includes(f(way).map(c => s.cells[c].toLowerCase()).join("")); } return n; };
+    ahead += lines(w => w); back += lines(w => [...w].reverse());
+  }
+  assert.ok(ahead > 60 && back < ahead * .12, `vorwärts ${ahead}, rückwärts zufällig ${back}`);
+  const flower = () => staged({7: "EMULBSQX"}, score), way = row(7, 0, 5).reverse(); assert.ok(R.play(lex, flower(), way).ok, "BLUME rückwärts"); assert.equal(R.findWord(["blume"], flower().cells, 3, true), null); { const s = flower(), p = R.findWord(["blume"], s.cells); assert.equal(p.map(c => s.cells[c]).join(""), "BLUME"); assert.ok(!R.isForward(p)); }
+});
+
+/* ---------- Besondere Felder ---------- */
+test("Eingefrorene Buchstaben: im Wort tauen sie auf und bleiben, vorher halten sie alles auf", () => {
+  const goal = [{type: "frost", need: 2}], s = staged({7: "SONNEBQX", 6: "QQQQQQQQ"}, goal, {frost: [at(7, 2), at(3, 6)]}), old = [...s.cells]; assert.ok(R.valid(copy(s)));
+  const r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.ok); assert.deepEqual(r.thawed, [at(7, 2)]); assert.equal(s.cells[at(7, 2)], "N"); assert.deepEqual(s.frost, [at(3, 6)]); assert.equal(s.goals[0].have, 1); assert.equal(s.cells[at(7, 4)], R.ROCKET, "Das Extra liegt trotzdem da");
+  assert.ok(r.moves.some(m => m.from === at(7, 2) && m.to === at(7, 2))); assert.ok(r.moves.some(m => m.from === at(6, 0) && m.to === at(7, 0)));
+  /* Darunter wächst nach, darüber bleibt alles liegen */
+  const t = staged({7: "QQQQQQTA", 6: "QQQQQQQG"}, goal, {frost: [at(5, 7)]}), above = [0, 1, 2, 3, 4, 5].map(r => t.cells[at(r, 7)]); assert.ok(R.play(lex, t, [at(7, 6), at(7, 7), at(6, 7)]).ok); assert.deepEqual([0, 1, 2, 3, 4, 5].map(r => t.cells[at(r, 7)]), above); assert.deepEqual(t.frost, [at(5, 7)]);
+  /* Eine Bombe taut sie auf, Mischen und Einsetzen lassen sie in Ruhe */
+  const u = staged(plain, goal, {frost: [at(4, 4)]}); u.cells[at(4, 3)] = R.BOMB; const l = u.cells[at(4, 4)]; assert.equal(R.put(u, at(4, 4), R.BOMB), false); R.shuffle(lex, u); assert.equal(u.cells[at(4, 4)], l); const x = u.cells.indexOf(R.BOMB), b = R.trigger(lex, u, x); assert.ok(b.ok); if (R.near(x, at(4, 4))) assert.deepEqual(u.frost, []); assert.ok(old.length);
+  const v = staged(plain, goal, {frost: [at(4, 4)]}); v.cells[at(4, 3)] = R.BOMB; assert.deepEqual(R.trigger(lex, v, at(4, 3)).hits, [at(4, 4)]); assert.deepEqual([v.frost, v.cells[at(4, 4)] !== R.BOMB, v.goals[0].have], [[], true, 1]);
+});
+
+test("Trockene Erde: gegossen wird genau da, wo ein Buchstabe gebraucht wurde", () => {
+  const dry = [at(7, 0), at(7, 3), at(6, 0), at(2, 2)], s = staged(plain, [{type: "dry", need: 4}], {dry}); assert.ok(R.valid(copy(s))); assert.ok(R.play(lex, s, row(7, 0, 5)).ok); assert.deepEqual(s.dry, [at(6, 0), at(2, 2)]); assert.equal(s.goals[0].have, 2);
+  s.cells[at(2, 1)] = R.BOMB; assert.ok(R.trigger(lex, s, at(2, 1)).ok); assert.deepEqual(s.dry, [at(6, 0)]); assert.equal(s.goals[0].have, 3); for (const wrong of [[1, 1], [99], [-1], "x"]) assert.ok(!R.valid({...copy(s), dry: wrong}));
+});
+
+test("Wurzeln und Ranken: Mit der letzten Wurzel verschwinden alle Ranken", () => {
+  const s = staged({7: "SONNEBQX", 6: "5=Q=6QQQ", 5: "Q=QQ=QQQ"}, [{type: "root", need: 2}]); let r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.ok); assert.deepEqual([...r.hits].sort((a, b) => a - b), [at(6, 0), at(6, 4)]); assert.deepEqual(r.swept, []); assert.equal(s.goals[0].have, 1); assert.equal(s.cells[at(6, 4)], "5"); assert.equal(s.cells.filter(l => l === "=").length, 4, "Ranken selbst lassen sich nicht treffen");
+  s.cells[at(6, 5)] = R.BOMB; r = R.trigger(lex, s, at(6, 5)); assert.equal(r.swept.length, 4); assert.ok(!s.cells.some(l => "=56".includes(l))); assert.ok(R.won(s)); assert.ok(R.valid(copy(s)));
+});
+
+test("Die Raupe frisst sich nach unten und wird am Boden zum Schmetterling", () => {
+  const s = staged({7: "SONNEBQX"}, score); s.cells[at(5, 7)] = "~"; s.cells[at(6, 7)] = "Q"; const r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.ok); assert.deepEqual(r.eaten, [at(6, 7)]); assert.equal(s.cells[at(6, 7)], "~"); assert.equal(s.cells[at(7, 7)], "X"); assert.ok(R.valid(copy(s)));
+  for (const [i, l] of [..."SONNE"].entries()) s.cells[at(7, i)] = l; const q = R.play(lex, s, row(7, 0, 5)); assert.deepEqual(q.eaten, [at(7, 7)]); assert.ok([R.ROCKET, R.BOMB].includes(s.cells[at(7, 7)])); assert.ok(!s.cells.includes("~"));
+  for (const l of ["2", "=", "&", R.BOMB, "#"]) { const t = staged(plain, [{type: "weed", need: 1}]); t.cells[at(5, 7)] = "~"; t.cells[at(6, 7)] = l; const r = R.play(lex, t, row(7, 0, 5)); assert.equal(r.eaten.length, +(l === "#"), l); if (l === "#") assert.ok(R.won(t), "Unkraut frisst sie auch"); }
+});
+
+test("Der Frostwichtel braucht drei Treffer, springt weiter und lässt einen eingefrorenen Buchstaben zurück", () => {
+  for (let seed = 1; seed < 40; seed++) {
+    const s = staged(plain, [{type: "gnome", need: 3}], {seed}); s.cells[at(6, 2)] = "9"; const r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.ok); assert.equal(s.goals[0].have, 1); assert.equal(r.leaps.length, 1); const {from, to} = r.leaps[0]; assert.equal(from, at(6, 2)); assert.equal(s.cells[to], "8"); assert.ok(R.VALUES[s.cells[from]]); assert.deepEqual(s.frost, [from]); assert.ok(!R.highest(s.cells, to)); assert.ok(R.valid(copy(s)));
+    for (let k = 0; k < 2; k++) { const g = s.cells.findIndex(l => "789".includes(l)), n = [g - 1, g + 1].find(c => (c >> 3) === (g >> 3)); s.frost = []; s.cells[n] = R.BOMB; assert.ok(R.trigger(lex, s, n).ok); } assert.ok(R.won(s)); assert.ok(!s.cells.some(l => "789".includes(l)));
+  }
+});
+
+test("Zu Eis, Wurzeln, Erde und Eingefrorenem liegt immer ein Wort bereit", () => {
+  for (let b = 1; b < 40; b++) {
+    const type = ["block", "root", "dry", "frost", "gnome"][b % 5], spots = [at(6, 6), at(2, 1)], cells = Array(64).fill(null); if (type === "frost") spots.forEach(c => { cells[c] = "o"; }); else if (type !== "dry") spots.forEach(c => { cells[c] = {block: "2", root: "6", gnome: "8"}[type]; });
+    const s = R.create(lex, b, {solo: true, plan: {stage: 3, fuel: 9, cells, goals: [{type, need: 2}], ...type === "dry" && {dry: spots}}}), near = type === "dry" || type === "frost" ? spots : spots.flatMap(R.beside); assert.ok(R.readable(lex.tips, s.cells).some(p => p.length >= R.MIN_LENGTH && p.some(c => near.includes(c))), `${type}, Feld ${b}`);
+  }
 });

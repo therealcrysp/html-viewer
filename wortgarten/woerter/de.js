@@ -1851,7 +1851,7 @@ let WORDS = {
     zerfetzt zerfiel zerfressen zergehen zerkleinern zerlegen zerlegt zerreissen zerren zerriss
     zerschlug zerschossen zersetzen zerstörer zerstreuen zerstreut zerstritten zertreten zertrümmern
     zerwürfnis zetteln zeugin zeugt zicke zickig zickzack ziegelei ziegen ziehst zielführend zielgruppe
-    ziellos zielsicher zielstrebig zierde zieren zierlich zigaretten zigarren zigeuner zikade zimmermann
+    ziellos zielsicher zielstrebig zierde zieren zierlich zigaretten zigarren zikade zimmermann
     zimperlich zimtstern zinne zinnober zionismus zirka zirkulation zirkulieren zirpen zischen zisterne
     zitadelle zither zitieren zitierte zitronen zivil zivilen zivilisiert zivilist zivilisten zobel
     zögerlich zögernd zölibat zölle zombie zoologe zoologie zoomen zöpfe zornig zottelig zuallererst

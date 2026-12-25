@@ -98,8 +98,8 @@ function layGround() {
     + dust.map(c => `<path class="dust" data-c="${c}" d="${plate(c, -.04, .2)}"/>`).join("")
     + (goals.some(g => g.type === "pod") ? `<path class="exit" d="${all.filter(c => Rules.lowest(cells, c, warps)).map(c => `M${c % SIZE + .12} ${(c / SIZE | 0) + 1.03}h.76l-.38.2z`).join("")}"/>` : "");
   /* Ein Wurmloch: unten der Eingang, oben der Ausgang in derselben Farbe und mit gleich vielen Punkten */
-  const gate = (c, y, i) => { const x = c % SIZE + .5, h = (c / SIZE | 0) + y; return `<g style="--c:${GATE[i % 4]}"><ellipse cx="${x}" cy="${h}" rx=".47" ry=".15"/>${Array.from({length: i % 4 + 1}, (_, k) => `<circle cx="${x + (k - (i % 4) / 2) * .16}" cy="${h}" r=".045"/>`).join("")}</g>`; };
-  gates.innerHTML = dust.map(c => `<path class="star" data-c="${c}" d="${[[.14, .14, .13], [.87, .86, .13], [.87, .15, .08], [.13, .86, .08]].map(([x, y, r]) => twinkle(c % SIZE + x, (c / SIZE | 0) + y, r)).join("")}"/>`).join("") + warps.map(([a, b], i) => gate(a, 1.02, i) + gate(b, -.02, i)).join("");
+  const gate = (c, y, i) => { const x = c % SIZE + .5, h = (c / SIZE | 0) + y; return `<g style="--c:${GATE[i % 4]}"><ellipse cx="${x}" cy="${h}" rx=".47" ry=".2"/>${Array.from({length: i % 4 + 1}, (_, k) => `<circle cx="${x + (k - (i % 4) / 2) * .16}" cy="${h}" r=".045"/>`).join("")}</g>`; };
+  gates.innerHTML = dust.map(c => `<path class="star" data-c="${c}" d="${[[.14, .14, .13], [.87, .86, .13], [.87, .15, .08], [.13, .86, .08]].map(([x, y, r]) => twinkle(c % SIZE + x, (c / SIZE | 0) + y, r)).join("")}"/>`).join("") + warps.map(([a, b], i) => gate(a, .97, i) + gate(b, .06, i)).join("");
 }
 /* Aufgaben eines Levels: Bild, Zahl und Satz */
 const FORM_KIND = ["%", "-", "*", "x", "@", "$"];
