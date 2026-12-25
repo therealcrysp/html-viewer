@@ -7,7 +7,7 @@
 const FIRST = ["score", "letter", "block", "start", "seed", "puzzle", "boom", "bee", "long", "weed", "name", "dry", "bud", "frost", "ladder", "root", "chain", "gnome"], INTRO = FIRST.filter(k => k !== "puzzle"), GOALS = Object.fromEntries(INTRO.map(k => [k, 1])); // FIRST: In dieser Reihenfolge lernt man alles kennen
 /* Je Gegend, in derselben Reihenfolge wie LANDS in gaerten.js: Diese Aufgaben kommen dort besonders oft vor, die erste gleich zu Beginn. Was davon auf dem Feld liegt, wächst dort auch neben anderen Aufgaben. */
 const SCENERY = [["weed", "name", "letter", "seed"], ["bee", "letter", "boom", "start"], ["dry", "long", "seed", "chain"], ["name", "bee", "dry", "ladder"], ["root", "bud", "weed", "start"], ["root", "chain", "ladder", "score"], ["frost", "gnome", "block", "long"], ["bud", "dry", "seed", "start"], ["dry", "block", "boom", "letter"], ["gnome", "bud", "name", "ladder"]];
-const sceneryOf = stage => Math.floor((stage - 1) / 10) % SCENERY.length, CLASH = [["start", "chain", "ladder", "long"], ["name", "letter", "start", "ladder"]]; // CLASH: davon höchstens eine Aufgabe je Level, sonst wird es unübersichtlich
+const sceneryOf = stage => kitOf(legOf(stage)), CLASH = [["start", "chain", "ladder", "long"], ["name", "letter", "start", "ladder"]]; // CLASH: davon höchstens eine Aufgabe je Level, sonst wird es unübersichtlich
 /* Ab dieser Stufe kommt etwas auch dort vor, wo es nicht die Aufgabe ist */
 const FROM = {block: 10, worm: 8, bud: 14, frost: 15, root: 17};
 /* Feldformen: x und y sind die Abstände von der Mitte, m ist die halbe Breite. Alle haben breite Stellen, damit genug Wörter hineinpassen. */
@@ -35,7 +35,7 @@ const hardOf = stage => stage % 10 === 0 ? 2 : stage % 5 === 0 ? 1 : 0; // Jedes
 /* Die Hauptaufgabe einer Stufe. Nach dem Kennenlernen in jeder Gegend die vier Lieblinge und fünf andere. Zum Schluss kommt eine, die zum Wahrzeichen passt. */
 function introOf(base, stage) {
   if (stage <= FIRST.length) return FIRST[stage - 1]; const land = sceneryOf(stage), own = SCENERY[land], tour = Math.floor((stage - 1) / 10), k = (stage - 1) % 10, dice = diceOf(base, 7, tour);
-  const map = Object.values(LANDMARKS)[land], next = SCENERY[(land + 1) % SCENERY.length][0], fits = own.filter(kind => kind !== next && (!needs[kind] || needs[kind].test(map))), last = fits[(1 + Math.floor(tour / SCENERY.length)) % fits.length]; if (k === 9) return last;
+  const map = Object.values(LANDMARKS)[land], next = SCENERY[sceneryOf(stage + 10)][0], fits = own.filter(kind => kind !== next && (!needs[kind] || needs[kind].test(map))), last = fits[(1 + Math.floor(tour / SCENERY.length)) % fits.length]; if (k === 9) return last;
   const list = [own[0], ...mingle(dice, [...own.slice(1), ...mingle(dice, INTRO.filter(kind => !own.includes(kind))).slice(0, 5)])]; if (list[8] === last) [list[7], list[8]] = [list[8], list[7]]; return list[k]; // Nie zweimal dieselbe hintereinander
 }
 /* Was in den Bauplänen steht: Zeichen, wozu es gehört und welche Zeichen eine Aufgabe braucht */

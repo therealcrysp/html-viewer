@@ -5,7 +5,7 @@ const TYPES = {html: "text/html; charset=utf-8", js: "text/javascript; charset=u
 /* Lädt Sprachpakete zusammen mit den Helfern aus gemeinsam/sprache.js. files: ihre Pfade, der Stern steht für die Sprache */
 const packOf = (files, lang) => new Function("document", "localStorage", "navigator", `${read("gemeinsam/sprache.js")}; ${files.map(f => read(f.replace("*", lang)).replace('"use strict";', "")).join(";")}; return {T, many, listed, paragraph}`)({currentScript: {dataset: {sprache: lang}}, documentElement: {}}, {}, {language: lang});
 /* Die Regeln eines Spiels ohne Anzeige. lang: Sprache, aus deren Paket Wortgarten seine Buchstaben nimmt */
-const rulesOf = (game, names, lang) => new Function("T", `"use strict"; ${read("gemeinsam/baukasten.js")}; ${read(`${game}/regeln.js`)}; ${fs.existsSync(path.join(root, game, "bauplaene.js")) ? read(`${game}/bauplaene.js`) : ""}; ${read(`${game}/level.js`)}; return {${names}}`)(lang ? packOf([`${game}/sprache/*.js`], lang).T : {});
+const rulesOf = (game, names, lang) => new Function("T", `"use strict"; ${read("gemeinsam/baukasten.js")}; ${read("gemeinsam/reise.js")}; ${read(`${game}/regeln.js`)}; ${fs.existsSync(path.join(root, game, "bauplaene.js")) ? read(`${game}/bauplaene.js`) : ""}; ${read(`${game}/level.js`)}; return {${names}}`)(lang ? packOf([`${game}/sprache/*.js`], lang).T : {});
 /* list: alle gültigen Wörter, dazu die drei lesbaren Listen, von Hand ergänzte gelten auch. dropped: was darin steht, sich aber nicht legen lässt */
 function wordsOf(lang) {
   const w = new Function(`${read(`wortgarten/woerter/${lang}.js`)}; ${read(`wortgarten/woerter/${lang}-alle.js`)}; return WORDS`)(), {readWords} = rulesOf("wortgarten", "readWords", lang), list = []; let last = "";

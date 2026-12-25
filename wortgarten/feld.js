@@ -56,13 +56,12 @@ const tintOf = l => { const t = BASE[l]; return t < 2 ? 1 : t < 4 ? 2 : t < 6 ? 
 let have = [], gauge = 0, tide = 0; const onWay = new Set(); // So weit sind Aufgaben und Tropfen in der Anzeige. Sie zählen erst, wenn das Eingesammelte ankommt. onWay: Für diese Stellen einer Liste ist noch etwas unterwegs, „Aufgabe:Stelle“
 function showGoals() {
   if (!state.goals) return; have = state.goals.map(g => g.have); gauge = state.fuel; onWay.clear();
-  $("goals").classList.toggle("tight", state.goals.length > 1 && state.goals.some(g => LIST.has(g.type) && g.what.length > 5) || state.goals.length > 3);
-  $("goals").replaceChildren(...state.goals.map(g => { const li = make("li", LIST.has(g.type) ? "listed" : ""); li.innerHTML = `${goalArt(g)}<span></span>`; li.onclick = () => { if (!drag) { say("", sentence([g.have < g.need ? g : {...g, have: 0}])); sayTimer = setTimeout(hint, 4000); } }; return li; })); countGoals();
+  $("goals").replaceChildren(...state.goals.map(g => { const li = make("li", LIST.has(g.type) ? "listed" : ""); li.innerHTML = `${goalArt(g)}<span></span>`; li.onclick = () => { if (!drag) { say("", sentence([g.have < g.need ? g : {...g, have: 0}])); sayTimer = setTimeout(hint, 4000); } }; return li; })); countGoals(); fitRow($("goals"));
 }
 function countGoals() {
   state.goals.forEach((g, i) => {
     const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; li.lastChild.textContent = LIST.has(g.type) ? "" : left || "✓"; li.setAttribute("aria-label", left ? sentence([{...g, have: have[i]}]) : T.goalDone);
-    if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n] && !onWay.has(`${i}:${n}`))); if (g.type === "chain" && li.dataset.last !== (g.last || "")) { li.dataset.last = g.last || ""; li.firstChild.outerHTML = goalArt(g); if (g.last && lively && !calm.matches) li.querySelector("i").animate([{transform: "scale(0)"}, {transform: "scale(1.35)", offset: .6}, {transform: "none"}], {duration: 380, easing: "ease-out"}); } li.classList.toggle("done", !left); li.classList.toggle("near", left === 1 && g.need > 1);
+    if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n] && !onWay.has(`${i}:${n}`))); if (g.type === "chain" && li.dataset.last !== (g.last || "")) { li.dataset.last = g.last || ""; li.firstChild.outerHTML = goalArt(g); if (g.last && lively && !calm.matches) li.querySelector("i").animate([{transform: "scale(0)"}, {transform: "scale(1.35)", offset: .6}, {transform: "none"}], {duration: 380, easing: "ease-out"}); fitRow($("goals")); } li.classList.toggle("done", !left); li.classList.toggle("near", left === 1 && g.need > 1);
   });
   $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("tank").setAttribute("aria-label", T.dropsN(gauge)); $("stage").textContent = num(state.stage); $("where").textContent = gardenOf(state.stage); tend();
 }

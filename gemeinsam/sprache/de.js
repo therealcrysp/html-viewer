@@ -20,6 +20,8 @@ Object.assign(T, {
   minutes: n => many(n, ["Minute", "Minuten"]), // Dauer: … Minuten
   within: n => many(n, ["Minute", "Minuten"]), // nach … Minuten
   seconds: n => `${n} s`,
+  placeName: (first, second) => first + second, // Namen von Gegenden und Sektoren aus zwei Teilen: Lindenhof
+  nextUp: "Als Nächstes",
 
   /* ---------- Startseite und Beitreten ---------- */
   back: "Zurück",

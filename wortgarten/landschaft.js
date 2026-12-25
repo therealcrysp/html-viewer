@@ -13,7 +13,7 @@ const swathe = (r, step, c = "mow") => { const lean = [0, 46, -46][(r.s % 3 + 3)
 const patches = (r, n, c, size = 1) => row(n, () => oval(r.between(0, r.W), r.between(r.h * .1, r.h * .9), r.between(26, 52) * size, r.between(9, 17) * size, c)), daisies = (r, n, list) => row(n, i => flower(r.between(8, r.W - 8), r.between(r.h * .2, r.h * .96), r.between(1.3, 1.9), list[i % list.length], i));
 const pebbles = (r, n) => row(n, i => { const x = r.between(6, r.W - 6), y = r.between(r.h * .2, r.h * .95); return oval(x, y, r.between(3, 6), r.between(2, 3.5), i % 2 ? "stone" : "stone2"); });
 const cluster = (n, step, draw) => row(n, i => group((i - (n - 1) / 2) * step, i % 2 * 3, 1 - i % 3 * .12, draw(i)));
-const rushes = n => cluster(n, 12, i => line("M0 3q-2-14 0-25M5 3q2-11 3-19M-5 3q-3-9-4-15", i % 2 ? "leaf" : "leaf2", 2.6) + line("M0-20v-7", "trunk", 4.6)), dunes = n => cluster(n, 13, () => line("M0 2q-3-11-8-14M1 2q0-12 1-18M2 2q3-9 9-12", "grass", 2)), ferns = n => cluster(n, 17, () => line("M0 3q-3-13-11-15M0 3q-1-15 1-20M0 3q4-13 12-14", "hedge3", 2.6));
+const rushes = n => cluster(n, 12, i => line("M0 3q-2-14 0-25M5 3q2-11 3-19M-5 3q-3-9-4-15", i % 2 ? "blade" : "blade2", 2.6) + line("M0-20v-7", "trunk", 4.6)), dunes = n => cluster(n, 13, () => line("M0 2q-3-11-8-14M1 2q0-12 1-18M2 2q3-9 9-12", "grass", 2)), ferns = n => cluster(n, 17, () => line("M0 3q-3-13-11-15M0 3q-1-15 1-20M0 3q4-13 12-14", "hedge3", 2.6));
 /* Zu jeder Gegend drei Bilder, die sich abwechseln. Jedes gibt an, was am Boden liegt (floor) und was steht: [x, Fuß, Breite, Höhe, Zeichnung] */
 const FIELDS = {
   farm: [r => ({up: [[r.F - 22, r.h * .8, 44, 34, bale3(1)], [r.F + 24, r.h * .9, 40, 30, bale3(.85)]]}),
@@ -25,8 +25,8 @@ const FIELDS = {
   lake: [r => { const e = r.side > 0 ? r.W + 6 : -6, d = -r.side, deep = r.W * .36; return {floor: `<g transform="translate(${short(e)} ${short(r.h * .8)}) scale(${d} 1)">${oval(0, 0, deep + 9, r.h * .185, "sand")}${oval(0, 1, deep, r.h * .15, "water")}${line(`M8-8h26M20 7h34M${short(deep * .5)}-3h22`, "water2", 2.2)}${oval(deep * .55, 9, 9, 3.4, "sprout")}${flower(deep * .55, 6, 2, "#fff", 5)}</g>`, up: [[e + d * deep * .86, r.h * .73, 84, 36, rushes(6)]]}; },
     r => ({up: [[r.F - 30, r.h * .88, 60, 66, tree(0, 0, 1.12, DOTS, "willow")], [r.F + 30, r.h * .84, 70, 34, rushes(4)]]}),
     r => ({floor: oval(r.F, r.h * .82, 56, r.h * .1, "sand") + oval(r.F, r.h * .82, 50, r.h * .078, "water") + line(`M${short(r.F - 28)} ${short(r.h * .8)}h20M${short(r.F + 4)} ${short(r.h * .84)}h24`, "water2", 2.2), up: [[r.F + 46, r.h * .84, 60, 36, rushes(4)]]})],
-  lavender: [r => ({floor: row(5, i => { const y = r.h * (.64 + i * .075), a = r.W / 2 + r.side * (34 + i * 3), b = r.side > 0 ? r.W + 14 : -14, d = `M${short(a)} ${short(y)}Q${short((a + b) / 2)} ${short(y - 7)} ${b} ${short(y)}`; return line(d, "leaf2", 8) + grown(i * 2, line(d, "lilac", 7, ".1 7.5") + line(d, "lilac2", 3, ".1 7.5")); })}),
-    r => ({floor: row(6, i => { const x = r.F + (i - 2.5) * 19, d = `M${short(x)} ${short(r.h * .66)}L${short(x + (i - 2.5) * 5)} ${short(r.h * .95)}`; return line(d, "leaf2", 8) + grown(i * 2, line(d, "lilac", 7, ".1 7.5") + line(d, "lilac2", 3, ".1 7.5")); })}),
+  lavender: [r => ({floor: row(5, i => { const y = r.h * (.64 + i * .075), a = r.W / 2 + r.side * (34 + i * 3), b = r.side > 0 ? r.W + 14 : -14, d = `M${short(a)} ${short(y)}Q${short((a + b) / 2)} ${short(y - 7)} ${b} ${short(y)}`; return line(d, "blade2", 8) + grown(i * 2, line(d, "lilac", 7, ".1 7.5") + line(d, "lilac2", 3, ".1 7.5")); })}),
+    r => ({floor: row(6, i => { const x = r.F + (i - 2.5) * 19, d = `M${short(x)} ${short(r.h * .66)}L${short(x + (i - 2.5) * 5)} ${short(r.h * .95)}`; return line(d, "blade2", 8) + grown(i * 2, line(d, "lilac", 7, ".1 7.5") + line(d, "lilac2", 3, ".1 7.5")); })}),
     r => ({up: [[r.F - 36, r.h * .82, 34, 70, tree(0, 0, 1, [], "cypress")], [r.F + 2, r.h * .92, 38, 80, tree(0, 0, 1.15, [], "cypress")], [r.F + 42, r.h * .82, 34, 66, tree(0, 0, .92, [], "cypress")]]})],
   forest: [r => ({up: [[r.F - 34, r.h * .78, 46, 64, tree(0, 0, 1, DOTS.slice(0, 4), "fir")], [r.F + 4, r.h * .9, 52, 76, tree(0, 0, 1.2, DOTS, "fir")], [r.F + 40, r.h * .8, 44, 58, tree(0, 0, .92, DOTS.slice(2), "fir")]]}),
     r => ({up: [[r.F, r.h * .86, 110, 40, group(0, 0, .62, MOTIFS.mushroom()) + group(46, 2, .9, ferns(1)) + group(-46, 2, .9, ferns(1))]]}),
@@ -54,8 +54,6 @@ const GROUNDS = {
 };
 const starfish = (x, y) => `<path d="M${short(x)} ${short(y - 6)}l2 4.500 5 .500-3.700 3.300 1.200 4.900-4.500-2.600-4.500 2.600 1.200-4.900-3.700-3.300 5-.500z" fill="#ff9f5a" opacity=".85"/>`;
 const bale3 = s => group(0, 0, s, oval(0, 1, 19, 4.5, "shade") + ball(0, -14, 15, "hive2") + ball(0, -14, 12.5, "hive") + '<path d="M0-14q3-4 5 0t-5 5-9-6 9-8 12 6-8 12-15 8" class="l hive2" stroke-width="1.800"/>' + oval(0, -27, 9, 2.6, "cap"));
-/* Was steht, als Element der Karte */
-const standing = ({x, y, w, tall, art, kind}) => `<svg class="up${kind ? ` ${kind}` : ""}" style="left:${short(x - w / 2)}px;top:${short(y - tall)}px;width:${short(w)}px;height:${short(tall + 8)}px;transform-origin:50% ${short(tall)}px" viewBox="${short(-w / 2)} ${short(-tall)} ${short(w)} ${short(tall + 8)}">${art}</svg>`;
 /* Die Pflanzen im Beet, vertrocknet (dry) und in Blüte (fresh) */
 function plantList(stage, land) {
   const dice = diceOf(way.base, stage, 4711), between = (a, b) => +(a + roll(dice) * (b - a)).toFixed(1), {big, small} = PLANTS[theme()], some = mingle(dice, small), flip = roll(dice) < .5 ? -1 : 1, kind = land.trees[stage % land.trees.length], tall = kind === "round" || winter() && !BARE.has(kind) ? big[0] : [bare, group(0, 0, .74, TREES[kind]())]; let i = 0;
@@ -67,32 +65,29 @@ const plantsOf = (stage, land) => plantList(stage, land).map(p => `<g transform=
    Mit aloft kommt dazu, was nur im Flug zu sehen ist: Zaun und Bäume weit neben der Karte und die Schilder als Zeichnung. Was die Angaben bedeuten, steht in flug.js. */
 function plotOf(s, aloft = false) {
   const {W, h} = chart, land = landOf(s), n = spotIn(s), dice = diceOf(way.base, s, 815), between = (a, b) => a + roll(dice) * (b - a), spot = GAME.spot(s), bed = W * spot / 100, side = bed < W / 2 ? 1 : -1, F = W / 2 + side * W * .26, small = Math.max(.6, Math.min(1.12, h / 196));
-  const out = W * (spot + GAME.spot(s + 1)) / 200, into = W * (spot + GAME.spot(s - 1)) / 200, mid = h / 2;
-  /* Der Weg vom Beet zum Tor in Richtung d (-1 nach oben) und ein Stück weiter bis in die Nachbarzeile, damit er am Zaun nicht abreißt */
-  const leg = (from, to, y, d) => [[from, y], [from, y + d * .275 * h], [from + (to - from) * .5, y + d * .39 * h], [to, y + d * h / 2]], spell = p => `C${p.slice(1).flat().map(short).join(" ")}`, part = (p, t) => { const cut = (a, b) => a.map((v, i) => v + (b[i] - v) * t), [a, b, c] = [cut(p[0], p[1]), cut(p[1], p[2]), cut(p[2], p[3])], [e, f] = [cut(a, b), cut(b, c)]; return [p[0], a, e, cut(e, f)]; };
-  const half = (x, d) => `M${short(bed)} ${short(mid)}${spell(leg(bed, x, mid, d))}${spell(part(leg(W * GAME.spot(s - d) / 100, x, mid + d * h, -d).reverse(), .34))}`;
-  const fence = land.fences[(s >> 0) % land.fences.length] || land.fences[0], brook = fence === "brook", port = gate(brook ? "bridge" : land.gates[n % land.gates.length], s), r = {W, h, s, n, bed, side, F, small, between}, field = FIELDS[land.key][n % 3](r), garden = s > 0;
-  const lane = WAYS[land.way]((garden ? half(out, -1) + half(into, 1) : s ? "" : half(out, -1)));
-  const lawn = `lawn${(s % 3 + 3) % 3 + 1}`, up = [], put = (x, y, w, tall, art, more) => up.push({x, y, w, tall, art, ...more}); let floor = slab(-1, 0, W + 2, h + 2, lawn) + GROUNDS[land.key](r) + (garden && field.floor || "") + (brook ? border("brook", W, -2, W + 2) : "") + lane + (brook ? group(out, 0, 1, port) : "");
+  const {out, up: ahead, down} = laneOf(s), mid = h / 2;
+  const fence = land.fences[(s >> 0) % land.fences.length] || land.fences[0], brook = fence === "brook", port = gate(brook ? "bridge" : land.gates[n % land.gates.length], s), r = {W, h, s, n, bed, side, F, small, between}, [scene, view] = land.fields?.[n % 3] || [land.key, n % 3], field = FIELDS[scene][view](r), garden = s > 0;
+  const lane = WAYS[land.way](garden ? ahead + down : s ? "" : ahead);
+  const lawn = `lawn${(s % 3 + 3) % 3 + 1}`, up = [], put = (x, y, w, tall, art, more) => up.push({x, y, w, tall, art, ...more}); let floor = slab(-1, 0, W + 2, h + 2, lawn) + GROUNDS[land.ground || land.key](r) + (garden && field.floor || "") + (brook ? border("brook", W, -2, W + 2) : "") + lane + (brook ? group(out, 0, 1, port) : "");
   if (garden) floor += oval(bed, mid + 3, 62, 29, "sand2") + oval(bed, mid + 1, 60, 27, "sand") + `<ellipse cx="${short(bed)}" cy="${short(mid - 1)}" rx="50" ry="20" class="l butt kerb" stroke-width="6" stroke-dasharray="9 2.500"/>` + oval(bed, mid - 3, 45, 16, "soil") + oval(bed, mid - 3, 45, 16, "sward");
   floor += row(10, i => { const x = i % 2 ? between(8, W - 8) : bed + between(-78, 78), y = i % 2 ? between(h * .3, h * .95) : mid + between(33, 52) * small; return flower(x, y, between(1.8, 2.6), tones()[i % 5], i); });
   /* Was steht, von hinten nach vorn. Weiter draußen läuft der Zaun bis zum Bildrand weiter. */
   if (!brook) { put(W / 2, 4, W * 1.8, 36, group(-W / 2, -4, 1, border(fence, W, -.4 * W, 1.4 * W)), {key: `${land.key} ${fence}`}); put(out, 5, 96, 64, group(0, -5, 1, port)); if (aloft) for (const x of [-1.6, 2.6]) put(W * x, 4, W * 2.4, 36, group(-W * x, -4, 1, border(fence, W, W * (x - 1.2), W * (x + 1.2), false)), {coarse: 3, key: `${land.key} ${fence} fern`}); }
   const trunk = i => land.trees[(s + i + 9) % land.trees.length]; [between(3, 15), W - between(3, 15)].forEach((x, i) => put(x, between(h * .12, h * .2) + 6, 62, 76, tree(0, 0, between(.85, 1.1) * small, DOTS.slice(i, i + 4), trunk(i)), {kind: "far"}));
-  if (garden) { const last = n === REGION - 1, m = small * (last ? 1.42 : 1.12); put(F, h * (last ? .62 : .52), 136 * m, 92 * m, group(0, 0, m, drawMotif(motifOf(s))), {kind: "motif"}); }
+  if (garden) { const last = n === LEG - 1, m = small * (last ? 1.42 : 1.12); put(F, h * (last ? .62 : .52), 136 * m, 92 * m, group(0, 0, m, drawMotif(motifOf(s))), {kind: "motif"}); }
   else if (!s) { put(bed, h * .62, 120, 90, group(0, 0, 1.25 * small, HOUSE), {kind: "motif"}); put(F, h * .5, 60, 70, tree(0, 0, 1.1 * small, DOTS)); }
   if (garden) { for (const u of field.up || []) put(...u); if (!aloft) put(bed, mid - 3, 112, 66, plantsOf(s, land), {kind: "plants"}); else plantList(s, land).forEach((p, i) => put(bed + p.x, mid - 3 + p.y, 60, 64, p.art, {wait: i * 90})); }
   if (aloft) {
     [-.24, 1.24, -.72, 1.72, -1.3, 2.3, -1.95, 2.95].forEach((x, i) => { const k = i % 3; put(W * (x + between(-.08, .08)), h * between(.3, .9), 124, 78, tree(-28, 0, .95 + k * .1, [], trunk(k)) + tree(26, 1, 1.2 - k * .12, [], trunk(k + 1)), {coarse: 1.6, key: `${land.key} ${trunk(k)} ${k}`}); });
-    if (garden) signArt(s, bed, mid + 7, put); if (garden && n === REGION - 1) boardArt(T.lands[landOf(s + 1).key], out, put);
+    if (garden) signArt(s, bed, mid + 7, put); if (garden && n === LEG - 1) boardArt(landName(s + 1), out, put);
   }
   return {land: land.key, open: s < way.stage, floor, up, bands: [[0, h + 1, lawn], ...brook ? [[-15, 26, "stone2"], [-12.5, 21, "water"]] : []], at: {bed, mid, out}};
 }
 /* Dieselbe Zeile als Elemente der Karte: der Boden und alles Stehende */
 function yardOf(s) {
-  const {W, h} = chart, {land, open, floor, up, at: {bed, mid, out}} = plotOf(s), [ground, e] = ["flat", "tall"].map(kind => { const e = make("div", `yard ${kind} paint${open ? " bloom still" : ""}`); e.dataset.yard = s; e.dataset.land = land; return e; });
+  const {W, h} = chart, {land, open, floor, up, at: {bed, mid, out}} = plotOf(s), [ground, e] = ["flat", "tall"].map(kind => { const e = make("div", `yard ${kind} paint${open && s !== chart.bud ? " bloom still" : ""}`); e.dataset.yard = s; e.dataset.land = land; return e; });
   ground.innerHTML = `<svg class="floor" style="top:-18px;height:${h + 20}px" viewBox="0 -18 ${W} ${h + 20}">${floor}</svg>`; e.innerHTML = up.map(standing).join("");
-  if (s > 0) e.append(signOf(s, bed, mid + 7)); if (s > 0 && spotIn(s) === REGION - 1) { const post = make("b", "up board", T.lands[landOf(s + 1).key]); post.style.left = `${short(out)}px`; post.style.top = "-37px"; e.append(post); }
+  if (s > 0) e.append(signOf(s, bed, mid + 7)); if (s > 0 && spotIn(s) === LEG - 1) { const post = make("b", "up board", landName(s + 1)); post.style.left = `${short(out)}px`; post.style.top = "-37px"; e.append(post); }
   return [ground, e];
 }
 GAME.yard = yardOf; GAME.plot = s => plotOf(s, true); GAME.spot = s => sideOf(s);
@@ -115,7 +110,7 @@ function boardArt(text, x, put) {
 
 /* ---------- Die Tafel unter der Karte: der nächste Garten ---------- */
 function drawPlan() {
-  const s = way.stage, box = $("plan"), rank = hardOf(s), ready = plans.has(s), plan = ready && planNow(), running = way.game, still = running ? running.still : plan?.still; $("rank").querySelector("b").textContent = num(s); $("rank").querySelector("small").textContent = T.lands[landOf(s).key]; $("rank").style.setProperty("--part", (spotIn(s) + 1) / REGION);
+  const s = way.stage, box = $("plan"), rank = hardOf(s), ready = plans.has(s), plan = ready && planNow(), running = way.game, still = running ? running.still : plan?.still; $("rank").querySelector("b").textContent = num(s); $("rank").querySelector("small").textContent = landName(s); $("rank").style.setProperty("--part", (spotIn(s) + 1) / LEG);
   const goals = running ? running.goals : plan ? plan.goals : [], fuel = running ? running.fuel : plan?.fuel, tag = rank ? T.hard[rank] : still ? T.riddle : ""; box.className = rank ? `hard${rank}` : "";
   const about = make("div", "about"), what = make("p", ""), chips = make("div", "chips"); about.append(make("h2", "", gardenOf(s)), what); if (tag) what.append(make("em", "", tag)); if (fuel) what.append(make("span", "", `${still ? T.wordsN(fuel) : T.dropsN(fuel)}${running ? ` ${T.left}` : ""}`));
   box.innerHTML = running || plan ? mini(running ? {...running, size: Math.sqrt(running.cells.length)} : plan) : '<svg class="mini" viewBox="0 0 8 8"></svg>'; chips.innerHTML = goals.map(g => `<span>${goalArt(g)}${LIST.has(g.type) ? "" : num(g.need - (running ? Math.min(g.need, g.have) : 0)) }</span>`).join(""); chips.setAttribute("aria-label", sentence(goals.map(g => ({...g, have: 0})))); box.append(about, chips);
@@ -125,21 +120,20 @@ function drawPlan() {
 
 /* ---------- Den Weg zeigen ---------- */
 let walking = 0; // Zählt mit, damit nur der letzte Aufbau weiterläuft
-function drawPath() { document.body.dataset.land = landOf(way.stage).key; drawPlan(); drawVista(); drawScene(); drawMap(); }
+function drawPath() { document.body.dataset.land = landOf(way.stage).key; drawPlan(); drawScene(); drawMap(); }
 function drawMap() { drawChart(way.stage); const rover = $("rover"); rover.style.left = `${GAME.spot(way.stage)}%`; rover.style.top = `${chart.foot}px`; $("onward").lastChild.data = T.stageN(way.stage); }
 /* Ist das Level fertig gebaut, steht mehr auf der Tafel. Wird sie dadurch höher, rückt die Karte nach. */
 function fitMap() { if (chart.flight || $("path").hidden) return; const {foot, h} = chart; chartSize(); if (chart.foot === foot && chart.h === h) return; drawMap(); if (!calm.matches) $("hill").animate({translate: [`0 ${foot - chart.foot}px`, "0 0"]}, {duration: 240, easing: "ease-out"}); }
 async function showPath(won, how) {
-  const own = ++walking, gone = () => own !== walking || $("path").hidden; storeWay(); view("path", won ? true : how); drawPath(); if (!won || calm.matches) { await pause(360); return sow(); }
-  /* Geschafft: Es geht über die blühenden Gärten bis zum neuen, den gießt die Wolke, und er blüht auf. Nach dem zehnten Garten einer Gegend führt der Flug über alle zehn. */
-  const whole = spotIn(won) === REGION - 1, from = Math.max(won > 1 ? 1 : 0, won - (whole ? REGION - 1 : 4)) - .55;
-  await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 520, act: flight => { if (!gone()) return bloom(flight, won, whole); }}]}); if (gone()) return;
+  const own = ++walking, gone = () => own !== walking || $("path").hidden, lively = won && !calm.matches, whole = lively && spotIn(won) === LEG - 1; storeWay(); view("path", won ? true : how); chart.bud = lively && !whole ? won : 0; drawPath(); if (!lively) { await pause(360); return sow(); }
+  /* Geschafft: Die Wolke gießt den Garten, er blüht auf, und es geht einen Schritt weiter. Erst nach dem zehnten Garten einer Gegend führt ein Flug über alle zehn. */
+  const feast = at => { if (!gone()) return bloom(at, won, whole); }, from = won - LEG + .45; if (whole) { drawVista(); await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 520, act: feast}]}); } else await stride(feast); if (gone()) return;
   $("rank").animate([{transform: "none"}, {transform: "scale(1.12)"}, {transform: "none"}], {duration: 420, easing: "ease-out"}); fitMap(); return sow();
 }
 /* An jedem Garten, über den es geht, ein Ton und ein paar Funken */
 const ringing = () => { let n = 0; return s => { chime(5 + n++ % 8); if (chart.flight) glitz(chart.flight.seat(s), 7, 0); }; };
-async function bloom(flight, stage, whole) {
-  const rover = $("rover"); rover.classList.add("rain"); await pause(420); flight.open(); [0, 2, 4, 5, 7].forEach((n, i) => chime(5 + n, .1 + i * .09)); glitz(flight.seat(stage), 30); if (whole) { banner(T.landDone(T.lands[landOf(stage).key]), T.landNext(T.lands[landOf(stage + 1).key]), REGION); sound.win(); } await pause(whole ? 2900 : 760); rover.classList.remove("rain");
+async function bloom(at, stage, whole) {
+  const rover = $("rover"); rover.classList.add("rain"); await pause(whole ? 420 : 520); at.open(); [0, 2, 4, 5, 7].forEach((n, i) => chime(5 + n, .1 + i * .09)); glitz(at.seat(stage), 30); if (whole) { banner(T.landDone(landName(stage)), T.landNext(landName(stage + 1)), LEG); sound.win(); } await pause(whole ? 2900 : 700); rover.classList.remove("rain");
 }
 /* Ansage im Flug: Für jeden der n Gärten geht eine Blüte auf. */
 function banner(title, note, n) {

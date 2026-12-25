@@ -500,6 +500,10 @@ Object.assign(T, {
   /* ---------- Schlussbilder und Weg ---------- */
   soloNote: "Лети по маршруту уровень за уровнем.", // Fliege Level für Level den Weg hinauf.
   building: "Создаём уровень…", // Level entsteht …
+  bookNote: "Нажми на сектор и пролети над ним ещё раз.", // Tippe auf einen Sektor und flieg noch einmal darüber.
+  bookEmpty: "Сюда попадёт каждая пройденная планета.", // Jeder geschaffte Planet wird hier eingetragen.
+  beenThere: "Уже изучено", // Schon besucht
+  noEnd: "А дальше тебя ждут всё новые секторы.", // Dahinter warten immer neue Sektoren.
   fields: n => many(n, ["клетка", "клетки", "клеток"]), // … Felder
 
   // Geschafft! … Punkte mit … Zügen. [Neuer Rekord, bisher waren es …!] [Mit gekauften Extras zählt es nicht als

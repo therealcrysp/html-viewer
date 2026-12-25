@@ -372,6 +372,10 @@ Object.assign(T, {
   /* ---------- Schlussbilder und Weg ---------- */
   soloNote: "Fliege Level für Level den Weg hinauf.",
   building: "Level entsteht …",
+  bookNote: "Tippe auf einen Sektor und flieg noch einmal darüber.",
+  bookEmpty: "Jeder geschaffte Planet wird hier eingetragen.",
+  beenThere: "Schon besucht",
+  noEnd: "Dahinter warten immer neue Sektoren.",
   fields: n => `${n} Felder`,
 
   freeDone: (score, moves, old, bought) => {
