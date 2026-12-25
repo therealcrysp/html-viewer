@@ -57,7 +57,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
   const yes = async page => { await wait(550); await page.locator("#ask-yes:visible,#ask-go:visible").click(); };
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
   const GERMAN = /[äöüßÄÖÜ„]|(?<![A-Za-z])(?:der|die|das|und|ist|mit|von|für|dein|deine|Spiel|Spieler|Regeln|Allein|Zusammen|Level|Punkte|Abbrechen|Weiter|Neu)(?![A-Za-z])/;
-  const add = async (page, name) => { if (!name) return; await page.click(await page.locator("#first-standard").isVisible() ? "#first-standard" : "#apps .add"); await page.locator(".standard", {hasText: name}).click(); await page.locator("#add-dialog").waitFor({state: "hidden"}); };
+  const add = async (page, name) => { if (!name) return; await page.locator("#first-standard:visible,#apps .add:visible").click(); /* wartet, bis die Startseite steht */ await page.locator(".standard", {hasText: name}).click(); await page.locator("#add-dialog").waitFor({state: "hidden"}); };
   /* Zwei Geräte in je einer Sprache bis zur Anfrage an die Lobby */
   async function pair(game, ...langs) {
     const NAMES = {Sternreise: "Звёздный рейс", Wortgarten: "Сад слов"}, clients = new Map(), [host, ben] = await Promise.all(langs.map(async lang => {

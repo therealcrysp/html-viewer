@@ -179,8 +179,9 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       }));
       await step("Leerer Tank: Die übrigen Extras zünden und können das Level noch retten", () => run("Rettung", async page => {
         await start(page, 1); const s = await rest(page, "ausgeteilt"), R = rulesOf(s), o = R.options(s.cells).filter(x => x.size)[0], free = s.cells.flatMap((c, i) => R.isStone(c) && i !== o.a && i !== o.b ? [i] : []);
+        /* Drei Bomben bringen auf jedem Feld mindestens 42 Punkte, 40 gehen also immer */
         for (const [need, text] of [[1, /Stufe 1 geschafft!/], [9000, /Der Treibstoff ist leer/]]) {
-          await start(page, 1); await rest(page, "ausgeteilt"); await page.click("#menu"); await wait(450); await page.evaluate(([need, bombs]) => { const w = JSON.parse(localStorage.getItem("steinrennen-weg")); w.game.fuel = 1; w.game.hay = []; w.game.goals = [{type: "score", need: need === 1 ? 45 : need, have: 0}]; for (const b of bombs) w.game.cells[b] = "*"; localStorage.setItem("steinrennen-weg", JSON.stringify(w)); }, [need, [free[2], free[free.length >> 1], free.at(-3)]]);
+          await start(page, 1); await rest(page, "ausgeteilt"); await page.click("#menu"); await wait(450); await page.evaluate(([need, bombs]) => { const w = JSON.parse(localStorage.getItem("steinrennen-weg")); w.game.fuel = 1; w.game.hay = []; w.game.goals = [{type: "score", need: need === 1 ? 40 : need, have: 0}]; for (const b of bombs) w.game.cells[b] = "*"; localStorage.setItem("steinrennen-weg", JSON.stringify(w)); }, [need, [free[2], free[free.length >> 1], free.at(-3)]]);
           await page.reload(); await page.click("#solo-go"); await page.click("#level-go"); const g = await rest(page, "geladen"); if (!g.goals) return; await page.mouse.click(...await spot(page, free[2], R.SIZE)); await until(async () => /Finale|Alles\sraus/.test(await page.textContent("#board")), "Schlusszünden", 6000); await until(() => page.locator("#over").isVisible(), "Schlussbild"); assert.match(await page.textContent("#over-text"), text); await wait(900); await shot(page, need === 1 ? "level-gerettet" : "level-leer");
         }
       }));

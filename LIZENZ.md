@@ -32,7 +32,7 @@ Bei Änderungen kommt ein Hinweis dazu, zum Beispiel „verändert“.
 
 Die Wortlisten von Wortgarten stehen nicht unter CC BY-NC-SA 4.0, für sie gelten nur diese Bedingungen:
 
-- **Deutsch** (`wortgarten/woerter/de.js`): abgeleitet aus igerman98/Hunspell de_DE (GPL-2.0 oder GPL-3.0), german-pos-dict von LanguageTool (CC BY-SA 4.0), wordfreq (CC BY-SA 4.0) und all-the-german-words (MIT). Dazu kommen geläufige Namen aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt).
-- **Russisch** (`wortgarten/woerter/ru.js`): abgeleitet aus Hunspell ru_RU von Alexander I. Lebedev (BSD-3-Clause), wordfreq (CC BY-SA 4.0) und OpenCorpora (CC BY-SA 3.0). Dazu kommen Alltagswörter aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter [CC BY-SA 4.0](LICENSE-Wortliste-Russisch.txt).
+- **Deutsch** (`wortgarten/woerter/de.js` und `de-alle.js`): abgeleitet aus igerman98/Hunspell de_DE (GPL-2.0 oder GPL-3.0), german-pos-dict von LanguageTool (CC BY-SA 4.0), wordfreq (CC BY-SA 4.0) und all-the-german-words (MIT). Dazu kommen geläufige Namen aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt).
+- **Russisch** (`wortgarten/woerter/ru.js` und `ru-alle.js`): abgeleitet aus Hunspell ru_RU von Alexander I. Lebedev (BSD-3-Clause), wordfreq (CC BY-SA 4.0) und OpenCorpora (CC BY-SA 3.0). Dazu kommen Alltagswörter aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter [CC BY-SA 4.0](LICENSE-Wortliste-Russisch.txt).
 
 Dateien, die jemand mit dem HTML-Öffner öffnet, sind von dieser Lizenz nicht betroffen.

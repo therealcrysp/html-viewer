@@ -1,71 +1,519 @@
 "use strict";
-/* Russisch: Buchstaben und Texte von Wortgarten. Dieselben Schlüssel stehen in de.js, was die Angaben zu den Buchstaben bedeuten, auch. Ё gibt es nicht als Stein, es wird als Е gelegt. */
+/* TEXTE VON WORTGARTEN, RUSSISCH
+
+   SO ÄNDERST DU EINEN TEXT
+   1. Ändere nur, was zwischen "…" oder zwischen `…` steht. Davor steht der Name des Eintrags, der bleibt.
+   2. Das Komma am Ende muss bleiben. Für Anführungszeichen im Text nimm «…», nie "…".
+   3. ${…} füllt die App selbst aus, zum Beispiel mit einer Zahl. Verschieben geht, ändern nicht.
+   4. <b>…</b> ist fett, \n eine neue Zeile. Andere Angaben in < > bitte stehen lassen.
+
+   paragraph`…` ist ein langer Text. Zeilen darfst du dort umbrechen, wie du willst, angezeigt wird er am Stück.
+   many(n, ["очко", "очка", "очков"]) wählt die Form zur Zahl: 1 очко, 2 очка, 5 очков. n ist immer eine Zahl.
+   Hinter // steht der deutsche Text zum Vergleichen, dahinter in Klammern, wo er vorkommt.
+   … steht dort für etwas Eingesetztes, [a | b] für eine Auswahl.
+
+   Danach die version um eins erhöhen, sonst behalten schon hinzugefügte Apps den alten Text:
+   in index.html bei STANDARD und in wortgarten/angaben.js, beide Male dieselbe Zahl.
+*/
 Object.assign(T, {
-  title: "Сад слов", logo: ["САД", "СЛОВ"], sampleWord: "ЛЕТО", sample: "СОЛНЦЕДАЩУКАЛЕСОРОМАШКАЮЯБЛОКОДУТИГРЫЭХООБЛАКО^МФОНАРИКОЗЕМЛЯ*КО",
-  letters: {
-    values: {"О": 1, "А": 1, "Е": 1, "И": 1, "Т": 1, "Н": 1, "С": 1, "Р": 1, "Л": 2, "К": 2, "В": 2, "П": 2, "Д": 2, "М": 2, "У": 2, "Я": 3, "Ы": 3, "Ь": 3, "З": 3, "Б": 3, "Г": 3, "Ч": 4, "Й": 4, "Ж": 6, "Х": 6, "Ш": 6, "Ю": 8, "Ц": 8, "Ф": 8, "Щ": 10, "Э": 10, "Ъ": 10},
-    weights: {"О": 10, "А": 10, "Е": 8.5, "И": 7.5, "Т": 6, "Н": 6, "С": 5.7, "Р": 5.8, "Л": 5.2, "К": 4.2, "В": 4, "П": 3.3, "Д": 3.1, "М": 2.8, "У": 3, "Я": 2.2, "Ы": 2, "Ь": 2.2, "З": 1.8, "Б": 1.8, "Г": 1.6, "Ч": 1.3, "Й": 1.1, "Ж": 1, "Х": .9, "Ш": 1, "Ю": .7, "Ц": .6, "Ф": .6, "Щ": .4, "Э": .4, "Ъ": .1},
-    vowels: "ОАЕИУЯЫЮЭ", hard: "ЖХШЮЦФЩЭЪ", rare: "ЦФЩЭЪ", rarest: "Ъ", codes: {},
-    goals: {"О": 7, "А": 7, "Е": 6, "И": 6, "Т": 5, "Н": 5, "С": 5, "Р": 5, "Л": 4, "К": 4, "В": 3, "П": 3, "Д": 3, "М": 3},
-    mottos: {1: ["С", "П", "К"], 2: ["НА", "ДО", "ОН"], 3: ["САД", "ЛУГ", "МАК", "ДУБ", "СОН"], 4: ["ЛУНА", "РОЗА", "ГОРА", "РОСА", "ПЛОД", "КРОТ", "СЛОН", "УТРО"], 5: ["ТРАВА", "ГРОЗА", "САЛАТ", "ЗАБОР", "АРБУЗ", "ТОПОР"],
-      6: ["ПОГОДА", "КЛУМБА", "ЛОПАТА", "ОГОРОД", "СУГРОБ"], 7: ["КАПУСТА", "РАССАДА", "ВОДОПАД"], 8: ["САМОСВАЛ", "ПАСТУШКА", "ВОДОСТОК"]}
+  title: "Сад слов", // Wortgarten
+  logo: ["САД", "СЛОВ"], // WORT / GARTEN (Schriftzug, zwei Zeilen)
+  sampleWord: "ЛЕТО", // WORT (Wort im Beispiel)
+
+  // SONNEHUTXWALDERKREGENJAPBLUMEDOFTIGERQUIWOLKE^SMÖWEBALLFISCH*GUT
+  // (Beispielfeld beim ersten Start, 8 Steine je Zeile, ^ * sind Extras)
+  sample: "СОЛНЦЕДАЩУКАЛЕСОРОМАШКАЮЯБЛОКОДУТИГРЫЭХООБЛАКО^МФОНАРИКОЗЕМЛЯ*КО",
+
+  /* ---------- Startseite und Anzeigen ---------- */
+  alone: "Один игрок", // Allein spielen
+  together: "Играть вместе", // Zusammen spielen
+  togetherNote: "Гонка для 2–6 игроков в одной сети Wi-Fi.", // Wettrennen für 2 bis 6 Personen im selben WLAN.
+  looks: "Вид", // Darstellung
+  looksSounds: "Вид и звук", // Darstellung und Töne
+  guest: "Игрок", // Spieler
+  youGuest: "Ты игрок", // Du bist Spieler
+  stalls: "На старте", // In den Startboxen (Überschrift über den Mitspielern)
+  time: "Время", // Zeit
+  drops: "Капли", // Tropfen
+  words: "Слова", // Wörter
+
+  // Neu
+  // (Knopf für ein neues Spiel)
+  fresh: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20 11a8 8 0 1 0-2.300 6.200M20 5v6h-6'/></svg>",
+
+  shuffle: "Перемешать", // Shuffle
+  longest: 'Самое длинное <b id="longest-points"></b>', // Längstes Wort …
+  best: 'Лучшее слово <b id="best-points"></b>', // Meiste Punkte …
+  lastWords: "Последние слова", // Letzte Wörter
+  game: "Игра", // Spiel
+  theme: "Время года", // Thema
+  stones: "Буквы", // Steine
+  colored: "Цветные", // Farbig
+  white: "Белые", // Weiß
+  grey: "Серые", // Grautöne
+
+  // Einsetzen: Tippe das Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.
+  // Die Lupe zieht sofort das längste Wort.
+  // Tippe dann nur noch auf die Kette.
+  // Bringt ein anderes Wort mehr Punkte, wechselst du mit der Lupe dorthin.
+  shopUse: paragraph`
+    Как использовать: нажми на бонус под полем, а потом на букву, вместо которой он встанет.
+    Лупа сразу находит самое длинное слово, остаётся нажать на цепочку.
+    Если другое слово даёт больше очков, лупа переключит на него.
+  `,
+
+  /* ---------- Spielregeln ---------- */
+  ruleWay: "Путь", // Der Weg
+
+  // Deine Wolke zieht von Garten zu Garten.
+  // Schaffst du die Aufgaben, blüht der Garten auf und du steigst eine Stufe höher.
+  // Jedes fünfte Level ist schwer, jedes zehnte sehr schwer.
+  // Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
+  ruleWayText: paragraph`
+    Твоё облачко летит от сада к саду.
+    Выполни задания, и сад расцветёт, а ты поднимешься на уровень выше.
+    Каждый пятый уровень сложный, каждый десятый очень сложный.
+    После них становится легче, но каждая волна выше предыдущей.
+  `,
+
+  // Tropfen: Jedes Wort kostet einen.
+  // Steht ein Tautropfen auf einem Buchstaben, bekommst du für ihn … Tropfen zurück.
+  // Ein Wort ab … Buchstaben ist ein Regenbogen und kostet nichts.
+  // Extras zünden kostet auch nichts.
+  // Tippst du eine Aufgabe an, steht darunter, was zu tun ist.
+  ruleDrops: paragraph`
+    <b>Капли:</b> каждое слово стоит одну каплю.
+    Если на букве лежит росинка, слово вернёт капли: <b data-rule="DEW"></b>.
+    Слово от <b data-rule="RAINBOW_AT"></b> букв — это радуга, оно бесплатное.
+    Взрывать бонусы тоже бесплатно.
+    Нажми на задание, и под ним появится подсказка.
+  `,
+
+  // Anfangsbuchstaben: Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld.
+  // Fehlt nur noch einer, leuchtet er auf.
+  ruleStart: paragraph`
+    <b>Первые буквы:</b> хотя бы для одной нужной буквы на поле всегда есть слово.
+    Когда остаётся последняя, она светится.
+  `,
+
+  // Erreiche das Punkteziel mit möglichst wenigen Wörtern.
+  // Hier liegen öfter lange Wörter bereit, und es kracht ständig: Liegt ein Extra direkt neben deinem Wort, zündet
+  // es mit.
+  // Oft fallen brennende Extras nach, zünden beim Landen und bringen wieder neue.
+  // Dein Spielstand bleibt gespeichert.
+  ruleFree: paragraph`
+    Набери нужные очки как можно меньшим числом слов.
+    Здесь чаще попадаются длинные слова и всё время что-то взрывается: бонус рядом с твоим словом срабатывает
+    вместе с ним.
+    Часто сверху падают горящие бонусы, они взрываются при падении и приносят новые.
+    Игра сохраняется сама.
+  `,
+
+  // Tippe ein Extra unter dem Feld an und dann einen Buchstaben: Dort kommt es hin.
+  // Der Buchstabe verschwindet ohne Punkte, einen Tropfen kostet das nicht.
+  // Nur die Lupe wirkt sofort: Sie zieht für dich das längste Wort, und du tippst nur noch auf die Kette.
+  // Bringt ein anderes Wort mehr Punkte, wechselst du mit der Lupe dorthin.
+  // Im Wettrennen gibt es keine gekauften Extras.
+  ruleShop: paragraph`
+    Нажми на бонус под полем, а потом на букву: туда он и встанет.
+    Буква исчезнет без очков, капля на это не тратится.
+    Только лупа действует сразу: она находит самое длинное слово, а ты просто нажимаешь на цепочку.
+    Если другое слово даёт больше очков, лупа переключит на него.
+    В гонке купленных бонусов нет.
+  `,
+
+  // Alle starten mit denselben Buchstaben.
+  // Wer zuerst … hat, gewinnt.
+  // Schluss ist, wenn drei im Ziel sind, spätestens nach ….
+  // Wer zuerst im Ziel ist, gewinnt.
+  // Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.
+  ruleRace: paragraph`
+    Все начинают с одинаковыми буквами.
+    <span data-room="yes">Кто первым наберёт <b id="rule-goal"></b>, тот победит.
+    Гонка заканчивается, когда трое на финише, или через <b id="rule-minutes"></b>.</span>
+    <span data-room="no">Побеждает тот, кто первым дойдёт до финиша.
+    Гонка заканчивается, когда трое на финише или вышло время.</span>
+  `,
+
+  // im Wort bringt … Punkte extra.
+  ruleHay: '<span data-pet-text="food"></span> в слове — это дополнительные очки: <b data-rule="HAY"></b>.',
+
+  // Zieh auch schräg und um die Ecke. ß legst du als SS.
+  // Geläufige Namen zählen auch.
+  // Wackelt das Wort, geht es mit diesem Buchstaben nicht weiter.
+  ruleWords: paragraph`
+    Веди и по диагонали, и за угол.
+    Ё считается как Е.
+    Известные имена и города тоже подходят.
+    Если слово дрожит, с этой буквой дальше не получится.
+  `,
+
+  // 1 Punkt je Buchstabe plus die Zahl auf dem Stein.
+  // Ab … Buchstaben zählt alles doppelt.
+  rulePoints: paragraph`
+    Каждая буква даёт 1 очко и ещё столько, сколько на ней написано.
+    Слова от <b data-rule="DOUBLE_AT"></b> букв считаются вдвойне.
+  `,
+
+  // Lange Wörter hinterlassen ein Extra.
+  // Je länger, desto stärker.
+  ruleExtras: "Длинные слова оставляют бонус. Чем длиннее слово, тем он сильнее.",
+
+  // Kettenreaktion: Trifft ein Extra ein anderes, zündet das mit.
+  // Das erste bringt den halben Wert der getroffenen Buchstaben, das zweite den ganzen, das dritte das
+  // Anderthalbfache und so weiter.
+  // Sammeln lohnt sich also.
+  ruleChain: paragraph`
+    <b>Цепная реакция:</b> если бонус задевает другой, тот тоже взрывается.
+    Первый даёт половину стоимости задетых букв, второй — всю, третий — в полтора раза больше и так далее.
+    Так что копить бонусы выгодно.
+  `,
+
+  // Finale: Ist ein Level geschafft, wird jeder übrige Tropfen zu einem zufälligen Extra irgendwo im Feld.
+  // Starke sind selten.
+  // Dann zünden alle.
+  // Auch sonst zünden am Schluss alle Extras, die noch liegen.
+  // Das zählt mit und kann ein Level retten.
+  ruleFinale: paragraph`
+    <b>Финал:</b> когда уровень пройден, каждая оставшаяся капля превращается в случайный бонус где-нибудь на
+    поле.
+    Сильные попадаются редко.
+    Потом все они взрываются.
+    В конце игры тоже срабатывают все бонусы, которые ещё лежат.
+    Их очки считаются и могут спасти уровень.
+  `,
+
+  // Der öffentliche Server 0.peerjs.com vermittelt beim Beitreten.
+  // Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
+  // Namen, Wörter und Punkte gehen direkt von Gerät zu Gerät.
+  serverNote: paragraph`
+    Войти в комнату помогает открытый сервер 0.peerjs.com.
+    Он видит код комнаты и технические данные, например IP-адрес.
+    Имена, слова и очки идут прямо с устройства на устройство.
+  `,
+
+  // Von therealcrysp, github.com/therealcrysp/html-viewer, lizenziert unter Creative Commons Namensnennung - Nicht
+  // kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0),
+  // creativecommons.org/licenses/by-nc-sa/4.0/deed.de.
+  // Ohne Garantie.
+  // Die Wortliste steht unter GPL-3.0.
+  licenceNote: paragraph`
+    Автор: therealcrysp, github.com/therealcrysp/html-viewer, лицензия Creative Commons «С указанием авторства —
+    Некоммерческая — С сохранением условий» 4.0 Международная (CC BY-NC-SA 4.0),
+    creativecommons.org/licenses/by-nc-sa/4.0/deed.ru.
+    Без гарантий.
+    Список слов распространяется по лицензии CC BY-SA 4.0.
+  `,
+
+  // Beschreibung der Extras in den Regeln
+  gifts: {
+    "^": "Задевает весь ряд и весь столбец.", // Trifft die ganze Reihe und Spalte.
+    "*": "Задевает всё вокруг.", // Trifft alles ringsum.
+    "!": "Бьёт во все восемь сторон до края.", // Trifft in alle acht Richtungen bis zum Rand.
+    "%": "Задевает всё вокруг, но очков даёт вдвое меньше.", // Trifft alles ringsum, bringt aber nur halb so viel.
   },
-  /* Seite */
-  alone: "Один игрок", together: "Играть вместе", togetherNote: "Гонка для 2–6 игроков в одной сети Wi-Fi.", looks: "Вид", looksSounds: "Вид и звук", guest: "Игрок", youGuest: "Ты игрок", stalls: "На старте",
-  time: "Время", drops: "Капли", words: "Слова", fresh: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20 11a8 8 0 1 0-2.300 6.200M20 5v6h-6'/></svg>", shuffle: "Перемешать", longest: 'Самое длинное <b id="longest-points"></b>', best: 'Лучшее слово <b id="best-points"></b>', lastWords: "Последние слова", game: "Игра",
-  theme: "Время года", stones: "Буквы", colored: "Цветные", white: "Белые", grey: "Серые", shopUse: "Как использовать: нажми на бонус под полем, а потом на букву, вместо которой он встанет. Лупа сразу находит самое длинное слово, остаётся нажать на цепочку. Если другое слово даёт больше очков, лупа переключит на него.",
-  /* Regeln */
-  ruleWay: "Путь", ruleWayText: "Твоё облачко летит от сада к саду. Выполни задания, и сад расцветёт, а ты поднимешься на уровень выше. Каждый пятый уровень сложный, каждый десятый очень сложный. После них становится легче, но каждая волна выше предыдущей.",
-  ruleDrops: '<b>Капли:</b> каждое слово стоит одну каплю. Если на букве лежит росинка, слово вернёт капли: <b data-rule="DEW"></b>. Слово от <b data-rule="RAINBOW_AT"></b> букв — это радуга, оно бесплатное. Взрывать бонусы тоже бесплатно. Нажми на задание, и под ним появится подсказка.',
-  ruleStart: "<b>Первые буквы:</b> хотя бы для одной нужной буквы на поле всегда есть слово. Когда остаётся последняя, она светится.",
-  ruleFree: "Набери нужные очки как можно меньшим числом слов. Здесь чаще попадаются длинные слова и всё время что-то взрывается: бонус рядом с твоим словом срабатывает вместе с ним. Часто сверху падают горящие бонусы, они взрываются при падении и приносят новые. Игра сохраняется сама.",
-  ruleShop: "Нажми на бонус под полем, а потом на букву: туда он и встанет. Буква исчезнет без очков, капля на это не тратится. Только лупа действует сразу: она находит самое длинное слово, а ты просто нажимаешь на цепочку. Если другое слово даёт больше очков, лупа переключит на него. В гонке купленных бонусов нет.",
-  ruleRace: 'Все начинают с одинаковыми буквами. <span data-room="yes">Кто первым наберёт <b id="rule-goal"></b>, тот победит. Гонка заканчивается, когда трое на финише, или через <b id="rule-minutes"></b>.</span><span data-room="no">Побеждает тот, кто первым дойдёт до финиша. Гонка заканчивается, когда трое на финише или вышло время.</span>',
-  ruleHay: '<span data-pet-text="food"></span> в слове — это дополнительные очки: <b data-rule="HAY"></b>.', ruleWords: "Веди и по диагонали, и за угол. Ё считается как Е. Известные имена и города тоже подходят. Если слово дрожит, с этой буквой дальше не получится.",
-  rulePoints: 'Каждая буква даёт 1 очко и ещё столько, сколько на ней написано. Слова от <b data-rule="DOUBLE_AT"></b> букв считаются вдвойне.', ruleExtras: "Длинные слова оставляют бонус. Чем длиннее слово, тем он сильнее.",
-  ruleChain: "<b>Цепная реакция:</b> если бонус задевает другой, тот тоже взрывается. Первый даёт половину стоимости задетых букв, второй — всю, третий — в полтора раза больше и так далее. Так что копить бонусы выгодно.",
-  ruleFinale: "<b>Финал:</b> когда уровень пройден, каждая оставшаяся капля превращается в случайный бонус где-нибудь на поле. Сильные попадаются редко. Потом все они взрываются. В конце игры тоже срабатывают все бонусы, которые ещё лежат. Их очки считаются и могут спасти уровень.",
-  serverNote: "Войти в комнату помогает открытый сервер 0.peerjs.com. Он видит код комнаты и технические данные, например IP-адрес. Имена, слова и очки идут прямо с устройства на устройство.",
-  licenceNote: "Автор: therealcrysp, github.com/therealcrysp/html-viewer, лицензия Creative Commons «С указанием авторства — Некоммерческая — С сохранением условий» 4.0 Международная (CC BY-NC-SA 4.0), creativecommons.org/licenses/by-nc-sa/4.0/deed.ru. Без гарантий. Список слов распространяется по лицензии CC BY-SA 4.0.",
-  gifts: {"^": "Задевает весь ряд и весь столбец.", "*": "Задевает всё вокруг.", "!": "Бьёт во все восемь сторон до края.", "%": "Задевает всё вокруг, но очков даёт вдвое меньше."},
+
+  // Hindernisse in den Regeln: Name, Beschreibung
   hurdles: {
-    "3": ["Лёд", "Слово рядом или бонус снимает один слой, у снежинки их три. Лёд держит всё, что над ним, а под ним вырастают новые буквы."],
+    // Eis: Ein Wort direkt daneben oder ein Extra nimmt ihm eine Schicht, die Flocke hat drei.
+    // Eis hält auf, was darüber liegt, darunter wachsen neue Buchstaben.
+    "3": [
+      "Лёд",
+      paragraph`
+        Слово рядом или бонус снимает один слой, у снежинки их три.
+        Лёд держит всё, что над ним, а под ним вырастают новые буквы.
+      `,
+    ],
+
+    // Samen: Er fällt mit den Buchstaben.
+    // Ganz unten blüht er auf.
     "&": ["Семечко", "Падает вместе с буквами. В самом низу оно расцветает."],
-    "#": ["Сорняк", "Его убирают слова рядом и бонусы. Если не задеть ни одного, вырастет новый."]
+
+    // Unkraut: Wörter direkt daneben und Extras jäten es.
+    // Triffst du keins, wächst ein neues.
+    "#": ["Сорняк", "Его убирают слова рядом и бонусы. Если не задеть ни одного, вырастет новый."],
   },
-  /* Einstellungen und erster Start */
-  tips: "Подсказка: слова подпрыгивают", blue: "Подсвечивать верные слова", styles: {normal: "Обычный", classic: "Классика", mono: "Монохром"}, auto: name => `Авто (${name.toLowerCase()})`,
-  seasons: {fruehling: "Весна", sommer: "Лето", halloween: "Хэллоуин", weihnachten: "Рождество"}, askStones: "Какие буквы?", askLook: "Какой вид выбрать?", letsGo: "Поехали!",
+
+  /* ---------- Einstellungen und erster Start ---------- */
+  tips: "Подсказка: слова подпрыгивают", // Hilfe durch hüpfende Wörter
+  blue: "Подсвечивать верные слова", // Gültige Wörter beim Ziehen hervorheben
+
+  // Aussehen der Steine
+  styles: {
+    normal: "Обычный", // Normal
+    classic: "Классика", // Classic
+    mono: "Монохром", // Monochrom
+  },
+
+  auto: name => `Авто (${name.toLowerCase()})`, // Automatisch (…) (Name der Jahreszeit)
+
+  // Jahreszeiten
+  seasons: {
+    fruehling: "Весна", // Frühling
+    sommer: "Лето", // Sommer
+    halloween: "Хэллоуин", // Halloween
+    weihnachten: "Рождество", // Weihnachten
+  },
+
+  askStones: "Какие буквы?", // Welche Steine?
+  askLook: "Какой вид выбрать?", // Wie soll es aussehen?
+  letsGo: "Поехали!", // Los geht’s
+
+  // Die Wortliste konnte nicht geladen werden.
+  // Das Spiel braucht einen aktuellen Browser, auf dem iPhone mindestens iOS 16.4.
   noWords: "Не удалось загрузить список слов. Игре нужен современный браузер, на iPhone — iOS 16.4 или новее.",
-  pets: {pferd: {name: "Лошадь", food: "Сено"}, igel: {name: "Ёжик", food: "Яблоко"}, hund: {name: "Пёс", food: "Косточка"}, maus: {name: "Мышка", food: "Сыр"}}, petLabel: p => `${p.name}, ${p.food.toLowerCase()}`,
-  stars: {weihnachten: "ёлочный шар", halloween: "тыква", sommer: "солнышко", fruehling: "цветок"},
-  /* Feld und Aufgaben */
-  fieldLabel: n => `Игровое поле ${n} на ${n} букв`, hint: goal => `${goal ? `Набери ${T.pts(goal)}. ` : ""}Веди по соседним буквам, можно и по диагонали.`,
-  sumLong: p => `${many(p.length, ["буква", "буквы", "букв"])} + ${p.values} за буквы = ${T.pts(p.total)}`, sumHay: (n, food) => ` + ${n} ${food.toLowerCase()}`,
-  names: {"%": "Бомбочка", "*": "Бомба", "^": "Ракета", "!": "Гроза", "?": "Лупа"},
-  collect: list => `собери ${listed(list)}`, then: ". А ещё: ",
+
+  // Figuren und ihr Futter
+  pets: {
+    pferd: {name: "Лошадь", food: "Сено"}, // Pferd, Heu
+    igel: {name: "Ёжик", food: "Яблоко"}, // Igel, Apfel
+    hund: {name: "Пёс", food: "Косточка"}, // Hund, Knochen
+    maus: {name: "Мышка", food: "Сыр"}, // Maus, Käse
+  },
+
+  petLabel: pet => `${pet.name}, ${pet.food.toLowerCase()}`, // … mit …
+
+  // Besonderer Stein je Jahreszeit
+  stars: {
+    weihnachten: "ёлочный шар", // Weihnachtskugel
+    halloween: "тыква", // Kürbis
+    sommer: "солнышко", // Sonne
+    fruehling: "цветок", // Blume
+  },
+
+  /* ---------- Feld und Aufgaben ---------- */
+  fieldLabel: n => `Игровое поле ${n} на ${n} букв`, // Spielfeld mit … mal … Buchstaben
+
+  // [Sammle … Punkte. ]Zieh über benachbarte Buchstaben, auch schräg.
+  hint: goal => `${goal ? `Набери ${T.pts(goal)}. ` : ""}Веди по соседним буквам, можно и по диагонали.`,
+
+  // … Buchstaben + … Buchstabenwert = … Punkte
+  sumLong: word =>
+    `${many(word.length, ["буква", "буквы", "букв"])} + ${word.values} за буквы = ${T.pts(word.total)}`,
+
+  sumHay: (n, food) => ` + ${n} ${food.toLowerCase()}`, // + … … (Futter im Wort)
+
+  // Namen der Extras
+  names: {
+    "%": "Бомбочка", // Kleine Bombe
+    "*": "Бомба", // Bombe
+    "^": "Ракета", // Rakete
+    "!": "Гроза", // Gewitter
+    "?": "Лупа", // Lupe
+  },
+
+  collect: list => `собери ${listed(list)}`, // sammle … (mehrere Buchstaben auf einmal)
+  then: ". А ещё: ", // . Und: (zwischen zwei Aufgaben)
+
+  // Aufgaben. goal.need: wie viele, goal.what: welcher Buchstabe oder welche Länge, open: was davon noch fehlt
   goal: {
-    score: g => `набери ${T.pts(g.need)}`, letter: g => `собери ${g.need} × ${g.what}`, block: g => `расколи ${many(g.need, ["льдинку", "льдинки", "льдинок"])}, составляя слова рядом`, weed: () => "убери все сорняки, составляя слова рядом",
-    start: (g, open) => open.length > 1 ? `найди слова на буквы ${listed(open)}` : `найди слово на букву ${open[0] || g.what}`, long: g => `найди ${many(g.need, ["слово", "слова", "слов"])} от ${g.what} букв`,
-    ladder: (g, open) => open.length > 1 ? `найди по слову из ${listed(open)} букв` : `найди слово из ${open[0] || listed(g.what)} букв`, seed: g => `опусти ${many(g.need, ["семечко", "семечка", "семечек"])} в самый низ`, boom: g => `взорви ${many(g.need, ["бонус", "бонуса", "бонусов"])}`
+    score: goal => `набери ${T.pts(goal.need)}`, // hole … Punkte
+    letter: goal => `собери ${goal.need} × ${goal.what}`, // sammle … × …
+
+    // knacke … Eisblöcke mit Wörtern direkt daneben
+    block: goal => `расколи ${many(goal.need, ["льдинку", "льдинки", "льдинок"])}, составляя слова рядом`,
+
+    weed: () => "убери все сорняки, составляя слова рядом", // jäte alles Unkraut mit Wörtern direkt daneben
+
+    // [finde Wörter, die mit … anfangen | finde ein Wort, das mit … anfängt]
+    start: (goal, open) =>
+      open.length > 1 ? `найди слова на буквы ${listed(open)}` : `найди слово на букву ${open[0] || goal.what}`,
+
+    // finde … Wörter ab … Buchstaben
+    long: goal => `найди ${many(goal.need, ["слово", "слова", "слов"])} от ${goal.what} букв`,
+
+    // [finde je ein Wort mit … Buchstaben | finde ein Wort mit … Buchstaben]
+    ladder: (goal, open) =>
+      open.length > 1
+        ? `найди по слову из ${listed(open)} букв`
+        : `найди слово из ${open[0] || listed(goal.what)} букв`,
+
+    // bring … Samen ganz nach unten
+    seed: goal => `опусти ${many(goal.need, ["семечко", "семечка", "семечек"])} в самый низ`,
+
+    boom: goal => `взорви ${many(goal.need, ["бонус", "бонуса", "бонусов"])}`, // zünde … Extras
   },
+
+  // Was nach einem verlorenen Level noch gefehlt hat. n: wie viele
   missing: {
-    score: n => T.pts(n), letter: (n, g) => `${n} × ${g.what}`, block: n => many(n, ["льдинка", "льдинки", "льдинок"]), weed: () => "сорняки", start: (n, g, open) => `${open.length > 1 ? "слова на буквы" : "слово на букву"} ${listed(open)}`,
-    long: (n, g) => `${many(n, ["слово", "слова", "слов"])} от ${g.what} букв`, ladder: (n, g, open) => `${open.length > 1 ? "слова" : "слово"} из ${listed(open)} букв`, seed: n => many(n, ["семечко", "семечка", "семечек"]), boom: n => many(n, ["бонус", "бонуса", "бонусов"])
+    score: n => T.pts(n), // … Punkte
+    letter: (n, goal) => `${n} × ${goal.what}`, // … × …
+    block: n => many(n, ["льдинка", "льдинки", "льдинок"]), // Eisblock / Eisblöcke
+    weed: () => "сорняки", // Unkraut jäten
+
+    // [Wörter | ein Wort] mit … am Anfang
+    start: (n, goal, open) => `${open.length > 1 ? "слова на буквы" : "слово на букву"} ${listed(open)}`,
+
+    long: (n, goal) => `${many(n, ["слово", "слова", "слов"])} от ${goal.what} букв`, // … Wörter ab … Buchstaben
+
+    // [Wörter | ein Wort] mit … Buchstaben
+    ladder: (n, goal, open) => `${open.length > 1 ? "слова" : "слово"} из ${listed(open)} букв`,
+
+    seed: n => many(n, ["семечко", "семечка", "семечек"]), // Samen / Samen
+    boom: n => many(n, ["бонус", "бонуса", "бонусов"]), // Extra / Extras
   },
-  goalDone: "Готово", bestLabel: l => `Лучшее слово: ${l.word}, ${l.points}`, newLetters: "Новые буквы для твоего задания", noWord: "Слов больше нет.",
-  /* Shop und Extras */
-  goods: {"*": "Убирает всех восьмерых соседей.", "^": "Убирает весь ряд и весь столбец.", "!": "Бьёт во все восемь сторон до края.", "?": "Находит за тебя самое длинное и самое выгодное слово."},
-  lensLabel: (name, n) => `${name}: использовать, осталось ${n}`, aim: kind => `Нажми на букву: туда встанет ${T.names[kind].toLowerCase()}.`, onlyLetter: "Так можно только с буквой.", placed: () => "Нажми на неё, когда захочешь взорвать.",
-  noneNow: "Сейчас здесь нет слов.", lensOnly: p => `Самое длинное слово, ${T.pts(p)}. Нажми на цепочку!`, lensBest: (p, q) => `Лучшее слово: ${p}. Лупа: длинное за ${q}`, lensLong: (p, q) => `Длинное слово: ${p}. Лупа: лучшее за ${q}`,
-  /* Zug */
-  praise: {5: "Отлично!", 6: "Супер!", 7: "Радуга!", 8: "Вот это да!", 9: "Невероятно!", 10: "Легенда!"}, link: n => `Цепная реакция, звено ${n}`, chain: (n, last) => `${last ? "Напоследок" : "Цепная реакция"}: ${many(n, ["бонус", "бонуса", "бонусов"])}`, chainCheer: n => `Цепь ×${n}!`,
-  spare: n => `В запасе ${many(n, ["капля", "капли", "капель"])}: ${n > 1 ? "получай бонусы" : "получай бонус"}!`, lastChance: "Капли закончились. Последний шанс: все бонусы!", saved: "Росинка! Ты снова в игре.",
-  withGift: name => ` и ${name.toLowerCase()}`, noCost: ", бесплатно", tooShort: n => `В слове должно быть хотя бы ${many(n, ["буква", "буквы", "букв"])}`, notYet: "это ещё не слово", gain: (n, list) => list.length ? `+${n}: ${list.join(" и ").toLowerCase()}` : `+${T.pts(n)}`, tapGift: name => `. ${name}: нажми, чтобы взорвать`, streak: n => `Длинных слов подряд: ${n}`,
-  /* Schlussbilder und Weg */
-  soloNote: "Сад за садом расцветает, и никто не торопит.", freeDone: (score, words) => `Получилось!\n${T.pts(score)} за ${many(words, ["слово", "слова", "слов"])}.`,
-  levelDone: (stage, spare) => `Уровень ${num(stage)} пройден!\n${spare > 1 ? `Лишние капли (${spare}) стали бонусами.` : spare ? "Последняя капля стала бонусом." : "На самой последней капле!"}`,
-  levelLost: (near, list) => `${near ? "Совсем чуть-чуть!" : "Капли закончились"}\nОсталось: ${listed(list)}.`, onceMore: "Ещё раз", dropsN: n => many(n, ["капля", "капли", "капель"]), blooms: garden => `${garden} расцветает.`,
-  gardens: {pond: "Сад с прудом", kitchen: "Огород", rose: "Сад роз", apple: "Яблоневый сад", cherry: "Вишнёвый сад", fir: "Еловый сад", fountain: "Сад с фонтаном", arbour: "Сад с беседкой", palm: "Пальмовый сад", bee: "Пасека", snow: "Снежный сад", pumpkin: "Тыквенный сад", sun: "Солнечный сад", tulip: "Сад тюльпанов", light: "Сад огоньков"},
-  resultLine: p => `${many(p.count, ["слово", "слова", "слов"])}${p.longest ? `, самое длинное: ${p.longest.word}` : ""}`
+
+  goalDone: "Готово", // Geschafft
+  bestLabel: best => `Лучшее слово: ${best.word}, ${best.points}`, // Meiste Punkte: …, …
+  newLetters: "Новые буквы для твоего задания", // Neue Buchstaben für deine Aufgabe
+  noWord: "Слов больше нет.", // Hier steckt kein Wort mehr.
+
+  /* ---------- Shop und Extras ---------- */
+  // Beschreibung der Extras im Shop
+  goods: {
+    "*": "Убирает всех восьмерых соседей.", // Räumt alle acht Nachbarn ab.
+    "^": "Убирает весь ряд и весь столбец.", // Räumt ihre ganze Reihe und Spalte ab.
+    "!": "Бьёт во все восемь сторон до края.", // Räumt in alle acht Richtungen bis zum Rand ab.
+    "?": "Находит за тебя самое длинное и самое выгодное слово.", // Zieht für dich das längste und beste Wort.
+  },
+
+  lensLabel: (name, n) => `${name}: использовать, осталось ${n}`, // … benutzen, … übrig
+
+  // Tippe auf einen Buchstaben: Dort kommt [das | die] … hin.
+  aim: kind => `Нажми на букву: туда встанет ${T.names[kind].toLowerCase()}.`,
+
+  onlyLetter: "Так можно только с буквой.", // Das geht nur auf einem Buchstaben.
+  placed: () => "Нажми на неё, когда захочешь взорвать.", // Zünde [es | sie] durch Antippen, wann du willst.
+  noneNow: "Сейчас здесь нет слов.", // Hier steckt gerade kein Wort.
+
+  // Längstes Wort, … Punkte.
+  // Tippe die Kette an!
+  lensOnly: points => `Самое длинное слово, ${T.pts(points)}. Нажми на цепочку!`,
+
+  // Bestes Wort: ….
+  // Lupe: längstes mit …
+  // (Zahlen sind Punkte)
+  lensBest: (best, longest) => `Лучшее слово: ${best}. Лупа: длинное за ${longest}`,
+
+  // Längstes Wort: ….
+  // Lupe: bestes mit …
+  // (Zahlen sind Punkte)
+  lensLong: (longest, best) => `Длинное слово: ${longest}. Лупа: лучшее за ${best}`,
+
+  /* ---------- Meldungen beim Spielen ---------- */
+  // Lob nach Länge des Worts
+  praise: {
+    5: "Отлично!", // Stark!
+    6: "Супер!", // Super!
+    7: "Радуга!", // Regenbogen!
+    8: "Вот это да!", // Wahnsinn!
+    9: "Невероятно!", // Unglaublich!
+    10: "Легенда!", // Legendär!
+  },
+
+  link: n => `Цепная реакция, звено ${n}`, // Kettenreaktion, …. Glied (n: Nummer in der Kette)
+
+  // [Zum Schluss | Kettenreaktion mit] … Extras
+  chain: (n, last) => `${last ? "Напоследок" : "Цепная реакция"}: ${many(n, ["бонус", "бонуса", "бонусов"])}`,
+
+  chainCheer: n => `Цепь ×${n}!`, // Kette ×…!
+
+  // … Tropfen übrig: Daraus [werden Extras | wird ein Extra]!
+  spare: n => `В запасе ${many(n, ["капля", "капли", "капель"])}: ${n > 1 ? "получай бонусы" : "получай бонус"}!`,
+
+  lastChance: "Капли закончились. Последний шанс: все бонусы!", // Keine Tropfen mehr. Letzte Chance: alle Extras!
+  saved: "Росинка! Ты снова в игре.", // Ein Tautropfen! Du bist wieder im Spiel.
+  withGift: name => ` и ${name.toLowerCase()}`, // und … (Extra, das ein Wort bringt)
+  noCost: ", бесплатно", // , kostet nichts (hinter einem Regenbogen)
+
+  // Ein Wort braucht mindestens … Buchstaben
+  tooShort: n => `В слове должно быть хотя бы ${many(n, ["буква", "буквы", "букв"])}`,
+
+  notYet: "это ещё не слово", // ist noch kein ganzes Wort
+  gain: (n, list) => (list.length ? `+${n}: ${list.join(" и ").toLowerCase()}` : `+${T.pts(n)}`), // +… [mit … | Punkte]
+  tapGift: name => `. ${name}: нажми, чтобы взорвать`, // . … zum Zünden antippen (hinter einem neuen Extra)
+  streak: n => `Длинных слов подряд: ${n}`, // … lange Wörter in Folge
+
+  /* ---------- Schlussbilder und Weg ---------- */
+  soloNote: "Сад за садом расцветает, и никто не торопит.", // Lass Garten für Garten aufblühen, ohne Zeitdruck.
+
+  // Geschafft! / … Punkte mit … Wörtern.
+  freeDone: (score, words) => `Получилось!\n${T.pts(score)} за ${many(words, ["слово", "слова", "слов"])}.`,
+
+  // Stufe … geschafft! / [Aus … übrigen Tropfen wurden Extras. | Aus dem letzten Tropfen wurde ein Extra. | Mit
+  // dem allerletzten Tropfen!]
+  levelDone: (stage, spare) => {
+    const title = `Уровень ${num(stage)} пройден!`;
+    if (spare > 1) return `${title}\nЛишние капли (${spare}) стали бонусами.`;
+    if (spare) return `${title}\nПоследняя капля стала бонусом.`;
+    return `${title}\nНа самой последней капле!`;
+  },
+
+  // [Ganz knapp! | Keine Tropfen mehr] / Es fehlt noch: ….
+  levelLost: (near, list) => `${near ? "Совсем чуть-чуть!" : "Капли закончились"}\nОсталось: ${listed(list)}.`,
+
+  onceMore: "Ещё раз", // Noch einmal (nach einem verlorenen Level)
+  dropsN: n => many(n, ["капля", "капли", "капель"]), // … Tropfen
+  blooms: garden => `${garden} расцветает.`, // Der … blüht auf.
+
+  // Gärten auf dem Weg
+  gardens: {
+    pond: "Сад с прудом", // Teichgarten
+    kitchen: "Огород", // Gemüsegarten
+    rose: "Сад роз", // Rosengarten
+    apple: "Яблоневый сад", // Apfelgarten
+    cherry: "Вишнёвый сад", // Kirschgarten
+    fir: "Еловый сад", // Tannengarten
+    fountain: "Сад с фонтаном", // Brunnengarten
+    arbour: "Сад с беседкой", // Laubengarten
+    palm: "Пальмовый сад", // Palmengarten
+    bee: "Пасека", // Bienengarten
+    snow: "Снежный сад", // Schneegarten
+    pumpkin: "Тыквенный сад", // Kürbisgarten
+    sun: "Солнечный сад", // Sonnengarten
+    tulip: "Сад тюльпанов", // Tulpengarten
+    light: "Сад огоньков", // Lichtergarten
+  },
+
+  // … Wörter[, längstes: …]
+  resultLine: player =>
+    `${many(player.count, ["слово", "слова", "слов"])}${player.longest ? `, самое длинное: ${player.longest.word}` : ""}`,
+
+  /* ---------- Buchstaben: Spielwerte, keine Texte ----------
+     Hier nur mit Bedacht ändern, davon hängt die Schwierigkeit ab. */
+  letters: {
+    // So viele Punkte bringt ein Buchstabe
+    values: {
+      "О": 1, "А": 1, "Е": 1, "И": 1, "Т": 1, "Н": 1, "С": 1, "Р": 1,
+      "Л": 2, "К": 2, "В": 2, "П": 2, "Д": 2, "М": 2, "У": 2,
+      "Я": 3, "Ы": 3, "Ь": 3, "З": 3, "Б": 3, "Г": 3,
+      "Ч": 4, "Й": 4,
+      "Ж": 6, "Х": 6, "Ш": 6,
+      "Ю": 8, "Ц": 8, "Ф": 8,
+      "Щ": 10, "Э": 10, "Ъ": 10,
+    },
+
+    // So oft fällt ein Buchstabe. Größere Zahl: öfter
+    weights: {
+      "О": 10, "А": 10, "Е": 8.5, "И": 7.5, "Т": 6, "Н": 6, "С": 5.7, "Р": 5.8,
+      "Л": 5.2, "К": 4.2, "В": 4, "П": 3.3, "Д": 3.1, "М": 2.8, "У": 3, "Я": 2.2,
+      "Ы": 2, "Ь": 2.2, "З": 1.8, "Б": 1.8, "Г": 1.6, "Ч": 1.3, "Й": 1.1, "Ж": 1,
+      "Х": 0.9, "Ш": 1, "Ю": 0.7, "Ц": 0.6, "Ф": 0.6, "Щ": 0.4, "Э": 0.4, "Ъ": 0.1,
+    },
+
+    vowels: "ОАЕИУЯЫЮЭ", // Vokale
+    hard: "ЖХШЮЦФЩЭЪ", // schwere Buchstaben, sie bleiben nur liegen, wenn ein Wort dazu passt
+    rare: "ЦФЩЭЪ", // seltene, das Feld legt ihre Wörter öfter an
+    rarest: "Ъ", // der seltenste, noch öfter
+    codes: {}, // Ersatzzeichen, auf Russisch keine nötig
+
+    // Aufgabe „sammle Buchstaben“: so viele davon werden ungefähr verlangt
+    goals: {
+      "О": 7, "А": 7, "Е": 6, "И": 6, "Т": 5, "Н": 5, "С": 5, "Р": 5,
+      "Л": 4, "К": 4, "В": 3, "П": 3, "Д": 3, "М": 3,
+    },
+
+    // Aufgabe „Anfangsbuchstaben“: Zu jedem Buchstaben dieser Wörter sucht man ein Wort. Links steht die Länge.
+    // Nur Buchstaben, mit denen viele Wörter beginnen, also zum Beispiel kein Ы, Ь oder Щ.
+    mottos: {
+      1: ["С", "П", "К"],
+      2: ["НА", "ДО", "ОН"],
+      3: ["САД", "ЛУГ", "МАК", "ДУБ", "СОН"],
+      4: ["ЛУНА", "РОЗА", "ГОРА", "РОСА", "ПЛОД", "КРОТ", "СЛОН", "УТРО"],
+      5: ["ТРАВА", "ГРОЗА", "САЛАТ", "ЗАБОР", "АРБУЗ", "ТОПОР"],
+      6: ["ПОГОДА", "КЛУМБА", "ЛОПАТА", "ОГОРОД", "СУГРОБ"],
+      7: ["КАПУСТА", "РАССАДА", "ВОДОПАД"],
+      8: ["САМОСВАЛ", "ПАСТУШКА", "ВОДОСТОК"],
+    },
+  },
 });

@@ -20,12 +20,13 @@ const OPTIONS = {
   blue: {label: T.blue, values: YES_NO, start: true}
 };
 
-async function loadWords() {
+/* Alle gültigen Wörter. mine: die lesbaren Listen, ein dort ergänztes Wort gilt auch, wenn es in der großen fehlt. */
+async function loadWords(mine) {
   const raw = Uint8Array.from(atob(WORDS.all), c => c.charCodeAt(0));
   const text = new TextDecoder(WORDS.charset || "utf-8").decode(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
-  const words = []; let last = ""; // Je Wort: Großbuchstabe = Länge des gemeinsamen Anfangs mit dem Wort davor, dann der Rest
-  for (const [, n, rest] of text.matchAll(/([A-P])([^A-P]*)/g)) words.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest);
-  return words;
+  const words = [], extra = new Set(mine); let last = ""; // Je Wort: Großbuchstabe = Länge des gemeinsamen Anfangs mit dem Wort davor, dann der Rest
+  for (const [, n, rest] of text.matchAll(/([A-P])([^A-P]*)/g)) { words.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest); extra.delete(last); }
+  return extra.size ? [...words, ...extra].sort() : words;
 }
 let freeAt = 0, drawnAt = 0; // Seit wann der Spieler sucht und wann er das Wort zu ziehen begann
 let queue = []; // Je Spalte der nächste Stein, er wartet über dem Feld

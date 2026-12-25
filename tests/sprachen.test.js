@@ -1,9 +1,8 @@
 /* Sprachpakete ohne Browser prüfen: node --test tests/sprachen.test.js */
-const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {root, read, rulesOf, wordsOf, LANGS} = require("./laden.js");
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {root, read, packOf, rulesOf, wordsOf, LANGS} = require("./laden.js");
 const GROUPS = {oeffner: [""], wortgarten: ["gemeinsam", "wortgarten"], sternreise: ["gemeinsam", "sternreise"]};
 const fileOf = (part, lang) => part ? `${part}/sprache/${lang}.js` : `oeffner/${lang}.js`;
-/* Lädt Pakete zusammen mit den Helfern aus gemeinsam/sprache.js */
-const load = (parts, lang) => new Function("document", "localStorage", "navigator", `${read("gemeinsam/sprache.js")}; ${parts.map(p => read(fileOf(p, lang)).replace('"use strict";', "")).join(";")}; return {T, many, listed}`)({currentScript: {dataset: {sprache: lang}}, documentElement: {}}, {}, {language: lang});
+const load = (parts, lang) => packOf(parts.map(p => fileOf(p, lang)), lang);
 const packs = Object.fromEntries(Object.entries(GROUPS).map(([g, parts]) => [g, Object.fromEntries(LANGS.map(l => [l, load(parts, l).T]))]));
 /* Alle Texte eines Pakets mit ihrem Weg. Funktionen werden mit Beispielen aufgerufen. */
 function* texts(value, way = "") {
@@ -17,6 +16,25 @@ const shape = v => typeof v === "function" ? "function" : Array.isArray(v) ? "ar
 const loose = s => typeof s === "object" ? Object.fromEntries(Object.entries(s).map(([k, v]) => [k, loose(v)])) : s === "array" ? "string" : s;
 test("Jede Sprache hat dieselben Schlüssel", () => {
   for (const [name, p] of Object.entries(packs)) { const strip = T => { const s = shape(T); if (s.letters) for (const k of ["values", "weights", "codes", "goals"]) s.letters[k] = "object"; return s; }; assert.deepEqual(loose(strip(p.ru)), loose(strip(p.de)), name); }
+});
+
+test("Die Pakete sind zum Vergleichen gleich aufgebaut: dieselbe Reihenfolge, lange Texte auf mehreren Zeilen", () => {
+  const order = (v, way = "") => v && typeof v === "object" && !Array.isArray(v) && way !== ".letters" ? Object.keys(v).flatMap(k => [`${way}.${k}`, ...(Object.getOwnPropertyDescriptor(v, k).get ? [] : order(v[k], `${way}.${k}`))]) : [];
+  for (const part of ["", "gemeinsam", "wortgarten", "sternreise"]) { const [de, ru] = LANGS.map(l => order(load([part], l).T)); assert.deepEqual(ru, de, part || "oeffner"); for (const l of LANGS) for (const [i, line] of read(fileOf(part, l)).split("\n").entries()) assert.ok(line.length < 150, `${fileOf(part, l)}:${i + 1} ist zu lang`); }
+});
+
+test("Lange Texte: Umbrüche fallen weg, eine leere Zeile bleibt, Eingesetztes bleibt, wie es ist", () => {
+  const {paragraph} = load([], "de"); assert.equal(paragraph`
+    Eins, ${"zwei\n  drei"}
+    und vier.${" "}Fünf.
+
+    Sechs ${0}
+  `, "Eins, zwei\n  drei und vier. Fünf.\n\nSechs 0");
+});
+
+test("Wortlisten vertragen Änderungen von Hand", () => {
+  const {readWords} = rulesOf("wortgarten", "readWords", "de"), ru = rulesOf("wortgarten", "readWords", "ru").readWords; assert.deepEqual(readWords("\n  Straße  ofen\n  Öl  ei Käse ofen\n\n e-mail, Öle "), ["k{se", "ofen", "strasse", "|le"]);
+  assert.deepEqual(ru("Ёжик ёлка\n  дом да word"), ["дом", "ежик", "елка"]);
 });
 
 test("Russisch enthält kein Deutsch und Deutsch kein Russisch", () => {
@@ -48,6 +66,7 @@ for (const lang of LANGS) test(`Wortgarten auf ${lang}: Buchstaben, Wörter und 
   const plain = Object.fromEntries(Object.entries(L.codes).map(([a, b]) => [b, a])), alphabet = new Set(Object.keys(L.values).map(l => L.codes[l] || l.toLowerCase())); assert.deepEqual(Object.keys(L.weights).sort(), Object.keys(L.values).sort());
   assert.ok(w.list.length > 1e5); for (const x of w.list) for (const l of x) if (!alphabet.has(l)) assert.fail(`${x}: Buchstabe ${l} gibt es im Spiel nicht`);
   for (const [k, least] of [["easy", 1500], ["common", 4000], ["hard", 5000]]) { assert.ok(w[k].length > least, k); assert.equal(new Set(w[k]).size, w[k].length, `${k}: doppelt`); for (const x of w[k]) assert.ok(all.has(x), `${k}: ${x} gilt nicht`); }
+  assert.deepEqual(w.dropped, [], "Diese Wörter lassen sich nicht legen");
   for (const l of [...L.vowels, ...L.hard, ...L.rare, ...L.rarest, ...Object.keys(L.goals)]) assert.ok(l in L.values, l);
   for (const [n, words] of Object.entries(L.mottos)) for (const x of words) { assert.equal(x.length, +n); for (const l of x) assert.ok(lex.deal.leicht.first[(L.codes[l] || l.toLowerCase())]?.length > 25, `Zu wenige Wörter mit ${l}`); }
   const sample = packs.wortgarten[lang].sample; assert.ok([...(Array.isArray(sample) ? sample.join("") : sample)].every(l => l in L.values || !/\p{L}/u.test(l)), "Beispielfeld");

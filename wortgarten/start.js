@@ -162,7 +162,7 @@ for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disab
 if (isFresh()) openSetup(); else showHome();
 delete document.documentElement.dataset.fresh;
 (async () => {
-  try { await later(); list = await loadWords(); lex = Rules.lexicon(list, ...["common", "hard", "easy"].map(k => WORDS[k].split(" "))); WORDS = null; }
+  try { await later(); const mine = ["common", "hard", "easy"].map(k => readWords(WORDS[k])); list = await loadWords(mine.flat()); lex = Rules.lexicon(list, ...mine); WORDS = null; }
   catch (e) { $("error").textContent = T.noWords; $("error").hidden = false; return; }
   for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = false;
   sow();

@@ -6,7 +6,11 @@ const LANGS = ["de", "ru"], packs = document.currentScript.dataset, T = {};
 const LANG = packs.sprache || (() => { let l = ""; try { l = localStorage.getItem("html-viewer-sprache"); } catch (e) {} return LANGS.includes(l) ? l : /^ru\b/i.test(navigator.language) ? "ru" : "de"; })();
 document.documentElement.lang = LANG;
 if (!packs.sprache) { document.documentElement.classList.add("wait"); for (const p of packs.pakete.split(" ")) document.write(`<script src="${p.replace("*", LANG)}"><\/script>`); }
-const later = () => packs.sprache ? Promise.resolve() : new Promise((done, failed) => { const s = document.createElement("script"); s.src = packs.spaeter.replace("*", LANG); s.onload = done; s.onerror = failed; document.head.append(s); });
+/* async = false: Sie laden gleichzeitig, laufen aber der Reihe nach */
+const later = () => packs.sprache ? Promise.resolve() : Promise.all(packs.spaeter.split(" ").map(p => new Promise((done, failed) => { const s = document.createElement("script"); s.async = false; s.src = p.replace("*", LANG); s.onload = done; s.onerror = failed; document.head.append(s); })));
+
+/* Lange Texte stehen in den Paketen auf mehreren Zeilen. Hier wird daraus einer am Stück, eine leere Zeile bleibt als Absatz. */
+const paragraph = (lines, ...values) => lines.map((l, i) => l.replace(/\s*\n\s*/g, m => /\n\s*\n/.test(m) ? "\n\n" : " ") + (i < values.length ? values[i] : "")).join("").trim();
 
 /* Zahlen und Mehrzahl. Deutsch hat zwei Formen, Russisch drei: 1 слово, 2 слова, 5 слов. */
 const LOCALE = {de: "de-DE", ru: "ru-RU"}[LANG], kindOf = new Intl.PluralRules(LANG), num = n => n.toLocaleString(LOCALE);

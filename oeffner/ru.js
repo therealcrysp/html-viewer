@@ -1,38 +1,276 @@
 "use strict";
-/* Russisch: Texte des HTML-Öffners. Dieselben Schlüssel stehen in de.js. */
+/* TEXTE DES HTML-ÖFFNERS, RUSSISCH
+
+   SO ÄNDERST DU EINEN TEXT
+   1. Ändere nur, was zwischen "…" oder zwischen `…` steht. Davor steht der Name des Eintrags, der bleibt.
+   2. Das Komma am Ende muss bleiben. Für Anführungszeichen im Text nimm «…», nie "…".
+   3. ${…} füllt die App selbst aus, zum Beispiel mit einer Zahl. Verschieben geht, ändern nicht.
+   4. <b>…</b> ist fett, \n eine neue Zeile. Andere Angaben in < > bitte stehen lassen.
+
+   paragraph`…` ist ein langer Text. Zeilen darfst du dort umbrechen, wie du willst, angezeigt wird er am Stück.
+   many(n, ["очко", "очка", "очков"]) wählt die Form zur Zahl: 1 очко, 2 очка, 5 очков. n ist immer eine Zahl.
+   Hinter // steht der deutsche Text zum Vergleichen, dahinter in Klammern, wo er vorkommt.
+   … steht dort für etwas Eingesetztes, [a | b] für eine Auswahl.
+*/
 Object.assign(T, {
-  title: "Открывалка HTML", and: "и", language: "Язык", current: "выбран",
-  standards: {wortgarten: {title: "Сад слов", text: "Соединяй буквы в слова, в одиночку или вместе"}, sternreise: {title: "Звёздный рейс", text: "Меняй камешки местами, уровень за уровнем или в гонке"}},
-  /* Startseite */
-  apps: "Приложения", aboutTitle: "Для чего это?", edit: "Править", done: "Готово", add: "Добавить", pickHtml: "Выбрать HTML-файл", emptyTitle: "Открой своё первое приложение", emptyText: "Выбери HTML-файл, и он появится здесь как приложение.", pickFile: "Выбрать файл", addStandard: "Добавить готовое приложение",
-  privacy: "Данные и примечания",
-  privacy1: "Эта страница никуда не отправляет HTML-файлы, которые ты здесь выбираешь. Они и данные приложений хранятся только в этом браузере. Safari может их удалить, если долго не заходить на страницу. Поэтому всегда сохраняй оригинал.",
-  privacy2: 'Сама страница размещена на GitHub Pages. При открытии GitHub может обрабатывать технические данные, например твой IP-адрес. Подробнее — в <a href="https://docs.github.com/ru/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">заявлении GitHub о конфиденциальности</a>.',
+  title: "Открывалка HTML", // HTML-Öffner
+  and: "и", // und
+  language: "Язык", // Sprache
+  current: "выбран", // ausgewählt (Zusatz bei der gewählten Sprache)
+
+  // Namen und Beschreibung der mitgelieferten Apps
+  standards: {
+    wortgarten: {
+      title: "Сад слов", // Wortgarten
+      text: "Соединяй буквы в слова, в одиночку или вместе", // Allein oder zusammen Wörter verbinden
+    },
+
+    sternreise: {
+      title: "Звёздный рейс", // Sternreise
+
+      // Level für Level oder im Wettrennen Steine tauschen
+      text: "Меняй камешки местами, уровень за уровнем или в гонке",
+    },
+  },
+
+  /* ---------- Startseite ---------- */
+  apps: "Приложения", // Apps
+  aboutTitle: "Для чего это?", // Wofür ist diese App?
+  edit: "Править", // Bearbeiten
+  done: "Готово", // Fertig
+  add: "Добавить", // Hinzufügen
+  pickHtml: "Выбрать HTML-файл", // HTML-Datei auswählen
+  emptyTitle: "Открой своё первое приложение", // Öffne deine erste App
+
+  // Wähle eine HTML-Datei aus.
+  // Sie erscheint danach hier als App.
+  emptyText: "Выбери HTML-файл, и он появится здесь как приложение.",
+
+  pickFile: "Выбрать файл", // Datei auswählen
+  addStandard: "Добавить готовое приложение", // Standardapp hinzufügen
+  privacy: "Данные и примечания", // Datenschutz und Hinweise
+
+  // Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch.
+  // Sie und die Daten der Apps werden nur in diesem Browser gespeichert.
+  // Safari kann sie löschen, wenn du die Seite länger nicht besuchst.
+  // Behalte deshalb immer das Original.
+  privacy1: paragraph`
+    Эта страница никуда не отправляет HTML-файлы, которые ты здесь выбираешь.
+    Они и данные приложений хранятся только в этом браузере.
+    Safari может их удалить, если долго не заходить на страницу.
+    Поэтому всегда сохраняй оригинал.
+  `,
+
+  // Die Seite selbst liegt bei GitHub Pages.
+  // Beim Aufruf kann GitHub technische Zugriffsdaten wie deine IP-Adresse verarbeiten.
+  // Mehr dazu steht in der Datenschutzerklärung von GitHub.
+  privacy2: paragraph`
+    Сама страница размещена на GitHub Pages.
+    При открытии GitHub может обрабатывать технические данные, например твой IP-адрес.
+    Подробнее — в <a
+    href="https://docs.github.com/ru/site-policy/privacy-policies/github-general-privacy-statement"
+    target="_blank" rel="noopener">заявлении GitHub о конфиденциальности</a>.
+  `,
+
+  // Öffne nur Dateien, denen du vertraust, und gib in fremden Apps nichts Persönliches ein.
   privacy3: "Открывай только те файлы, которым доверяешь, и не вводи личные данные в чужих приложениях.",
-  privacy4: "Готовые приложения загружаются с этой страницы. Они ничего не отправляют о тебе, игры и настройки остаются в этом браузере. Есть одно исключение, и только для соединения: если играть с другими в «Сад слов» или «Звёздный рейс», открытый сервер 0.peerjs.com видит код комнаты и технические данные, например твой IP-адрес. Имена, ходы и очки идут прямо на устройства других игроков.",
+
+  // Standardapps kommen von dieser Seite.
+  // Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
+  // Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du in Wortgarten oder Sternreise mit anderen
+  // zusammen, sieht der öffentliche Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
+  // Namen, Spielzüge und Punkte gehen direkt an die Geräte deiner Mitspieler.
+  privacy4: paragraph`
+    Готовые приложения загружаются с этой страницы.
+    Они ничего не отправляют о тебе, игры и настройки остаются в этом браузере.
+    Есть одно исключение, и только для соединения: если играть с другими в «Сад слов» или «Звёздный рейс»,
+    открытый сервер 0.peerjs.com видит код комнаты и технические данные, например твой IP-адрес.
+    Имена, ходы и очки идут прямо на устройства других игроков.
+  `,
+
+  // Gehören Bilder, CSS oder Skripte als eigene Dateien dazu?
+  // Dann wähle alle zusammen aus.
   privacy5: "К файлу относятся картинки, CSS или скрипты? Тогда выбери их все вместе.",
-  privacy6: '<a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">Открывалка HTML</a> и готовые приложения от therealcrysp распространяются по лицензии <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru" target="_blank" rel="noopener">Creative Commons «С указанием авторства — Некоммерческая — С сохранением условий» 4.0 Международная</a>, без гарантий. Исключения и подробности — в <a href="https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md" target="_blank" rel="noopener">обзоре лицензий</a> (на немецком). Твоих собственных файлов это не касается.',
-  /* Menü am Griff */
-  handle: "Меню: все приложения, перезагрузить", allApps: "Все приложения", reload: "Перезагрузить", allowNet: "Разрешить интернет", netStandard: "Интернет только для игры с другими", netList: list => `Интернет: ${list.join(", ")}`, netNone: "Нет доступа к интернету", peer: "Другие устройства, напрямую",
+
+  // HTML-Öffner und Standardapps von therealcrysp sind lizenziert unter Creative Commons Namensnennung - Nicht
+  // kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International, ohne Garantie.
+  // Ausnahmen und Einzelheiten stehen in der Lizenzübersicht.
+  // Deine eigenen Dateien sind davon nicht betroffen.
+  privacy6: paragraph`
+    <a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">Открывалка HTML</a> и
+    готовые приложения от therealcrysp распространяются по лицензии <a
+    href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru" target="_blank" rel="noopener">Creative
+    Commons «С указанием авторства — Некоммерческая — С сохранением условий» 4.0 Международная</a>, без гарантий.
+    Исключения и подробности — в <a href="https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md"
+    target="_blank" rel="noopener">обзоре лицензий</a> (на немецком).
+    Твоих собственных файлов это не касается.
+  `,
+
+  /* ---------- Menü am Griff ---------- */
+  handle: "Меню: все приложения, перезагрузить", // Menü: alle Apps, neu laden
+  allApps: "Все приложения", // Alle Apps
+  reload: "Перезагрузить", // Neu laden
+  allowNet: "Разрешить интернет", // Internet erlauben
+  netStandard: "Интернет только для игры с другими", // Internet nur zum Spielen mit anderen
+  netList: list => `Интернет: ${list.join(", ")}`, // Internet: …
+  netNone: "Нет доступа к интернету", // Kein Zugriff aufs Internet
+  peer: "Другие устройства, напрямую", // Andere Geräte, direkt verbunden
+
+  // Über den Griff am Rand kommst du zurück zu allen Apps.
+  // Du kannst ihn verschieben.
   greeting: "Полоска у края возвращает ко всем приложениям. Её можно передвинуть.",
-  /* Fenster einer App */
-  name: "Название", emoji: "Эмодзи вместо значка (необязательно)", cancel: "Отмена", save: "Сохранить", resetNet: "Сбросить доступ к интернету", newVersion: "Выбрать новую версию", deleteApp: "Удалить приложение", removeApp: "Убрать приложение", deleteAll: "Удалить вместе с данными?", removeAll: "Убрать вместе с данными?",
-  standardApp: "Готовое приложение", openedAt: date => `последний запуск: ${date}`, neverOpened: "ещё не открывали",
-  /* Wofür ist diese App */
-  aboutText: "Здесь можно запускать небольшие собственные HTML-программы, созданные с помощью ИИ: игры, списки, калькуляторы. Они лежат на этой странице, как приложения.",
-  step1: "Скопируй текст ниже в свой ИИ и допиши в конце свою идею.", step2: "Сохрани готовый HTML-файл на своём устройстве.", step3: "Добавь его сюда как приложение.", promptTitle: "Текст для ИИ",
-  prompt: "Создай небольшое приложение в виде одного HTML-файла. CSS и JavaScript должны быть прямо в этом файле, без внешних файлов и библиотек. Приложение должно работать без интернета, и на смартфоне им должно быть удобно пользоваться пальцем. Сохраняй данные только через localStorage. Дай мне весь файл целиком для скачивания.\n\nЧто должно уметь приложение: ",
-  copy: "Скопировать текст", copied: "Скопировано", copyYourself: "Текст выделен, скопируй его вручную", close: "Закрыть",
-  /* Hinzufügen */
-  addApp: "Добавить приложение", ownFile: "Выбрать свой файл", standardApps: "Готовые приложения", alreadyAdded: "Уже добавлено", takesOver: "Обновит твоё приложение, данные останутся", loading: "Загружаем…", loadFailed: name => `Не удалось загрузить «${name}». Проверь подключение к интернету.`,
-  sameName: name => `У приложения «${name}» такое же имя файла`, sameText: "Заменяй его, только если это новая версия того же приложения. Она получит доступ ко всем сохранённым данным приложения, в том числе к ключам доступа, и к разрешённым адресам в интернете.", addNew: "Добавить как новое", replace: "Заменить старое",
-  /* Rückfragen */
-  no: "Не разрешать", yes: "Разрешить", netTitle: "Пустить в интернет?", netText: name => `«${name}» хочет связаться с этими адресами и может отправить туда всё, что ты введёшь в приложении. Разрешай, только если доверяешь файлу. После этого приложение перезапустится.`, keepOut: "Не пускать", netNotSaved: "Выбор действует только до закрытия, сохранить его не удалось.",
-  openLink: host => `Открыть ${host}?`, mail: "Написать письмо?", call: "Позвонить?", sms: "Написать сообщение?", linkText: name => `Этого хочет «${name}». В адресе могут быть данные из приложения.`, chars: n => `(символов: ${n})`, open: "Открыть",
-  file: "Файл", saveTitle: "Сохранить файл?", saveText: name => `«${name}» хочет сохранить этот файл на твоём устройстве.`, kb: "КБ", mb: "МБ",
-  pasteTitle: "Прочитать буфер обмена?", pasteText: name => `«${name}» хочет прочитать то, что было скопировано последним. Это может быть и пароль.`, geoTitle: "Показать, где ты?", geoText: name => `«${name}» хочет знать, где ты находишься. Разрешение действует, пока приложение открыто.`,
-  /* Meldungen */
-  notPicked: list => `Не выбраны файлы: ${list.slice(0, 4).join(", ")}${list.length > 4 ? ` и ещё ${list.length - 4}` : ""}`, notPickedOne: name => `Файл «${name}» не был выбран.`, looping: name => `«${name}» всё время перезагружалось, поэтому его закрыли.`, openNotSaved: "Приложение открыто, но сохранить его на потом не удалось.",
-  notHtml: "Это не HTML-файл.", cannotOpen: "Не удалось открыть файл.", cannotRead: (name, why) => `Не удалось прочитать «${name}»: ${why}`, appFailed: "Не удалось открыть приложение.", notSaved: "Не удалось сохранить изменение.", deleteFailed: "Не удалось удалить.", dataNotSaved: "Не удалось сохранить данные приложения.",
-  unexpected: why => `Неожиданная ошибка: ${why}`, backAgain: "Нажми «Назад» ещё раз, чтобы закрыть приложение.", full: "Память приложения заполнена.", denied: "Не разрешено."
+
+  /* ---------- Fenster einer App ---------- */
+  name: "Название", // Name
+  emoji: "Эмодзи вместо значка (необязательно)", // Emoji als Symbol (optional)
+  cancel: "Отмена", // Abbrechen
+  save: "Сохранить", // Sichern
+  resetNet: "Сбросить доступ к интернету", // Internetfreigaben zurücksetzen
+  newVersion: "Выбрать новую версию", // Neue Version auswählen
+  deleteApp: "Удалить приложение", // App löschen
+  removeApp: "Убрать приложение", // App entfernen
+  deleteAll: "Удалить вместе с данными?", // Mit allen App-Daten löschen?
+  removeAll: "Убрать вместе с данными?", // Mit allen App-Daten entfernen?
+  standardApp: "Готовое приложение", // Standardapp
+  openedAt: date => `последний запуск: ${date}`, // zuletzt geöffnet am …
+  neverOpened: "ещё не открывали", // noch nicht geöffnet
+
+  /* ---------- Wofür ist diese App ---------- */
+  // Hier startest du kleine eigene HTML-Programme, die du mit einer KI entwickelt hast, zum Beispiel Spiele,
+  // Listen oder Rechner.
+  // Sie liegen wie Apps auf dieser Seite.
+  aboutText: paragraph`
+    Здесь можно запускать небольшие собственные HTML-программы, созданные с помощью ИИ: игры, списки,
+    калькуляторы.
+    Они лежат на этой странице, как приложения.
+  `,
+
+  // Kopiere den Text unten in deine KI und ergänze am Ende deine Idee.
+  step1: "Скопируй текст ниже в свой ИИ и допиши в конце свою идею.",
+
+  step2: "Сохрани готовый HTML-файл на своём устройстве.", // Speichere die fertige HTML-Datei auf deinem Gerät.
+  step3: "Добавь его сюда как приложение.", // Füge sie hier als App hinzu.
+  promptTitle: "Текст для ИИ", // Text für die KI
+
+  // Erstelle eine kleine App als eine einzige HTML-Datei.
+  // CSS und JavaScript stehen direkt in dieser Datei, ohne externe Dateien oder Bibliotheken.
+  // Die App soll ohne Internet funktionieren und sich auf dem Smartphone gut mit dem Finger bedienen lassen.
+  // Speichere Daten nur mit localStorage.
+  // Gib mir die vollständige Datei zum Herunterladen. / Das soll die App können:
+  // (Eine leere Zeile ergibt hier einen Absatz)
+  prompt: paragraph`
+    Создай небольшое приложение в виде одного HTML-файла.
+    CSS и JavaScript должны быть прямо в этом файле, без внешних файлов и библиотек.
+    Приложение должно работать без интернета, и на смартфоне им должно быть удобно пользоваться пальцем.
+    Сохраняй данные только через localStorage.
+    Дай мне весь файл целиком для скачивания.
+
+    Что должно уметь приложение:
+  `,
+
+  copy: "Скопировать текст", // Text kopieren
+  copied: "Скопировано", // Kopiert
+  copyYourself: "Текст выделен, скопируй его вручную", // Text ist markiert, bitte selbst kopieren
+  close: "Закрыть", // Schließen
+
+  /* ---------- Hinzufügen ---------- */
+  addApp: "Добавить приложение", // App hinzufügen
+  ownFile: "Выбрать свой файл", // Eigene Datei auswählen
+  standardApps: "Готовые приложения", // Standardapps
+  alreadyAdded: "Уже добавлено", // Schon hinzugefügt
+  takesOver: "Обновит твоё приложение, данные останутся", // Aktualisiert deine vorhandene App, ihre Daten bleiben
+  loading: "Загружаем…", // Wird geladen …
+
+  // „…“ konnte nicht geladen werden.
+  // Prüfe deine Internetverbindung.
+  loadFailed: name => `Не удалось загрузить «${name}». Проверь подключение к интернету.`,
+
+  sameName: name => `У приложения «${name}» такое же имя файла`, // „…“ hat denselben Dateinamen
+
+  // Ersetze sie nur, wenn die Datei eine neue Version derselben App ist.
+  // Sie erhält dann Zugriff auf alle gespeicherten Daten der App, auch auf Zugangsschlüssel, und behält ihre
+  // Internetfreigaben.
+  sameText: paragraph`
+    Заменяй его, только если это новая версия того же приложения.
+    Она получит доступ ко всем сохранённым данным приложения, в том числе к ключам доступа, и к разрешённым
+    адресам в интернете.
+  `,
+
+  addNew: "Добавить как новое", // Als neue App hinzufügen
+  replace: "Заменить старое", // Bestehende App ersetzen
+
+  /* ---------- Rückfragen, bevor eine App etwas darf ---------- */
+  no: "Не разрешать", // Nicht erlauben
+  yes: "Разрешить", // Erlauben
+  netTitle: "Пустить в интернет?", // Ins Internet lassen?
+
+  // „…“ möchte diese Adressen erreichen und kann dorthin alles schicken, was du in der App eingibst.
+  // Erlaube es nur, wenn du der Datei vertraust.
+  // Danach startet die App neu.
+  netText: name => paragraph`
+    «${name}» хочет связаться с этими адресами и может отправить туда всё, что ты введёшь в приложении.
+    Разрешай, только если доверяешь файлу.
+    После этого приложение перезапустится.
+  `,
+
+  keepOut: "Не пускать", // Gesperrt lassen
+
+  // Die Auswahl gilt nur bis zum Schließen, sie konnte nicht gespeichert werden.
+  netNotSaved: "Выбор действует только до закрытия, сохранить его не удалось.",
+
+  openLink: host => `Открыть ${host}?`, // … öffnen?
+  mail: "Написать письмо?", // E-Mail schreiben?
+  call: "Позвонить?", // Anrufen?
+  sms: "Написать сообщение?", // Nachricht schreiben?
+
+  // Das möchte „…“.
+  // Die Adresse kann Angaben aus der App enthalten.
+  linkText: name => `Этого хочет «${name}». В адресе могут быть данные из приложения.`,
+
+  chars: n => `(символов: ${n})`, // (… Zeichen) (gekürzte Adresse)
+  open: "Открыть", // Öffnen
+  file: "Файл", // Datei (Name, falls eine Datei keinen hat)
+  saveTitle: "Сохранить файл?", // Datei sichern?
+
+  // „…“ möchte diese Datei auf deinem Gerät ablegen.
+  saveText: name => `«${name}» хочет сохранить этот файл на твоём устройстве.`,
+
+  kb: "КБ", // KB (Dateigröße)
+  mb: "МБ", // MB (Dateigröße)
+  pasteTitle: "Прочитать буфер обмена?", // Zwischenablage lesen?
+
+  // „…“ möchte lesen, was du zuletzt kopiert hast.
+  // Das kann auch ein Passwort sein.
+  pasteText: name => `«${name}» хочет прочитать то, что было скопировано последним. Это может быть и пароль.`,
+
+  geoTitle: "Показать, где ты?", // Standort verwenden?
+
+  // „…“ möchte wissen, wo du bist.
+  // Die Erlaubnis gilt, bis du die App schließt.
+  geoText: name => `«${name}» хочет знать, где ты находишься. Разрешение действует, пока приложение открыто.`,
+
+  /* ---------- Kurze Meldungen ---------- */
+  // Nicht mit ausgewählt: …[ und … mehr]
+  notPicked: list =>
+    `Не выбраны файлы: ${list.slice(0, 4).join(", ")}${list.length > 4 ? ` и ещё ${list.length - 4}` : ""}`,
+
+  notPickedOne: name => `Файл «${name}» не был выбран.`, // „…“ wurde nicht mit ausgewählt.
+
+  // „…“ hat sich ständig neu geladen und wurde geschlossen.
+  looping: name => `«${name}» всё время перезагружалось, поэтому его закрыли.`,
+
+  // Die App ist geöffnet, konnte aber nicht für später gespeichert werden.
+  openNotSaved: "Приложение открыто, но сохранить его на потом не удалось.",
+
+  notHtml: "Это не HTML-файл.", // Das ist keine HTML-Datei.
+  cannotOpen: "Не удалось открыть файл.", // Die Datei konnte nicht geöffnet werden.
+  cannotRead: (name, why) => `Не удалось прочитать «${name}»: ${why}`, // „…“ konnte nicht gelesen werden: …
+  appFailed: "Не удалось открыть приложение.", // Die App konnte nicht geöffnet werden.
+  notSaved: "Не удалось сохранить изменение.", // Die Änderung konnte nicht gespeichert werden.
+  deleteFailed: "Не удалось удалить.", // Löschen fehlgeschlagen.
+  dataNotSaved: "Не удалось сохранить данные приложения.", // Die Daten der App konnten nicht gespeichert werden.
+  unexpected: why => `Неожиданная ошибка: ${why}`, // Unerwarteter Fehler: …
+  backAgain: "Нажми «Назад» ещё раз, чтобы закрыть приложение.", // Noch einmal zurück, um die App zu schließen.
+  full: "Память приложения заполнена.", // Der Speicher der App ist voll. (Meldung für die geöffnete App)
+  denied: "Не разрешено.", // Nicht erlaubt. (Meldung für die geöffnete App)
 });

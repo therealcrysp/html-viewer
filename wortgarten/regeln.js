@@ -13,6 +13,8 @@ const LEVELS = {
 };
 /* Auf kleineren Feldern liegen weniger Steine, darum zählt jeder mehr. Ein Wort bringt dort samt dem Punkt je Buchstabe etwa so viel mehr, wie Steine fehlen: 64/49 oder 64/36. */
 const {values: BASE, weights: WEIGHTS, codes: CODES} = T.letters, VOWELS = new Set(T.letters.vowels), HARD = new Set(T.letters.hard);
+/* Die Wortlisten in woerter/ sind zum Lesen und Ändern von Hand gedacht. Hier wird daraus eine sortierte Liste in der Schreibweise des Spiels, ohne Wörter, die sich nicht legen lassen. */
+const readWords = text => [...new Set(text.normalize().toUpperCase().replace(/Ё/g, "Е").split(/\s+/).filter(w => w.length > 2 && [...w].every(l => Object.hasOwn(BASE, l))).map(w => [...w].map(l => CODES[l] || l.toLowerCase()).join("")))].sort();
 const valuesFor = size => Object.fromEntries(Object.entries(BASE).map(([l, v]) => [l, Math.round((v + 1) * 64 / size ** 2 - 1)])), starFor = size => Math.round(25 * 64 / size ** 2);
 function roll(state) { // mulberry32
   let t = state.seed = (state.seed + 0x6D2B79F5) | 0;

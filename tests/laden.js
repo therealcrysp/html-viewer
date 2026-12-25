@@ -2,12 +2,16 @@
 const fs = require("fs"), path = require("path"), http = require("http"), zlib = require("zlib"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8"), LANGS = ["de", "ru"];
 const TYPES = {html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png"};
-/* Die Regeln eines Spiels ohne Anzeige. pack: Sprachpaket, aus dem Wortgarten seine Buchstaben nimmt */
-const rulesOf = (game, names, lang) => new Function(`"use strict"; const T = {}; ${lang ? read(`${game}/sprache/${lang}.js`).replace('"use strict";', "") : ""}; ${read(`${game}/regeln.js`)}; ${read(`${game}/level.js`)}; return {${names}}`)();
+/* Lädt Sprachpakete zusammen mit den Helfern aus gemeinsam/sprache.js. files: ihre Pfade, der Stern steht für die Sprache */
+const packOf = (files, lang) => new Function("document", "localStorage", "navigator", `${read("gemeinsam/sprache.js")}; ${files.map(f => read(f.replace("*", lang)).replace('"use strict";', "")).join(";")}; return {T, many, listed, paragraph}`)({currentScript: {dataset: {sprache: lang}}, documentElement: {}}, {}, {language: lang});
+/* Die Regeln eines Spiels ohne Anzeige. lang: Sprache, aus deren Paket Wortgarten seine Buchstaben nimmt */
+const rulesOf = (game, names, lang) => new Function("T", `"use strict"; ${read(`${game}/regeln.js`)}; ${read(`${game}/level.js`)}; return {${names}}`)(lang ? packOf([`${game}/sprache/*.js`], lang).T : {});
+/* list: alle gültigen Wörter, dazu die drei lesbaren Listen, von Hand ergänzte gelten auch. dropped: was darin steht, sich aber nicht legen lässt */
 function wordsOf(lang) {
-  const w = new Function(`${read(`wortgarten/woerter/${lang}.js`)}; return WORDS`)(), list = []; let last = "";
+  const w = new Function(`${read(`wortgarten/woerter/${lang}.js`)}; ${read(`wortgarten/woerter/${lang}-alle.js`)}; return WORDS`)(), {readWords} = rulesOf("wortgarten", "readWords", lang), list = []; let last = "";
   for (const [, n, rest] of new TextDecoder(w.charset || "utf-8").decode(zlib.inflateRawSync(Buffer.from(w.all, "base64"))).matchAll(/([A-P])([^A-P]*)/g)) list.push(last = last.slice(0, n.charCodeAt(0) - 65) + rest);
-  return {list, ...Object.fromEntries(["easy", "common", "hard"].map(k => [k, w[k].split(" ")]))};
+  const mine = Object.fromEntries(["easy", "common", "hard"].map(k => [k, readWords(w[k])])), known = new Set(list), extra = Object.values(mine).flat().filter(x => !known.has(x));
+  return {list: extra.length ? [...new Set([...list, ...extra])].sort() : list, ...mine, dropped: [w.easy, w.common, w.hard].join(" ").trim().split(/\s+/).filter(x => !readWords(x).length)};
 }
 const versionOf = game => +read(`${game}/angaben.js`).match(/version: (\d+)/)[1];
 /* asked: Methode und Adresse jeder Anfrage, damit ein Test sieht, dass nichts hochgeladen wird */
@@ -21,4 +25,4 @@ async function serve() {
   });
   await new Promise(done => server.listen(0, done)); return {server, asked, url: `http://localhost:${server.address().port}/`};
 }
-module.exports = {root, read, rulesOf, wordsOf, versionOf, serve, LANGS};
+module.exports = {root, read, packOf, rulesOf, wordsOf, versionOf, serve, LANGS};

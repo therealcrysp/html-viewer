@@ -1,4 +1,4 @@
-Russische Wortliste von Wortgarten (wortgarten/woerter/ru.js)
+Russische Wortliste von Wortgarten (wortgarten/woerter/ru.js und ru-alle.js)
 =============================================================
 
 Die zusammengeführte Liste steht unter Creative Commons Namensnennung - Weitergabe unter

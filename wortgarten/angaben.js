@@ -2,7 +2,7 @@
 /* Was die gemeinsamen Dateien über dieses Spiel wissen müssen. version ist dieselbe Zahl wie bei STANDARD im HTML-Öffner. */
 const cleanWord = l => l && typeof l.word === "string" ? {word: l.word.slice(0, 64), points: whole(l.points)} : null;
 const GAME = {
-  id: "wortrennen", version: 21, lang: LANG, pet: "pferd", // lang: Gemeinsam spielen nur Geräte mit denselben Wörtern
+  id: "wortrennen", version: 22, lang: LANG, pet: "pferd", // lang: Gemeinsam spielen nur Geräte mit denselben Wörtern
   extra: (m = {}) => ({longest: cleanWord(m.longest)}), // Das längste Wort jedes Mitspielers
   mine: () => ({score: Math.floor(state.score), count: state.count, longest: state.longest}),
   shows: name => { document.body.classList.toggle("level", solo && trail); document.body.dataset.view = name; }

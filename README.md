@@ -22,7 +22,15 @@ Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN od
 - `gemeinsam/`: was beide Spiele brauchen, darunter Sprachwahl (`sprache.js`), Verbindung und gemeinsame Texte
 - `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Die Wörter liegen in `wortgarten/woerter/`
 
-Der Öffner lädt eine Standardapp einmal mit allen Dateien und in allen Sprachen in den Browser und setzt sie beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `oeffner/`, `gemeinsam/sprache/`, beide `sprache/`-Ordner und `wortgarten/woerter/` je eine Datei mit denselben Schlüsseln, dazu ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
+### Texte und Wörter ändern
+
+- Texte: `oeffner/`, `gemeinsam/sprache/`, `wortgarten/sprache/` und `sternreise/sprache/`, jeweils `de.js` und `ru.js`. Jeder Eintrag steht in einer eigenen Zeile und in beiden Sprachen in derselben Reihenfolge. In `ru.js` steht der deutsche Text daneben. Oben in jeder Datei steht, was man ändern darf.
+- Wörter: `wortgarten/woerter/de.js` und `ru.js` enthalten die Wörter, die im Feld versteckt werden, getrennt nach leicht, mittel und schwer. Man kann sie von Hand ergänzen oder löschen. Alle übrigen gültigen Wörter stehen gepackt in `de-alle.js` und `ru-alle.js`.
+- Danach die `version` erhöhen, wie im nächsten Absatz beschrieben. Bei Texten in `gemeinsam/` gilt das für beide Spiele, bei Texten des Öffners ist es nicht nötig.
+
+### Neue Fassung und weitere Sprachen
+
+Der Öffner lädt eine Standardapp einmal mit allen Dateien und in allen Sprachen in den Browser und setzt sie beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `oeffner/`, `gemeinsam/sprache/`, beide `sprache/`-Ordner und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, dazu ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
 
 ## Tests
 

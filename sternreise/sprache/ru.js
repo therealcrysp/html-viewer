@@ -1,62 +1,446 @@
 "use strict";
-/* Russisch: Texte von Sternreise. Dieselben Schlüssel stehen in de.js. */
+/* TEXTE VON STERNREISE, RUSSISCH
+
+   SO ÄNDERST DU EINEN TEXT
+   1. Ändere nur, was zwischen "…" oder zwischen `…` steht. Davor steht der Name des Eintrags, der bleibt.
+   2. Das Komma am Ende muss bleiben. Für Anführungszeichen im Text nimm «…», nie "…".
+   3. ${…} füllt die App selbst aus, zum Beispiel mit einer Zahl. Verschieben geht, ändern nicht.
+   4. <b>…</b> ist fett, \n eine neue Zeile. Andere Angaben in < > bitte stehen lassen.
+
+   paragraph`…` ist ein langer Text. Zeilen darfst du dort umbrechen, wie du willst, angezeigt wird er am Stück.
+   many(n, ["очко", "очка", "очков"]) wählt die Form zur Zahl: 1 очко, 2 очка, 5 очков. n ist immer eine Zahl.
+   Hinter // steht der deutsche Text zum Vergleichen, dahinter in Klammern, wo er vorkommt.
+   … steht dort für etwas Eingesetztes, [a | b] für eine Auswahl.
+
+   Danach die version um eins erhöhen, sonst behalten schon hinzugefügte Apps den alten Text:
+   in index.html bei STANDARD und in sternreise/angaben.js, beide Male dieselbe Zahl.
+*/
 Object.assign(T, {
-  title: "Звёздный рейс", logo: ["Звёздный", "Рейс"],
-  /* Seite */
-  solo: "Один игрок", race: "Гонка", raceNote: "Для 2–6 игроков в одной сети Wi-Fi.", worlds: "Миры", worldsSounds: "Миры и звук", worldSounds: "Мир и звук", guest: "Участник", youGuest: "Ты летишь с нами", stalls: "На старте",
-  timeLeft: "Осталось времени", pickWorld: "Выбрать мир", movesLabel: "Ходы", longestRow: "Самый длинный ряд", record: "Рекорд", bestMove: "Лучший ход", chain: "Цепочка", shopUse: "Как использовать: нажми на бонус под полем, а потом на камешек, вместо которого он встанет.",
-  worldNames: {galaxie: "Галактика", lagune: "Лагуна", vulkan: "Вулкан", bonbon: "Карамель", mono: "Монохром"}, pets: {ufo: "НЛО", krake: "Осьминог", robo: "Робот", shuttle: "Шаттл"},
-  /* Regeln */
-  swap: "Меняй камешки местами", swapText: "Проведи пальцем по камешку или нажми по очереди на двух соседей. Обмен засчитывается, если получилось три одинаковых в ряд или четыре квадратом. Когда ходов больше нет, поле перемешивается само.",
-  rulePath: "Ты летишь по маршруту вверх, уровень за уровнем. У каждого своё поле, свои задания и свой бак. Справишься — поднимешься на уровень выше. Нет — просто попробуй ещё раз.",
-  ruleFuel: '<b>Топливо:</b> каждый ход тратит 1 литр. Камешек с энергией возвращает литров: <b data-rule="REFILL"></b>. Так можно лететь дольше.',
-  ruleCode: "<b>Порядок цветов:</b> убирай группы в том порядке, который показан. Другие группы между ними не мешают.",
-  ruleHard: "<b>Сложные уровни:</b> каждый пятый сложный, каждый десятый очень сложный. После них становится легче, но каждая волна выше предыдущей. Такие уровни видно по кольцам вокруг планеты.",
-  ruleFree: "<b>Свободная игра:</b> топливо здесь не нужно, и всё время что-то взрывается. Новые камешки падают стайками одного цвета, а бонус рядом со взрывом срабатывает сам. Зато то, что исчезло само, считается вполовину. Набери нужные очки за наименьшее число ходов.",
-  ruleFinale: "<b>Финал:</b> когда уровень пройден, каждый оставшийся литр топлива превращается в случайный бонус где-нибудь на поле. Сильные попадаются редко. Потом все они взрываются. В конце игры тоже срабатывают все бонусы, которые ещё лежат. Их очки считаются и могут спасти уровень.",
-  ruleShop: "Нажми на бонус под полем, а потом на камешек: туда он и встанет. Камешек исчезнет без очков, ход на это не тратится. Второе нажатие поворачивает ракету. В рекорд свободной игры идут только игры без купленных бонусов, а в гонке их нет.",
-  obstacles: "Препятствия",
-  ruleRace: 'Все начинают с одинаковым полем. <span data-room="yes">Кто первым наберёт <b id="rule-goal"></b>, тот победит. Гонка заканчивается, когда трое на финише, или через <b id="rule-minutes"></b>.</span><span data-room="no">Побеждает тот, кто первым дойдёт до финиша. Гонка заканчивается, когда трое на финише или вышло время.</span> Кто отстаёт от нескольких игроков, получает за ход до 5 очков помощи.',
-  rulePoints: 'Каждый камешек даёт 1 очко. Если их сразу четыре, каждый считается вдвойне, а от пяти — втройне. Камешек с энергией даёт дополнительные очки: <b data-rule="HAY"></b>.',
-  ruleChain: '<b>Цепочка:</b> если после падения снова что-то совпало, второй раз считается вдвойне, третий — втройне, но не больше чем ×<b data-rule="MAX_FACTOR"></b>. В свободной игре этого нет.',
+  title: "Звёздный рейс", // Sternreise
+  logo: ["Звёздный", "Рейс"], // Stern / Reise (Schriftzug, zwei Zeilen)
+
+  /* ---------- Startseite und Anzeigen ---------- */
+  solo: "Один игрок", // Solo
+  race: "Гонка", // Wettrennen
+  raceNote: "Для 2–6 игроков в одной сети Wi-Fi.", // Für 2 bis 6 Personen im selben WLAN.
+  worlds: "Миры", // Welten
+  worldsSounds: "Миры и звук", // Welten und Töne
+  worldSounds: "Мир и звук", // Welt und Töne
+  guest: "Участник", // Mitspieler
+  youGuest: "Ты летишь с нами", // Du fliegst mit
+  stalls: "На старте", // Am Start (Überschrift über den Mitspielern)
+  timeLeft: "Осталось времени", // Restzeit
+  pickWorld: "Выбрать мир", // Welt wählen
+  movesLabel: "Ходы", // Züge
+  longestRow: "Самый длинный ряд", // Längste Reihe
+  record: "Рекорд", // Rekord
+  bestMove: "Лучший ход", // Bester Zug
+  chain: "Цепочка", // Kette
+
+  // Einsetzen: Tippe das Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.
+  shopUse: "Как использовать: нажми на бонус под полем, а потом на камешек, вместо которого он встанет.",
+
+  // Welten
+  worldNames: {
+    galaxie: "Галактика", // Galaxie
+    lagune: "Лагуна", // Lagune
+    vulkan: "Вулкан", // Vulkan
+    bonbon: "Карамель", // Bonbon
+    mono: "Монохром", // Monochrom
+  },
+
+  // Figuren
+  pets: {
+    ufo: "НЛО", // Ufo
+    krake: "Осьминог", // Krake
+    robo: "Робот", // Robo
+    shuttle: "Шаттл", // Shuttle
+  },
+
+  /* ---------- Spielregeln ---------- */
+  swap: "Меняй камешки местами", // Steine tauschen
+
+  // Wisch über einen Stein oder tippe zwei Nachbarn nacheinander an.
+  // Der Tausch gilt, wenn dabei drei gleiche in einer Linie oder vier im Quadrat liegen.
+  // Geht nichts mehr, wird von selbst gemischt.
+  swapText: paragraph`
+    Проведи пальцем по камешку или нажми по очереди на двух соседей.
+    Обмен засчитывается, если получилось три одинаковых в ряд или четыре квадратом.
+    Когда ходов больше нет, поле перемешивается само.
+  `,
+
+  // Auf dem Weg fliegst du Level für Level nach oben.
+  // Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank.
+  // Schaffst du es, steigst du eine Stufe auf.
+  // Sonst versuchst du es einfach noch einmal.
+  rulePath: paragraph`
+    Ты летишь по маршруту вверх, уровень за уровнем.
+    У каждого своё поле, свои задания и свой бак.
+    Справишься — поднимешься на уровень выше.
+    Нет — просто попробуй ещё раз.
+  `,
+
+  // Treibstoff: Jeder Zug verbraucht 1.
+  // Räumst du einen Stein mit Energie ab, bekommst du … zurück.
+  // So bleibst du länger im Spiel.
+  ruleFuel: paragraph`
+    <b>Топливо:</b> каждый ход тратит 1 литр.
+    Камешек с энергией возвращает литров: <b data-rule="REFILL"></b>.
+    Так можно лететь дольше.
+  `,
+
+  // Farbfolge: Räume Gruppen in der gezeigten Reihenfolge der Farben.
+  // Andere Gruppen dazwischen schaden nicht.
+  ruleCode: paragraph`
+    <b>Порядок цветов:</b> убирай группы в том порядке, который показан.
+    Другие группы между ними не мешают.
+  `,
+
+  // Schwere Level: Jedes fünfte ist schwer, jedes zehnte sehr schwer.
+  // Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
+  // Du erkennst sie an den Ringen um den Planeten.
+  ruleHard: paragraph`
+    <b>Сложные уровни:</b> каждый пятый сложный, каждый десятый очень сложный.
+    После них становится легче, но каждая волна выше предыдущей.
+    Такие уровни видно по кольцам вокруг планеты.
+  `,
+
+  // Freies Spiel: Hier brauchst du keinen Treibstoff, und es kracht ständig.
+  // Neue Steine fallen in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es mit.
+  // Was von selbst verschwindet, zählt dafür nur halb.
+  // Erreiche dein Punkteziel mit möglichst wenigen Zügen.
+  ruleFree: paragraph`
+    <b>Свободная игра:</b> топливо здесь не нужно, и всё время что-то взрывается.
+    Новые камешки падают стайками одного цвета, а бонус рядом со взрывом срабатывает сам.
+    Зато то, что исчезло само, считается вполовину.
+    Набери нужные очки за наименьшее число ходов.
+  `,
+
+  // Finale: Ist ein Level geschafft, wird jeder übrige Treibstoff zu einem zufälligen Extra irgendwo im Feld.
+  // Starke sind selten.
+  // Dann zünden alle.
+  // Auch sonst zünden am Schluss alle Extras, die noch liegen.
+  // Das zählt mit und kann ein Level retten.
+  ruleFinale: paragraph`
+    <b>Финал:</b> когда уровень пройден, каждый оставшийся литр топлива превращается в случайный бонус где-нибудь
+    на поле.
+    Сильные попадаются редко.
+    Потом все они взрываются.
+    В конце игры тоже срабатывают все бонусы, которые ещё лежат.
+    Их очки считаются и могут спасти уровень.
+  `,
+
+  // Tippe ein Extra unter dem Feld an und dann einen Stein: Dort kommt es hin.
+  // Der Stein verschwindet ohne Punkte, einen Zug kostet das nicht.
+  // Die Rakete dreht sich beim zweiten Antippen.
+  // Für den Rekord im freien Spiel zählen nur Spiele ohne gekaufte Extras, im Wettrennen gibt es sie nicht.
+  ruleShop: paragraph`
+    Нажми на бонус под полем, а потом на камешек: туда он и встанет.
+    Камешек исчезнет без очков, ход на это не тратится.
+    Второе нажатие поворачивает ракету.
+    В рекорд свободной игры идут только игры без купленных бонусов, а в гонке их нет.
+  `,
+
+  obstacles: "Препятствия", // Hindernisse
+
+  // Alle starten mit demselben Feld.
+  // Wer zuerst … hat, gewinnt.
+  // Schluss ist, wenn drei im Ziel sind, spätestens nach ….
+  // Wer zuerst im Ziel ist, gewinnt.
+  // Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.
+  // Wer mehrere vor sich hat, bekommt je Zug bis zu 5 Punkte Aufholhilfe.
+  ruleRace: paragraph`
+    Все начинают с одинаковым полем.
+    <span data-room="yes">Кто первым наберёт <b id="rule-goal"></b>, тот победит.
+    Гонка заканчивается, когда трое на финише, или через <b id="rule-minutes"></b>.</span>
+    <span data-room="no">Побеждает тот, кто первым дойдёт до финиша.
+    Гонка заканчивается, когда трое на финише или вышло время.</span>
+    Кто отстаёт от нескольких игроков, получает за ход до 5 очков помощи.
+  `,
+
+  // Jeder Stein zählt 1 Punkt.
+  // Bei vier auf einmal zählt jeder doppelt, ab fünf dreifach.
+  // Ein Stein mit Energie bringt … Punkte extra.
+  rulePoints: paragraph`
+    Каждый камешек даёт 1 очко.
+    Если их сразу четыре, каждый считается вдвойне, а от пяти — втройне.
+    Камешек с энергией даёт дополнительные очки: <b data-rule="HAY"></b>.
+  `,
+
+  // Kette: Passt nach dem Nachrutschen wieder etwas zusammen, zählt die zweite Runde doppelt, die dritte dreifach,
+  // höchstens …-fach.
+  // Im freien Spiel gilt das nicht.
+  ruleChain: paragraph`
+    <b>Цепочка:</b> если после падения снова что-то совпало, второй раз считается вдвойне, третий — втройне, но не
+    больше чем ×<b data-rule="MAX_FACTOR"></b>.
+    В свободной игре этого нет.
+  `,
+
+  // Längste Reihe: die meisten gleichen Steine, die auf einmal zusammen verschwunden sind.
   ruleLongest: "<b>Самый длинный ряд:</b> больше всего одинаковых камешков, исчезнувших вместе за один раз.",
-  formsExtras: "Фигуры и бонусы", ruleForms: "Каждая фигура оставляет свой бонус. Нажми на него или поменяй местами с соседом.", stronger: "Вместе сильнее", mixTwo: "Поменяй местами два бонуса:",
-  mixRainbow: "<b>Радуга</b> превращает целый цвет во второй бонус. Две радуги убирают всё.", mixComet: "<b>Комета</b> доставляет второй бонус сразу в два места. Из двух комет получаются три.", mixRest: "<b>Ракета, бомба, лазер и вспышка</b> вместе накрывают гораздо больше места.",
-  serverNote: "Войти в комнату помогает открытый сервер 0.peerjs.com. Он видит код комнаты и технические данные, например IP-адрес. Имена, ходы и очки идут прямо с устройства на устройство.",
-  licenceNote: "Автор: therealcrysp, github.com/therealcrysp/html-viewer, лицензия Creative Commons «С указанием авторства — Некоммерческая — С сохранением условий» 4.0 Международная (CC BY-NC-SA 4.0), creativecommons.org/licenses/by-nc-sa/4.0/deed.ru. Без гарантий.",
+
+  formsExtras: "Фигуры и бонусы", // Formen und Extras
+
+  // Jede Form hinterlässt ein eigenes Extra.
+  // Tippe es an oder tausche es mit einem Nachbarn.
+  ruleForms: "Каждая фигура оставляет свой бонус. Нажми на него или поменяй местами с соседом.",
+
+  stronger: "Вместе сильнее", // Zusammen stärker
+  mixTwo: "Поменяй местами два бонуса:", // Tausche zwei Extras miteinander:
+
+  // Regenbogen macht aus einer ganzen Farbe das andere Extra.
+  // Zwei Regenbogen räumen alles ab.
+  mixRainbow: "<b>Радуга</b> превращает целый цвет во второй бонус. Две радуги убирают всё.",
+
+  // Komet bringt das andere Extra gleich an zwei Ziele.
+  // Zwei Kometen fliegen zu dritt los.
+  mixComet: "<b>Комета</b> доставляет второй бонус сразу в два места. Из двух комет получаются три.",
+
+  // Rakete, Bombe, Laser und Nova treffen gemeinsam einen viel größeren Bereich.
+  mixRest: "<b>Ракета, бомба, лазер и вспышка</b> вместе накрывают гораздо больше места.",
+
+  // Der öffentliche Server 0.peerjs.com vermittelt beim Beitreten.
+  // Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
+  // Namen, Züge und Punkte gehen direkt von Gerät zu Gerät.
+  serverNote: paragraph`
+    Войти в комнату помогает открытый сервер 0.peerjs.com.
+    Он видит код комнаты и технические данные, например IP-адрес.
+    Имена, ходы и очки идут прямо с устройства на устройство.
+  `,
+
+  // Von therealcrysp, github.com/therealcrysp/html-viewer, lizenziert unter Creative Commons Namensnennung - Nicht
+  // kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0),
+  // creativecommons.org/licenses/by-nc-sa/4.0/deed.de.
+  // Ohne Garantie.
+  licenceNote: paragraph`
+    Автор: therealcrysp, github.com/therealcrysp/html-viewer, лицензия Creative Commons «С указанием авторства —
+    Некоммерческая — С сохранением условий» 4.0 Международная (CC BY-NC-SA 4.0),
+    creativecommons.org/licenses/by-nc-sa/4.0/deed.ru.
+    Без гарантий.
+  `,
+
+  // Hindernisse in den Regeln: Name, Beschreibung
   hurdles: {
-    "2": ["Блок", "Держит падающие камешки. Каждая группа рядом снимает с него один слой, а бонус разбивает сразу."],
-    s: ["Слизь", "Убери что-нибудь рядом с ней. Если за ход её не задеть, она проглотит ещё один камешек."],
-    "&": ["Капсула", "Спусти её в самый низ: убирай камешки под ней или меняй её местами."]
+    // Block: Hält fallende Steine auf.
+    // Jede Gruppe direkt daneben nimmt ihm eine Lage, ein Extra zertrümmert ihn sofort.
+    "2": [
+      "Блок",
+      paragraph`
+        Держит падающие камешки.
+        Каждая группа рядом снимает с него один слой, а бонус разбивает сразу.
+      `,
+    ],
+
+    // Schleim: Räume direkt daneben etwas ab.
+    // Triffst du ihn in einem Zug nicht, verschluckt er einen weiteren Stein.
+    s: [
+      "Слизь",
+      paragraph`
+        Убери что-нибудь рядом с ней.
+        Если за ход её не задеть, она проглотит ещё один камешек.
+      `,
+    ],
+
+    // Kapsel: Bring sie ganz nach unten: Räume unter ihr ab oder tausche sie.
+    "&": ["Капсула", "Спусти её в самый низ: убирай камешки под ней или меняй её местами."],
   },
+
+  // Formen in den Regeln und was ihr Extra macht
   shapes: {
-    "%": ["Квадрат", "убирает соседей, а потом летит куда-нибудь и взрывается ещё раз."], "|": ["Четвёрка", "убирает целый ряд или столбец поперёк линии."], "*": ["Уголок", "задевает всё в двух клетках вокруг."], x: ["Буква Т", "бьёт по обеим диагоналям до края."],
-    "@": ["Пятёрка", "убирает цвет того камешка, с которым её поменяли."], "$": ["Плюс", "бьёт во все восемь сторон. Уголок и буква Т от шести камешков тоже дают вспышку."]
+    // Quadrat: räumt seine Nachbarn und fliegt dann irgendwohin, wo er noch einmal einschlägt.
+    "%": ["Квадрат", "убирает соседей, а потом летит куда-нибудь и взрывается ещё раз."],
+
+    // Vierer: räumt eine ganze Reihe oder Spalte, quer zur Linie.
+    "|": ["Четвёрка", "убирает целый ряд или столбец поперёк линии."],
+
+    "*": ["Уголок", "задевает всё в двух клетках вокруг."], // L: trifft alles im Umkreis von zwei Steinen.
+    x: ["Буква Т", "бьёт по обеим диагоналям до края."], // T: trifft beide Diagonalen bis zum Rand.
+
+    // Fünfer: räumt die Farbe des Steins, mit dem du ihn tauschst.
+    "@": ["Пятёрка", "убирает цвет того камешка, с которым её поменяли."],
+
+    // Plus: trifft in alle acht Richtungen.
+    // Auch L und T ab sechs Steinen werden zur Nova.
+    "$": ["Плюс", "бьёт во все восемь сторон. Уголок и буква Т от шести камешков тоже дают вспышку."],
   },
-  /* Feld und Aufgaben */
-  tips: "Подсказка: камешки подпрыгивают", fieldLabel: n => `Игровое поле ${n} на ${n} камешков`, hint: goal => `${goal ? `Набери ${T.pts(goal)}. ` : ""}Меняй соседей местами, чтобы вышло три одинаковых в ряд или четыре квадратом.`,
-  names: {"-": "Ракета", "|": "Ракета", "*": "Бомба", "@": "Радуга", "%": "Комета", x: "Лазер", "$": "Вспышка", "+": "Крест из ракет", "#": "Ракетная бомба", O: "Мегабомба", X: "Суперлазер", N: "Сверхновая", "!": "Чистое небо"},
-  forms: {"%": ["комету", "кометы", "комет"], "-": ["ракету", "ракеты", "ракет"], "*": ["бомбу", "бомбы", "бомб"], x: ["лазер", "лазера", "лазеров"], "@": ["радугу", "радуги", "радуг"], "$": ["вспышку", "вспышки", "вспышек"]},
-  piles: {a: ["сердце", "сердца", "сердец"], b: ["ромб", "ромба", "ромбов"], c: ["восьмиугольник", "восьмиугольника", "восьмиугольников"], d: ["звезду", "звезды", "звёзд"], e: ["треугольник", "треугольника", "треугольников"], f: ["планету", "планеты", "планет"], g: ["каплю", "капли", "капель"]},
-  tasks: goals => goals.map((g, i) => ({
-    color: () => `${goals[i - 1]?.type === "color" ? "" : "собери "}${many(g.need, T.piles[g.what])}`, score: () => `набери ${T.pts(g.need)}`, block: () => `разбей ${many(g.need, ["блок", "блока", "блоков"])}`, code: () => `убери ${many(g.need, ["группу", "группы", "групп"])} в показанном порядке цветов`,
-    energy: () => `собери ${many(g.need, ["заряд", "заряда", "зарядов"])} энергии`, form: () => `построй ${many(g.need, T.forms[FORM_KIND[g.what]])}`, pod: () => `спусти вниз ${many(g.need, ["капсулу", "капсулы", "капсул"])}`, slime: () => "убери всю слизь"
-  })[g.type]()).join(", ").replace(/, ([^,]*)$/, " и $1"),
-  fuel: "Топливо", fuelUnit: " л топлива", fuelN: n => `${num(n)} л топлива`, moves: n => many(n, ["ход", "хода", "ходов"]), longestLabel: n => n ? `Самый длинный ряд: ${many(n, ["камешек", "камешка", "камешков"])}` : "Самый длинный ряд: пока нет", noMove: "Ходов больше нет", mixing: "Перемешиваем камешки", onceMore: "Ещё раз",
-  /* Shop und Extras */
-  goods: {"|": "Убирает столбец, а если повернуть — ряд.", "%": "Убирает соседей, летит дальше и взрывается ещё раз.", x: "Бьёт по обеим диагоналям до края.", "*": "Задевает всё в двух клетках вокруг.", "$": "Бьёт во все восемь сторон.", "@": "Убирает целый цвет."},
-  aim: kind => kind === "|" ? "Нажми на камешек. Ещё раз на ракету — и она повернётся." : `Нажми на камешек: туда встанет ${kind === "-" ? "ракета поперёк" : T.names[kind].toLowerCase()}.`,
-  onlyStone: "Так можно только с камешком.", placed: kind => `Взорви ${kind === "x" ? "его" : "её"}, когда захочешь: нажми или поменяй местами.`,
-  /* Zug */
-  praise: ["Супер!", "Класс!", "Вот это да!", "Невероятно!"], chainOf: n => `Цепочка: ${n}`, chainTimes: n => `Цепочка ×${n}`, strongChain: "Мощная цепочка!", allOf: kind => `${{"-": "Сплошные ракеты", "*": "Сплошные бомбы", "%": "Сплошные кометы", x: "Сплошные лазеры", "$": "Сплошные вспышки"}[kind]}!`, cometWith: kind => `Комета и ${T.names[kind].toLowerCase()}`, threeComets: "Три кометы",
-  fuelPlus: n => `+${n} л топлива`, energy: "Энергия!", podSaved: "Капсула спасена!", spare: n => `В запасе ${num(n)} л топлива: ${n > 1 ? "получай бонусы" : "получай бонус"}!`, lastChance: "Бак пуст. Последний шанс: все бонусы!", saved: "Заправились, ты снова в игре.",
-  /* Schlussbilder und Weg */
-  soloNote: "Лети по маршруту уровень за уровнем.", building: "Создаём уровень…", fields: n => many(n, ["клетка", "клетки", "клеток"]),
-  freeDone: (score, moves, old, bought) => `Получилось! ${T.pts(score)} за ${T.moves(moves)}.${old ? ` Новый рекорд, раньше было ${old}!` : ""}${bought ? " С купленными бонусами это не рекорд." : ""}`,
-  levelDone: (stage, spare) => `Уровень ${num(stage)} пройден!${spare ? `\n${num(spare)} л топлива — это новые бонусы.` : ""}`,
-  levelLost: goals => `Бак пуст.\nОсталось: ${goals.map(g => ({
-    color: () => many(g.need, {d: ["звезда", "звезды", "звёзд"], f: ["планета", "планеты", "планет"], g: ["капля", "капли", "капель"]}[g.what] || T.piles[g.what]), score: () => T.pts(g.need), block: () => many(g.need, ["блок", "блока", "блоков"]), code: () => many(g.need, ["группа", "группы", "групп"]),
-    energy: () => many(g.need, ["заряд энергии", "заряда энергии", "зарядов энергии"]), form: () => many(g.need, [T.names[FORM_KIND[g.what]].toLowerCase(), ...T.forms[FORM_KIND[g.what]].slice(1)]), pod: () => many(g.need, ["капсула", "капсулы", "капсул"]), slime: () => "слизь"
-  })[g.type]()).join(", ")}.`,
-  resultLine: p => `${T.moves(p.count)}${p.top ? `, лучший: ${T.pts(p.top)}` : ""}`
+
+  /* ---------- Feld und Aufgaben ---------- */
+  tips: "Подсказка: камешки подпрыгивают", // Hilfe durch wackelnde Steine
+  fieldLabel: n => `Игровое поле ${n} на ${n} камешков`, // Spielfeld mit … mal … Steinen
+
+  // [Sammle … Punkte. ]Tausche zwei Nachbarn, bis drei gleiche in einer Linie oder vier im Quadrat liegen.
+  hint: goal =>
+    `${goal ? `Набери ${T.pts(goal)}. ` : ""}Меняй соседей местами, чтобы вышло три одинаковых в ряд или четыре квадратом.`,
+
+  // Namen der Extras
+  names: {
+    "-": "Ракета", // Rakete
+    "|": "Ракета", // Rakete
+    "*": "Бомба", // Bombe
+    "@": "Радуга", // Regenbogen
+    "%": "Комета", // Komet
+    x: "Лазер", // Laser
+    "$": "Вспышка", // Nova
+    "+": "Крест из ракет", // Raketenkreuz
+    "#": "Ракетная бомба", // Raketenbombe
+    O: "Мегабомба", // Riesenbombe
+    X: "Суперлазер", // Superlaser
+    N: "Сверхновая", // Supernova
+    "!": "Чистое небо", // Alles weg
+  },
+
+  // Extras, die man bauen soll
+  forms: {
+    "%": ["комету", "кометы", "комет"], // Komet / Kometen
+    "-": ["ракету", "ракеты", "ракет"], // Rakete / Raketen
+    "*": ["бомбу", "бомбы", "бомб"], // Bombe / Bomben
+    x: ["лазер", "лазера", "лазеров"], // Laser / Laser
+    "@": ["радугу", "радуги", "радуг"], // Regenbogen / Regenbogen
+    "$": ["вспышку", "вспышки", "вспышек"], // Nova / Novas
+  },
+
+  // Steine, die man sammeln soll
+  piles: {
+    a: ["сердце", "сердца", "сердец"], // Herzen
+    b: ["ромб", "ромба", "ромбов"], // Rauten
+    c: ["восьмиугольник", "восьмиугольника", "восьмиугольников"], // Achtecke
+    d: ["звезду", "звезды", "звёзд"], // Sterne
+    e: ["треугольник", "треугольника", "треугольников"], // Dreiecke
+    f: ["планету", "планеты", "планет"], // Planeten
+    g: ["каплю", "капли", "капель"], // Tropfen
+  },
+
+  // 20 Herzen und 15 Sterne sammeln, 100 Punkte holen, … Blöcke zertrümmern, … Gruppen in der gezeigten Farbfolge
+  // räumen, … Energie sammeln, … Bomben bauen, … Kapseln nach unten bringen, allen Schleim entfernen
+  // (Mehrere Aufgaben als ein Satz, ein Verb gilt für alle Farben hintereinander. goal.need: wie viele, goal.what:
+  // welche Steine)
+  tasks: goals =>
+    listed(
+      goals.map((goal, i) => {
+        const verb = goals[i - 1]?.type === "color" ? "" : "собери "; // Bei mehreren Farben hintereinander nur einmal
+        const texts = {
+          color: () => `${verb}${many(goal.need, T.piles[goal.what])}`,
+          score: () => `набери ${T.pts(goal.need)}`,
+          block: () => `разбей ${many(goal.need, ["блок", "блока", "блоков"])}`,
+          code: () => `убери ${many(goal.need, ["группу", "группы", "групп"])} в показанном порядке цветов`,
+          energy: () => `собери ${many(goal.need, ["заряд", "заряда", "зарядов"])} энергии`,
+          form: () => `построй ${many(goal.need, T.forms[FORM_KIND[goal.what]])}`,
+          pod: () => `спусти вниз ${many(goal.need, ["капсулу", "капсулы", "капсул"])}`,
+          slime: () => "убери всю слизь",
+        };
+        return texts[goal.type]();
+      }),
+    ),
+
+  fuel: "Топливо", // Treibstoff
+  fuelUnit: " л топлива", // Treibstoff (hinter der Zahl im Tank)
+  fuelN: n => `${num(n)} л топлива`, // … Treibstoff
+  moves: n => many(n, ["ход", "хода", "ходов"]), // Zug / Züge
+
+  // [Längste Reihe: … Steine | Längste Reihe: noch keine]
+  longestLabel: n =>
+    n ? `Самый длинный ряд: ${many(n, ["камешек", "камешка", "камешков"])}` : "Самый длинный ряд: пока нет",
+
+  noMove: "Ходов больше нет", // Kein Zug mehr
+  mixing: "Перемешиваем камешки", // Die Steine werden gemischt
+  onceMore: "Ещё раз", // Nochmal (nach einem verlorenen Level)
+
+  /* ---------- Shop und Extras ---------- */
+  // Beschreibung der Extras im Shop
+  goods: {
+    "|": "Убирает столбец, а если повернуть — ряд.", // Räumt eine Spalte, gedreht eine Reihe.
+
+    // Räumt seine Nachbarn, fliegt los und schlägt noch einmal ein.
+    "%": "Убирает соседей, летит дальше и взрывается ещё раз.",
+
+    x: "Бьёт по обеим диагоналям до края.", // Trifft beide Diagonalen bis zum Rand.
+    "*": "Задевает всё в двух клетках вокруг.", // Trifft alles im Umkreis von zwei Steinen.
+    "$": "Бьёт во все восемь сторон.", // Trifft in alle acht Richtungen.
+    "@": "Убирает целый цвет.", // Räumt eine ganze Farbe ab.
+  },
+
+  // [Tippe auf einen Stein. Noch ein Tipp auf die Rakete dreht sie. | Tippe auf einen Stein: Dort kommt die Rakete
+  // quer hin. | Tippe auf einen Stein: Dort kommt der … hin.]
+  aim: kind => {
+    if (kind === "|") return "Нажми на камешек. Ещё раз на ракету — и она повернётся.";
+    if (kind === "-") return "Нажми на камешек: туда встанет ракета поперёк.";
+    return `Нажми на камешек: туда встанет ${T.names[kind].toLowerCase()}.`;
+  },
+
+  onlyStone: "Так можно только с камешком.", // Das geht nur auf einem Spielstein.
+
+  // Zünde [sie | ihn], wann du willst: antippen oder tauschen.
+  placed: kind => `Взорви ${kind === "x" ? "его" : "её"}, когда захочешь: нажми или поменяй местами.`,
+
+  /* ---------- Meldungen beim Spielen ---------- */
+  // Super! / Klasse! / Wahnsinn! / Unglaublich!
+  // (Lob, von gut bis unglaublich)
+  praise: ["Супер!", "Класс!", "Вот это да!", "Невероятно!"],
+
+  chainOf: n => `Цепочка: ${n}`, // Kette aus …
+  chainTimes: n => `Цепочка ×${n}`, // Kette ×…
+  strongChain: "Мощная цепочка!", // Starke Kette!
+
+  // Lauter …!
+  allOf: kind => {
+    const names = {"-": "ракеты", "*": "бомбы", "%": "кометы", x: "лазеры", "$": "вспышки"};
+    return `Сплошные ${names[kind]}!`;
+  },
+
+  cometWith: kind => `Комета и ${T.names[kind].toLowerCase()}`, // Komet mit …
+  threeComets: "Три кометы", // Drei Kometen
+  fuelPlus: n => `+${n} л топлива`, // +… Treibstoff
+  energy: "Энергия!", // Energie!
+  podSaved: "Капсула спасена!", // Kapsel gerettet!
+
+  // … Treibstoff übrig: Daraus [werden Extras | wird ein Extra]!
+  spare: n => `В запасе ${num(n)} л топлива: ${n > 1 ? "получай бонусы" : "получай бонус"}!`,
+
+  lastChance: "Бак пуст. Последний шанс: все бонусы!", // Treibstoff leer. Letzte Chance: alle Extras!
+  saved: "Заправились, ты снова в игре.", // Nachgetankt, du bist wieder im Spiel.
+
+  /* ---------- Schlussbilder und Weg ---------- */
+  soloNote: "Лети по маршруту уровень за уровнем.", // Fliege Level für Level den Weg hinauf.
+  building: "Создаём уровень…", // Level entsteht …
+  fields: n => many(n, ["клетка", "клетки", "клеток"]), // … Felder
+
+  // Geschafft! … Punkte mit … Zügen. [Neuer Rekord, bisher waren es …!] [Mit gekauften Extras zählt es nicht als
+  // Rekord.]
+  freeDone: (score, moves, old, bought) => {
+    const record = old ? ` Новый рекорд, раньше было ${old}!` : "";
+    const helped = bought ? " С купленными бонусами это не рекорд." : "";
+    return `Получилось! ${T.pts(score)} за ${T.moves(moves)}.${record}${helped}`;
+  },
+
+  // Stufe … geschafft! / [… Treibstoff wurden zu Extras. | 1 Treibstoff wurde zu Extras.]
+  levelDone: (stage, spare) => {
+    const title = `Уровень ${num(stage)} пройден!`;
+    return spare ? `${title}\n${num(spare)} л топлива — это новые бонусы.` : title;
+  },
+
+  // Der Treibstoff ist leer. / Es fehlt noch: ….
+  // (Was noch gefehlt hat)
+  levelLost: goals => {
+    const texts = {
+      color: goal =>
+        many(
+          goal.need,
+          {d: ["звезда", "звезды", "звёзд"], f: ["планета", "планеты", "планет"], g: ["капля", "капли", "капель"]}[
+            goal.what
+          ] || T.piles[goal.what],
+        ),
+      score: goal => T.pts(goal.need),
+      block: goal => many(goal.need, ["блок", "блока", "блоков"]),
+      code: goal => many(goal.need, ["группа", "группы", "групп"]),
+      energy: goal => many(goal.need, ["заряд энергии", "заряда энергии", "зарядов энергии"]),
+      form: goal =>
+        many(goal.need, [T.names[FORM_KIND[goal.what]].toLowerCase(), ...T.forms[FORM_KIND[goal.what]].slice(1)]),
+      pod: goal => many(goal.need, ["капсула", "капсулы", "капсул"]),
+      slime: () => "слизь",
+    };
+    return `Бак пуст.\nОсталось: ${goals.map(goal => texts[goal.type](goal)).join(", ")}.`;
+  },
+
+  // … Züge[, bester: … Punkte]
+  resultLine: player => `${T.moves(player.count)}${player.top ? `, лучший: ${T.pts(player.top)}` : ""}`,
 });
