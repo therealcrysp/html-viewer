@@ -87,7 +87,7 @@ function openSetup() {
     input.onchange = () => { twin.checked = true; twin.onchange(); }; label.append(input, make("span", "", twin.nextElementSibling.lastChild.data)); $(`setup-${name}`).firstElementChild.append(label);
   }
   [...SAMPLE].forEach((l, c) => { const t = makeTile(l); place(t, c); $("sample-field").append(t); });
-  const star = $("sample-field").children[SHOWN], art = make("span", "star"); art.innerHTML = STARS[document.documentElement.dataset.season].art; star.classList.add("special"); star.querySelector("small").textContent = Rules.STAR; star.firstChild.append(art);
+  const star = $("sample-field").children[SHOWN], art = make("span", "star"); art.innerHTML = STARS[document.documentElement.dataset.season]; star.classList.add("special"); star.querySelector("small").textContent = Rules.STAR; star.firstChild.append(art);
   $("home").hidden = true; $("setup").hidden = false; setupStep(false);
 }
 $("setup-back").onclick = () => slide($("setup-stones"), $("setup-look"), true, () => setupStep(false));

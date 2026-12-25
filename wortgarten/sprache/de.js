@@ -270,6 +270,8 @@ Object.assign(T, {
     igel: {name: "Igel", food: "Apfel"},
     hund: {name: "Hund", food: "Knochen"},
     maus: {name: "Maus", food: "Käse"},
+    hase: {name: "Hase", food: "Möhre"},
+    katze: {name: "Katze", food: "Fisch"},
   },
 
   petLabel: pet => `${pet.name} mit ${pet.food}`,

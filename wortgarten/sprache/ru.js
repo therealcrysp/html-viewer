@@ -352,6 +352,8 @@ Object.assign(T, {
     igel: {name: "Ёжик", food: "Яблоко"}, // Igel, Apfel
     hund: {name: "Пёс", food: "Косточка"}, // Hund, Knochen
     maus: {name: "Мышка", food: "Сыр"}, // Maus, Käse
+    hase: {name: "Зайка", food: "Морковка"}, // Hase, Möhre
+    katze: {name: "Кошка", food: "Рыбка"}, // Katze, Fisch
   },
 
   petLabel: pet => `${pet.name}, ${pet.food.toLowerCase()}`, // … mit …
