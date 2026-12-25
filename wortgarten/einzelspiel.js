@@ -26,7 +26,7 @@ const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useS
 const dice32 = () => crypto.getRandomValues(new Int32Array(1))[0];
 let lively = false; // Es wurde schon gespielt, seit das Feld liegt. Nur dann wird am Ende gefeiert
 function dealSolo() { lively = false; $("over").hidden = true; unveil(); purse = bag.coins; pot = bag[spare()]; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(state.still ? T.riddle : T.stageN(state.stage), "", 1150, true); } }
-function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; view("game", trail && "in"); scrollTo(0, 0); dealSolo(); }
+function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; if (trail) drawScene(); view("game", trail && "in"); scrollTo(0, 0); dealSolo(); }
 function openSolo() {
   if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshSolo(); enterSolo();
 }
@@ -45,7 +45,7 @@ function showEnd(won) {
   const list = $("finish-list"), row = (inner, kind = "") => { const li = make("li", kind); li.innerHTML = inner; list.append(li); return li; }, open = trail ? state.goals.filter(g => g.have < g.need) : [], near = open.length === 1 && open[0].have && (open[0].need - open[0].have) / open[0].need <= .25;
   list.replaceChildren(); $("finish-art").className = won ? "" : "gloomy"; $("finish-art").innerHTML = won ? trail ? badge(state.stage) : `<svg viewBox="-6 -6 52 52">${STARS[document.documentElement.dataset.season].replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>` : document.querySelector("#solo-go .cloudy").outerHTML; if (!won) $("finish-art").querySelector(".face path").setAttribute("d", "M27 25q3.500-3.500 7 0");
   $("finish-title").textContent = !trail ? T.reached : won ? T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMore : near ? T.soClose : state.still ? T.notSolved : T.noDrops;
-  $("finish-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : won ? state.still ? T.riddleDone : T.nowBlooms(gardenOf(state.stage)) : T.stillOpen;
+  $("finish-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : won ? state.still ? T.riddleDone : T.nowBlooms(gardenOf(state.stage)).replaceAll(" ", "\u00a0").replace(":\u00a0", ": ") : T.stillOpen; // Umbrochen wird nur vor dem Namen
   if (won && state.longest) { const li = row("", "spell"); li.append(...bricks(state.longest.word)); li.setAttribute("aria-label", `${T.longestWord}: ${state.longest.word}`); } if (won && state.gold) { const li = row("", ""); li.innerHTML = '<span id="earned" class="coin"></span>'; countCoins(state.gold); }
   if (!won) for (const g of open) row(`${goalArt(g)}${LIST.has(g.type) ? "" : `<span>${num(g.need - g.have)}</span>`}`).setAttribute("aria-label", sentence([g]));
   $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");

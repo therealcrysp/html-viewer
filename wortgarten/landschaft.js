@@ -50,7 +50,7 @@ const FIELDS = {
 /* Was in jeder Zeile einer Gegend am Boden liegt */
 const GROUNDS = {
   farm: r => swathe(r, 30), orchard: r => patches(r, 5, "mow") + daisies(r, 12, ["#fff", tones()[1]]), lake: r => patches(r, 4, "mow"), lavender: r => patches(r, 3, "mow"), vineyard: r => patches(r, 4, "mow"), alps: r => patches(r, 4, "mow") + daisies(r, 9, ["#fff", tones()[3], "#ffd23f"]), japan: r => patches(r, 5, "moss", .9),
-  forest: r => patches(r, 5, "shade", 1.1) + patches(r, 3, "mow"), coast: r => row(6, i => line(`M${short(r.between(0, r.W * .7))} ${short(r.h * (.16 + i * .14))}q14-6 28 0t28 0`, "sand2", 1.8)), palace: r => swathe(r, 22) + swathe({...r, s: r.s % 3 ? 0 : 1}, 22)
+  forest: r => patches(r, 5, "moss2", .95) + patches(r, 3, "mow"), coast: r => row(6, i => line(`M${short(r.between(0, r.W * .7))} ${short(r.h * (.16 + i * .14))}q14-6 28 0t28 0`, "sand2", 1.8)), palace: r => swathe(r, 22) + swathe({...r, s: r.s % 3 ? 0 : 1}, 22)
 };
 const starfish = (x, y) => `<path d="M${short(x)} ${short(y - 6)}l2 4.500 5 .500-3.700 3.300 1.200 4.900-4.500-2.600-4.500 2.600 1.200-4.900-3.700-3.300 5-.500z" fill="#ff9f5a" opacity=".85"/>`;
 const bale3 = s => group(0, 0, s, oval(0, 1, 19, 4.5, "shade") + ball(0, -14, 15, "hive2") + ball(0, -14, 12.5, "hive") + '<path d="M0-14q3-4 5 0t-5 5-9-6 9-8 12 6-8 12-15 8" class="l hive2" stroke-width="1.800"/>' + oval(0, -27, 9, 2.6, "cap"));
@@ -120,6 +120,7 @@ function drawPlan() {
   const about = make("div", "about"), what = make("p", ""), chips = make("div", "chips"); about.append(make("h2", "", gardenOf(s)), what); if (tag) what.append(make("em", "", tag)); if (fuel) what.append(make("span", "", `${still ? T.wordsN(fuel) : T.dropsN(fuel)}${running ? ` ${T.left}` : ""}`));
   box.innerHTML = running || plan ? mini(running ? {...running, size: Math.sqrt(running.cells.length)} : plan) : '<svg class="mini" viewBox="0 0 8 8"></svg>'; chips.innerHTML = goals.map(g => `<span>${goalArt(g)}${LIST.has(g.type) ? "" : num(g.need - (running ? Math.min(g.need, g.have) : 0)) }</span>`).join(""); chips.setAttribute("aria-label", sentence(goals.map(g => ({...g, have: 0})))); box.append(about, chips);
   if (!running && !plan) { what.append("\u00a0"); chips.textContent = T.sowing; } const go = button(running ? T.next : T.go, "", meet); go.id = "level-go"; go.disabled = !running && !plan; box.append(go);
+  const name = about.firstChild, room = name.clientWidth / name.scrollWidth; if (room < 1) name.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(name).fontSize) * room * 10) / 10}px`; // Lange Namen schrumpfen, bis sie neben den Knopf passen
 }
 
 /* ---------- Den Weg zeigen ---------- */

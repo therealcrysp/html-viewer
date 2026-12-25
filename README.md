@@ -11,18 +11,51 @@ Oben rechts zeigt eine Flagge die Sprache. Dahinter lassen sich Deutsch und Russ
 
 ## Mitgelieferte Apps
 
-- **Wortgarten** (`wortgarten/`): Wörter aus Buchstabensteinen ziehen. Solo zieht eine Wolke durch eine Gartenlandschaft von Garten zu Garten: Ein Generator baut die Level aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Eis, Samen, Unkraut, eingefrorenen Buchstaben, trockener Erde, Wurzeln mit Ranken, Raupen und Frostwichteln und mit dreizehn Arten von Aufgaben. Dazwischen liegen Rätsel: Keine neuen Buchstaben fallen nach, und mit ein bis drei Wörtern muss alles gelöst sein. Lösung und Hilfen sind nie rückwärts zu lesen, gelten lassen die Regeln solche Wörter trotzdem. Jedes Wort kostet einen Tropfen, Tau auf einem Buchstaben bringt drei zurück, Wörter ab sieben Buchstaben sind frei. Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld, der letzte leuchtet auf. Die Schwierigkeit ist eine Sinuswelle, die immer weiter steigt: Jedes fünfte Level ist schwer, jedes zehnte sehr schwer, danach fällt sie wieder ab. Gespeichert werden nur die Stufe und das laufende Level. Ist ein Level geschafft, werden übrige Tropfen zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200, im Shop tauscht man sie gegen Extras, die man an die Stelle eines Buchstabens setzt, oder gegen eine Lupe, die das längste und beste Wort zieht. Echtes Geld kommt nirgends vor. Dazu gibt es das freie Spiel ohne Level, mit mehr langen Wörtern und vielen Kettenreaktionen. Beim Verbinden fliegt etwas zur Jahreszeit: Blüten, Schmetterlinge, Ahornblätter oder Schneeflocken. Auf Russisch fallen russische Buchstaben mit eigenen Werten und eigenem Wortschatz: Alltagswörter wie im Deutschen und was Russischsprachige in Deutschland täglich brauchen. Ё zählt als Е.
-- **Sternreise** (`sternreise/`): Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat liegen. Sechs Formen (Quadrat, Vierer, L, T, Fünfer, Plus) hinterlassen je ein eigenes Extra. Solo führt ein Weg von Level zu Level: Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Blöcken, Schleim, Kapseln, Sternenstaub, eingefrorenen Steinen, Generatoren mit Kraftfeld, Wurmlöchern, Prismen, sinkendem Magma und springenden Frostlingen. Dazwischen liegen Rätsel: Keine Steine fallen nach, und mit ein bis drei Zügen muss alles gelöst sein. Jeder Zug kostet einen Treibstoff, ein Stein mit Energie bringt drei zurück. Die Schwierigkeit ist eine Sinuswelle, die immer weiter steigt: Jedes fünfte Level ist schwer, jedes zehnte sehr schwer, danach fällt sie wieder ab. Gespeichert werden nur die Stufe und das laufende Level. Ist ein Level geschafft, wird übriger Treibstoff zu zufälligen Extras, und alles zündet. Im freien Spiel ohne Level gibt es mehr Kettenreaktionen als in den Leveln. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200, im Shop tauscht man sie gegen Extras, die man an die Stelle eines Steins setzt. Echtes Geld kommt nirgends vor. Fünf Welten zur Auswahl, Töne lassen sich abschalten.
+### Wortgarten (`wortgarten/`)
+
+Wörter aus Buchstabensteinen ziehen und damit Garten für Garten zum Blühen bringen.
+
+- **Der Weg:** Eine Wolke zieht durch zehn Gegenden mit je zehn Gärten, vom Bauerngarten über Seeufer und Waldlichtung bis zum Schlosspark. Ist ein Level geschafft, geht es im Flug über die letzten Gärten zum nächsten. Das Gartenbuch zeigt, was schon alles blüht, und jede Gegend lässt sich von dort noch einmal überfliegen.
+- **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen. Es gibt siebzehn Arten von Aufgaben und dazu Eis, Samen, Unkraut, eingefrorene Buchstaben, trockene Erde, Wurzeln mit Ranken, Bienen, Knospen, Raupen und Frostwichtel. Gespeichert werden nur die Stufe und das laufende Level.
+- **Rätsel:** Hier fallen keine neuen Buchstaben nach, und mit ein bis drei Wörtern muss alles gelöst sein.
+- **Tropfen:** Jedes Wort kostet einen. Tau auf einem Buchstaben bringt drei zurück, Wörter ab sieben Buchstaben sind frei. Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld, der letzte leuchtet auf.
+- **Hilfen:** Lösung und Tipps sind nie rückwärts zu lesen. Wer solche Wörter findet, darf sie trotzdem legen.
+- **Schwierigkeit:** Eine Welle, die immer weiter steigt. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer, danach fällt sie wieder ab.
+- **Extras und Münzen:** Lange Wörter hinterlassen Rakete, Bombe oder Gewitter. Ist ein Level geschafft, werden übrige Tropfen zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man an die Stelle eines Buchstabens setzt, oder gegen eine Lupe, die das längste Wort zieht. Echtes Geld kommt nirgends vor.
+- **Freies Spiel:** Ohne Level, mit mehr langen Wörtern und vielen Kettenreaktionen.
+- **Jahreszeiten:** Frühling, Sommer, Halloween und Winter ändern Landschaft, Farben und Wetter.
+- **Russisch:** Es fallen russische Buchstaben mit eigenen Werten und eigenem Wortschatz: Alltagswörter wie im Deutschen und was Russischsprachige in Deutschland täglich brauchen. Ё zählt als Е.
+
+### Sternreise (`sternreise/`)
+
+Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat liegen. Sechs Formen (Quadrat, Vierer, L, T, Fünfer, Plus) hinterlassen je ein eigenes Extra.
+
+- **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Blöcken, Schleim, Kapseln, Sternenstaub, eingefrorenen Steinen, Generatoren mit Kraftfeld, Wurmlöchern, Prismen, sinkendem Magma und springenden Frostlingen. Gespeichert werden nur die Stufe und das laufende Level.
+- **Rätsel:** Hier fallen keine Steine nach, und mit ein bis drei Zügen muss alles gelöst sein.
+- **Treibstoff:** Jeder Zug kostet einen, ein Stein mit Energie bringt drei zurück.
+- **Schwierigkeit:** Eine Welle, die immer weiter steigt. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer, danach fällt sie wieder ab.
+- **Extras und Münzen:** Ist ein Level geschafft, wird übriger Treibstoff zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man an die Stelle eines Steins setzt. Echtes Geld kommt nirgends vor.
+- **Freies Spiel:** Ohne Level, mit mehr Kettenreaktionen.
+- **Welten:** Fünf zur Auswahl, Töne lassen sich abschalten.
+
+### Für beide Spiele
 
 Bis Fassung 18 und 6 hießen die Spiele Wortregen und Steinrennen. Die Speicherplätze heißen weiter so, damit niemand seinen Spielstand verliert, und die alten Adressen leiten weiter.
 
-Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Kommt in einem Level etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet. Das Spielen mit anderen braucht es nur zum Verbinden. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen. Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse, aber keine Namen, Spielzüge oder Punkte. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
+Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
+
+Kommt in einem Level etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen.
+
+Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet, das Spielen mit anderen braucht es nur zum Verbinden.
+
+Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse, aber keine Namen, Spielzüge oder Punkte. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
 
 ## Aufbau
 
 - `index.html` und `launcher/`: der Launcher und seine Texte in jeder Sprache
-- `gemeinsam/`: was beide Spiele brauchen, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`) und gemeinsame Texte
-- `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Die Wörter liegen in `wortgarten/woerter/`, gezeichnete Level in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`
+- `gemeinsam/`: was beide Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`) und gemeinsame Texte
+- `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Gezeichnete Level liegen in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`
+- Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`), Symbole und Figuren (`symbole.js`, `figuren.js`)
 
 ### Texte und Wörter ändern
 

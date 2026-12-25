@@ -64,7 +64,7 @@ function countGoals() {
     const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; li.lastChild.textContent = LIST.has(g.type) ? "" : left || "✓"; li.setAttribute("aria-label", left ? sentence([{...g, have: have[i]}]) : T.goalDone);
     if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n] && !onWay.has(`${i}:${n}`))); if (g.type === "chain" && li.dataset.last !== (g.last || "")) { li.dataset.last = g.last || ""; li.firstChild.outerHTML = goalArt(g); if (g.last && lively && !calm.matches) li.querySelector("i").animate([{transform: "scale(0)"}, {transform: "scale(1.35)", offset: .6}, {transform: "none"}], {duration: 380, easing: "ease-out"}); } li.classList.toggle("done", !left); li.classList.toggle("near", left === 1 && g.need > 1);
   });
-  $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("tank").setAttribute("aria-label", T.dropsN(gauge)); $("stage").textContent = num(state.stage); $("where").textContent = gardenOf(state.stage);
+  $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("tank").setAttribute("aria-label", T.dropsN(gauge)); $("stage").textContent = num(state.stage); $("where").textContent = gardenOf(state.stage); tend();
 }
 /* Etwas Eingesammeltes fliegt vom Feld cell zu einer Aufgabe oder zur Wolke */
 function carry(cell, to, art, wait = 0, landed = () => {}) {

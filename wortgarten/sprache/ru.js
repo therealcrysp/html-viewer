@@ -587,7 +587,7 @@ Object.assign(T, {
     sun: "Солнечный сад", // Sonnengarten
     tulip: "Сад тюльпанов", // Tulpengarten
     light: "Сад огоньков", // Lichtergarten
-    scarecrow: "Сад с пугалом", // Vogelscheuchengarten
+    scarecrow: "Сад с пугалом", // Vogelscheuche
     swing: "Сад с качелями", // Schaukelgarten
     basket: "Сад урожая", // Erntegarten
     cart: "Фруктовый сад", // Obstgarten

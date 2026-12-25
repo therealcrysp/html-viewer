@@ -447,7 +447,7 @@ Object.assign(T, {
     sun: "Sonnengarten",
     tulip: "Tulpengarten",
     light: "Lichtergarten",
-    scarecrow: "Vogelscheuchengarten",
+    scarecrow: "Vogelscheuche",
     swing: "Schaukelgarten",
     basket: "Erntegarten",
     cart: "Obstgarten",

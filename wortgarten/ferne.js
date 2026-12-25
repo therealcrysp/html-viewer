@@ -26,20 +26,25 @@ function postcard(land, open) {
   const kinds = land.trees, fence = land.fences.find(f => f !== "brook"), last = land.spots[REGION - 1];
   return `<svg class="paint view${open ? " bloom still" : ""}" data-land="${land.key}" viewBox="84 74 232 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${horizon(land)}${shape("M0 158c70-20 150-14 220-4s120 6 180-6V310H0z", "lawn2")}${tree(112, 172, .8, DOTS.slice(1, 4), kinds[0])}${tree(230, 168, .66, [], kinds[1 % kinds.length])}${slab(0, 178, 400, 60, "lawn1")}${WAYS[land.way]("M186 178C188 196 150 200 128 226")}${group(-14, 184, 1, border(fence, 400, 0, 440))}${group(186, 184, 1, gate(land.gates[0]))}${group(264, 200, .95, drawMotif(TURNS[last]?.[theme()] || last))}</svg>`;
 }
-/* Das Bild auf der Startseite: der Garten, der zuletzt aufgeblüht ist, mit Zaun, Tor und Weg. Im Level bleibt davon die Landschaft hinter dem Feld. */
+/* Das Bild auf der Startseite: der Garten, der zuletzt aufgeblüht ist, mit Zaun, Tor und Weg. Im Level ist es der Garten, um den es gerade geht. Sein Beet liegt noch brach. */
 function drawScene() {
-  const stage = way.stage, done = Math.max(1, stage - 1), land = landOf(stage), fence = land.fences.find(f => f !== "brook"), kinds = land.trees, dice = diceOf(way.base, done, 99), between = (a, b) => a + roll(dice) * (b - a);
+  const level = trail && state.goals, stage = level ? state.stage : way.stage, done = level ? stage : Math.max(1, stage - 1), land = landOf(stage), open = stage > 1 ? ' class="bloom still"' : "", fence = land.fences.find(f => f !== "brook"), kinds = land.trees, dice = diceOf(way.base, done, 99), between = (a, b) => a + roll(dice) * (b - a);
   const W = Math.max(400, Math.round(300 * innerWidth / Math.min(innerHeight * .46, 340))), left = 200 - W / 2, right = 200 + W / 2; // Auf breiten Bildschirmen reicht das Bild links und rechts weiter
   const path = "M200 214C202 236 178 250 168 268S150 296 152 316", scene = $("scene"), lit = winter(), night = theme() === "halloween", more = Array.from({length: Math.floor((W - 400) / 190)}, (_, i) => i);
   /* Blumen auf der Wiese, mit jeder Stufe ein paar mehr. Weg, Beet, Bäume und Motiv bleiben frei. */
   const taken = [[172, 270, 38, 60], [86, 268, 64, 30], [288, 244, 62, 40], [30, 226, 40, 14], [372, 228, 40, 14]], meadow = []; for (let i = 0; i < 90 && meadow.length < Math.min(24, 5 + stage / 3) * W / 400; i++) { const x = between(left + 4, right - 4), y = between(226, 298); if (!taken.some(([a, b, w, h]) => Math.abs(x - a) < w && Math.abs(y - b) < h)) meadow.push(flower(x, y, between(1.9, 2.8), tones()[i % 5], i)); }
-  scene.setAttribute("viewBox", `${left} 0 ${W} 300`); scene.setAttribute("class", `paint${stage > 1 ? " bloom still" : ""}`); scene.dataset.land = land.key;
-  scene.innerHTML = horizon(land, W) + (night ? [[168, 60, .7], [226, 44, .55], [250, 74, .5]].map(([x, y, s]) => group(x, y, s, '<path class="bat" fill="#3a2450" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/>')).join("") : "")
+  scene.setAttribute("viewBox", `${left} 0 ${W} 300`); scene.setAttribute("class", "paint"); scene.dataset.land = land.key;
+  scene.innerHTML = `<g${open}>` + horizon(land, W) + (night ? [[168, 60, .7], [226, 44, .55], [250, 74, .5]].map(([x, y, s]) => group(x, y, s, '<path class="bat" fill="#3a2450" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/>')).join("") : "")
     + shape(`M${left - 10} 180Q-30 172 0 176c70-20 150-14 220-4s120 6 180-6q40-8 ${W / 2 - 190} 6V310H${left - 10}z`, "lawn2") + `<g class="yonder">${tree(74, 190, .8, DOTS.slice(1, 4), kinds[0])}${tree(318, 188, .86, DOTS.slice(0, 3), kinds[1 % kinds.length])}${tree(262, 184, .6, [], kinds[0])}${more.map(i => tree(-70 - i * 95, 194, .8, DOTS.slice(0, 3), kinds[i % kinds.length]) + tree(470 + i * 95, 192, .85, DOTS.slice(1, 4), kinds[(i + 1) % kinds.length])).join("")}</g>`
     + shape(`M${left - 10} 206Q-40 204 0 204c120-8 280-8 400 0q60 2 ${W / 2 - 190} 2V310H${left - 10}z`, "lawn1") + WAYS[land.way](path) + group(0, 214, 1, border(fence, 400, left - 10, right + 10)) + group(200, 214, 1.12, gate(land.gates[0], stage))
     + tree(30, 226, 1.45, DOTS, kinds[0]) + tree(372, 228, 1.5, DOTS, kinds[kinds.length - 1]) + more.map(i => tree(-82 - i * 95, 236, 1.4, DOTS, kinds[(i + 1) % kinds.length]) + tree(480 + i * 95, 238, 1.35, DOTS, kinds[i % kinds.length])).join("")
-    + `<g class="props">${group(288, 262, 1.16, drawMotif(motifOf(done)))}${oval(86, 272, 56, 21, "sand2")}${oval(86, 270, 54, 19, "sand")}${oval(86, 267, 42, 12, "soil")}${oval(86, 267, 42, 12, "sward")}<g transform="translate(86 268)">${plantsOf(done, landOf(done))}</g></g>`
-    + (lit ? row(Math.ceil(W / 16), i => { const x = left + i * 16 + 2; return x > 168 && x < 232 ? "" : light(x, short(196 + 5 * Math.abs(Math.sin(i * .8))), tones()[i % 5], i); }) : "") + meadow.join("");
+    + `${group(288, 262, 1.16, drawMotif(motifOf(done)))}${oval(86, 272, 56, 21, "sand2")}${oval(86, 270, 54, 19, "sand")}${oval(86, 267, 42, 12, "soil")}</g><g id="bed"${level ? "" : open}>${oval(86, 267, 42, 12, "sward")}${plantList(done, landOf(done)).map(p => `<g transform="translate(${short(86 + p.x)} ${short(268 + p.y)})">${p.art}</g>`).join("")}</g><g${open}>`
+    + (lit ? row(Math.ceil(W / 16), i => { const x = left + i * 16 + 2; return x > 168 && x < 232 ? "" : light(x, short(196 + 5 * Math.abs(Math.sin(i * .8))), tones()[i % 5], i); }) : "") + meadow.join("") + "</g>";
+}
+/* Mit jeder Aufgabe blüht im Beet etwas mehr auf, die Bäume zuletzt */
+function tend() {
+  const bed = $("bed"), plants = bed.querySelectorAll(":scope > g"), part = state.goals.reduce((n, g, i) => n + Math.min(1, have[i] / g.need), 0) / state.goals.length, n = Math.floor(part * plants.length + .01);
+  plants.forEach((p, i) => p.classList.toggle("bloom", i >= plants.length - n)); bed.classList.toggle("bloom", n === plants.length);
 }
 /* Im Flug: Himmel, Umriss und Wiese bis an die Karte heran */
 const drawVista = (stage = way.stage + 6) => { $("vista").dataset.land = landOf(stage).key; $("vista").innerHTML = `<i class="orb"></i><svg class="drift" viewBox="0 0 400 200">${$("sky").querySelector(".drift").innerHTML}</svg><svg class="paint" viewBox="0 0 400 220" preserveAspectRatio="xMidYMin slice">${FAR[landOf(stage).key]()}</svg><i class="plain"></i>`; };
