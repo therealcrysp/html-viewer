@@ -14,6 +14,8 @@
      Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md -->
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="sternkarte.css">
+<link rel="stylesheet" href="spiel.css">
+<link rel="stylesheet" href="../gemeinsam/bedienung.css">
 <link rel="stylesheet" href="../gemeinsam/vorfuehrung.css">
 <script src="../gemeinsam/sprache.js" data-pakete="../gemeinsam/sprache/*.js sprache/*.js"></script>
 </head>
@@ -71,32 +73,36 @@
   <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button><button class="link" type="button" data-looks>{{worlds}}</button><button id="leave-lobby" class="link" type="button">{{leaveLobby}}</button></p>
 </div>
 <div id="game" hidden>
-<header><button id="menu" class="icon for-solo" type="button" aria-label="{{toMenu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="leave-game" class="icon for-multi" type="button" aria-label="{{leaveRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="time" class="for-multi" role="timer" aria-label="{{timeLeft}}">0:00</span><div id="meter" class="meter"><span aria-label="{{points}}"><b id="score">0</b><small id="goal"></small></span><span id="count-box" class="for-solo"><b id="count">0</b> <small>{{movesLabel}}</small></span></div><button class="icon for-multi" type="button" data-looks aria-label="{{pickWorld}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><path d="M4 16.500c-5 5 21-6.500 16-9"/></svg></button><button id="help" class="icon" type="button" aria-label="{{rules}}">?</button><button id="settings-open" class="icon for-solo" type="button" aria-label="{{settings}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button><button id="new" class="icon for-solo" type="button" aria-label="{{newGame}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.200M20 5v6h-6"/></svg></button></header>
+<header>
+  <button id="menu" class="icon for-solo" type="button" aria-label="{{toMenu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="leave-game" class="icon for-multi" type="button" aria-label="{{leaveRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>
+  <div id="plate"><div class="for-level"><b>{{stage}} <span id="stage">1</span></b><small id="where"></small></div><div class="for-multi"><b id="time" role="timer" aria-label="{{timeLeft}}">0:00</b><small>{{timeLeft}}</small></div><div class="for-free"><b><span id="score">0</span><small id="goal"></small></b><small>{{points}}</small></div><div class="for-solo for-free"><b id="count">0</b><small>{{movesLabel}}</small></div><i id="meter" class="for-free"></i></div>
+  <button id="settings-open" class="icon" type="button" aria-label="{{menu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</header>
 <div id="course" class="for-multi"><div id="track" aria-label="{{track}}"></div><div id="net" role="status" hidden>{{netLost}}</div></div>
-<ul id="goals" aria-label="{{goals}}"></ul>
+<div id="deck" class="for-level"><button id="tank" type="button"><b id="fuel">0</b></button><ul id="goals" aria-label="{{goals}}"></ul></div>
 <div id="say" role="status"><div id="gain"></div><div id="info"></div></div>
 <div id="board" aria-label="{{board}}"><svg id="ground" aria-hidden="true"></svg><div id="field"></div><svg id="gates" aria-hidden="true"></svg>
-  <div id="over" hidden><span id="over-text"></span><span id="earned" class="coin" hidden></span><button id="solo-again" type="button" hidden>{{newGame}}</button></div></div>
+  <div id="over" hidden><span id="over-text"></span></div></div>
 <div id="under"><div id="strip"><div id="longest"><span>{{longestRow}}</span><span id="chainlet" aria-hidden="true"></span><b></b></div><button id="coins" class="for-solo coin" type="button" data-shop><b data-coins>0</b><span>{{shop}}</span></button></div>
 <div id="items" class="for-solo" role="group" aria-label="{{yourExtras}}"></div>
 <dl id="records"><div id="record-few"><dt>{{record}}</dt><dd id="few"></dd></div><div><dt>{{bestMove}}</dt><dd id="top">–</dd></div><div><dt>{{chain}}</dt><dd id="chain">–</dd></div></dl></div>
+<section id="finish" aria-live="polite" hidden><div id="finish-art" aria-hidden="true"></div><h2 id="finish-title"></h2><p id="finish-text"></p><ul id="finish-list"></ul><button id="solo-again" type="button"></button><button id="finish-back" class="second" type="button">{{toWay}}</button></section>
 </div>
 </main>
 <canvas id="glitter" aria-hidden="true"></canvas>
 <dialog id="settings" aria-labelledby="settings-title">
-  <div class="top"><h2 id="settings-title">{{settings}}</h2><button type="button" data-close>{{done}}</button></div>
-  <div id="free-only"><h3>{{freeGame}}</h3>
-  <div id="game-options"></div>
-  <div id="pending" role="status" hidden><p>{{pending}}</p><button id="restart" type="button">{{restart}}</button></div></div>
-  <h3>{{help}}</h3>
-  <div id="view-options"></div>
-  <button class="second wide" type="button" data-looks>{{worldSounds}}</button>
+  <div class="top"><h2 id="settings-title">{{menu}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div class="tray"><button id="new" class="for-solo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg>{{fresh}}</button><button id="help" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg>{{rules}}</button><button type="button" data-looks><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.800"/><path d="M4.500 16.300c-5 5.200 20.800-6.400 15.300-8.900"/></svg>{{worlds}}</button><button type="button" data-mute aria-label="{{sounds}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="loud" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="hush" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span></span></button></div>
+  <div class="sheet for-solo" id="view-options"></div>
+  <div class="sheet for-solo for-free"><h3>{{freeGame}}</h3><div id="game-options"></div></div>
+  <div id="pending" class="for-solo for-free" role="status" hidden><p>{{pending}}</p><button id="restart" type="button">{{restart}}</button></div>
 </dialog>
 <dialog id="looks" aria-labelledby="looks-title">
   <div class="top"><h2 id="looks-title">{{worldsSounds}}</h2><button type="button" data-close>{{done}}</button></div>
   <p>{{onlyHere}}</p>
   <div class="looks"></div>
-  <fieldset><legend>{{sounds}}</legend><div class="choice"><label><input type="radio" name="sounds" value="an"><span>{{on}}</span></label><label><input type="radio" name="sounds" value="aus"><span>{{off}}</span></label></div></fieldset>
+  <div id="sound-option" class="sheet"></div>
 </dialog>
 <dialog id="shop" aria-labelledby="shop-title">
   <div class="top"><h2 id="shop-title">{{shop}}</h2><span class="purse coin" role="status"><b data-coins>0</b></span><button type="button" data-close>{{done}}</button></div>
@@ -163,6 +169,7 @@
   <p>{{licenceNote}}</p>
 </dialog>
 <script src="../gemeinsam/helfer.js"></script>
+<script src="../gemeinsam/fragen.js"></script>
 <script src="angaben.js"></script>
 <script src="../gemeinsam/ansichten.js"></script>
 <script src="../gemeinsam/verbindung.js"></script>
@@ -186,6 +193,7 @@
 <script src="../gemeinsam/flug.js"></script>
 <script src="sektoren.js"></script>
 <script src="sternkarte.js"></script>
+<script src="ausblick.js"></script>
 <script src="../gemeinsam/buch.js"></script>
 <script src="logbuch.js"></script>
 <script src="start.js"></script>

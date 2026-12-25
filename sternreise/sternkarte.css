@@ -1,7 +1,7 @@
 /* ---------- Die Sternkarte ----------
    Karte über den ganzen Bildschirm, davor Leiste, Tafel und Knöpfe. Die Farben des Himmels kommen aus sektoren.js, die der Tafeln von der Welt. */
 [data-view=path]:not(.glide) #sky { display: none; }
-#path { --pane: color-mix(in srgb, var(--sheet) 93%, #0000); position: fixed; inset: 0; overflow: hidden; background: var(--bg1); }
+#path { position: fixed; inset: 0; overflow: hidden; background: var(--roof); }
 #vista, .space, .space svg { position: absolute; inset: 0; width: 100%; height: 100%; } .space svg { display: block; }
 .space::after { content: ""; position: absolute; inset: 0; opacity: 0; background: radial-gradient(95% 15% at 50% 24%, color-mix(in srgb, var(--c) 24%, #0000), #0000); transition: opacity .5s; } .aloft:not(.landing) .space::after { opacity: 1; } /* Schimmer über der Ferne */
 #road { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; } #road::-webkit-scrollbar { display: none; }

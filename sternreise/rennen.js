@@ -71,7 +71,7 @@ function renderLobby() {
   $("options").hidden = !net.host; $("summary").hidden = net.host;
   const o = room.options;
   $("summary").textContent = T.summary(o);
-  if (net.host) for (const [k, v] of Object.entries(o)) for (const i of document.querySelectorAll(`#options [name="${k}"]`)) i.checked = i.value === String(v);
+  if (net.host) for (const [k, v] of Object.entries(o)) showSetting(k, v);
   document.querySelector('#options [data-option="wait"]').hidden = !o.tips;
   const enough = room.players.filter(p => p.online).length > 1, late = unready();
   $("start-race").hidden = !net.host; $("start-race").disabled = !enough || !ready || !!late.length; $("start-race").textContent = !enough ? T.waiting : late.length ? T.waitFor(late.map(p => p.name)) : T.startRace;
@@ -83,7 +83,7 @@ let race = null; const FIELD = "steinrennen-feld";
 const progressNow = () => race?.dealt || race?.kept ? {game: race.id, score: state.score, count: state.count, top: state.top} : {};
 function save() { if (solo) return saveSolo(); try { localStorage.setItem(FIELD, JSON.stringify({id: race?.id, state})); } catch (e) {} if (race && net) net.report(progressNow()); }
 function enterRace() {
-  for (const id of ["rules", "looks"]) if ($(id).open) $(id).close(); // Das Rennen beginnt
+  for (const d of document.querySelectorAll("dialog[open]:not(#result)")) d.close(); // Das Rennen beginnt
   settings = room.options; useSize(settings.size, settings.level); race = {id: room.game.id}; view("game");
   let kept = {}; try { kept = parse(localStorage.getItem(FIELD)); } catch (e) {}
   race.kept = kept.id === race.id && Rules.valid(kept.state);
@@ -91,7 +91,7 @@ function enterRace() {
   const mine = room.players.find(p => p.id === me); // Ging das Feld verloren, zählen wenigstens die Punkte weiter
   if (mine && mine.score > state.score) { state.score = mine.score; state.count = mine.count; }
   wake(); clearField(); shown = state.score;
-  document.querySelector("main").style.setProperty("--lanes", room.players.length); $("over").hidden = false; $("earned").hidden = true;
+  document.querySelector("main").style.setProperty("--lanes", room.players.length); $("over").hidden = false;
   stats(); say("", T.firstTo(settings.goal)); awake(); scrollTo(0, 0);
 }
 function leaveRace() { if (race) { wake(); clearField(); } race = null; }
@@ -141,7 +141,7 @@ function showResult() {
   }));
   $("again").hidden = !net.host; $("result-wait").hidden = net.host;
   if (party !== room.game?.id) { party = room.game?.id; setTimeout(confetti, 1900); }
-  if (!d.open) { wake(); document.querySelectorAll("#rules[open],#looks[open],#shop[open]").forEach(x => x.close()); d.showModal(); d.scrollTop = 0; }
+  if (!d.open) { wake(); document.querySelectorAll("dialog[open]").forEach(x => x.close()); d.showModal(); d.scrollTop = 0; }
 }
 
 /* Energie: bringt Punkte extra und fliegt im Rennen zur eigenen Figur */
@@ -152,18 +152,18 @@ function showHay(hay) {
     const e = make("span", "bale"); e.innerHTML = ENERGY; t.firstChild.append(e); if (!calm.matches) e.animate([{transform: "scale(0)"}, {transform: "scale(1.3)", offset: .7}, {transform: "none"}], {duration: 360, easing: "ease-out"});
   });
 }
-/* „+3“ steigt an der Anzeige auf, wenn nachgetankt wird */
+/* „+3“ steigt am Tank auf, wenn nachgetankt wird */
 function topUp(goal, n) {
-  if (calm.matches || !n || !goal) return; const b = goal.getBoundingClientRect(), e = make("div", "topup", `+${n}`); e.style.cssText = `left:${b.right - 26}px;top:${b.top + b.height / 2}px`; $("game").append(e);
+  if (calm.matches || !n || !goal) return; const b = goal.getBoundingClientRect(), e = make("div", "topup", `+${n}`); e.style.cssText = `left:${b.right - 4}px;top:${b.top + 6}px`; $("game").append(e);
   e.animate([{transform: "translate(-50%,-50%) scale(.3)", opacity: 0}, {transform: "translate(-50%,-50%) scale(1.5)", opacity: 1, offset: .25}, {transform: "translate(-50%,-50%)", opacity: 1, offset: .7}, {transform: "translate(-50%,40%)", opacity: 0}], {duration: 1100, easing: "ease-out", fill: "both"}).onfinish = () => e.remove();
 }
 function feed(tile, i = 0) {
   if (calm.matches) return; if (trail && i < Rules.REFILL - 1) feed(tile, i + 1); // Im Level fliegt für jeden Treibstoff ein Blitz
-  if (solo && !trail) return sparks(+tile.style.getPropertyValue("--c") + SIZE * tile.style.getPropertyValue("--r")); const goal = trail ? $("score") : document.querySelector(".lane.me .racer"); if (!goal) return;
+  if (solo && !trail) return sparks(+tile.style.getPropertyValue("--c") + SIZE * tile.style.getPropertyValue("--r")); const goal = trail ? $("tank") : document.querySelector(".lane.me .racer"); if (!goal) return;
   const a = tile.getBoundingClientRect(), b = goal.getBoundingClientRect(), e = make("div", "flying"); e.innerHTML = ENERGY;
   e.style.cssText = `left:${a.left + a.width / 2 - 16}px;top:${a.top + a.height / 2 - 16}px`; $("game").append(e);
-  e.animate([{transform: "scale(.8)"}, {transform: "scale(1.5)", offset: .25}, {transform: `translate(${b.right - 8 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.6)`}], {duration: 750, delay: i * 110, easing: "ease-in-out", fill: "backwards"}).onfinish = () => {
-    e.remove(); (trail ? goal : goal.querySelector(".body"))?.animate([{transform: "none"}, {transform: "translateY(-7px)"}, {transform: "none"}, {transform: "translateY(-4px)"}, {transform: "none"}], {duration: 520});
+  e.animate([{transform: "scale(.8)"}, {transform: "scale(1.5)", offset: .25}, {transform: `translate(${(trail ? b.left + b.width / 2 : b.right - 8) - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.6)`}], {duration: 750, delay: i * 110, easing: "ease-in-out", fill: "backwards"}).onfinish = () => {
+    e.remove(); if (trail) goal.animate([{transform: "none"}, {transform: "scale(1.1)"}, {transform: "none"}], 240); else goal.querySelector(".body")?.animate([{transform: "none"}, {transform: "translateY(-7px)"}, {transform: "none"}, {transform: "translateY(-4px)"}, {transform: "none"}], {duration: 520});
   };
 }
 let party = null;

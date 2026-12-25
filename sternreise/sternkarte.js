@@ -80,7 +80,7 @@ function skyArt(stage) {
   e.innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">${row(4, i => `<g transform="translate(${short(at(30, 360))} ${short(120 + i * 205 + at(-60, 60))}) rotate(${short(at(-34, -8))})">${oval(0, 0, at(150, 250), at(60, 110), haze, 'opacity=".62"')}</g>`)}${row(74, i => ball(at(0, 390), at(0, 844), i % 9 ? at(.4, 1) : at(1.1, 1.7), i % 4 ? "#ffffff" : glow, `opacity="${short(at(.25, .85))}"`))}${row(4, () => shape(twinkle(short(at(20, 370)), short(at(60, 780)), short(at(3, 5))), "#ffffff", 'opacity=".6"'))}</svg>`; return e;
 }
 function drawVista(stage = way.stage, fade = false) {
-  const box = $("vista"), old = box.lastElementChild; if (fade && old?.dataset.sector === sectorOf(stage).key) return; const e = skyArt(stage); if (!fade || !old || calm.matches) return box.replaceChildren(e);
+  roof(stage); const box = $("vista"), old = box.lastElementChild; if (fade && old?.dataset.sector === sectorOf(stage).key) return; const e = skyArt(stage); if (!fade || !old || calm.matches) return box.replaceChildren(e);
   box.append(e); e.animate({opacity: [0, 1]}, {duration: 700, easing: "ease-in-out"}).onfinish = () => { while (e.previousElementSibling) e.previousElementSibling.remove(); };
 }
 /* Beim Zurückblättern gehört der Himmel zum Planeten in der Mitte der Karte */

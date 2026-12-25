@@ -109,9 +109,27 @@ const goalArt = (g, from = g.have || 0) => g.type === "code" ? `<span class="pic
 const sentence = goals => { const t = T.tasks(goals); return t[0].toUpperCase() + t.slice(1); }, goalText = g => T.tasks([g]);
 let have = [], gauge = 0; // So weit sind Aufgaben und Treibstoff in der Anzeige
 function showGoals() {
-  $("goals").replaceChildren(...state.goals.map((g, i) => { const li = make("li"); li.innerHTML = `${goalArt(g)}<b></b>`; li.setAttribute("aria-label", goalText(g)); return li; })); have = state.goals.map(g => g.have); gauge = state.fuel; countGoals();
+  $("stage").textContent = num(state.stage); $("where").textContent = nameOf(state.stage); have = state.goals.map(g => g.have); gauge = state.fuel;
+  $("goals").replaceChildren(...state.goals.map(g => {
+    const li = make("li"); li.innerHTML = `${goalArt(g)}<b></b>`; // Antippen sagt in einem Satz, was hier noch fehlt
+    li.onclick = () => { if (drag) return; clearTimeout(sayTimer); say("", g.have < g.need ? `${sentence([{...g, need: g.need - g.have}])}.` : T.goalDone); sayTimer = setTimeout(hint, 4000); }; return li;
+  })); countGoals(); fitRow($("goals"));
 }
-function countGoals() { state.goals.forEach((g, i) => { const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; if (g.type === "code" && li.at !== have[i]) { li.at = have[i]; li.firstChild.outerHTML = goalArt(g, left ? have[i] : g.need - 1); } li.lastChild.textContent = left ? num(left) : "✓"; li.classList.toggle("done", !left); }); }
+function countGoals() {
+  state.goals.forEach((g, i) => {
+    const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; if (g.type === "code" && li.at !== have[i]) { li.at = have[i]; li.firstChild.outerHTML = goalArt(g, left ? have[i] : g.need - 1); }
+    li.lastChild.textContent = left ? num(left) : "✓"; li.classList.toggle("done", !left); li.setAttribute("aria-label", left ? goalText({...g, need: left}) : T.goalDone);
+  });
+}
+/* Der Tank ist ein Ring mit einem Strich je Treibstoff, im Rätsel mit einem je Zug. Was noch da ist, leuchtet. In der Lücke unten steht, was gezählt wird. */
+function showTank() {
+  const box = $("tank"), n = Math.max(state.tank, gauge, 1), key = `${n} ${!!state.still}`, step = 270 / n, gap = Math.min(5, step * .32), at = a => `${(32 + 26.5 * Math.cos(a * Math.PI / 180)).toFixed(2)} ${(32 + 26.5 * Math.sin(a * Math.PI / 180)).toFixed(2)}`;
+  if (box.dataset.key !== key) {
+    box.dataset.key = key; box.querySelector("svg")?.remove(); const lines = Array.from({length: n}, (_, i) => `<path class="tick" d="M${at(135 + i * step + gap / 2)}A26.5 26.5 0 ${step - gap > 180 ? 1 : 0} 1 ${at(135 + (i + 1) * step - gap / 2)}"/>`).join("");
+    box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 64 64" aria-hidden="true">${lines}${state.still ? '<path class="turns" transform="translate(24 47.500) scale(.66)" d="M4 8.500h14l-4-4M20 16.500H6l4 4"/>' : '<path class="bolt" transform="translate(23.500 46.900) scale(.72)" d="M13.500 3.500L6 13.500h4.500L9 20.500l8.500-10.500H13z"/>'}</svg>`);
+  }
+  box.querySelectorAll(".tick").forEach((e, i) => e.classList.toggle("lit", i < gauge)); box.classList.toggle("few", gauge <= 3 && !state.still && playing()); $("fuel").textContent = num(gauge); box.setAttribute("aria-label", state.still ? T.moves(gauge) : T.fuelN(gauge));
+}
 /* Etwas Eingesammeltes fliegt zu seiner Aufgabe */
 function carry(cell, i, art, wait = 0) {
   const li = $("goals").children[i]; if (calm.matches || !li) return; const f = $("field").getBoundingClientRect(), w = f.width / SIZE, b = li.firstChild.getBoundingClientRect(), e = make("div", "flying"), x = f.left + (cell % SIZE + .5) * w, y = f.top + ((cell / SIZE | 0) + .5) * w;
@@ -119,11 +137,8 @@ function carry(cell, i, art, wait = 0) {
   e.animate([{transform: "scale(.9)", opacity: 1}, {transform: `translate(${dx * .2 + around(-24, 24)}px,${dy * .15 + 14}px) scale(1.35)`, opacity: 1, offset: .35, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.7)`, opacity: 1}], {duration: 620, delay: wait, easing: "ease-out", fill: "backwards"}).onfinish = () => { e.remove(); li.animate([{transform: "none"}, {transform: "scale(1.16)"}, {transform: "none"}], 200); };
 }
 function stats() {
-  if (state.goals) {
-    $("score").textContent = gauge; $("goal").textContent = state.still ? T.movesUnit(gauge) : T.fuelUnit; $("score").parentNode.setAttribute("aria-label", state.still ? T.movesLabel : T.fuel); $("count-box").hidden = true; $("meter").style.setProperty("--done", Math.min(1, gauge / state.tank)); $("meter").classList.toggle("few", gauge <= 3 && !state.still && playing()); countGoals(); return showLongest();
-  }
-  $("score").parentNode.setAttribute("aria-label", T.points); $("count-box").hidden = false; $("meter").classList.remove("few"); showLongest();
-  countUp(shown); $("meter").style.setProperty("--done", Math.min(1, shown / state.goal)); $("goal").textContent = solo && shown > 999 && innerWidth < 430 ? "" : ` / ${num(state.goal)}`; $("count").textContent = state.count; renderRace();
+  showLongest(); if (state.goals) { showTank(); return countGoals(); }
+  countUp(shown); $("plate").style.setProperty("--part", Math.min(1, shown / state.goal)); $("goal").textContent = ` / ${num(state.goal)}`; $("count").textContent = num(state.count); renderRace();
   const best = solo && !!bestSolo(); $("record-few").hidden = !best; if (best) $("few").textContent = T.moves(bestSolo());
   $("top").textContent = state.top ? `+${state.top}` : "–"; $("chain").textContent = state.chain > 1 ? `×${state.chain}` : "–";
 }
@@ -172,20 +187,21 @@ async function deal() {
   if (trail && !state.count) cheer(state.still ? T.riddle : T.stageN(state.stage));
   state.cells.forEach((l, c) => { if (l && Rules.stays(l)) tiles[c] = makeTile(l, c); }); // Blöcke und Eis liegen schon da
   await drop(state.cells.flatMap((l, to) => l === null || l === HOLE ? [] : [{from: tiles[to] ? to : to - SIZE * SIZE, to}]), state.cells); if (own !== round) return;
-  showHay(state.hay); await settle();
+  showHay(state.hay); await settle(true);
 }
 const playing = () => solo ? !Rules.over(state) : !!race?.dealt && room?.phase === "race" && Date.now() < room.endsAt && !Rules.won(state);
-/* Alles liegt: mischen, wenn nichts mehr geht, sonst den wartenden Zug spielen. */
-async function settle() {
+/* Alles liegt: mischen, wenn nichts mehr geht, sonst den wartenden Zug spielen. fresh: Es wurde gerade erst ausgeteilt, da gibt es nichts zu feiern. */
+async function settle(fresh = false) {
   const own = round; showHay(state.hay); shown = state.score; record = [state.long || 0, state.hue || "a"]; purse = bag.coins; pot = bag[spare()]; showCoins(); stats();
   if (playing() && Rules.stuck(state)) { say(T.noMove, T.mixing); await pause(700); if (own !== round) return; await mix(); if (own !== round) return; hint(); }
-  const on = playing(), won = Rules.won(state); if (!on && armed) arm("");
-  if (!on && won) { fireworks(); sound.win(); if (solo && !calm.matches) { cheer(trail ? T.reached : T.atGoal); await pause(1050); if (own !== round) return; } }
-  else if (!on && solo) { sound.lose(); if (!calm.matches) { tiles.forEach(t => t?.firstChild.animate([{transform: "none", filter: "none"}, {transform: `translateY(${around(4, 12)}%) rotate(${around(-14, 14)}deg) scale(.9)`, filter: "grayscale(.8)"}], {duration: 480, delay: around(0, 260), easing: "ease-in", fill: "forwards"})); await pause(620); if (own !== round) return; } }
-  $("over").hidden = on; $("earned").hidden = on || !state.gold; if (!on && state.gold) countCoins(state.gold);
-  if (!on) { queued = null; select(-1); $("over-text").className = ""; $("over-text").textContent = trail ? finishLevel() : solo ? finishSolo() : Rules.won(state) ? homeText() : T.timeUp; }
-  if (!on && !calm.matches) $("over").animate([{opacity: 0}, {opacity: 1}], 260);
-  $("solo-again").hidden = !solo || on; $("solo-again").textContent = !trail ? T.newGame : Rules.won(state) ? T.next : T.onceMore; stats();
+  const on = playing(), won = Rules.won(state); if (!on) { queued = null; select(-1); if (armed) arm(""); }
+  if (!on && !fresh) {
+    if (won) { fireworks(); sound.win(); if (solo && !calm.matches) { cheer(trail ? T.reached : T.atGoal); await pause(1050); } }
+    else if (solo) { sound.lose(); if (!calm.matches) { tiles.forEach(t => t?.firstChild.animate([{transform: "none", filter: "none"}, {transform: `translateY(${around(4, 12)}%) rotate(${around(-14, 14)}deg) scale(.9)`, filter: "grayscale(.8)"}], {duration: 480, delay: around(0, 260), easing: "ease-in", fill: "forwards"})); await pause(620); } }
+    if (own !== round) return;
+  }
+  if (solo) { if (!on) showEnd(won); } else { $("over").hidden = on; if (!on) { $("over-text").className = ""; $("over-text").textContent = won ? homeText() : T.timeUp; if (!calm.matches) $("over").animate([{opacity: 0}, {opacity: 1}], 260); } }
+  stats();
   busy = false; const wish = queued; queued = null;
   if (wish?.kind) { const c = tiles.indexOf(wish[0]); if (c >= 0) return insert(c, wish.kind); } else if (wish) { const [a, b] = wish.map(t => tiles.indexOf(t)); if (a >= 0 && (wish.length < 2 || b >= 0 && Rules.near(a, b))) return act(a, wish.length < 2 ? undefined : b); }
   idle(); if (!solo && net) apply();

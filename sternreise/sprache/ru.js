@@ -26,6 +26,7 @@ Object.assign(T, {
   worlds: "Миры", // Welten
   worldsSounds: "Миры и звук", // Welten und Töne
   worldSounds: "Мир и звук", // Welt und Töne
+  fresh: "Заново", // Neu starten (Knopf im Menü)
   guest: "Участник", // Mitspieler
   youGuest: "Ты летишь с нами", // Du fliegst mit
   stalls: "На старте", // Am Start (Überschrift über den Mitspielern)
@@ -199,7 +200,7 @@ Object.assign(T, {
 
   // Regenbogen macht aus einer ganzen Farbe das andere Extra.
   // Zwei Regenbogen räumen alles ab.
-  mixRainbow: "<b>Радуга</b> превращает целый цвет во второй бонус. Две радуги убирают всё.",
+  mixRainbow: "<b>Пульсар</b> превращает целый цвет во второй бонус. Два пульсара убирают всё.",
 
   // Komet bringt das andere Extra gleich an zwei Ziele.
   // Zwei Kometen fliegen zu dritt los.
@@ -352,19 +353,19 @@ Object.assign(T, {
   },
 
   /* ---------- Feld und Aufgaben ---------- */
-  tips: "Подсказка: камешки подпрыгивают", // Hilfe durch wackelnde Steine
+  tips: "Подсказка: камешки подпрыгивают", // Hilfe durch hüpfende Steine
   fieldLabel: n => `Игровое поле ${n} на ${n} камешков`, // Spielfeld mit … mal … Steinen
 
-  // [Sammle … Punkte. ]Tausche zwei Nachbarn, bis drei gleiche in einer Linie oder vier im Quadrat liegen.
+  // [Hol … Punkte mit möglichst wenigen Zügen. | Tausche zwei Nachbarn, bis drei gleiche in einer Linie liegen.]
   hint: goal =>
-    `${goal ? `Набери ${T.pts(goal)}. ` : ""}Меняй соседей местами, чтобы вышло три одинаковых в ряд или четыре квадратом.`,
+    goal ? `Набери ${T.pts(goal)} за как можно меньше ходов.` : "Меняй соседей местами, чтобы вышло три одинаковых в ряд.",
 
   // Namen der Extras
   names: {
     "-": "Ракета", // Rakete
     "|": "Ракета", // Rakete
     "*": "Бомба", // Bombe
-    "@": "Радуга", // Regenbogen
+    "@": "Пульсар", // Pulsar
     "%": "Комета", // Komet
     x: "Лазер", // Laser
     "$": "Вспышка", // Nova
@@ -382,7 +383,7 @@ Object.assign(T, {
     "-": ["ракету", "ракеты", "ракет"], // Rakete / Raketen
     "*": ["бомбу", "бомбы", "бомб"], // Bombe / Bomben
     x: ["лазер", "лазера", "лазеров"], // Laser / Laser
-    "@": ["радугу", "радуги", "радуг"], // Regenbogen / Regenbogen
+    "@": ["пульсар", "пульсара", "пульсаров"], // Pulsar / Pulsare
     "$": ["вспышку", "вспышки", "вспышек"], // Nova / Novas
   },
 
@@ -425,10 +426,13 @@ Object.assign(T, {
     ),
 
   fuel: "Топливо", // Treibstoff
-  fuelUnit: " л топлива", // Treibstoff (hinter der Zahl im Tank)
   fuelN: n => `${num(n)} л топлива`, // … Treibstoff
+
+  // Noch … Treibstoff. Jeder Zug kostet 1, ein Stein mit Energie bringt ….
+  tankNote: (n, back) => `Осталось ${num(n)} л топлива. Ход стоит 1 литр, а камешек с энергией даёт ${back}.`,
+
+  goalDone: "Готово", // Geschafft (eine einzelne Aufgabe)
   moves: n => many(n, ["ход", "хода", "ходов"]), // Zug / Züge
-  movesUnit: n => ` ${word(n, ["ход", "хода", "ходов"])}`, // [Zug | Züge] (hinter der Zahl der übrigen Züge in einem Rätsel)
   riddle: "Загадка", // Rätsel
 
   // Sammle mit … Zügen den ganzen Sternenstaub ein.
@@ -440,7 +444,7 @@ Object.assign(T, {
 
   noMove: "Ходов больше нет", // Kein Zug mehr
   mixing: "Перемешиваем камешки", // Die Steine werden gemischt
-  onceMore: "Ещё раз", // Nochmal (nach einem verlorenen Level)
+  onceMore: "Ещё раз", // Noch einmal (nach einem verlorenen Level)
 
   /* ---------- Shop und Extras ---------- */
   // Beschreibung der Extras im Shop
@@ -467,7 +471,7 @@ Object.assign(T, {
   onlyStone: "Так можно только с камешком.", // Das geht nur auf einem Spielstein.
 
   // Zünde [sie | ihn], wann du willst: antippen oder tauschen.
-  placed: kind => `Взорви ${kind === "x" ? "его" : "её"}, когда захочешь: нажми или поменяй местами.`,
+  placed: kind => `Взорви ${/[x@]/.test(kind) ? "его" : "её"}, когда захочешь: нажми или поменяй местами.`,
 
   /* ---------- Meldungen beim Spielen ---------- */
   // Super! / Klasse! / Wahnsinn! / Unglaublich!
@@ -488,6 +492,7 @@ Object.assign(T, {
   threeComets: "Три кометы", // Drei Kometen
   fuelPlus: n => `+${n} л топлива`, // +… Treibstoff
   energy: "Энергия!", // Energie!
+  catchUp: n => `+${n} за отставание`, // +… Aufholhilfe
   podSaved: "Капсула спасена!", // Kapsel gerettet!
   shieldDown: "Поле отключено!", // Kraftfeld aus!
 
@@ -606,57 +611,22 @@ Object.assign(T, {
   toNow: "К текущей планете", // Zum aktuellen Planeten
   freeShort: "Свободно", // Freies Spiel
 
-  // Geschafft! … Punkte mit … Zügen. [Neuer Rekord, bisher waren es …!] [Mit gekauften Extras zählt es nicht als
+  // … Punkte mit … Zügen. [Neuer Rekord, bisher waren es …!] [Mit gekauften Extras zählt es nicht als
   // Rekord.]
   freeDone: (score, moves, old, bought) => {
     const record = old ? ` Новый рекорд, раньше было ${old}!` : "";
     const helped = bought ? " С купленными бонусами это не рекорд." : "";
-    return `Получилось! ${T.pts(score)} за ${T.moves(moves)}.${record}${helped}`;
+    return `${T.pts(score)} за ${T.moves(moves)}.${record}${helped}`;
   },
 
-  // Stufe … geschafft! / [… Treibstoff wurden zu Extras. | 1 Treibstoff wurde zu Extras.]
-  levelDone: (stage, spare) => {
-    const title = `Уровень ${num(stage)} пройден!`;
-    return spare ? `${title}\n${num(spare)} л топлива — это новые бонусы.` : title;
-  },
-
-  riddleDone: stage => `Уровень ${num(stage)} пройден!\nЗагадка решена.`, // Stufe … geschafft! / Rätsel gelöst.
-
-  // Noch nicht gelöst. / Auf … Feldern liegt noch Sternenstaub.
-  // (left: Felder, auf denen noch Sternenstaub liegt)
-  riddleLost: left => `Пока не решено.\nПыль осталась: ${many(left, ["клетка", "клетки", "клеток"])}.`,
+  logged: name => `Новое в бортжурнале: ${name}`, // Neu im Logbuch: … (Planet geschafft)
+  riddleDone: "Загадка решена!", // Rätsel gelöst!
+  tankEmpty: "Топливо закончилось", // Der Tank ist leer
 
   // Karte vor einem Level, in dem etwas zum ersten Mal vorkommt
   news: "Новое на этом уровне", // Neu in diesem Level
 
   gotIt: "Поехали", // Los geht’s
-
-  // [Der Treibstoff ist leer. | Hier geht nichts mehr.] / Es fehlt noch: ….
-  // (Was noch gefehlt hat)
-  levelLost: (goals, blocked) => {
-    const texts = {
-      color: goal =>
-        many(
-          goal.need,
-          {d: ["звезда", "звезды", "звёзд"], f: ["планета", "планеты", "планет"], g: ["капля", "капли", "капель"]}[
-            goal.what
-          ] || T.piles[goal.what],
-        ),
-      score: goal => T.pts(goal.need),
-      block: goal => many(goal.need, ["блок", "блока", "блоков"]),
-      code: goal => many(goal.need, ["группа", "группы", "групп"]),
-      energy: goal => many(goal.need, ["заряд энергии", "заряда энергии", "зарядов энергии"]),
-      form: goal =>
-        many(goal.need, [T.names[FORM_KIND[goal.what]].toLowerCase(), ...T.forms[FORM_KIND[goal.what]].slice(1)]),
-      pod: goal => many(goal.need, ["капсула", "капсулы", "капсул"]),
-      slime: () => "слизь",
-      dust: () => "звёздная пыль",
-      frost: goal => many(goal.need, ["замёрзший камешек", "замёрзших камешка", "замёрзших камешков"]),
-      core: goal => many(goal.need, ["генератор", "генератора", "генераторов"]),
-      imp: goal => `ледышки, ${many(goal.need, ["попадание", "попадания", "попаданий"])}`,
-    };
-    return `${blocked ? "Ходить больше некуда." : "Бак пуст."}\nОсталось: ${goals.map(goal => texts[goal.type](goal)).join(", ")}.`;
-  },
 
   // … Züge[, bester: … Punkte]
   resultLine: player => `${T.moves(player.count)}${player.top ? `, лучший: ${T.pts(player.top)}` : ""}`,

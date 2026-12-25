@@ -1,0 +1,85 @@
+/* ---------- Die Spielansicht ----------
+   Oben Kopfzeile, Tank und Aufgaben, in der Mitte das Feld, unten Münzen und Extras. Dahinter schwebt groß der Planet des Levels. */
+:root { --roof: var(--bg1); --pane: color-mix(in srgb, var(--sheet) 93%, #0000); --energy: #5ff5ff; --warn: #ffb04a; --good: #46d79c; --hull: #6d63b8; --pit: var(--field); }
+:root { --bg: var(--sheet); --panel: var(--glass); --board: var(--glass2); --line: var(--rim); --on: #2b0a3f; } /* So heißen die Farben in ../gemeinsam/bedienung.css */
+[data-look=bonbon] { --energy: #0b8fa8; --warn: #b8500c; --good: #11845a; --on: #fff; }
+[data-look=mono] { --energy: #fff; --warn: #fff; --good: #fff; --on: #000; }
+
+/* Der Ausblick: ein stehendes Bild vom Himmel des Sektors, unten ragt der Planet herein */
+#sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--roof); }
+.horizon { position: absolute; left: 50%; top: 77%; width: max(176vw, 88vh); aspect-ratio: 1; translate: -50% 0; } .horizon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.horizon::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; background: linear-gradient(#0000, color-mix(in srgb, var(--bg1) 86%, #0000) 34%); }
+
+#game:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px); } #game > * { flex: none; }
+.solo .for-multi, body:not(.solo) #game:not(.solo) .for-solo { display: none !important; }
+body:not(.level) #game:not(.level) .for-level, .level .for-free, #game.level .for-free { display: none !important; }
+
+/* Kopfzeile: zwei runde Knöpfe und eine Tafel, genau wie auf der Karte */
+#game header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; }
+#game header .icon { width: 46px; min-height: 46px; background: var(--pane); }
+#plate { --part: 0; position: relative; display: flex; align-items: center; justify-content: center; min-width: 164px; min-height: 46px; padding: 0 18px; border-radius: 22px; background: var(--pane); box-shadow: inset 0 0 0 1.5px var(--rim); line-height: 1.15; text-align: center; }
+#plate > div { min-width: 0; } #plate b { display: block; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; } #plate b small { display: inline; font-size: 14px; } #plate small { display: block; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+body:not(.solo) #game:not(.solo) #plate .for-free, #plate .for-solo { margin-left: 16px; padding-left: 16px; border-left: 1.5px solid var(--rim); }
+#game:not(.level) #plate { padding: 3px 18px 9px; } .level #plate { padding: 0 18px !important; }
+#meter { position: absolute; left: 20px; right: 20px; bottom: 5px; height: 3px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 18%, #0000); margin: 0 !important; padding: 0 !important; border: 0 !important; } #meter::before { content: ""; position: absolute; inset: 0; border-radius: 2px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--part)); transition: transform .5s ease-out; }
+#time.soon { color: var(--danger); }
+
+/* Der Tank ist ein rundes Instrument mit einem Strich je Treibstoff, daneben stehen die Aufgaben */
+#deck { position: relative; display: flex; align-items: center; min-height: 56px; margin-top: 14px; padding: 0 10px 0 76px; border-radius: 28px; background: var(--pane); box-shadow: inset 0 0 0 1.5px var(--rim); }
+#tank, #tank:active { position: absolute; left: -2px; top: 50%; display: grid; place-items: center; width: 72px; min-height: 72px; margin-top: -36px; padding: 0; border-radius: 50%; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--sheet) 86%, #fff), var(--sheet) 62%); box-shadow: inset 0 0 0 1.5px var(--rim), 0 6px 16px -8px #000c; color: var(--text); transform: none; filter: none; }
+#tank svg { position: absolute; inset: 0; width: 100%; height: 100%; } #tank path { fill: none; stroke: color-mix(in srgb, var(--text) 19%, #0000); stroke-width: 5; transition: stroke .25s; } #tank .lit { stroke: var(--energy); } #tank .bolt { fill: var(--energy); stroke: none; }
+#fuel { position: relative; margin-top: -3px; font-size: 25px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; } #tank.few .lit { stroke: var(--warn); } #tank.few #fuel { color: var(--warn); }
+#goals { flex: 1; min-width: 0; display: flex; justify-content: space-evenly; gap: 6px; margin: 0; padding: 0; list-style: none; }
+#goals li { flex: none; display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 5px; font-size: 21px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+#goals .pic { flex: none; width: 32px; height: 32px; transition: opacity .3s; } #goals .pic.folge { display: flex; align-items: center; gap: 2px; width: auto; } #goals .folge i { width: 30px; height: 30px; } #goals .folge i + i { width: 20px; height: 20px; opacity: .6; }
+#goals .done .pic { opacity: .5; } #goals .done b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--good); color: #06331c; font-size: 14px; }
+#goals:is(.tight, .tower) { gap: 2px; } #goals:is(.tight, .tower) li { padding: 0 2px; gap: 5px; font-size: 18px; } #goals:is(.tight, .tower) .pic { width: 27px; height: 27px; } #goals:is(.tight, .tower) .folge { width: auto; } #goals:is(.tight, .tower) .folge i { width: 25px; height: 25px; } #goals:is(.tight, .tower) .folge i + i { width: 16px; height: 16px; }
+#goals.tower li { flex-direction: column; justify-content: center; gap: 2px; min-width: 34px; font-size: 15px; } #goals.tower .pic { width: 25px; height: 25px; } #goals.tower .done b { width: 17px; height: 17px; font-size: 11px; }
+
+/* Punkte des Zuges, darunter in Ruhe, was zu tun ist */
+#say { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 66px; text-align: center; } :is(.solo #game, #game.solo) #say { flex: 1 1 60px; height: auto; min-height: 60px; max-height: 98px; }
+#gain { font-size: 34px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; } #gain:empty { display: none; } .good #gain { color: var(--accent); text-shadow: 0 2px 5px color-mix(in srgb, var(--bg1) 70%, #0000); }
+#info { max-width: min(100%, 330px); padding: 5px 15px 6px; border-radius: 16px; background: color-mix(in srgb, var(--pane) 72%, #0000); font-size: 15px; font-weight: 650; line-height: 1.25; text-wrap: balance; } #info:empty { display: none; } #gain:not(:empty) + #info { margin-top: 5px; padding: 3px 12px 4px; } .good #info { color: var(--accent); font-weight: 800; }
+
+/* Das Feld: ein Rahmen aus Glas in der Farbe des Sektors */
+:is(#board, #demo) { --s: 8; position: relative; width: 100%; aspect-ratio: 1; border: 3px solid var(--hull); border-radius: 26px; overflow: hidden; background: var(--pit); touch-action: none; cursor: pointer; container-type: inline-size; }
+#board { width: var(--size); margin: 0 auto; } #board.shaped { overflow: visible; clip-path: inset(-4px -14px -14px); background: none; border-color: #0000; } /* Unten und seitlich mit Luft, sonst fehlt den Pfeilen am Ausgang die Spitze */
+#ground .rim { fill: var(--hull); } #ground .floor { fill: var(--pit); }
+
+/* Unter dem Feld: die längste Reihe, die Münzen und die Extras zum Einsetzen */
+#under { padding-top: 16px; } #strip { display: flex; gap: 8px; }
+#longest { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 16px; border-radius: 21px; background: var(--pane); box-shadow: inset 0 0 0 1.5px var(--rim); white-space: nowrap; } #longest > span:first-child { color: var(--muted); font-size: 14px; font-weight: 700; } #longest b { margin-left: auto; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#chainlet { display: flex; align-items: center; min-width: 0; overflow: hidden; } #chainlet .gem { flex: 0 1 20px; min-width: 10px; height: 20px; } #chainlet .gem + .gem { margin-left: 1px; } #chainlet .free { width: 13px; height: 13px; margin: 0 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--rim); }
+#coins { flex: none; min-height: 42px; padding: 0 16px 0 10px; border-radius: 21px; background: var(--pane); box-shadow: inset 0 0 0 1.5px var(--rim); color: var(--text); font-size: 15px; } #coins b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+#items { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 9px; padding: 4px; border-radius: 24px; background: var(--pane); box-shadow: inset 0 0 0 1.5px var(--rim); }
+#items button { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 0; height: 62px; padding: 2px 0 0; border-radius: 20px; background: none; box-shadow: none; color: var(--text); transition: background .16s, box-shadow .16s; } #items svg { display: block; width: 34px; height: 34px; transition: transform .22s cubic-bezier(.3, 1.7, .5, 1); }
+#items small { font-size: 11.5px; font-weight: 750; line-height: 13px; } #items b { position: absolute; right: 5px; top: 1px; min-width: 20px; padding: 0 5px; border-radius: 99px; background: var(--accent); color: var(--on); font-size: 12.5px; font-weight: 900; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+#items .empty > :is(span, small) { opacity: .62; } #items .empty b { background: color-mix(in srgb, var(--text) 17%, var(--sheet)); color: var(--text); }
+#items [aria-pressed=true] { background: var(--glass2); box-shadow: inset 0 0 0 2.5px var(--accent); } #items [aria-pressed=true] svg { transform: scale(1.14); } #items .lying svg { transform: scale(1.14) rotate(90deg); }
+#records { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 9px 0 0; } #records div { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-width: 0; height: 36px; line-height: 36px; border-radius: 18px; background: color-mix(in srgb, var(--pane) 78%, #0000); white-space: nowrap; } #records dt { color: var(--muted); font-size: 13px; font-weight: 700; } #records dd { margin: 0; font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.level #records, .tight #records, .low #strip, .none #under { display: none; } .low #under { padding-top: 12px; }
+
+/* Ergebnis: eine Karte unten, wie die Tafel auf der Karte. Das Feld bleibt darüber zu sehen. */
+#finish { position: fixed; z-index: 5; left: 10px; right: 10px; bottom: max(env(safe-area-inset-bottom), 10px); max-width: 440px; margin: auto; padding: 64px 18px 18px; border-radius: 30px; background: linear-gradient(#ffffff17, #fff0 44%), var(--sheet); text-align: center; box-shadow: inset 0 0 0 1.5px var(--rim), 0 0 0 100vmax #06031673, 0 18px 44px -14px #000c; }
+#finish h2 { font-size: 27px; font-weight: 900; line-height: 1.1; text-wrap: balance; } #finish p { margin: 5px 0 0; color: var(--muted); font-weight: 600; text-wrap: balance; } #finish p:empty { display: none; }
+#finish-art { position: absolute; left: 50%; top: -62px; width: 120px; height: 120px; margin-left: -60px; border: 6px solid var(--sheet); border-radius: 50%; overflow: hidden; background: var(--sheet); box-shadow: 0 0 0 1.5px var(--rim); } #finish-art svg { display: block; width: 100%; height: 100%; } #finish-art.gloomy svg { filter: saturate(.45) brightness(.72); }
+#finish ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; } #finish ul:has(> :nth-child(4):last-child) { max-width: 250px; margin-inline: auto; } #finish ul:empty { display: none; }
+#finish li { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 15px 0 11px; border-radius: 20px; background: var(--glass); font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; } #finish li .pic { width: 30px; height: 30px; } #finish li .folge { width: auto; display: flex; gap: 2px; } #finish li .folge i { width: 26px; height: 26px; opacity: 1; }
+#finish .chain { height: auto; } #finish .chain .gem { flex: none; width: 24px; height: 24px; } #finish .chain .gem + .gem { margin-left: -5px; } #finish .chain b { margin-left: 2px; }
+#earned { gap: 8px; } #earned::before { width: 27px; height: 27px; }
+#finish button { width: 100%; min-height: 56px; margin-top: 18px; font-size: 20px; } #finish .second { min-height: 48px; margin-top: 11px; font-size: 17px; } .ended #under { visibility: hidden; }
+@media (min-width: 700px) { #finish { bottom: 8vh; } }
+
+/* Größe des Felds: Im Level bleibt mehr Rand, frei und im Rennen reicht es von Seite zu Seite */
+main { --lane: calc(38px - 2.7px * var(--lanes, 2)); --hw: calc(1.35 * var(--lane)); --size: min(100vw - 24px, 100dvh - 150px - var(--lanes, 2) * var(--lane), 600px); width: max(var(--size), 280px); margin: auto; padding: calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 14px); }
+.solo main { --size: min(100vw - 24px, 100dvh - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 600px); } .level main { --size: min(100vw - 52px, 100dvh - 334px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 520px); width: min(100vw - 24px, 560px); }
+
+@media (max-width: 374px) { #deck { padding: 0 6px 0 68px; } #tank, #tank:active { width: 66px; min-height: 66px; margin-top: -33px; } #plate { min-width: 140px; } #items small { font-size: 10.5px; letter-spacing: -.01em; } #longest { padding: 0 13px; gap: 7px; } #longest > span:first-child { font-size: 13px; } #coins { padding: 0 13px 0 8px; } }
+@media (max-height: 700px) { #deck { min-height: 50px; margin-top: 11px; border-radius: 25px; } #tank, #tank:active { width: 64px; min-height: 64px; margin-top: -32px; } #fuel { font-size: 22px; } #goals li { min-height: 44px; } #goals.tower li { gap: 1px; } #goals.tower .pic { width: 22px; height: 22px; } #under { padding-top: 13px; } #items button { height: 56px; } #items svg { width: 30px; height: 30px; } #gain { font-size: 29px; } #info { font-size: 14px; } :is(.solo #game, #game.solo) #say { min-height: 54px; } .level main { --size: min(100vw - 52px, 100dvh - 308px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 520px); } .solo:not(.level) main { --size: min(100vw - 24px, 100dvh - 248px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 600px); } }
+@media (max-height: 640px) {
+  main { --lane: calc(29px - 1.9px * var(--lanes, 2)); --size: min(100vw - 24px, 100dvh - 130px - var(--lanes, 2) * var(--lane), 600px); } .solo:not(.level) main { --size: min(100vw - 24px, 100dvh - 216px, 600px); } .level main { --size: min(100vw - 44px, 100dvh - 270px, 520px); }
+  #game header { min-height: 40px; } #game header .icon { width: 40px; min-height: 40px; } #plate { min-height: 40px; } #plate b { font-size: 16px; } #plate small { font-size: 12px; } #deck { min-height: 44px; margin-top: 9px; } #tank, #tank:active { width: 58px; min-height: 58px; margin-top: -29px; } #fuel { font-size: 20px; } #goals li { min-height: 40px; }
+  #say { height: 48px; } :is(.solo #game, #game.solo) #say { min-height: 48px; } #gain { font-size: 25px; } #gain:not(:empty) + #info { margin-top: 2px; padding: 1px 10px 2px; } #info { padding: 3px 12px 4px; font-size: 13.5px; } #under { padding-top: 10px; } :is(#longest, #coins) { height: 36px; min-height: 36px; } #items { margin-top: 7px; padding: 3px; } #items button { height: 48px; gap: 1px; } #items svg { width: 26px; height: 26px; }
+}
+[data-look=mono] .coin::before { filter: grayscale(1); } [data-look=mono] #goals .done b { color: #000; }
+@media (prefers-reduced-motion: reduce) { #meter::before, #tank path, #items svg { transition: none; } }

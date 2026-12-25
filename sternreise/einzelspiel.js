@@ -26,10 +26,28 @@ function finishSolo() {
 }
 const noteSolo = () => { $("solo-note").textContent = way.stage > 1 || way.game ? T.onward(way.stage) : T.soloNote; };
 const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(crypto.getRandomValues(new Int32Array(1))[0], {goal, extras, wild: true}); };
-function dealSolo() { $("over").hidden = true; save(); hint(); return deal(); }
+function dealSolo() { $("over").hidden = true; unveil(); save(); hint(); return deal(); }
 function openSolo() {
   if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) useSize(Math.sqrt(state.cells.length), state.level); else freshSolo();
-  clearField(); $("over").hidden = true; view("game"); scrollTo(0, 0); return dealSolo();
+  clearField(); view("game"); scrollTo(0, 0); return dealSolo();
 }
-function closeSolo() { const out = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("solo-again").hidden = $("earned").hidden = true; $("error").hidden = true; armed = ""; purse = bag.coins; showCoins(); step = null; showPath(0, out); scrollTo(0, 0); }
-function startSolo() { wake(); $("over").hidden = true; freshSolo(); return dealSolo(); }
+/* Zurück zum Weg. Ist das Level geschafft, geht es dort gleich zum nächsten Planeten. */
+function closeSolo() {
+  if (drag) return; const from = trail && Rules.won(state) ? state.stage : 0, how = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("error").hidden = true; armed = ""; purse = bag.coins; showCoins(); step = null; showPath(from, how); scrollTo(0, 0);
+}
+function startSolo() { wake(); freshSolo(); return dealSolo(); }
+/* Die Karte am Ende. Geschafft: der Planet mit Fahne, die längste Reihe und die Münzen. Verloren: was noch gefehlt hat. */
+function showEnd(won) {
+  const list = $("finish-list"), row = (label, kind, ...parts) => { const li = make("li", kind); li.append(...parts); if (label) li.setAttribute("aria-label", label); list.append(li); return li; };
+  const open = trail ? state.goals.filter(g => g.have < g.need).map(g => ({...g, need: g.need - g.have, all: g.need})) : [], near = open.length === 1 && open[0].need / open[0].all <= .25;
+  list.replaceChildren(); $("finish-art").className = won ? "" : "gloomy"; $("finish-art").innerHTML = trail ? badge(state.stage, won) : trophy();
+  $("finish-title").textContent = !trail ? T.reached : won ? T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMove : near ? T.soClose : state.still ? T.notSolved : T.tankEmpty;
+  $("finish-text").textContent = !trail ? finishSolo() : !won ? T.stillOpen : state.still ? T.riddleDone : T.logged(nameOf(state.stage).replaceAll(" ", "\u00a0"));
+  if (won && state.long) row(T.longestLabel(state.long), "chain", ...Array.from({length: Math.min(7, state.long)}, () => gem(state.hue)), make("b", "", num(state.long)));
+  if (won && state.gold) { const e = make("span", "coin"); e.id = "earned"; row("", "", e); countCoins(state.gold); }
+  for (const g of won ? [] : open) row(goalText(g), "").innerHTML = `${goalArt(g)}<b>${num(g.need)}</b>`;
+  $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");
+  if (!calm.matches) $("finish").animate([{transform: "translateY(115%)"}, {transform: "none"}], {duration: 420, easing: "cubic-bezier(.2,1.1,.4,1)"});
+}
+function unveil() { $("finish").hidden = true; $("game").classList.remove("ended"); }
+$("finish-back").onclick = closeSolo;

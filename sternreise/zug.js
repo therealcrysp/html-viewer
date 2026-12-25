@@ -12,7 +12,7 @@ async function show(step, n, from) {
   heat = n; if (n > 1) shimmer(n); if (n > 2) { cheer(T.praise[Math.min(3, n - 3)]); sound.cheer(n); }
   if (n < 3) for (const m of step.made) if (m.kind === Rules.RAINBOW || m.kind === Rules.NOVA) cheer(NAME[m.kind] + "!");
   for (const g of step.groups) { sound.pop(n, g.cells.length); if (g.cells.length > record[0]) record = [g.cells.length, g.color]; } if (step.made.length) sound.made();
-  step.eaten.forEach(c => feed(before[c])); if (state.goals && !step.dry) topUp($("meter"), Rules.refill([step])); tiles = [...before];
+  step.eaten.forEach(c => feed(before[c])); if (state.goals && !step.dry) topUp($("tank"), Rules.refill([step])); tiles = [...before];
   for (const g of step.groups) { g.cells.forEach((c, i) => g.kind && !thawing.has(before[c]) ? merge(before[c], c, g.at) : burst(before[c], i * 32)); plus(`+${g.points}`, g.cells, TINT[g.color]); }
   if (step.blasts.length) plus(`+${step.points}`, [step.blasts[0].cell]);
   if (state.goals) {
@@ -65,7 +65,7 @@ async function act(a, b) {
   } else if (!result.ok) { busy = false; return idle(); } else save();
   if (state.goals) { gauge = left - Rules.refill(result.steps); stats(); } // Der Zug ist verbraucht, nachgetankt wird mit jeder Energie
   for (const [i, step] of result.steps.entries()) { await show(step, i + 1, from); if (own !== round) return; }
-  if (result.help) { shown += result.help; drip(result.help, 0); } if (result.help) $("info").textContent = `${$("info").textContent ? `${$("info").textContent} · ` : ""}+${result.help} Aufholhilfe`;
+  if (result.help) { shown += result.help; drip(result.help, 0); $("info").textContent = [$("info").textContent, T.catchUp(result.help)].filter(Boolean).join(" · "); }
   if (result.leaps?.length) { await hopOff(result.leaps); if (own !== round) return; }
   if (result.spread >= 0) { // Der Schleim verschluckt einen Stein
     tiles[result.spread]?.remove(); const t = tiles[result.spread] = makeTile(SLIME, result.spread); if (!calm.matches) t.animate([{opacity: 0}, {opacity: 1}], 200); sound.slime(); spray(result.spread % SIZE + .5, (result.spread / SIZE | 0) + .5, 12, DUST.s, {speed: 4, size: .12, kinds: ["dot"]}); await beat(220); if (own !== round) return;
@@ -82,7 +82,7 @@ async function act(a, b) {
 }
 /* Level geschafft: Der übrige Treibstoff fliegt aus dem Tank ins Feld, wo er einschlägt, liegt ein Extra */
 async function present(gifts) {
-  const own = round, from = $("meter").getBoundingClientRect(), gap = Math.min(150, 1700 / gifts.length);
+  const own = round, from = $("tank").getBoundingClientRect(), gap = Math.min(150, 1700 / gifts.length);
   await Promise.all(gifts.map(async ({cell, kind}, i) => {
     if (!calm.matches) await pause(260 + i * gap); if (own !== round) return; gauge--; stats(); const old = tiles[cell], to = old.getBoundingClientRect(), x = from.left + from.width / 2 - 17, y = from.top + from.height / 2 - 17, dx = to.left + to.width / 2 - 17 - x, dy = to.top + to.height / 2 - 17 - y;
     if (!calm.matches) { const e = make("div", "flying"); e.innerHTML = ENERGY; e.style.cssText = `left:${x}px;top:${y}px`; $("game").append(e); await e.animate([{transform: "scale(.6)"}, {transform: `translate(${dx * .3 + around(-40, 40)}px,${dy * .3 - 10}px) scale(1.5)`, offset: .4, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.9)`}], {duration: 420, easing: "ease-out"}).finished; e.remove(); if (own !== round) return; }

@@ -23,10 +23,6 @@ function saveLevel() {
   else if (counted !== state) { counted = state; way.game = null; if (Rules.won(state)) { way.stage = state.stage + 1; way.tries = 0; } else way.tries++; }
   storeWay();
 }
-function finishLevel() {
-  if (Rules.won(state)) return state.still ? T.riddleDone(state.stage) : T.levelDone(state.stage, state.spare); if (state.still) return T.riddleLost(state.goals[0].need - state.goals[0].have);
-  return T.levelLost(state.goals.filter(g => g.have < g.need).map(g => ({...g, need: g.need - g.have})), Rules.blocked(state));
-}
 function freshLevel() {
   const plan = planNow(); useSize(plan.size, plan.level); let next = null;
   while (!next) next = Rules.create(crypto.getRandomValues(new Int32Array(1))[0], {plan}); state = next;
@@ -34,7 +30,7 @@ function freshLevel() {
 function openLevel() {
   if (solo || net) return; solo = trail = true; settings = soloSettings;
   if (way.game) { state = way.game; useSize(Math.sqrt(state.cells.length), state.level); } else freshLevel();
-  clearField(); $("over").hidden = true; view("game", "in"); scrollTo(0, 0); return dealSolo();
+  clearField(); view("game", "in"); scrollTo(0, 0); return dealSolo();
 }
 /* Was in einem Level zum ersten Mal vorkommt, wird davor vorgeführt, in den ersten drei Leveln auch die Grundlagen. Gemerkt wird nur, was man schon kennt. */
 const KNOWN = "steinrennen-bekannt", known = new Set(way.stage > 9 ? ["block", "slime", "pod"] : []); try { for (const k of parse(localStorage.getItem(KNOWN)).list || []) known.add(k); } catch (e) {}

@@ -25,6 +25,7 @@ Object.assign(T, {
   worlds: "Welten",
   worldsSounds: "Welten und Töne",
   worldSounds: "Welt und Töne",
+  fresh: "Neu starten", // Knopf im Menü
   guest: "Mitspieler",
   youGuest: "Du fliegst mit",
   stalls: "Am Start", // Überschrift über den Mitspielern
@@ -144,7 +145,7 @@ Object.assign(T, {
   ruleForms: "Jede Form hinterlässt ein eigenes Extra. Tippe es an oder tausche es mit einem Nachbarn.",
   stronger: "Zusammen stärker",
   mixTwo: "Tausche zwei Extras miteinander:",
-  mixRainbow: "<b>Regenbogen</b> macht aus einer ganzen Farbe das andere Extra. Zwei Regenbogen räumen alles ab.",
+  mixRainbow: "<b>Pulsar</b> macht aus einer ganzen Farbe das andere Extra. Zwei Pulsare räumen alles ab.",
   mixComet: "<b>Komet</b> bringt das andere Extra gleich an zwei Ziele. Zwei Kometen fliegen zu dritt los.",
   mixRest: "<b>Rakete, Bombe, Laser und Nova</b> treffen gemeinsam einen viel größeren Bereich.",
 
@@ -253,17 +254,17 @@ Object.assign(T, {
   },
 
   /* ---------- Feld und Aufgaben ---------- */
-  tips: "Hilfe durch wackelnde Steine",
+  tips: "Hilfe durch hüpfende Steine",
   fieldLabel: n => `Spielfeld mit ${n} mal ${n} Steinen`,
   hint: goal =>
-    `${goal ? `Sammle ${T.pts(goal)}. ` : ""}Tausche zwei Nachbarn, bis drei gleiche in einer Linie oder vier im Quadrat liegen.`,
+    goal ? `Hol ${T.pts(goal)} mit möglichst wenigen Zügen.` : "Tausche zwei Nachbarn, bis drei gleiche in einer Linie liegen.",
 
   // Namen der Extras
   names: {
     "-": "Rakete",
     "|": "Rakete",
     "*": "Bombe",
-    "@": "Regenbogen",
+    "@": "Pulsar",
     "%": "Komet",
     x: "Laser",
     "$": "Nova",
@@ -281,7 +282,7 @@ Object.assign(T, {
     "-": ["Rakete", "Raketen"],
     "*": ["Bombe", "Bomben"],
     x: ["Laser", "Laser"],
-    "@": ["Regenbogen", "Regenbogen"],
+    "@": ["Pulsar", "Pulsare"],
     "$": ["Nova", "Novas"],
   },
 
@@ -321,16 +322,16 @@ Object.assign(T, {
     ),
 
   fuel: "Treibstoff",
-  fuelUnit: " Treibstoff", // hinter der Zahl im Tank
   fuelN: n => `${num(n)} Treibstoff`,
+  tankNote: (n, back) => `Noch ${num(n)} Treibstoff. Jeder Zug kostet 1, ein Stein mit Energie bringt ${back}.`,
+  goalDone: "Geschafft", // eine einzelne Aufgabe
   moves: n => many(n, ["Zug", "Züge"]),
-  movesUnit: n => ` ${word(n, ["Zug", "Züge"])}`, // hinter der Zahl der übrigen Züge in einem Rätsel
   riddle: "Rätsel",
   riddleTask: moves => `Sammle mit ${many(moves, ["Zug", "Zügen"])} den ganzen Sternenstaub ein.`,
   longestLabel: n => (n ? `Längste Reihe: ${n} Steine` : "Längste Reihe: noch keine"),
   noMove: "Kein Zug mehr",
   mixing: "Die Steine werden gemischt",
-  onceMore: "Nochmal", // nach einem verlorenen Level
+  onceMore: "Noch einmal", // nach einem verlorenen Level
 
   /* ---------- Shop und Extras ---------- */
   // Beschreibung der Extras im Shop
@@ -363,6 +364,7 @@ Object.assign(T, {
   threeComets: "Drei Kometen",
   fuelPlus: n => `+${n} Treibstoff`,
   energy: "Energie!",
+  catchUp: n => `+${n} Aufholhilfe`,
   podSaved: "Kapsel gerettet!",
   shieldDown: "Kraftfeld aus!",
   spare: n => `${num(n)} Treibstoff übrig: Daraus ${n > 1 ? "werden Extras" : "wird ein Extra"}!`,
@@ -455,31 +457,17 @@ Object.assign(T, {
   freeDone: (score, moves, old, bought) => {
     const record = old ? ` Neuer Rekord, bisher waren es ${old}!` : "";
     const helped = bought ? " Mit gekauften Extras zählt es nicht als Rekord." : "";
-    return `Geschafft! ${T.pts(score)} mit ${many(moves, ["Zug", "Zügen"])}.${record}${helped}`;
+    return `${T.pts(score)} mit ${many(moves, ["Zug", "Zügen"])}.${record}${helped}`;
   },
 
-  levelDone: (stage, spare) => {
-    const title = `Stufe ${num(stage)} geschafft!`;
-    if (spare > 1) return `${title}\n${num(spare)} Treibstoff wurden zu Extras.`;
-    if (spare) return `${title}\n1 Treibstoff wurde zu Extras.`;
-    return title;
-  },
-
-  riddleDone: stage => `Stufe ${num(stage)} geschafft!\nRätsel gelöst.`,
-
-  // left: Felder, auf denen noch Sternenstaub liegt
-  riddleLost: left => `Noch nicht gelöst.\nAuf ${many(left, ["Feld", "Feldern"])} liegt noch Sternenstaub.`,
+  logged: name => `Neu im Logbuch: ${name}`, // Planet geschafft
+  riddleDone: "Rätsel gelöst!",
+  tankEmpty: "Der Tank ist leer",
 
   // Karte vor einem Level, in dem etwas zum ersten Mal vorkommt
   news: "Neu in diesem Level",
 
   gotIt: "Los geht’s",
-
-  // Was noch gefehlt hat
-  levelLost: (goals, blocked) => {
-    const why = blocked ? "Hier geht nichts mehr." : "Der Treibstoff ist leer.";
-    return `${why}\nEs fehlt noch: ${goals.map(g => T.tasks([g])).join(", ")}.`;
-  },
 
   resultLine: player => `${T.moves(player.count)}${player.top ? `, bester: ${T.pts(player.top)}` : ""}`,
 });
