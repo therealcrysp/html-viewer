@@ -143,7 +143,7 @@ Object.assign(T, {
   alreadyAdded: "Schon hinzugefügt",
   takesOver: "Aktualisiert deine vorhandene App, ihre Daten bleiben",
   loading: "Wird geladen …",
-  updating: name => `Neue Fassung von „${name}“ wird geladen …`,
+  updating: name => `„${name}“ wird aktualisiert …`,
   loadFailed: name => `„${name}“ konnte nicht geladen werden. Prüfe deine Internetverbindung.`,
   sameName: name => `„${name}“ hat denselben Dateinamen`,
 
