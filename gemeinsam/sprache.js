@@ -15,6 +15,11 @@ const paragraph = (lines, ...values) => lines.map((l, i) => l.replace(/\s*\n\s*/
 /* Zahlen und Mehrzahl. Deutsch hat zwei Formen, Russisch drei: 1 слово, 2 слова, 5 слов. */
 const LOCALE = {de: "de-DE", ru: "ru-RU"}[LANG], kindOf = new Intl.PluralRules(LANG), num = n => n.toLocaleString(LOCALE);
 const word = (n, forms) => forms[Math.min(forms.length - 1, {one: 0, few: 1}[kindOf.select(n)] ?? 2)], many = (n, forms) => `${num(n)} ${word(n, forms)}`, listed = list => [...list].join(", ").replace(/, ([^,]*)$/, ` ${T.and} $1`);
+/* Russische Eigenschaftswörter richten sich nach dem Hauptwort. In den Paketen steht die männliche Form: "Липовый" und "усадьба" wird "Липовая усадьба". */
+function agree(quality, noun) {
+  const ends = /(?:[оеи]н|[жчсз])ий$/.test(quality) ? ["ья", "ье"] : /[^гкх]ий$/.test(quality) ? ["яя", "ее"] : ["ая", "ое"], end = /[аяь]$/.test(noun) ? ends[0] : /[ое]$/.test(noun) ? ends[1] : "";
+  return `${end ? quality.replace(/[ыои]й$/, end) : quality} ${noun}`;
+}
 
 /* Setzt die Texte in die Seite ein. {{schlüssel}} steht im HTML als Text oder in einem Attribut. Texte kommen nur aus den Sprachpaketen, deshalb dürfen sie selbst HTML enthalten. */
 function fillTexts(root = document.body) {

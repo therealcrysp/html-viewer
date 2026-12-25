@@ -387,6 +387,28 @@ Object.assign(T, {
     hole: "Schwarzes Loch",
   },
 
+  // Ab dem elften Sektor setzt das Spiel die Namen aus zwei Teilen zusammen: "Drachen" und "auge" wird "Drachenauge".
+  // Hier stehen die Anfänge, darunter die Enden. Jeder Anfang muss zu jedem Ende passen.
+  // Zu jedem Anfang gehört eine Farbe, sie stehen in derselben Reihenfolge in sternreise/sektoren.js.
+  sectorHeads: [
+    "Smaragd", "Saphir", "Rubin", "Bernstein", "Silber", "Kupfer", "Gold", "Azur", "Purpur", "Opal", "Perlen",
+    "Polar", "Dämmer", "Schatten", "Geister", "Drachen", "Schwanen", "Adler", "Löwen", "Titan", "Kobalt", "Samt",
+    "Nacht", "Funken", "Flammen", "Frost", "Spiral", "Zauber", "Sturm", "Wirbel", "Delfin", "Jade",
+  ],
+
+  sectorTails: {
+    home: ["system", "kreis", "hafen", "garten", "insel"],
+    belt: ["gürtel", "riff", "bogen", "feld", "strom"],
+    ice: ["ring", "gletscher", "krone", "tundra", "schleier"],
+    mist: ["nebel", "meer", "schleier", "tiefe", "lagune"],
+    comet: ["bahn", "schweif", "strom", "straße", "flug"],
+    crystal: ["wolke", "grotte", "feld", "garten", "krone"],
+    twin: ["sonne", "tanz", "paar", "licht", "schein"],
+    yard: ["werft", "hafen", "dock", "station", "schmiede"],
+    cradle: ["wiege", "nest", "garten", "quelle", "blüte"],
+    hole: ["schlund", "strudel", "tor", "auge", "trichter"],
+  },
+
   // Die zehn Planeten jedes Sektors, der Reihe nach
   planets: {
     home: ["Mond", "Venus", "Mars", "Jupiter", "Saturn", "Titan", "Uranus", "Neptun", "Triton", "Pluto"],
@@ -401,6 +423,17 @@ Object.assign(T, {
     hole: ["Styx", "Nyx", "Hydra", "Kerberos", "Charon", "Lethe", "Erebos", "Orkus", "Hades", "Sagittarius"],
   },
 
+  // Die Planeten der weiteren Sektoren heißen nach Anfang und Ende: "Vel" und "ora" wird "Velora"
+  planetHeads: [
+    "Vel", "Tar", "Om", "Kest", "Zeph", "Il", "Mir", "Ard", "Lor", "Drak", "El", "Fen", "Gal", "Hel", "Ir", "Jor",
+    "Cas", "Lun", "Mor", "Nar", "Orv", "Pal", "Quor", "Rhun", "Sol", "Thal", "Ast", "Vor", "Xel", "Zor",
+  ],
+
+  planetTails: [
+    "ara", "ea", "idon", "ix", "ora", "une", "ios", "anth", "eris", "ula", "ion", "ameda", "yra", "us", "oria",
+    "enta", "ados", "ella", "ivar", "aris", "omir", "eon",
+  ],
+
   earth: "Erde",
   sectorDone: sector => `${sector} erkundet!`,
   sectorNext: sector => `Als Nächstes: ${sector}`,
@@ -408,6 +441,8 @@ Object.assign(T, {
   book: "Logbuch",
   bookNote: "Tippe auf einen Sektor und flieg noch einmal darüber.",
   bookEmpty: "Jeder geschaffte Planet wird hier eingetragen.",
+  beenThere: "Schon besucht",
+  noEnd: "Dahinter warten immer neue Sektoren.",
   planetsN: n => word(n, ["Planet besucht", "Planeten besucht"]),
   visitedN: n => many(n, ["Planet besucht", "Planeten besucht"]),
   visitedOf: (n, all) => `${n} von ${all} besucht`,

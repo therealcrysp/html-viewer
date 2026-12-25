@@ -515,6 +515,31 @@ Object.assign(T, {
     hole: "Чёрная дыра", // Schwarzes Loch
   },
 
+  // Ab dem elften Sektor setzt das Spiel die Namen aus zwei Teilen zusammen: "Драконий" und "око" wird "Драконье око".
+  // Hier stehen die Anfänge in der männlichen Form, darunter die Enden. Jeder Anfang muss zu jedem Ende passen.
+  // Smaragd, Saphir, Rubin, Bernstein, Silber, Kupfer, Gold, Azur, Purpur, Opal, Perlen, Polar, Dämmer, Schatten,
+  // Geister, Drachen, Schwanen, Adler, Löwen, Titan, Kobalt, Samt, Nacht, Funken, Flammen, Frost, Spiral, Zauber,
+  // Sturm, Wirbel, Delfin, Jade
+  sectorHeads: [
+    "Изумрудный", "Сапфировый", "Рубиновый", "Янтарный", "Серебряный", "Медный", "Золотой", "Лазурный", "Пурпурный",
+    "Опаловый", "Жемчужный", "Полярный", "Сумеречный", "Теневой", "Призрачный", "Драконий", "Лебединый", "Орлиный",
+    "Львиный", "Титановый", "Кобальтовый", "Бархатный", "Ночной", "Искристый", "Огненный", "Морозный", "Спиральный",
+    "Волшебный", "Штормовой", "Вихревой", "Дельфиний", "Нефритовый",
+  ],
+
+  sectorTails: {
+    home: ["система", "круг", "гавань", "сад", "остров"], // system, kreis, hafen, garten, insel
+    belt: ["пояс", "риф", "дуга", "поле", "поток"], // gürtel, riff, bogen, feld, strom
+    ice: ["кольцо", "ледник", "корона", "тундра", "вуаль"], // ring, gletscher, krone, tundra, schleier
+    mist: ["туманность", "море", "вуаль", "глубина", "лагуна"], // nebel, meer, schleier, tiefe, lagune
+    comet: ["трасса", "шлейф", "поток", "дорога", "полёт"], // bahn, schweif, strom, straße, flug
+    crystal: ["облако", "грот", "поле", "сад", "корона"], // wolke, grotte, feld, garten, krone
+    twin: ["солнце", "танец", "пара", "сияние", "свет"], // sonne, tanz, paar, licht, schein
+    yard: ["верфь", "гавань", "док", "станция", "кузница"], // werft, hafen, dock, station, schmiede
+    cradle: ["колыбель", "гнездо", "сад", "источник", "цветок"], // wiege, nest, garten, quelle, blüte
+    hole: ["бездна", "водоворот", "портал", "око", "воронка"], // schlund, strudel, tor, auge, trichter
+  },
+
   // Die zehn Planeten jedes Sektors, der Reihe nach
   planets: {
     // Mond, Venus, Mars, Jupiter, Saturn, Titan, Uranus, Neptun, Triton, Pluto
@@ -548,6 +573,21 @@ Object.assign(T, {
     hole: ["Стикс", "Никта", "Гидра", "Кербер", "Харон", "Лета", "Эреб", "Орк", "Аид", "Стрелец"],
   },
 
+  // Die Planeten der weiteren Sektoren heißen nach Anfang und Ende: "Вел" und "ора" wird "Велора" (Velora)
+  // Vel, Tar, Om, Kest, Zeph, Il, Mir, Ard, Cor, Drak, El, Fen, Gal, Hel, Ir, Jor, Cas, Lun, Mor, Nar, Orv, Pal,
+  // Quor, Rhun, Sol, Thal, Um, Vor, Xan, Zor
+  planetHeads: [
+    "Вел", "Тар", "Ом", "Кест", "Зеф", "Ил", "Мир", "Ард", "Лор", "Драк", "Эл", "Фен", "Гал", "Хел", "Ир", "Йор",
+    "Кас", "Лун", "Мор", "Нар", "Орв", "Пал", "Квор", "Рун", "Сол", "Тал", "Аст", "Вор", "Ксел", "Зор",
+  ],
+
+  // ara, ea, idon, ix, ora, une, ios, anth, eris, ula, ion, ameda, yra, us, oria, enta, ados, ella, ivar, aris, omir,
+  // eon
+  planetTails: [
+    "ара", "ея", "идон", "икс", "ора", "уна", "иос", "ант", "ерис", "ула", "ион", "амеда", "ира", "ус", "ория",
+    "ента", "адос", "елла", "ивар", "арис", "омир", "еон",
+  ],
+
   earth: "Земля", // Erde
   sectorDone: sector => `${sector}: всё изучено!`, // … erkundet!
   sectorNext: sector => `Дальше: ${sector}`, // Als Nächstes: …
@@ -555,6 +595,8 @@ Object.assign(T, {
   book: "Бортжурнал", // Logbuch
   bookNote: "Нажми на сектор и пролети над ним ещё раз.", // Tippe auf einen Sektor und flieg noch einmal darüber.
   bookEmpty: "Сюда попадёт каждая пройденная планета.", // Jeder geschaffte Planet wird hier eingetragen.
+  beenThere: "Уже изучено", // Schon besucht
+  noEnd: "А дальше тебя ждут всё новые секторы.", // Dahinter warten immer neue Sektoren.
   planetsN: n => word(n, ["планета пройдена", "планеты пройдены", "планет пройдено"]), // Planeten besucht
   visitedN: n => many(n, ["планета пройдена", "планеты пройдены", "планет пройдено"]), // … Planeten besucht
   visitedOf: (n, all) => `пройдено ${n} из ${all}`, // … von … besucht

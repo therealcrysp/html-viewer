@@ -632,6 +632,130 @@ Object.assign(T, {
     palace: "Дворцовый парк", // Schlosspark
   },
 
+  // Ab der elften Gegend setzt das Spiel die Namen aus zwei Teilen zusammen: "Рябиновый" und "усадьба" wird "Рябиновая усадьба".
+  // Erst kommen die Anfänge in der männlichen Form, dann die Enden. Jeder Anfang muss zu jedem Ende passen.
+  landParts: {
+    // Bauerngarten
+    farm: [
+      // Ebereschen („липовый“ hieße auch „unecht“), Mühlen, Storchen, Sonnen, Klee, Rosen, Mohn, Kirsch, Honig, Flieder, Kornblumen, Spatzen, Gänse,
+      // Kürbis, Himbeer, Birken
+      [
+        "Рябиновый", "Мельничный", "Аистиный", "Солнечный", "Клеверный", "Розовый", "Маковый", "Вишнёвый", "Медовый",
+        "Сиреневый", "Васильковый", "Воробьиный", "Гусиный", "Тыквенный", "Малиновый", "Берёзовый",
+      ],
+      // hof, dorf, gut, acker, winkel
+      ["хутор", "село", "усадьба", "нива", "уголок"],
+    ],
+
+    // Obstwiese
+    orchard: [
+      // Apfel, Birnen, Pflaumen, Quitten, Kirsch, Nuss, Mandel, Pfirsich, Bienen, Hummel, Honig, Hasen, Igel,
+      // Sommer, Blumen, Gold
+      [
+        "Яблоневый", "Грушевый", "Сливовый", "Айвовый", "Вишнёвый", "Ореховый", "Миндальный", "Персиковый", "Пчелиный",
+        "Шмелиный", "Медовый", "Заячий", "Ежиный", "Летний", "Цветочный", "Золотой",
+      ],
+      // hain, wiese, tal, hügel, anger
+      ["роща", "лужайка", "долина", "холм", "луг"],
+    ],
+
+    // Seeufer
+    lake: [
+      // Schilf, Schwanen, Enten, Kranich, Libellen, Silber, Spiegel, Mond, Nebel, Weiden, Erlen, Perlen, Frosch,
+      // Biber, Fischer, Forellen
+      [
+        "Камышовый", "Лебединый", "Утиный", "Журавлиный", "Стрекозиный", "Серебряный", "Зеркальный", "Лунный",
+        "Туманный", "Ивовый", "Ольховый", "Жемчужный", "Лягушачий", "Бобровый", "Рыбацкий", "Форелевый",
+      ],
+      // see, weiher, ufer, steg, insel
+      ["озеро", "пруд", "берег", "причал", "остров"],
+    ],
+
+    // Lavendelfeld
+    lavender: [
+      // Salbei, Thymian, Flieder, Veilchen, Iris, Rosmarin, Oliven, Zypressen, Hummel, Sonnen, Honig, Malven, Minz,
+      // Abend, Samt, Kamillen
+      [
+        "Шалфейный", "Тимьяновый", "Сиреневый", "Фиалковый", "Ирисовый", "Розмариновый", "Оливковый", "Кипарисовый",
+        "Шмелиный", "Солнечный", "Медовый", "Мальвовый", "Мятный", "Вечерний", "Бархатный", "Ромашковый",
+      ],
+      // feld, hügel, tal, hang, heide
+      ["поле", "холм", "долина", "склон", "степь"],
+    ],
+
+    // Waldlichtung
+    forest: [
+      // Eichen, Tannen, Kiefern, Ahorn, Moos, Pilz, Eulen, Fuchs, Bären, Heidelbeer, Himbeer, Erdbeer, Nebel, Elfen,
+      // Zauber, Hasel
+      [
+        "Дубовый", "Еловый", "Сосновый", "Кленовый", "Моховой", "Грибной", "Совиный", "Лисий", "Медвежий", "Черничный",
+        "Малиновый", "Земляничный", "Туманный", "Эльфийский", "Волшебный", "Ореховый",
+      ],
+      // wald, hain, lichtung, pfad, grund
+      ["лес", "роща", "поляна", "тропа", "дол"],
+    ],
+
+    // Weinberg
+    vineyard: [
+      // Trauben, Sonnen, Mandel, Feigen, Oliven, Rosen, Gold, Rubin, Muskat, Zypressen, Falken, Kastanien,
+      // Bernstein, Herbst, Abend, Kupfer
+      [
+        "Виноградный", "Солнечный", "Миндальный", "Инжирный", "Оливковый", "Розовый", "Золотой", "Рубиновый",
+        "Мускатный", "Кипарисовый", "Соколиный", "Каштановый", "Янтарный", "Осенний", "Вечерний", "Медный",
+      ],
+      // hang, hügel, tal, terrasse, gut
+      ["склон", "холм", "долина", "терраса", "усадьба"],
+    ],
+
+    // Bergwiese
+    alps: [
+      // Adler, Falken, Murmel, Sternen, Wolken, Silber, Kristall, Donner, Wind, Ziegen, Glocken, Lärchen, Schnee,
+      // Morgen, Sonnen, Stein
+      [
+        "Орлиный", "Соколиный", "Сурковый", "Звёздный", "Облачный", "Серебряный", "Хрустальный", "Громовой",
+        "Ветреный", "Козий", "Колокольный", "Лиственничный", "Снежный", "Утренний", "Солнечный", "Каменный",
+      ],
+      // alm, joch, horn, tal, spitze
+      ["луг", "перевал", "пик", "долина", "вершина"],
+    ],
+
+    // Teegarten
+    japan: [
+      // Blüten, Bambus, Lotos, Kranich, Ahorn, Jade, Seiden, Mond, Nebel, Karpfen, Kiefern, Päonien, Iris, Laternen,
+      // Perlen, Morgen
+      [
+        "Цветочный", "Бамбуковый", "Лотосовый", "Журавлиный", "Кленовый", "Нефритовый", "Шёлковый", "Лунный",
+        "Туманный", "Карповый", "Сосновый", "Пионовый", "Ирисовый", "Фонарный", "Жемчужный", "Утренний",
+      ],
+      // tempel, brücke, teich, hain, tal
+      ["храм", "мостик", "пруд", "роща", "долина"],
+    ],
+
+    // Meeresküste
+    coast: [
+      // Möwen, Muschel, Bernstein, Perlen, Korallen, Palmen, Sonnen, Piraten, Kapitäns, Krabben, Sturm, Kiefern,
+      // Silber, Türkis, Anker, Abend
+      [
+        "Чаячий", "Ракушечный", "Янтарный", "Жемчужный", "Коралловый", "Пальмовый", "Солнечный", "Пиратский",
+        "Капитанский", "Крабовый", "Штормовой", "Сосновый", "Серебряный", "Бирюзовый", "Якорный", "Вечерний",
+      ],
+      // bucht, strand, küste, düne, insel
+      ["бухта", "пляж", "берег", "дюна", "остров"],
+    ],
+
+    // Schlosspark
+    palace: [
+      // Rosen, Marmor, Löwen, Orangen, Königs, Ebereschen, Kastanien, Spiegel, Gold, Sternen, Tulpen, Zitronen, Pfauen,
+      // Brunnen, Flieder, Silber
+      [
+        "Розовый", "Мраморный", "Львиный", "Апельсиновый", "Королевский", "Рябиновый", "Каштановый", "Зеркальный",
+        "Золотой", "Звёздный", "Тюльпановый", "Лимонный", "Павлиний", "Фонтанный", "Сиреневый", "Серебряный",
+      ],
+      // schloss, park, allee, hof, terrasse
+      ["замок", "парк", "аллея", "двор", "терраса"],
+    ],
+  },
+
   landDone: land => `${land} в полном цвету!`, // … in voller Blüte!
   landNext: land => `Дальше: ${land}`, // Als Nächstes: …
   map: "Дорога через сады", // Weg durch die Gärten
@@ -646,6 +770,8 @@ Object.assign(T, {
   newLongest: "Твоё самое длинное слово!", // Dein bisher längstes Wort!
   bookNote: "Нажми на местность, чтобы пролететь над ней ещё раз.", // Tippe auf eine Gegend und flieg noch einmal darüber.
   bookEmpty: "С каждым пройденным уровнем здесь зацветёт ещё один сад.", // Mit jedem geschafften Level blüht hier ein Garten mehr.
+  beenThere: "Уже цветут", // Schon erblüht
+  noEnd: "А за ними тебя ждут всё новые места.", // Dahinter warten immer neue Gegenden.
   freeShort: "Свободно", // Freies Spiel
   looksShort: "Вид", // Aussehen
   sowing: "Сад готовится…", // Der Garten wird angelegt …

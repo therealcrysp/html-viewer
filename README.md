@@ -15,7 +15,7 @@ Oben rechts zeigt eine Flagge die Sprache. Dahinter lassen sich Deutsch und Russ
 
 Wörter aus Buchstabensteinen ziehen und damit Garten für Garten zum Blühen bringen.
 
-- **Der Weg:** Eine Wolke zieht durch zehn Gegenden mit je zehn Gärten, vom Bauerngarten über Seeufer und Waldlichtung bis zum Schlosspark. Ist ein Level geschafft, blüht sein Garten auf, und es geht einen Schritt weiter. Ist eine ganze Gegend geschafft, führt ein Flug über alle zehn Gärten. Das Gartenbuch zeigt, was schon alles blüht, und jede Gegend lässt sich von dort noch einmal überfliegen.
+- **Der Weg:** Eine Wolke zieht von Gegend zu Gegend, jede mit zehn Gärten, vom Bauerngarten über Seeufer und Waldlichtung bis zum Schlosspark. Danach kommen ohne Ende neue Gegenden dazu, zusammengesetzt aus denselben Bausätzen, aber mit eigenem Namen, eigenen Farben und anderer Reihenfolge. Ist ein Level geschafft, blüht sein Garten auf, und es geht einen Schritt weiter. Ist eine ganze Gegend geschafft, führt ein Flug über alle zehn Gärten. Das Gartenbuch zeigt, was schon alles blüht, und jede Gegend lässt sich von dort noch einmal überfliegen.
 - **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen. Es gibt siebzehn Arten von Aufgaben und dazu Eis, Samen, Unkraut, eingefrorene Buchstaben, trockene Erde, Wurzeln mit Ranken, Bienen, Knospen, Raupen und Frostwichtel. Gespeichert werden nur die Stufe und das laufende Level.
 - **Rätsel:** Hier fallen keine neuen Buchstaben nach, und mit ein bis drei Wörtern muss alles gelöst sein.
 - **Tropfen:** Jedes Wort kostet einen. Tau auf einem Buchstaben bringt drei zurück, Wörter ab sieben Buchstaben sind frei. Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld, der letzte leuchtet auf.
@@ -30,6 +30,7 @@ Wörter aus Buchstabensteinen ziehen und damit Garten für Garten zum Blühen br
 
 Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat liegen. Sechs Formen (Quadrat, Vierer, L, T, Fünfer, Plus) hinterlassen je ein eigenes Extra.
 
+- **Der Weg:** Ein Raumschiff fliegt von Planet zu Planet durch Sektoren mit je zehn Planeten. Auf die ersten zehn Sektoren folgen ohne Ende neue mit eigenen Namen, Farben und Planeten. Ist ein Sektor geschafft, geht ein Flug über alle zehn Planeten, und im Logbuch lässt er sich jederzeit wiederholen.
 - **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Blöcken, Schleim, Kapseln, Sternenstaub, eingefrorenen Steinen, Generatoren mit Kraftfeld, Wurmlöchern, Prismen, sinkendem Magma und springenden Frostlingen. Gespeichert werden nur die Stufe und das laufende Level.
 - **Rätsel:** Hier fallen keine Steine nach, und mit ein bis drei Zügen muss alles gelöst sein.
 - **Treibstoff:** Jeder Zug kostet einen, ein Stein mit Energie bringt drei zurück.
@@ -53,9 +54,10 @@ Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Dat
 ## Aufbau
 
 - `index.html` und `launcher/`: der Launcher und seine Texte in jeder Sprache
-- `gemeinsam/`: was beide Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`) und gemeinsame Texte
+- `gemeinsam/`: was beide Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`) und gemeinsame Texte
 - `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Gezeichnete Level liegen in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`
 - Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`), Symbole und Figuren (`symbole.js`, `figuren.js`)
+- Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`) und das Logbuch (`logbuch.js`)
 
 ### Texte und Wörter ändern
 
@@ -73,7 +75,7 @@ Der Launcher lädt eine Standardapp einmal mit allen Dateien und in allen Sprach
 
 ## Tests
 
-`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit beider Spiele, die Vorführungen und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/steinrennen.browser.js` und `node tests/wortregen.browser.js` spielen beide Spiele im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich beide Spiele auf Russisch in allen Bildschirmgrößen an. Alle vier brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `gesten`, `weg` oder `zusammen` (Wortgarten: `frei`, `gesten`, `weg`, `aufgaben` oder `zusammen`) läuft nur dieser Teil, so gehen alle auch gleichzeitig.
+`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit beider Spiele, die Kapitel ohne Ende, die Vorführungen und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/steinrennen.browser.js` und `node tests/wortregen.browser.js` spielen beide Spiele im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich beide Spiele auf Russisch in allen Bildschirmgrößen an. Alle vier brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `gesten`, `weg` oder `zusammen` (Wortgarten: `frei`, `gesten`, `weg`, `aufgaben` oder `zusammen`) läuft nur dieser Teil, so gehen alle auch gleichzeitig.
 
 ## Lizenz
 

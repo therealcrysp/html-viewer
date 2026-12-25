@@ -1,6 +1,6 @@
 "use strict";
 /* ---------- Sektoren und Planeten ----------
-   Alle zehn Stufen beginnt ein neuer Sektor mit eigener Farbe, eigenen Planeten und eigenen Dingen im All, die zehnte Stufe hat ein Wahrzeichen.
+   Alle zehn Stufen beginnt ein neuer Sektor mit eigener Farbe, eigenen Planeten und eigenen Dingen im All, die zehnte Stufe hat ein Wahrzeichen. Die ersten zehn Sektoren stehen hier, alle weiteren setzt das Spiel daraus zusammen.
    Hier stehen nur die Zeichnungen, die Karte daraus baut sternkarte.js. Planeten liegen um die Null und sind 40 groß, alles andere hat seinen Fuß auf der Null und reicht nach oben.
    Farben stehen immer als sechs Stellen da, damit jede Welt sie umfärben kann, siehe dyed. */
 const short = n => +n.toFixed(1), row = (n, draw) => Array.from({length: n}, (_, i) => draw(i)).join("");
@@ -42,11 +42,12 @@ const SURFACES = {
   crystal: (dice, [, dark, light]) => { const at = Array.from({length: 5}, (_, r) => Array.from({length: 5}, (_, k) => [-48 + k * 24 + (r % 2) * 10 + between(dice, -6, 6), -46 + r * 23 + between(dice, -5, 5)])); let s = ""; for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) { const [a, b, c, d] = [at[r][k], at[r][k + 1], at[r + 1][k + 1], at[r + 1][k]]; for (const t of [[a, b, d], [b, c, d]]) s += shape(`M${t.map(p => p.map(short).join(" ")).join("L")}z`, random(dice) < .5 ? light : dark, `opacity="${short(between(dice, .12, .62))}"`); } return s; },
   city: (dice, [, dark, light]) => row(4, i => line(`M-42 ${-24 + i * 16}q42 ${12 - i * 2} 84 0`, dark, 1.4, 'opacity=".7"') + line(`M${-24 + i * 16} -42q${(i - 1.5) * 9} 42 0 84`, dark, 1.4, 'opacity=".7"')) + row(5, () => shape(blob(dice, between(dice, -26, 26), between(dice, -26, 26), between(dice, 7, 12), .3, .8, 6), light, 'opacity=".28"')) + row(26, () => { const x = between(dice, -30, 34), y = between(dice, -30, 34); return box(x, y, between(dice, 1.4, 3), 1.6, .6, "#ffe2a0"); })
 };
-/* Alle Farben einer Zeichnung ändern. change bekommt Rot, Grün und Blau */
+/* Alle Farben einer Zeichnung ändern. change bekommt Rot, Grün und Blau. swung dreht sie im Farbkreis, Grau bleibt dabei grau. */
 const hues = new Map(), recolored = (art, key, change) => art.replace(/#[0-9a-f]{6}/gi, c => { const name = key + c; if (!hues.has(name)) { const n = parseInt(c.slice(1), 16); hues.set(name, `#${change([n >> 16, n >> 8 & 255, n & 255]).map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("")}`); } return hues.get(name); });
 const rgb = c => { const n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }, mixed = (a, b, t) => recolored(a, `${b} ${t} `, c => { const to = rgb(b); return c.map((v, i) => v + (to[i] - v) * t); });
+const swung = (art, angle) => { const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180); return recolored(art, `turn ${Math.round(angle)} `, ([r, g, b]) => [(.213 + c * .787 - s * .213) * r + (.715 - c * .715 - s * .715) * g + (.072 - c * .072 + s * .928) * b, (.213 - c * .213 + s * .143) * r + (.715 + c * .285 + s * .14) * g + (.072 - c * .072 - s * .283) * b, (.213 - c * .213 - s * .787) * r + (.715 - c * .715 + s * .715) * g + (.072 + c * .928 + s * .072) * b]); };
 /* Art und Boden eines Planeten */
-const soilOf = stage => { const {kinds, soils, own} = sectorOf(stage), n = spotIn(stage), turn = Math.floor((stage - 1) / SECTOR); if (own) return own[n].split(" "); const kind = kinds[(n + turn) % kinds.length]; return [kind, kind === "lava" ? n % 2 ? "coal" : "rust" : soils[(n * 2 + turn) % soils.length]]; };
+const soilOf = stage => { const {kinds, soils, own} = sectorOf(stage), n = spotIn(stage), turn = legOf(stage); if (own) return own[n].split(" "); const kind = kinds[(n + turn) % kinds.length]; return [kind, kind === "lava" ? n % 2 ? "coal" : "rust" : soils[(n * 2 + turn) % soils.length]]; };
 /* Der Planet einer Stufe, ausgelost aus Startzahl und Stufe. Schwere Level haben einen Ring, sehr schwere zwei. Unbesucht liegt er noch im Dunst seines Sektors. */
 function globe(stage, lit = true) {
   const dice = diceOf(way.base, stage, 4711), [kind, ground] = soilOf(stage), soil = SOILS[ground], tilt = between(dice, -26, 26), rings = hardOf(stage);
@@ -112,7 +113,44 @@ const SECTORS = [
   {key: "cradle", deep: ["#1c142e", "#47264b"], mist: "#96507a", glow: "#ffc3da", kinds: ["gas", "fog", "crystal", "ocean"], soils: ["rose", "peach", "lilac", "plum", "azure"]},
   {key: "hole", deep: ["#090a12", "#1b1c30"], mist: "#40416c", glow: "#f2cf9a", kinds: ["lava", "rock", "gas", "ice"], soils: ["coal", "slate", "plum", "frost", "rust"]}
 ];
-const SECTOR = 10, sectorOf = stage => SECTORS[Math.floor(Math.max(0, stage - 1) / SECTOR) % SECTORS.length], spotIn = stage => (Math.max(1, stage) - 1) % SECTOR;
+/* ---------- Sektoren ohne Ende ----------
+   Ab dem elften mischt jeder Sektor seinen Bausatz mit einem anderen: Planeten, Dinge und Lichter von beiden, zum Schluss das eigene Wahrzeichen. Sein Name bestimmt die Farbe, denn ein Smaragdnebel ist grün. */
+const charted = [], sectorAt = i => SECTORS[i] || (charted[i] ??= chartOut(i)), sectorOf = stage => sectorAt(legOf(stage)), thingsOf = sector => sector.things || THINGS[sector.key], driftOf = sector => DRIFTS[sector.drift || sector.key];
+/* Welcher Boden zu welcher Art von Planet passt */
+const SUITED = {gas: "sand ochre mint sea azure peach rose lilac teal plum", rock: "moon clay slate rust frost coal steel sand", ocean: "sea azure teal", ice: "ice frost rose lilac", desert: "rust ochre sand clay peach", lava: "coal rust", jungle: "moss olive teal mint", fog: "ochre peach lilac plum frost rose", crystal: "plum rose frost lilac azure mint", city: "slate steel coal azure moon"};
+/* Die Farbe zu jedem Anfang aus sectorHeads: Winkel im Farbkreis und Kraft. Smaragd, Saphir, Rubin … in derselben Reihenfolge wie in den Sprachpaketen. */
+const DYES = [
+  [146, .42], [224, .5], [350, .46], [32, .44], [214, .14], [16, .42], [44, .44], [203, .5], [303, .42], [174, .34], [322, .24],
+  [194, .42], [262, .4], [252, .2], [164, .28], [4, .46], [214, .34], [27, .34], [38, .46], [206, .18], [232, .52], [334, .4],
+  [242, .36], [24, .48], [10, .52], [190, .34], [272, .42], [286, .46], [212, .28], [182, .42], [198, .46], [156, .38]
+];
+const dyeOf = head => DYES[T.sectorHeads.indexOf(head)] || DYES[0], apart = (a, b) => 180 - Math.abs(Math.abs(a - b) % 360 - 180); // apart: Abstand zweier Winkel
+/* Der Winkel, den die Zeichnung eines Wahrzeichens hat. Fehlt er, ist sie aus Metall. */
+const PAINTED = {belt: 17, ice: 205, mist: 250, comet: 165, crystal: 290, twin: 30, yard: 10, cradle: 335, hole: 30};
+/* Eine Farbe aus Winkel im Farbkreis, Kraft und Helligkeit */
+const toneOf = (angle, much, light) => `#${[0, 8, 4].map(n => { const k = (n + angle / 30) % 12; return Math.round(255 * (light - much * Math.min(light, 1 - light) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }).join("")}`;
+function chartOut(i) {
+  const dice = lots(i, 43), kit = kitOf(i), own = SECTORS[kit], guest = SECTORS[(kit + 1 + Math.floor(dice() * (KITS - 1))) % KITS], kindsOf = s => s.kinds || ["gas", "rock", "fog", "ice"], soilsOf = s => s.soils || ["moon", "ochre", "sea", "mint", "rose"];
+  const kinds = [...kindsOf(own), ...new Set(kindsOf(guest))], near = [...soilsOf(own), ...stirred(dice, soilsOf(guest)).slice(0, 3)], [angle, much] = dyeOf(titleOf(i).head), light = (angle + among(dice, [0, 30, 150, 240])) % 360, plain = !(own.key in PAINTED) || ["twin", "hole"].includes(own.key) && light > 75 && light < 165; let kind, soil; // Grüne Sonnen gibt es nicht
+  /* Zehn Planeten. Zwei nebeneinander haben weder dieselbe Art noch denselben Boden. */
+  const worlds = Array.from({length: LEG}, () => { kind = among(dice, kinds.filter(k => k !== kind)); const fit = SUITED[kind].split(" ").filter(s => s !== soil), here = fit.filter(s => near.includes(s)); soil = among(dice, here.length ? here : fit); return `${kind} ${soil}`; });
+  const [a, b] = stirred(dice, [0, 1, 2]).map(k => THINGS[own.key][k]), strange = THINGS[guest.key].slice(0, 3).filter(t => String(t) !== String(a) && String(t) !== String(b));
+  return {key: `sector${i}`, deep: [toneOf(angle, much, .12), toneOf(angle + 8, much * .9, .23)], mist: toneOf(angle + 6, much * .8, .44), glow: toneOf(light, .7, .84), own: worlds, things: [...stirred(dice, [a, b, among(dice, strange)]), dice => { const [w, tall, art] = THINGS[own.key][3](dice); return [w, tall, plain ? art : swung(art, light - PAINTED[own.key])]; }], drift: among(dice, [own.key, guest.key])};
+}
+/* Namen: Die ersten zehn Sektoren und ihre Planeten haben eigene, alle weiteren sind zusammengesetzt. Kein Name kommt zweimal vor. */
+const sectorTitles = new Set(Object.values(T.sectors)), titleOf = i => titleAt(i, kit => [T.sectorHeads, T.sectorTails[SECTORS[kit].key]], sectorTitles, (a, b) => apart(dyeOf(a)[0], dyeOf(b)[0]) > 48), sectorName = stage => { const i = legOf(stage); return SECTORS[i] ? T.sectors[SECTORS[i].key] : titleOf(i).name; };
+const christened = [], planetNames = new Set(Object.values(T.planets).flat());
+function nameOf(stage) {
+  const i = legOf(stage), n = spotIn(stage); if (SECTORS[i]) return T.planets[SECTORS[i].key][n];
+  for (let k = KITS + christened.length; k <= i; k++) {
+    const dice = lots(k, 53), heads = stirred(dice, T.planetHeads); // In einem Sektor beginnt jeder Name anders
+    christened.push(Array.from({length: LEG}, (_, j) => {
+      const tails = stirred(dice, T.planetTails), all = heads.filter((_, x) => x % LEG === j).flatMap(h => tails.map(t => h + t)).filter(w => !/([rlрл])[aeiouyаеиоуы]+\1/i.test(w)), name = all.find(w => !planetNames.has(w)); // Ohne Stottern wie in „Tarara“
+      let w = name || among(dice, all); for (let m = 2, plain = w; planetNames.has(w); m++) w = plain + numeral(m); planetNames.add(w); return w;
+    }));
+  }
+  return christened[i - KITS][n];
+}
 /* Jede Welt färbt die Karte auf ihre Weise: wash ist ihr eigener Ton, much, wie viel davon dazukommt */
 const WASH = {galaxie: ["#2a1a6a", .12], lagune: ["#06586e", .5], vulkan: ["#5c1420", .52], bonbon: ["#ffe6f6", .78]}, lookNow = () => document.documentElement.dataset.look;
 const grey = ([r, g, b]) => Array(3).fill(.3 * r + .59 * g + .11 * b), dyed = art => lookNow() === "mono" ? recolored(art, "mono ", grey) : art;
@@ -121,8 +159,9 @@ function skyOf(stage) {
   const {deep: [top, bottom], mist, glow} = sectorOf(stage), look = lookNow(), [tone, much] = WASH[look] || ["#000000", 0], as = (c, t = much) => look === "mono" ? recolored(c, "sky ", c => grey(c).map(v => v * .62)) : mixed(c, tone, t);
   const light = look === "bonbon"; return {top: as(top, light ? .9 : much), bottom: as(bottom), mid: mixed(as(top), as(bottom), .5), mist: light ? mixed(mist, "#ff9fd8", .35) : as(mist, much * .7), glow: look === "mono" ? "#dcdcdc" : light ? mixed(mist, "#7a2f8f", .4) : glow};
 }
-/* Weiche Lichter und Schwaden, die mehrere Zeichnungen brauchen. Sie stehen im Dokument und wechseln mit der Welt. */
+/* Weiche Lichter und Schwaden, die mehrere Zeichnungen brauchen. Sie stehen im Dokument und wechseln mit der Welt. Die Schwaden eines Sektors kommen dazu, sobald ihn jemand zeichnet. */
+const hazy = new Set(), cloudOf = stage => { const {key} = sectorOf(stage), {mist} = skyOf(stage); if (!hazy.has(key)) { hazy.add(key); $("clouds").insertAdjacentHTML("beforeend", cloud(`cloud-${key}`, [[0, mist, .55], [.5, mist, .26], [1, mist, 0]])); } return `url(#cloud-${key})`; };
+const cloud = (id, stops) => `<radialGradient id="${id}">${stops.map(([at, color, much]) => `<stop offset="${at}" stop-color="${color}" stop-opacity="${much}"/>`).join("")}</radialGradient>`;
 function mixClouds() {
-  const cloud = (id, stops) => `<radialGradient id="${id}">${stops.map(([at, color, much]) => `<stop offset="${at}" stop-color="${color}" stop-opacity="${much}"/>`).join("")}</radialGradient>`;
-  $("clouds").innerHTML = dyed(cloud("halo", [[.62, "#dfeaff", .5], [.84, "#dfeaff", .22], [1, "#dfeaff", 0]]) + cloud("sunny", [[.3, "#ffe9c4", .62], [.62, "#ffd9a0", .24], [1, "#ffd9a0", 0]]) + cloud("mist-cradle", [[0, "#e79ac4", .62], [.5, "#b4659b", .4], [1, "#8a4d7c", 0]])) + SECTORS.map(({key}, i) => { const {mist} = skyOf(i * SECTOR + 1); return cloud(`cloud-${key}`, [[0, mist, .55], [.5, mist, .26], [1, mist, 0]]); }).join("");
+  hazy.clear(); $("clouds").innerHTML = dyed(cloud("halo", [[.62, "#dfeaff", .5], [.84, "#dfeaff", .22], [1, "#dfeaff", 0]]) + cloud("sunny", [[.3, "#ffe9c4", .62], [.62, "#ffd9a0", .24], [1, "#ffd9a0", 0]]) + cloud("mist-cradle", [[0, "#e79ac4", .62], [.5, "#b4659b", .4], [1, "#8a4d7c", 0]]));
 }

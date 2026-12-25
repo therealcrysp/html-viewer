@@ -16,15 +16,17 @@ const FAR = {
   coast: () => slab(0, 82, 400, 66, "sea") + line("M24 92h40M108 96h30M208 90h46M300 98h36M70 106h52M168 110h38M268 112h50M350 106h34", "water2", 2) + shape("M286 84q26-20 52-14t44 14z", "peak") + faint(copse([[318, 74, .4], [332, 72, .46]], "pine")) + boat(120, 90, .8, "#fff") + boat(224, 100, 1.1, "#ff8f7d") + ridge("M0 128c80 0 150-2 220 0s120-2 180-2", "slope"),
   palace: () => ridge("M0 104c80-26 140-30 200-30s130 6 200 26") + `<g opacity=".78">${group(200, 80, .86, MOTIFS.castle())}</g>` + faint(copse([[60, 94, .5], [82, 90, .5], [104, 87, .5], [126, 84, .5], [276, 84, .5], [298, 88, .5], [320, 91, .5], [342, 95, .5]], "cone")) + ridge("M0 122c70 0 130-12 200-12s130 12 200 12", "slope")
 };
+/* Neue Gegenden haben die Ferne ihres Bausatzes, manche spiegelverkehrt oder mit den Bergen der Nachbarin dahinter */
+const farOf = land => { const own = FAR[land.kit || land.key](), art = (land.far ? `<g opacity=".55" transform="translate(0 -16)">${FAR[land.far]()}</g>` : "") + own; return land.turned ? `<g transform="translate(400 0) scale(-1 1)">${art}</g>` : art; };
 /* Die Ferne hinter den Gärten. Auf breiten Bildschirmen geht sie gespiegelt weiter, so passen die Kanten zusammen. Die vorderen Hügel laufen dafür an beiden Enden waagerecht aus. */
 function horizon(land, W = 400) {
-  const far = FAR[land.key](), more = Array.from({length: Math.ceil(W / 800 - .5)}, (_, i) => i + 1).flatMap(k => [k, -k]); // Die Stücke liegen eine Spur übereinander, sonst blitzt eine feine Linie durch
+  const far = farOf(land), more = Array.from({length: Math.ceil(W / 800 - .5)}, (_, i) => i + 1).flatMap(k => [k, -k]); // Die Stücke liegen eine Spur übereinander, sonst blitzt eine feine Linie durch
   return group(0, 24, 1, far) + more.map(k => `<g transform="translate(${short(k * 399.4 + (k % 2 ? 400 : 0))} 24)${k % 2 ? " scale(-1 1)" : ""}">${far}</g>`).join("");
 }
-/* Kleines Bild einer Gegend fürs Gartenbuch: Ferne, Zaun mit Tor und der letzte ihrer zehn Gärten */
+/* Kleines Bild einer Gegend fürs Gartenbuch: Ferne, Zaun mit Tor und der letzte ihrer zehn Gärten, bei manchen neuen spiegelverkehrt */
 function postcard(land, open) {
-  const kinds = land.trees, fence = land.fences.find(f => f !== "brook"), last = land.spots[REGION - 1];
-  return `<svg class="paint view${open ? " bloom still" : ""}" data-land="${land.key}" viewBox="84 74 232 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${horizon(land)}${shape("M0 158c70-20 150-14 220-4s120 6 180-6V310H0z", "lawn2")}${tree(112, 172, .8, DOTS.slice(1, 4), kinds[0])}${tree(230, 168, .66, [], kinds[1 % kinds.length])}${slab(0, 178, 400, 60, "lawn1")}${WAYS[land.way]("M186 178C188 196 150 200 128 226")}${group(-14, 184, 1, border(fence, 400, 0, 440))}${group(186, 184, 1, gate(land.gates[0]))}${group(264, 200, .95, drawMotif(TURNS[last]?.[theme()] || last))}</svg>`;
+  const kinds = land.trees, fence = land.fences.find(f => f !== "brook"), last = land.spots[LEG - 1];
+  return `<svg class="paint${open ? " bloom still" : ""}" data-land="${land.key}" viewBox="84 74 232 128" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g${land.turned ? ' transform="translate(400 0) scale(-1 1)"' : ""}>${horizon({...land, turned: false})}${shape("M0 158c70-20 150-14 220-4s120 6 180-6V310H0z", "lawn2")}${tree(112, 172, .8, DOTS.slice(1, 4), kinds[0])}${tree(230, 168, .66, [], kinds[1 % kinds.length])}${slab(0, 178, 400, 60, "lawn1")}${WAYS[land.way]("M186 178C188 196 150 200 128 226")}${group(-14, 184, 1, border(fence, 400, 0, 440))}${group(186, 184, 1, gate(land.gates[0]))}${group(264, 200, .95, drawMotif(TURNS[last]?.[theme()] || last))}</g></svg>`;
 }
 /* Das Bild auf der Startseite: der Garten, der zuletzt aufgeblüht ist, mit Zaun, Tor und Weg. Im Level ist es der Garten, um den es gerade geht. Sein Beet liegt noch brach. */
 function drawScene() {
@@ -47,4 +49,4 @@ function tend() {
   plants.forEach((p, i) => p.classList.toggle("bloom", i >= plants.length - n)); bed.classList.toggle("bloom", n === plants.length);
 }
 /* Im Flug: Himmel, Umriss und Wiese bis an die Karte heran */
-const drawVista = (stage = way.stage + 6) => { $("vista").dataset.land = landOf(stage).key; $("vista").innerHTML = `<i class="orb"></i><svg class="drift" viewBox="0 0 400 200">${$("sky").querySelector(".drift").innerHTML}</svg><svg class="paint" viewBox="0 0 400 220" preserveAspectRatio="xMidYMin slice">${FAR[landOf(stage).key]()}</svg><i class="plain"></i>`; };
+const drawVista = (stage = way.stage + 6) => { $("vista").dataset.land = landOf(stage).key; $("vista").innerHTML = `<i class="orb"></i><svg class="drift" viewBox="0 0 400 200">${$("sky").querySelector(".drift").innerHTML}</svg><svg class="paint" viewBox="0 0 400 220" preserveAspectRatio="xMidYMin slice">${farOf(landOf(stage))}</svg><i class="plain"></i>`; };

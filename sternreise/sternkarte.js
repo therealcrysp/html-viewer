@@ -4,9 +4,6 @@
    Unter der Karte liegt die Tafel mit dem nächsten Level. */
 const STOPS = [28, 71, 32, 74, 27, 67, 25, 72, 34, 69];
 GAME.spot = s => STOPS[(s % 10 + 10) % 10];
-const ROMAN = ["", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"];
-/* Der Name eines Planeten. Nach allen Sektoren beginnt es von vorn, dann mit einer Zahl dahinter. */
-const nameOf = stage => { const round = Math.floor((stage - 1) / (SECTORS.length * SECTOR)); return T.planets[sectorOf(stage).key][spotIn(stage)] + (ROMAN[round + 1] ?? ` ${round + 1}`); };
 /* Die Lichter am Weg vom Halt s zum nächsten, alle im gleichen Abstand und gemessen ab der linken oberen Ecke der Zeile s */
 function lightsOf(s) {
   const {h} = chart, list = [[0, wayAt(s), h / 2]]; for (let t = .02; t < 1.001; t += .02) { const [far, x, y] = list.at(-1), u = wayAt(s + Math.min(t, .9999)), v = h / 2 - t * h; list.push([far + Math.hypot(u - x, v - y), u, v]); }
@@ -38,21 +35,21 @@ const FLAG = `<g transform="rotate(16)">${line("M0-37V-64", "#eef2f8", 2.2)}${sh
 /* ---------- Eine Zeile der Karte ----------
    aloft: für den Flug, dann mit fernen Sternen und Brocken links und rechts und den Schildern als Zeichnung. Was die Angaben bedeuten, steht in flug.js. */
 function plotOf(s, aloft = false) {
-  const {W, h} = chart, sky = skyOf(s), {key} = sectorOf(s), n = spotIn(s), dice = diceOf(way.base, s, 815), at = (a, b) => between(dice, a, b), planet = W * GAME.spot(s) / 100, mid = h / 2, side = planet < W / 2 ? 1 : -1, F = W * (side > 0 ? .765 : .235), small = Math.max(.7, Math.min(1.16, h / 188)), last = s > 0 && n === SECTOR - 1, size = small * (last ? 1.2 : 1.04), out = wayAt(s + .5), open = s < way.stage;
+  const {W, h} = chart, sky = skyOf(s), sector = sectorOf(s), {key} = sector, n = spotIn(s), dice = diceOf(way.base, s, 815), at = (a, b) => between(dice, a, b), planet = W * GAME.spot(s) / 100, mid = h / 2, side = planet < W / 2 ? 1 : -1, F = W * (side > 0 ? .765 : .235), small = Math.max(.7, Math.min(1.16, h / 188)), last = s > 0 && n === LEG - 1, size = small * (last ? 1.2 : 1.04), out = wayAt(s + .5), open = s < way.stage;
   /* Gemessen wird ab der Erde oder ab dem Tor, durch das man in den Sektor gekommen ist. Jeder Planet liegt auf seinem Ring. */
-  const later = s > SECTOR, first = s > 0 ? s - n : 1, cx = later ? wayAt(first - .5) : W * GAME.spot(0) / 100, cy = later ? h * (n + 1) : mid + s * h, ringOf = k => Math.hypot(W * GAME.spot(first + k) / 100 - cx, h * (k + (later ? .5 : 1))), ring = (d, c) => d && `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.200" opacity=".17"/>`;
-  const r = {W, h, F, planet, dice, at, glow: sky.glow, mist: sky.mist, cx, cy, far: s > 0 ? ringOf(n) : 0, cloud: (x, y, a, b) => oval(x, y, a, b, `url(#cloud-${key})`)}, up = [], put = (x, y, w, tall, art, more) => up.push({x, y, w, tall, art, ...more}), both = (dry, fresh) => (aloft ? s === way.stage - 1 : s && s === chart.bud) ? `<g class="dry">${dry}</g><g class="fresh">${fresh}</g>` : open ? fresh : dry;
+  const later = s > LEG, first = s > 0 ? s - n : 1, cx = later ? wayAt(first - .5) : W * GAME.spot(0) / 100, cy = later ? h * (n + 1) : mid + s * h, ringOf = k => Math.hypot(W * GAME.spot(first + k) / 100 - cx, h * (k + (later ? .5 : 1))), ring = (d, c) => d && `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.200" opacity=".17"/>`;
+  const r = {W, h, F, planet, dice, at, glow: sky.glow, mist: sky.mist, cx, cy, far: s > 0 ? ringOf(n) : 0, cloud: (x, y, a, b) => oval(x, y, a, b, cloudOf(s))}, up = [], put = (x, y, w, tall, art, more) => up.push({x, y, w, tall, art, ...more}), both = (dry, fresh) => (aloft ? s === way.stage - 1 : s && s === chart.bud) ? `<g class="dry">${dry}</g><g class="fresh">${fresh}</g>` : open ? fresh : dry;
   const bud = !aloft && s > 0 && s === chart.bud, over = W * GAME.spot(s + 1) / 100; // Gleich gehen von hier bis zum nächsten Planeten alle Lichter auf einmal an, deshalb liegen sie so lange alle in dieser Zeile
   const lights = (list, lit) => list.filter(([x, y]) => (bud || y >= 0 && y < h) && Math.hypot(x - planet, y - mid) > 40 * size + 7 && Math.hypot(x - over, y - mid + h) > 48 * small + 7).map(([x, y]) => ball(x, y, lit ? 2.5 : 1.7, lit && lookNow() !== "bonbon" ? "#ffffff" : sky.glow, `opacity="${lit ? .92 : .5}"`)).join(""), ahead = s >= 0 ? lightsOf(s) : [], behind = s > 0 ? lightsOf(s - 1).map(([x, y]) => [x, y + h]) : [];
-  let floor = ring(Array.from({length: SECTOR}, (_, k) => arcIn(cx, cy, ringOf(k), h)).join(""), sky.glow) + (last ? ring(arcIn(out, 0, Math.hypot(W * GAME.spot(s + 1) / 100 - out, mid), h), skyOf(s + 1).glow) : "") + (s > 0 ? DRIFTS[key](r) : "") + row(9, () => ball(at(0, W), at(0, h), at(.5, 1.3), sky.glow, `opacity="${short(at(.25, .8))}"`)) + shape(twinkle(short(at(8, W - 8)), short(at(8, h - 8)), short(at(2, 3.4))), sky.glow, 'opacity=".6"');
+  let floor = ring(Array.from({length: LEG}, (_, k) => arcIn(cx, cy, ringOf(k), h)).join(""), sky.glow) + (last ? ring(arcIn(out, 0, Math.hypot(W * GAME.spot(s + 1) / 100 - out, mid), h), skyOf(s + 1).glow) : "") + (s > 0 ? driftOf(sector)(r) : "") + row(9, () => ball(at(0, W), at(0, h), at(.5, 1.3), sky.glow, `opacity="${short(at(.25, .8))}"`)) + shape(twinkle(short(at(8, W - 8)), short(at(8, h - 8)), short(at(2, 3.4))), sky.glow, 'opacity=".6"');
   floor += (!aloft && chart.bud && s === chart.bud + 1 ? "" : lights(behind, s <= way.stage)) + both(lights(ahead, false), lights(ahead, true));
   if (last) put(out, 6, 92, 84, gate(skyOf(s + 1).glow));
-  if (s > 0) { const [w, tall, art] = THINGS[key][last ? 3 : n % 3](diceOf(way.base, s, 58)), m = small * (last ? 1 : .94); put(F, h * (last ? .72 : .66), w * m, tall * m, group(0, 0, m, side < 0 && !last ? `<g transform="scale(-1 1)">${art}</g>` : art), {kind: "thing"}); }
+  if (s > 0) { const [w, tall, art] = thingsOf(sector)[last ? 3 : n % 3](diceOf(way.base, s, 58)), m = small * (last ? 1 : .94); put(F, h * (last ? .72 : .66), w * m, tall * m, group(0, 0, m, side < 0 && !last ? `<g transform="scale(-1 1)">${art}</g>` : art), {kind: "thing"}); }
   if (s >= 0) { const wide = 150 * size, tall = 118 * size, round = art => group(0, -52 * size, size, art); put(planet, mid + 52 * size, wide, tall, round(!s ? HOME(dice) : bud ? globe(s) + `<g class="fresh">${FLAG}</g>` : both(globe(s, s <= way.stage), globe(s) + FLAG)), {kind: "world", base: mid}); }
   if (aloft) {
     for (let i = 0; i < 18; i++) { const k = i % 4, high = at(-190, 300); put(W * (i % 3 ? at(-1.1, 2.1) : at(-2.4, 3.4)), h * at(0, 1), 14, 14, group(0, -7, 1, k > 2 ? shape(twinkle(0, 0, 6.5), "#ffffff") : ball(0, 0, 5.6 - k, sky.glow, 'opacity=".2"') + ball(0, 0, 2.6 - k * .6, k ? sky.glow : "#ffffff")), {only: true, lift: high, key: `star ${sky.glow} ${k}`}); }
-    [-.42, 1.46, -1.05, 2.1].forEach((x, i) => { const k = (s + i + 12) % 3, [w, tall, art] = THINGS[key][k](diceOf(way.base, k, 59)); if (at(0, 1) < .72) put(W * (x + at(-.16, .16)), h * at(.1, .9), w, tall, art, {only: true, coarse: 1.5, lift: at(-40, 70), key: `${key} ${k}`}); });
-    if (s > 0) signArt(s, planet, mid + 40 * size - 9, (...u) => put(...u, {base: mid})); if (last) boardArt(T.sectors[sectorOf(s + 1).key], out, skyOf(s + 1).glow, put);
+    [-.42, 1.46, -1.05, 2.1].forEach((x, i) => { const k = (s + i + 12) % 3, [w, tall, art] = thingsOf(sector)[k](diceOf(way.base, k, 59)); if (at(0, 1) < .72) put(W * (x + at(-.16, .16)), h * at(.1, .9), w, tall, art, {only: true, coarse: 1.5, lift: at(-40, 70), key: `${key} ${k}`}); });
+    if (s > 0) signArt(s, planet, mid + 40 * size - 9, (...u) => put(...u, {base: mid})); if (last) boardArt(sectorName(s + 1), out, skyOf(s + 1).glow, put);
   }
   return {land: key, open, floor: dyed(floor), up: up.map(u => ({...u, art: dyed(u.art)})), bands: [], faint: true, at: {planet, mid, out, foot: mid + 40 * size - 9}};
 }
@@ -60,7 +57,7 @@ function plotOf(s, aloft = false) {
 function yardOf(s) {
   const {W, h} = chart, {floor, up, at: {planet, out, foot}} = plotOf(s), [ground, e] = ["flat", "tall"].map(kind => { const e = make("div", `yard ${kind}`); e.dataset.yard = s; return e; });
   ground.innerHTML = `<svg class="floor" style="height:${h}px" viewBox="0 0 ${W} ${h}">${floor}</svg>`; e.innerHTML = up.map(standing).join(""); if (s > 0) e.append(signOf(s, planet, foot));
-  if (s > 0 && spotIn(s) === SECTOR - 1) { const name = make("b", "up board", T.sectors[sectorOf(s + 1).key]); name.style.cssText = `left:${short(out)}px;top:-98px;--c:${skyOf(s + 1).glow}`; e.append(name); } return [ground, e];
+  if (s > 0 && spotIn(s) === LEG - 1) { const name = make("b", "up board", sectorName(s + 1)); name.style.cssText = `left:${short(out)}px;top:-98px;--c:${skyOf(s + 1).glow}`; e.append(name); } return [ground, e];
 }
 GAME.yard = yardOf; GAME.plot = s => plotOf(s, true);
 
@@ -79,8 +76,8 @@ function boardArt(text, x, c, put) { const w = textWidth(text, 14) + 26; put(x, 
 /* ---------- Der Himmel ----------
    Verlauf, Nebelschwaden und ferne Sterne, für jeden Sektor eigene. Wechselt der Sektor, blendet der neue über den alten. */
 function skyArt(stage) {
-  const {top, bottom, glow} = skyOf(stage), {key} = sectorOf(stage), dice = diceOf(way.base, Math.floor((Math.max(1, stage) - 1) / SECTOR), 77), at = (a, b) => between(dice, a, b), e = make("div", "space"); e.style.background = `linear-gradient(${top},${bottom})`; e.style.setProperty("--c", glow); e.dataset.sector = key;
-  e.innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">${row(4, i => `<g transform="translate(${short(at(30, 360))} ${short(120 + i * 205 + at(-60, 60))}) rotate(${short(at(-34, -8))})">${oval(0, 0, at(150, 250), at(60, 110), `url(#cloud-${key})`, 'opacity=".62"')}</g>`)}${row(74, i => ball(at(0, 390), at(0, 844), i % 9 ? at(.4, 1) : at(1.1, 1.7), i % 4 ? "#ffffff" : glow, `opacity="${short(at(.25, .85))}"`))}${row(4, () => shape(twinkle(short(at(20, 370)), short(at(60, 780)), short(at(3, 5))), "#ffffff", 'opacity=".6"'))}</svg>`; return e;
+  const {top, bottom, glow} = skyOf(stage), {key} = sectorOf(stage), dice = diceOf(way.base, legOf(stage), 77), haze = cloudOf(stage), at = (a, b) => between(dice, a, b), e = make("div", "space"); e.style.background = `linear-gradient(${top},${bottom})`; e.style.setProperty("--c", glow); e.dataset.sector = key;
+  e.innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">${row(4, i => `<g transform="translate(${short(at(30, 360))} ${short(120 + i * 205 + at(-60, 60))}) rotate(${short(at(-34, -8))})">${oval(0, 0, at(150, 250), at(60, 110), haze, 'opacity=".62"')}</g>`)}${row(74, i => ball(at(0, 390), at(0, 844), i % 9 ? at(.4, 1) : at(1.1, 1.7), i % 4 ? "#ffffff" : glow, `opacity="${short(at(.25, .85))}"`))}${row(4, () => shape(twinkle(short(at(20, 370)), short(at(60, 780)), short(at(3, 5))), "#ffffff", 'opacity=".6"'))}</svg>`; return e;
 }
 function drawVista(stage = way.stage, fade = false) {
   const box = $("vista"), old = box.lastElementChild; if (fade && old?.dataset.sector === sectorOf(stage).key) return; const e = skyArt(stage); if (!fade || !old || calm.matches) return box.replaceChildren(e);
@@ -92,7 +89,7 @@ $("road").addEventListener("scroll", () => { if (!chart.flight && !$("path").hid
 /* ---------- Die Tafel unter der Karte: der nächste Planet ---------- */
 function drawPlan() {
   const s = way.stage, box = $("plan"), rank = hardOf(s), plan = plans.has(s) && planNow(), running = way.game, still = running ? running.still : plan?.still, goals = running ? running.goals : plan ? plan.goals : [], fuel = running ? running.fuel : plan?.fuel, tag = rank ? T.hard[rank] : still ? T.riddle : ""; box.className = rank ? `hard${rank}` : "";
-  $("rank").querySelector("b").textContent = num(s); $("rank").querySelector("small").textContent = T.sectors[sectorOf(s).key]; $("rank").querySelector("i").replaceChildren(...Array.from({length: SECTOR}, (_, i) => make("u", i < spotIn(s) ? "done" : i === spotIn(s) ? "here" : "")));
+  $("rank").querySelector("b").textContent = num(s); $("rank").querySelector("small").textContent = sectorName(s); $("rank").querySelector("i").replaceChildren(...Array.from({length: LEG}, (_, i) => make("u", i < spotIn(s) ? "done" : i === spotIn(s) ? "here" : "")));
   const about = make("div", "about"), what = make("p"), chips = make("div", "chips"), go = button(running ? T.next : T.go, "", meet); about.append(make("h2", "", nameOf(s)), what); if (tag) what.append(make("em", "", tag)); if (fuel) what.append(make("span", "", still ? T.moves(fuel) : T.fuelN(fuel)));
   box.innerHTML = running || plan ? mini(running ? {...running, size: Math.sqrt(running.cells.length)} : plan) : '<svg class="mini" viewBox="0 0 8 8"></svg>'; chips.innerHTML = goals.map(g => { const left = Math.max(0, g.need - (running ? g.have : 0)); return `<span>${goalArt(g, running ? Math.min(g.have, g.need - 1) : 0)}${g.type === "slime" ? "" : left ? num(left) : "✓"}</span>`; }).join(""); if (goals.length) chips.setAttribute("aria-label", sentence(goals)); box.append(about, chips);
   if (!running && !plan) { what.append("\u00a0"); chips.append(make("small", "", T.building)); } go.id = "level-go"; go.disabled = !running && !plan; box.append(go);
@@ -103,7 +100,7 @@ function drawPlan() {
 let walking = 0; // Zählt mit, damit nur der letzte Aufbau weiterläuft
 function drawPath() { mixClouds(); drawVista(); drawPlan(); drawMap(); }
 function drawMap() {
-  drawChart(way.stage); const rover = $("rover"), size = Math.max(.7, Math.min(1.16, chart.h / 188)) * (spotIn(way.stage) === SECTOR - 1 ? 1.2 : 1.04); if (rover.dataset.pet !== pet) { rover.dataset.pet = pet; rover.lastChild?.remove(); rover.append(racer(0)); }
+  drawChart(way.stage); const rover = $("rover"), size = Math.max(.7, Math.min(1.16, chart.h / 188)) * (spotIn(way.stage) === LEG - 1 ? 1.2 : 1.04); if (rover.dataset.pet !== pet) { rover.dataset.pet = pet; rover.lastChild?.remove(); rover.append(racer(0)); }
   rover.style.cssText = `left:${GAME.spot(way.stage)}%;top:${chart.foot}px;--off:${short(40 * size + 45)}px`; $("onward").lastChild.data = T.stageN(way.stage);
 }
 /* Ist das Level fertig gebaut, steht mehr auf der Tafel. Wird sie dadurch höher, rückt die Karte nach. */
@@ -116,19 +113,19 @@ async function buildPlans(own) {
   }
 }
 async function showPath(won, how) {
-  const own = ++walking, gone = () => own !== walking || $("path").hidden, lively = won && !calm.matches, whole = lively && spotIn(won) === SECTOR - 1; storeWay(); view("path", won ? true : how); chart.bud = lively && !whole ? won : 0; drawPath(); if (!lively) { await pause(360); return buildPlans(own); }
+  const own = ++walking, gone = () => own !== walking || $("path").hidden, lively = won && !calm.matches, whole = lively && spotIn(won) === LEG - 1; storeWay(); view("path", won ? true : how); chart.bud = lively && !whole ? won : 0; drawPath(); if (!lively) { await pause(360); return buildPlans(own); }
   /* Geschafft: Der Planet bekommt seine Fahne, und es geht einen Schritt weiter. Erst nach dem zehnten eines Sektors führt ein Flug über alle zehn. */
-  const feast = at => { if (!gone()) return arrive(at, won, whole); }, from = won - SECTOR + .45; if (whole) { drawVista(Math.ceil(from)); await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 460, act: feast}]}); } else await stride(feast); if (gone()) return;
+  const feast = at => { if (!gone()) return arrive(at, won, whole); }, from = won - LEG + .45; if (whole) { drawVista(Math.ceil(from)); await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 460, act: feast}]}); } else await stride(feast); if (gone()) return;
   $("rank").animate([{transform: "none"}, {transform: "scale(1.1)"}, {transform: "none"}], {duration: 420, easing: "ease-out"}); fitMap(); return buildPlans(own);
 }
 /* An jedem Planeten, über den es geht, ein Ton und ein paar Funken */
 const ringing = () => { let n = 0; return s => { sound.pass(n++); if (chart.flight) { drawVista(s, true); glitz(chart.flight.seat(s), 6, 0); } }; };
 /* Ankunft: Der Lichtkegel tastet den Planeten ab, dann leuchtet er auf und trägt die Fahne. */
 async function arrive(at, stage, whole) {
-  const rover = $("rover"); rover.classList.add("beam"); await pause(whole ? 420 : 520); at.open(); sound.goal(); glitz(at.seat(stage), 26); if (whole) { banner(T.sectorDone(T.sectors[sectorOf(stage).key]), T.sectorNext(T.sectors[sectorOf(stage + 1).key]), stage); sound.win(); } await pause(whole ? 2900 : 620); rover.classList.remove("beam"); drawVista(way.stage, true);
+  const rover = $("rover"); rover.classList.add("beam"); await pause(whole ? 420 : 520); at.open(); sound.goal(); glitz(at.seat(stage), 26); if (whole) { banner(T.sectorDone(sectorName(stage)), T.sectorNext(sectorName(stage + 1)), stage); sound.win(); } await pause(whole ? 2900 : 620); rover.classList.remove("beam"); drawVista(way.stage, true);
 }
 /* Ansage im Flug, darüber alle zehn Planeten des Sektors */
-function banner(title, note, last, n = SECTOR) {
+function banner(title, note, last, n = LEG) {
   $("path").querySelector(".banner")?.remove(); const e = make("div", "banner"); e.setAttribute("role", "status"); e.innerHTML = `<svg viewBox="0 0 ${n * 24} 26" style="width:${n * 24}px" aria-hidden="true">${row(n, i => group(12 + i * 24, 13, .235, globe(last - n + 1 + i)))}</svg>`; e.append(make("b", "", title), make("small", "", note)); $("path").append(e);
   e.animate([{opacity: 0, transform: "translateY(-16px) scale(.9)"}, {opacity: 1, transform: "none", offset: .1}, {opacity: 1, transform: "none", offset: .88}, {opacity: 0, transform: "translateY(-8px)"}], {duration: 3600, easing: "ease-out"}).onfinish = () => e.remove();
 }

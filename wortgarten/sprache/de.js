@@ -492,6 +492,100 @@ Object.assign(T, {
     palace: "Schlosspark",
   },
 
+  // Ab der elften Gegend setzt das Spiel die Namen aus zwei Teilen zusammen: "Linden" und "hof" wird "Lindenhof".
+  // Erst kommen die Anfänge, dann die Enden. Jeder Anfang muss zu jedem Ende passen.
+  landParts: {
+    // Bauerngarten
+    farm: [
+      [
+        "Linden", "Mühlen", "Storchen", "Sonnen", "Klee", "Rosen", "Mohn", "Kirsch", "Honig", "Flieder", "Kornblumen",
+        "Spatzen", "Gänse", "Kürbis", "Himbeer", "Birken",
+      ],
+      ["hof", "dorf", "gut", "acker", "winkel"],
+    ],
+
+    // Obstwiese
+    orchard: [
+      [
+        "Apfel", "Birnen", "Pflaumen", "Quitten", "Kirsch", "Nuss", "Mandel", "Pfirsich", "Bienen", "Hummel", "Honig",
+        "Hasen", "Igel", "Sommer", "Blumen", "Gold",
+      ],
+      ["hain", "wiese", "tal", "hügel", "anger"],
+    ],
+
+    // Seeufer
+    lake: [
+      [
+        "Schilf", "Schwanen", "Enten", "Kranich", "Libellen", "Silber", "Spiegel", "Mond", "Nebel", "Weiden", "Erlen",
+        "Perlen", "Frosch", "Biber", "Fischer", "Forellen",
+      ],
+      ["see", "weiher", "ufer", "steg", "insel"],
+    ],
+
+    // Lavendelfeld
+    lavender: [
+      [
+        "Salbei", "Thymian", "Flieder", "Veilchen", "Iris", "Rosmarin", "Oliven", "Zypressen", "Hummel", "Sonnen",
+        "Honig", "Malven", "Minz", "Abend", "Samt", "Kamillen",
+      ],
+      ["feld", "hügel", "tal", "hang", "heide"],
+    ],
+
+    // Waldlichtung
+    forest: [
+      [
+        "Eichen", "Tannen", "Kiefern", "Ahorn", "Moos", "Pilz", "Eulen", "Fuchs", "Bären", "Heidelbeer", "Himbeer",
+        "Erdbeer", "Nebel", "Elfen", "Zauber", "Hasel",
+      ],
+      ["wald", "hain", "lichtung", "pfad", "grund"],
+    ],
+
+    // Weinberg
+    vineyard: [
+      [
+        "Trauben", "Sonnen", "Mandel", "Feigen", "Oliven", "Rosen", "Gold", "Rubin", "Muskat", "Zypressen", "Falken",
+        "Kastanien", "Bernstein", "Herbst", "Abend", "Kupfer",
+      ],
+      ["hang", "hügel", "tal", "terrasse", "gut"],
+    ],
+
+    // Bergwiese
+    alps: [
+      [
+        "Adler", "Falken", "Murmel", "Sternen", "Wolken", "Silber", "Kristall", "Donner", "Wind", "Ziegen", "Glocken",
+        "Lärchen", "Schnee", "Morgen", "Sonnen", "Stein",
+      ],
+      ["alm", "joch", "horn", "tal", "spitze"],
+    ],
+
+    // Teegarten
+    japan: [
+      [
+        "Blüten", "Bambus", "Lotos", "Kranich", "Ahorn", "Jade", "Seiden", "Mond", "Nebel", "Karpfen", "Kiefern",
+        "Päonien", "Iris", "Laternen", "Perlen", "Morgen",
+      ],
+      ["tempel", "brücke", "teich", "hain", "tal"],
+    ],
+
+    // Meeresküste
+    coast: [
+      [
+        "Möwen", "Muschel", "Bernstein", "Perlen", "Korallen", "Palmen", "Sonnen", "Piraten", "Kapitäns", "Krabben",
+        "Sturm", "Kiefern", "Silber", "Türkis", "Anker", "Abend",
+      ],
+      ["bucht", "strand", "küste", "düne", "insel"],
+    ],
+
+    // Schlosspark
+    palace: [
+      [
+        "Rosen", "Marmor", "Löwen", "Orangen", "Königs", "Linden", "Kastanien", "Spiegel", "Gold", "Sternen", "Tulpen",
+        "Zitronen", "Pfauen", "Brunnen", "Flieder", "Silber",
+      ],
+      ["schloss", "park", "allee", "hof", "terrasse"],
+    ],
+  },
+
   landDone: land => `${land} in voller Blüte!`,
   landNext: land => `Als Nächstes: ${land}`,
   map: "Weg durch die Gärten",
@@ -506,6 +600,8 @@ Object.assign(T, {
   newLongest: "Dein bisher längstes Wort!",
   bookNote: "Tippe auf eine Gegend und flieg noch einmal darüber.",
   bookEmpty: "Mit jedem geschafften Level blüht hier ein Garten mehr.",
+  beenThere: "Schon erblüht",
+  noEnd: "Dahinter warten immer neue Gegenden.",
   freeShort: "Freies Spiel",
   looksShort: "Aussehen",
   sowing: "Der Garten wird angelegt …",

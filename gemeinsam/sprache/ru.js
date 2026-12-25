@@ -21,6 +21,8 @@ Object.assign(T, {
   minutes: n => many(n, ["минута", "минуты", "минут"]), // Minute / Minuten (Dauer: … Minuten)
   within: n => many(n, ["минуту", "минуты", "минут"]), // Minute / Minuten (nach … Minuten)
   seconds: n => `${n} с`, // … s
+  placeName: (first, second) => agree(first, second), // Lindenhof (Namen von Gegenden und Sektoren aus zwei Teilen)
+  nextUp: "Дальше", // Als Nächstes
 
   /* ---------- Startseite und Beitreten ---------- */
   back: "Назад", // Zurück
