@@ -31,14 +31,18 @@ for (const lang of LANGS) test(`Wortgarten: Jede Szene zeigt genau, was sie soll
   const {T, SCENES, TINY: R, layOut} = load("wortgarten", lang), {readWords} = rulesOf("wortgarten", "readWords", lang), codes = T.demoWords.map(w => readWords(w)[0]), {easy} = wordsOf(lang), all = R.lexicon(codes, codes, [], codes), seen = [];
   assert.deepEqual(T.demoWords.map(w => w.length), [3, 3, 4]); for (const [i, w] of codes.entries()) assert.ok(easy.includes(w), T.demoWords[i]); assert.equal(T.demoRest.length, 13); for (const l of T.demoRest) assert.ok(R.VALUES[l], l);
   const lex = {...all, all: [...codes].sort()}, has = (r, test) => r.cells.some(test);
-  const run = key => { const s = layOut(key); seen.push(key); return SCENES[key].moves.map(m => { if (Array.isArray(m)) assert.ok(R.isForward(m), key); const r = Array.isArray(m) ? R.play(lex, s, m) : R.trigger(lex, s, m); assert.ok(r.ok, `${key}: ${m}`); return {...r, cells: [...s.cells], dry: s.dry, frost: s.frost || []}; }); };
+  const run = key => { const s = layOut(key); seen.push(key); return SCENES[key].moves.map(m => { if (Array.isArray(m)) assert.ok(R.isForward(m), key); const r = Array.isArray(m) ? R.play(lex, s, m) : R.trigger(lex, s, m); assert.ok(r.ok, `${key}: ${m}`); return {...r, cells: [...s.cells], dry: s.dry, frost: s.frost || [], bee: s.bee, goal: {...s.goals[0]}}; }); };
   assert.equal(new Set(run("word").map(r => r.letters.join(""))).size, 2); assert.equal(run("dew")[0].points.drops, R.DEW); assert.equal(digit(T.basics.dew[1]), R.DEW);
   { const [a, b] = run("gift"); assert.equal(a.extra, R.ROCKET); assert.equal(b.chain, 1); }
   { const [a, b] = run("block"); assert.deepEqual([a.hits.length, b.hits.length], [2, 2]); assert.ok(has(a, l => l === "1") && !has(b, l => "123".includes(l))); }
   { const [a, b] = run("seed"); assert.equal(a.cells[9], "&"); assert.equal(b.cells[13], "+"); }
+  { const [a, b] = run("bee"); assert.ok([12, 13, 14].includes(a.bee), `Die Biene sitzt danach auf ${a.bee}`); assert.ok(b.bee >= 0); assert.equal(b.goal.have, 2); }
   { const [a, b] = run("weed"); assert.equal(a.wild, 9); assert.equal(b.hits.length, 2); }
-  assert.deepEqual(run("dry").map(r => r.dry.length), [2, 0]); assert.deepEqual(run("frost")[0].thawed, [5]); { const [a] = run("root"); assert.equal(a.swept.length, 6); assert.ok(!has(a, l => "=56".includes(l))); }
+  assert.deepEqual(run("dry").map(r => r.dry.length), [2, 0]);
+  { const [a, b] = run("bud"); assert.equal(a.cells[9], "<"); assert.ok(R.isExtra(b.cells[13])); } // Das Extra fällt noch ein Feld
+  assert.deepEqual(run("frost")[0].thawed, [5]); { const [a] = run("root"); assert.equal(a.swept.length, 6); assert.ok(!has(a, l => "=56".includes(l))); }
   { const [a, b] = run("worm"); assert.equal(a.cells[11], "~"); assert.ok(R.isExtra(b.cells[15])); }
+  { const [a, b] = run("chain"); assert.equal(a.goal.last, T.demoWords[1][0]); assert.equal(b.goal.have, 2); }
   { const [a, b] = run("gnome"); assert.deepEqual(a.leaps, [{from: 9, to: 15}]); assert.deepEqual(a.frost, [9]); assert.ok(!has(b, l => "789".includes(l))); }
   assert.deepEqual(run("riddle").map(r => r.dry.length), [2, 0]); assert.deepEqual(seen, Object.keys(SCENES));
 });

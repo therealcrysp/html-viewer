@@ -313,5 +313,19 @@ Object.assign(T, {
     Если связь прервётся, просто играй дальше, она вернётся сама.
   `,
 
+  // Kapitel in den Regeln
+  connection: {
+    title: "Подключение", // Verbinden
+
+    // Alle brauchen dasselbe WLAN, beim Beitreten auch Internet. Gäste-WLANs klappen oft nicht.
+    wifi: "Всем нужна одна сеть Wi-Fi, а при входе ещё и интернет. Гостевые сети часто не подходят.",
+
+    // Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.
+    hotspot: "Без Wi-Fi выручит точка доступа с телефона. Остальные тогда выключают мобильный интернет.",
+
+    // Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.
+    lost: "Если связь прервётся, просто играй дальше. Она вернётся сама.",
+  },
+
   licence: "Лицензия", // Lizenz
 });

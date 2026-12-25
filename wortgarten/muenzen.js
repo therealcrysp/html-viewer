@@ -41,7 +41,7 @@ function equip(kind) {
 async function insert(cell, kind) {
   const own = round, old = tiles[cell], cols = [cell % SIZE], x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5;
   if (!stock(kind) || !Rules.put(state, cell, kind)) { sound.no(); if (old && !calm.matches) old.firstChild.animate([0, -7, 6, -4, 0].map(x => ({transform: `translateX(${x}%)`})), 220); return say("", old?.cold ? T.frozen : T.onlyLetter); }
-  bag.items[kind]--; storeBag(); save(); hold(cols); chosen = ""; tip = easy = null; showItems(); wake(); sound.put();
+  Rules.perch(lex, state); bag.items[kind]--; storeBag(); save(); hold(cols); chosen = ""; tip = easy = null; showItems(); wake(); sound.put();
   if (calm.matches) old.remove(); else old.firstChild.animate([{transform: "none", opacity: 1}, {transform: "scale(.2)", opacity: 0}], {duration: 170, easing: "ease-in", fill: "forwards"}).onfinish = () => old.remove();
   spray(x, y, 9, ["#fff", "#c9d6e6"], {speed: 2.4, size: .09, life: 420, kinds: ["dot"]}); const t = tiles[cell] = makeTile(kind); t.at = cell; t.lock = true; place(t, cell); showHay(); say(NAME[kind], T.placed(kind), "good"); sayTimer = setTimeout(hint, 2600);
   if (!calm.matches) { t.style.zIndex = 3; const from = document.querySelector(`#items [data-kind="${kind}"]`).getBoundingClientRect(), to = t.getBoundingClientRect(); await t.firstChild.animate([{transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(.9)`}, {transform: "translate(0,-55%) scale(1.7)", offset: .7, easing: "ease-in"}, {transform: "scale(1.15,.8)", offset: .9}, {transform: "none"}], {duration: 460, easing: "ease-out"}).finished; if (own !== round) return; t.style.zIndex = ""; sparks(cell); }

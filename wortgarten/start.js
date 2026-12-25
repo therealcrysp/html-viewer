@@ -41,15 +41,6 @@ function fitWords() {
 }
 addEventListener("resize", () => { fitWords(); if (!$("path").hidden && !chart.flight) drawPath(); });
 const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
-/* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
-function openRules(e) {
-  wake(); const settings = solo ? {...soloSettings, extras: state.extras, goal: state.goal, level: Rules.LEVEL} : room?.options || cleanOptions(), inside = !!room && /^(lobby|race|done)$/.test(room.phase);
-  for (const e of document.querySelectorAll("[data-room]")) e.hidden = (e.dataset.room === "yes") !== inside;
-  for (const e of document.querySelectorAll("[data-if]")) { const [key, want] = e.dataset.if.split("="); e.hidden = String(settings[key]) !== want; }
-  for (const e of document.querySelectorAll("[data-for]")) e.hidden = solo ? e.dataset.for !== "solo" : (!!room || !!step) && e.dataset.for !== "multi"; // Im Menü beides
-  $("rule-goal").textContent = T.pts(settings.goal || 0); $("rule-minutes").textContent = T.within(settings.minutes || 0); $("rules").showModal(); $("rules").scrollTop = 0;
-  if (e.currentTarget.dataset.help !== undefined) $("connect-help").scrollIntoView();
-}
 for (const b of [$("help"), ...document.querySelectorAll("[data-rules],[data-help]")]) b.onclick = openRules;
 /* Darstellung: jeder wählt für sich, sie bleibt auf dem Gerät und wird nicht übertragen. */
 for (const [look, text] of Object.entries(T.styles)) {
@@ -112,7 +103,6 @@ for (const word of T.logo) { const line = make("span"); line.append(...bricks(wo
 function showPet() {
   document.documentElement.dataset.pet = pet;
   for (const [box, id, run] of [[$("logo-pet"), 1, true], [$("wait"), 0, true], [$("multi-go").firstChild, 1], [$("be-host").firstChild, 0], [$("be-guest").firstChild, 3]]) { const h = horse(id); if (run) h.classList.add("run"); box.replaceChildren(h); }
-  for (const e of document.querySelectorAll("[data-pet-text]")) e.textContent = T.pets[pet][e.dataset.petText];
   for (const i of document.querySelectorAll(".pets input")) i.checked = i.value === pet;
 }
 document.querySelectorAll(".pets").forEach((box, n) => {
@@ -135,13 +125,6 @@ $("leave-lobby").onclick = $("leave-result").onclick = async () => { if (net.hos
 $("leave-game").onclick = async () => { if (await confirmed(net.host ? T.endRace : T.quitRace, net?.host ? T.end : T.leave) && net) quit(); };
 
 useSize(8);
-/* Zahlen kommen aus den Spielregeln, damit der Text immer dazu passt */
-document.querySelectorAll("[data-rule]").forEach(e => { e.textContent = Rules[e.dataset.rule]; });
-for (const kind of [Rules.ROCKET, Rules.BOMB, Rules.STORM, Rules.MINI]) {
-  const row = make("div", "gift"), p = document.createElement("p");
-  row.innerHTML = ICON[kind]; p.append(make("b", "", NAME[kind]), document.createElement("br"), T.gifts[kind]); row.append(p); $("gifts").append(row);
-}
-for (const key of Object.keys(T.hurdles)) $("hurdles").append(hurdleRow(key, THING[PICTURE[key]]));
 for (let i = 0; i < 22; i++) { const e = make("i"); e.style.cssText = `--x:${around(-2, 104).toFixed(1)}%;--z:${around(.7, 1.3).toFixed(2)};--w:${around(-10, 0).toFixed(2)}s`; $("weather").append(e); }
 for (const id of ["tank", "rover"]) $(id).prepend(document.querySelector("#solo-go .cloudy").cloneNode(true));
 $("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.RAINBOW_AT)); sayTimer = setTimeout(hint, 4000); };

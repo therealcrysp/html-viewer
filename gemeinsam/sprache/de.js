@@ -258,5 +258,13 @@ Object.assign(T, {
     Reißt die Verbindung ab, spiel einfach weiter, sie kommt von selbst zurück.
   `,
 
+  // Kapitel in den Regeln
+  connection: {
+    title: "Verbinden",
+    wifi: "Alle brauchen dasselbe WLAN, beim Beitreten auch Internet. Gäste-WLANs klappen oft nicht.",
+    hotspot: "Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.",
+    lost: "Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.",
+  },
+
   licence: "Lizenz",
 });

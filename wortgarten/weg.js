@@ -38,6 +38,6 @@ async function sow() {
   sowing = false;
 }
 /* Kleines Bild vom Feld eines Levels */
-const markOf = l => l === EMPTY ? "no" : ICE.includes(l) ? "mi" : ROOTS.includes(l) ? "mr" : GNOMES.includes(l) ? "mg" : {[SEED]: "ms", [WEED]: "mw", [VINE]: "mv", [WORM]: "mo", [FROST]: "mf"}[l] || "on";
+const markOf = l => l === EMPTY ? "no" : ICE.includes(l) ? "mi" : ROOTS.includes(l) ? "mr" : GNOMES.includes(l) ? "mg" : BUDS.includes(l) ? "mb" : {[SEED]: "ms", [WEED]: "mw", [VINE]: "mv", [WORM]: "mo", [FROST]: "mf"}[l] || "on";
 const mini = ({size, cells, dry = [], frost = []}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${frost.includes(c) ? "mf" : markOf(l)}${dry.includes(c) ? " md" : ""}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}</svg>`;
 const LOCK = '<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>', TICK = '<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg>';

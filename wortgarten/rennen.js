@@ -148,7 +148,7 @@ function showHay() {
     t.classList.toggle("wanted", !!sought && t.kind === sought);
     const on = state.hay.includes(c); if (t.classList.contains("hay") === on) return;
     t.classList.toggle("hay", on); t.classList.toggle("dew", on && !!state.goals); if (on) { const e = make("span", "bale"); e.innerHTML = state.goals ? DROP : PETS[pet].snack; t.firstChild.append(e); } else t.querySelector(".bale")?.remove();
-  });
+  }); showBee();
 }
 function feed(tile) {
   const goal = solo ? null : document.querySelector(".lane.me .horse"); if (calm.matches || !goal) return;

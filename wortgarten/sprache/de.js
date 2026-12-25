@@ -45,100 +45,95 @@ Object.assign(T, {
   white: "Weiß",
   grey: "Grautöne",
 
-  shopUse: paragraph`
-    Einsetzen: Tippe das Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.
-    Die Lupe zieht sofort das längste Wort.
-    Tippe dann nur noch auf die Kette.
-    Bringt ein anderes Wort mehr Punkte, wechselst du mit der Lupe dorthin.
-  `,
+  shopUse: "Im Spiel tippst du ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.",
 
-  /* ---------- Spielregeln ---------- */
-  ruleWay: "Der Weg",
+  /* ---------- Spielregeln ----------
+     Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
+     n kommt aus den Spielregeln. */
+  guide: {
+    way: {
+      title: "Level",
 
-  ruleWayText: paragraph`
-    Deine Wolke zieht von Garten zu Garten.
-    Schaffst du die Aufgaben, blüht der Garten auf und du steigst eine Stufe höher.
-    Jedes fünfte Level ist schwer, jedes zehnte sehr schwer.
-    Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
-  `,
+      drop: paragraph`
+        Jedes Wort kostet einen Tropfen.
+        Schaffst du alle Aufgaben, bevor die Wolke leer ist, blüht der Garten auf.
+      `,
 
-  ruleDrops: paragraph`
-    <b>Tropfen:</b> Jedes Wort kostet einen.
-    Steht ein Tautropfen auf einem Buchstaben, bekommst du für ihn <b data-rule="DEW"></b> Tropfen zurück.
-    Wörter ab <b data-rule="RAINBOW_AT"></b> Buchstaben sind gratis, und rund ums Feld ranken Blüten.
-    Extras zünden kostet auch nichts.
-    Tippst du eine Aufgabe an, steht darunter, was zu tun ist.
-  `,
+      dew: n => `Ein Buchstabe mit Tau bringt ${n} Tropfen zurück.`,
+      free: n => `Wörter ab ${n} Buchstaben sind gratis. Extras zünden kostet auch nichts.`,
+      ask: "Tippe oben auf eine Aufgabe, dann steht darunter, was zu tun ist.",
+      letter: "Fehlt nur noch ein Buchstabe, leuchtet er auf. Ein Wort damit liegt immer bereit.",
 
-  ruleStart: paragraph`
-    <b>Gesuchte Buchstaben:</b> Zu mindestens einem davon liegt immer ein Wort im Feld.
-    Suchst du nur noch einen, leuchtet er auf.
-  `,
+      finale: paragraph`
+        Zum Schluss zünden alle Extras im Feld.
+        Ist das Level geschafft, wird vorher jeder übrige Tropfen zu einem weiteren.
+      `,
 
-  ruleRiddle: paragraph`
-    <b>Rätsel:</b> Alle Buchstaben liegen schon da, und keiner fällt nach.
-    Gieße mit wenigen Wörtern die ganze trockene Erde.
-    Oft geht das nur, wenn ein langes Wort ein Extra bringt und du es an der richtigen Stelle zündest.
-  `,
+      hard: "Jedes fünfte Level ist schwer, jedes zehnte sehr schwer.",
+    },
 
-  obstacles: "Hindernisse und Besonderes",
+    things: {
+      title: "Hindernisse und Helfer",
+      note: "Tippe etwas an, dann siehst du, wie es geht.",
+    },
 
-  ruleFree: paragraph`
-    Erreiche das Punkteziel mit möglichst wenigen Wörtern.
-    Hier liegen öfter lange Wörter bereit, und es kracht ständig: Liegt ein Extra direkt neben deinem Wort, zündet
-    es mit.
-    Oft fallen brennende Extras nach, zünden beim Landen und bringen wieder neue.
-    Dein Spielstand bleibt gespeichert.
-  `,
+    words: {
+      title: "Wörter und Punkte",
+      odd: "ß", // Buchstabe auf dem Bild vor spell
 
-  ruleShop: paragraph`
-    Tippe ein Extra unter dem Feld an und dann einen Buchstaben: Dort kommt es hin.
-    Der Buchstabe verschwindet ohne Punkte, einen Tropfen kostet das nicht.
-    Nur die Lupe wirkt sofort: Sie zieht für dich das längste Wort, und du tippst nur noch auf die Kette.
-    Bringt ein anderes Wort mehr Punkte, wechselst du mit der Lupe dorthin.
-    Im Wettrennen gibt es keine gekauften Extras.
-  `,
+      pull: paragraph`
+        Zieh über benachbarte Buchstaben, auch schräg und um die Ecke.
+        Wackelt das Wort, geht es so nicht weiter.
+      `,
 
-  ruleRace: paragraph`
-    Alle starten mit denselben Buchstaben.
-    <span data-room="yes">Wer zuerst <b id="rule-goal"></b> hat, gewinnt.
-    Schluss ist, wenn drei im Ziel sind, spätestens nach <b id="rule-minutes"></b>.</span>
-    <span data-room="no">Wer zuerst im Ziel ist, gewinnt.
-    Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.</span>
-  `,
+      spell: "ß legst du als SS. Geläufige Namen zählen auch.",
+      value: "Jeder Buchstabe bringt einen Punkt und dazu die Zahl auf seinem Stein.",
+      double: n => `Ab ${n} Buchstaben zählt alles doppelt.`,
+    },
 
-  ruleHay: '<span data-pet-text="food"></span> im Wort bringt <b data-rule="HAY"></b> Punkte extra.',
+    gifts: {
+      title: "Extras",
+      leave: "Lange Wörter lassen ein Extra liegen. Tippe es an, dann zündet es.",
+      chain: "Trifft ein Extra ein anderes, zündet das mit. Jedes weitere in der Kette bringt mehr Punkte.",
+    },
 
-  ruleWords: paragraph`
-    Zieh auch schräg und um die Ecke. ß legst du als SS.
-    Geläufige Namen zählen auch.
-    Wackelt das Wort, geht es mit diesem Buchstaben nicht weiter.
-  `,
+    free: {
+      goal: "Erreiche das Punkteziel mit möglichst wenigen Wörtern. Tropfen gibt es hier nicht.",
+      boom: "Ein Extra direkt neben deinem Wort zündet mit, und oft fallen brennende Extras nach.",
+      save: "Feldgröße, Schwierigkeit und Punkteziel wählst du im Menü. Dein Spielstand bleibt gespeichert.",
+    },
 
-  rulePoints: paragraph`
-    1 Punkt je Buchstabe plus die Zahl auf dem Stein.
-    Ab <b data-rule="DOUBLE_AT"></b> Buchstaben zählt alles doppelt.
-  `,
+    shop: {
+      use: paragraph`
+        Tippe ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.
+        Einen Tropfen kostet das nicht.
+      `,
 
-  ruleExtras: "Lange Wörter hinterlassen ein Extra. Je länger, desto stärker.",
+      lens: "Die Lupe zieht das längste Wort für dich. Tippe auf die Kette, dann zählt es.",
+    },
 
-  ruleChain: paragraph`
-    <b>Kettenreaktion:</b> Trifft ein Extra ein anderes, zündet das mit.
-    Das erste bringt den halben Wert der getroffenen Buchstaben, das zweite den ganzen, das dritte das
-    Anderthalbfache und so weiter.
-    Sammeln lohnt sich also.
-  `,
+    race: {
+      start: "Alle spielen mit denselben Buchstaben. Gekaufte Extras gibt es hier nicht.",
 
-  ruleFinale: paragraph`
-    <b>Finale:</b> Ist ein Level geschafft, wird jeder übrige Tropfen zu einem zufälligen Extra irgendwo im Feld.
-    Starke sind selten.
-    Dann zünden alle.
-    Auch sonst zünden am Schluss alle Extras, die noch liegen.
-    Das zählt mit und kann ein Level retten.
-  `,
+      // In der Lobby mit Punkten und Zeit, sonst ohne
+      goal: (points, time) =>
+        points
+          ? `Wer zuerst ${points} hat, gewinnt. Schluss ist, wenn drei im Ziel sind, spätestens nach ${time}.`
+          : "Wer zuerst im Ziel ist, gewinnt. Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.",
+
+      food: (food, n) => `${food} im Wort bringt ${n} Punkte extra.`,
+    },
+
+    about: {
+      title: "Datenschutz und Lizenz",
+      local: "Spielstand, Münzen und Einstellungen bleiben auf deinem Gerät.",
+    },
+  },
+
+  fromLetters: n => `ab ${n} Buchstaben`, // so lang muss ein Wort für ein Extra sein
 
   serverNote: paragraph`
-    Der öffentliche Server 0.peerjs.com vermittelt beim Beitreten.
+    Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
     Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
     Namen, Wörter und Punkte gehen direkt von Gerät zu Gerät.
   `,
@@ -156,11 +151,12 @@ Object.assign(T, {
     "^": "Trifft die ganze Reihe und Spalte.",
     "*": "Trifft alles ringsum.",
     "!": "Trifft in alle acht Richtungen bis zum Rand.",
-    "%": "Trifft alles ringsum, bringt aber nur halb so viel.",
+    "%": "Liegt da, wo sonst kein Wort steckt. Trifft alles ringsum für halbe Punkte.",
   },
 
-  // Kleines Feld der Vorführung: zwei Wörter mit drei Buchstaben, eins mit vier und 13 Buchstaben zum Auffüllen
-  demoWords: ["REH", "TAL", "ROSE"],
+  // Kleines Feld der Vorführung: zwei Wörter mit drei Buchstaben, eins mit vier und 13 Buchstaben zum Auffüllen.
+  // Das zweite Wort muss mit dem letzten Buchstaben des ersten beginnen, daran sieht man die Wortkette.
+  demoWords: ["TOR", "REH", "ROSE"],
   demoRest: "NUMBIGDKFWAPO",
 
   // Grundlagen: Name, Beschreibung. Stehen neben der Vorführung vor den ersten drei Leveln
@@ -196,11 +192,28 @@ Object.assign(T, {
     ],
 
     seed: ["Samen", "Er fällt mit den Buchstaben. Ganz unten blüht er auf."],
+
+    bee: [
+      "Biene",
+      paragraph`
+        Sie sitzt auf einem Buchstaben.
+        Baust du ihn in ein Wort ein, sammelt sie Honig und fliegt zum nächsten.
+      `,
+    ],
+
     weed: ["Unkraut", "Wörter direkt daneben und Extras jäten es. Triffst du keins, wächst ein neues."],
     dry: ["Trockene Erde", "Liegt unter den Buchstaben. Nutze einen Buchstaben, der darauf liegt: Dann ist sie gegossen."],
 
+    bud: [
+      "Knospe",
+      paragraph`
+        Jedes Wort direkt daneben und jedes Extra öffnet sie ein Stück.
+        Blüht sie auf, liegt an ihrer Stelle ein Extra.
+      `,
+    ],
+
     frost: [
-      "Eingefrorener Buchstabe",
+      "Gefrorener Buchstabe",
       paragraph`
         Er fällt nicht und hält auf, was über ihm liegt.
         Du kannst ihn trotzdem in Wörtern verwenden: Dann taut er auf und bleibt noch einmal liegen.
@@ -220,6 +233,15 @@ Object.assign(T, {
       paragraph`
         Sie frisst nach jedem Wort den Buchstaben unter sich.
         Ganz unten wird sie zum Schmetterling und lässt dir ein Extra da.
+      `,
+    ],
+
+    chain: [
+      "Wortkette",
+      paragraph`
+        Jedes Wort beginnt mit dem letzten Buchstaben des vorigen, bei seltenen mit dem davor.
+        Welcher dran ist, steht oben.
+        Andere Wörter sind erlaubt, zählen aber nicht mit.
       `,
     ],
 
@@ -317,6 +339,23 @@ Object.assign(T, {
       `finde ${open.length > 1 ? "je " : ""}ein Wort mit ${listed(open.length ? open : goal.what)} Buchstaben`,
     seed: goal => `bring ${many(goal.need, ["Samen", "Samen"])} ganz nach unten`,
     boom: goal => `zünde ${many(goal.need, ["Extra", "Extras"])}`,
+
+    // Buchstaben für den Namen einer Pflanze sammeln
+    name: (goal, open) =>
+      open.length === goal.what.length
+        ? `sammle die Buchstaben für ${goal.what}`
+        : open.length > 3
+          ? `sammle die übrigen Buchstaben für ${goal.what}`
+          : `sammle noch ${listed(open)} für ${goal.what}`,
+
+    bee: goal => `bau den Buchstaben mit der Biene in ${many(goal.need, ["Wort", "Wörter"])} ein`,
+    bud: goal => `lass ${many(goal.need, ["Knospe", "Knospen"])} mit Wörtern direkt daneben aufblühen`,
+
+    // goal.last: Damit muss das nächste Wort beginnen
+    chain: goal =>
+      goal.last
+        ? `setz die Wortkette fort: Das nächste Wort beginnt mit ${goal.last}`
+        : `bilde eine Kette aus ${many(goal.need, ["Wort", "Wörtern"])}: Jedes beginnt mit dem letzten Buchstaben des vorigen`,
 
     dry: goal =>
       goal.need > 1 ? `gieße ${goal.need} trockene Felder mit Wörtern darauf` : "gieße das trockene Feld mit einem Wort darauf",
@@ -500,6 +539,7 @@ Object.assign(T, {
     hard: "JQXYVÄÖÜ", // schwere Buchstaben, sie bleiben nur liegen, wenn ein Wort dazu passt
     rare: "JQXY", // seltene, das Feld legt ihre Wörter öfter an
     rarest: "Q", // der seltenste, noch öfter
+    idle: "CIJOQUVXYÄÖÜ", // damit geht eine Wortkette nicht weiter, weil zu wenige Wörter so beginnen
     codes: {"Ä": "{", "Ö": "|", "Ü": "}"}, // Ersatzzeichen für die Sortierung, nicht ändern
 
     // Aufgabe „sammle Buchstaben“: so viele davon werden ungefähr verlangt
@@ -519,6 +559,21 @@ Object.assign(T, {
       6: ["GARTEN", "FALTER", "WETTER", "BEEREN", "TANNEN"],
       7: ["LATERNE", "BADESEE", "HAMSTER"],
       8: ["REGENTAG", "WANDERER", "SANDBANK"],
+    },
+
+    // Aufgabe „Pflanzenschild“: Diese Namen setzt man aus gesammelten Buchstaben zusammen, je Gegend die passenden.
+    // 3 bis 9 Buchstaben, jede Länge kommt mindestens einmal vor. Nichts mit Ä, Ö, Ü, J, Q, V, X oder Y.
+    plants: {
+      farm: ["GURKE", "SALAT", "TOMATE", "KAROTTE", "ERDBEERE", "MOHNBLUME", "KORNBLUME"],
+      orchard: ["LINDE", "MELONE", "HIMBEERE", "HOLUNDER", "KASTANIE", "RHABARBER"],
+      lake: ["IRIS", "MINZE", "BINSE", "SEEROSE"],
+      lavender: ["MINZE", "SALBEI", "KAMILLE", "ROSMARIN", "BASILIKUM"],
+      forest: ["FARN", "EFEU", "BIRKE", "AHORN", "DISTEL", "HIMBEERE", "GOLDREGEN"],
+      vineyard: ["ROSE", "TRAUBE", "WEINREBE"],
+      alps: ["KLEE", "ENZIAN", "DISTEL", "ALMROSE", "EDELWEISS"],
+      japan: ["TEE", "LOTUS", "AHORN", "BAMBUS", "GINKGO", "MAGNOLIE"],
+      coast: ["DISTEL", "SANDDORN", "GOLDREGEN"],
+      palace: ["TULPE", "NELKE", "DAHLIE", "ORANGE", "LORBEER", "GERANIE", "NARZISSE", "HORTENSIE", "MARGERITE"],
     },
   },
 });
