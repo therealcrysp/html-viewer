@@ -12,6 +12,10 @@ function planOf(stage) {
   if (!plans.has(stage)) plans.set(stage, makeStage(way.base, stage)); for (const old of plans.keys()) if (old < way.stage - 1) plans.delete(old);
   return plans.get(stage);
 }
+/* Dasselbe in kleinen Stücken, damit die Seite dazwischen reagiert. going: ob es noch gebraucht wird */
+async function buildPlan(stage, going) {
+  const steps = stageSteps(way.base, stage); for (let start = performance.now(); ;) { const {done, value} = steps.next(); if (done) { if (!plans.has(stage)) plans.set(stage, value); return true; } if (performance.now() - start < 12) continue; await new Promise(done => setTimeout(done)); if (!going()) return false; start = performance.now(); }
+}
 const planNow = () => softer(planOf(way.stage), way.tries); // Das aktuelle Level, nach verlorenen Versuchen leichter. Angezeigt wird das nirgends
 let counted = null; // Dieses Level ist schon gewertet
 function saveLevel() {
@@ -20,8 +24,8 @@ function saveLevel() {
   storeWay();
 }
 function finishLevel() {
-  if (Rules.won(state)) { return T.levelDone(state.stage, state.spare); }
-  return T.levelLost(state.goals.filter(g => g.have < g.need).map(g => ({...g, need: g.need - g.have})));
+  if (Rules.won(state)) return state.still ? T.riddleDone(state.stage) : T.levelDone(state.stage, state.spare); if (state.still) return T.riddleLost(state.goals[0].need - state.goals[0].have);
+  return T.levelLost(state.goals.filter(g => g.have < g.need).map(g => ({...g, need: g.need - g.have})), Rules.blocked(state));
 }
 function freshLevel() {
   const plan = planNow(); useSize(plan.size, plan.level); let next = null;
@@ -32,8 +36,17 @@ function openLevel() {
   if (way.game) { state = way.game; useSize(Math.sqrt(state.cells.length), state.level); } else freshLevel();
   clearField(); $("over").hidden = true; view("game"); scrollTo(0, 0); return dealSolo();
 }
+/* Was in einem Level zum ersten Mal vorkommt, wird davor kurz erklärt. Gemerkt wird nur, was man schon kennt. */
+const KNOWN = "steinrennen-bekannt", known = new Set(way.stage > 9 ? ["block", "slime", "pod"] : []); try { for (const k of parse(localStorage.getItem(KNOWN)).list || []) known.add(k); } catch (e) {}
+function hurdleRow(key) { const row = make("div", "gift hurdle"), p = make("p"), [title, text] = T.hurdles[key]; row.innerHTML = `<span>${PICTURE[key]}</span>`; p.append(make("b", "", title), make("br"), text); row.append(p); return row; }
+function meet() {
+  const plan = planNow(), news = way.game ? [] : [...partsIn(plan), ...(plan.still ? ["riddle"] : [])].filter(k => !known.has(k)).sort((a, b) => (b === "riddle") - (a === "riddle")); if (!news.length) return openLevel();
+  $("news-list").replaceChildren(...news.map(hurdleRow)); $("news").onclose = () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} openLevel(); }; $("news").showModal(); $("news").scrollTop = 0;
+}
+$("news").onclick = e => { if (e.target === $("news") || e.target.closest("[data-close]")) shut($("news")); };
 /* Kleines Bild vom Feld eines Levels */
-const mini = ({size, cells}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${l === null ? "on" : `m${l === POD ? "p" : l}`}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}</svg>`;
+const markOf = l => l === null ? "on" : l === EMPTY ? "no" : BLOCKS.includes(l) ? `m${l}` : {[SLIME]: "ms", [POD]: "mp", [SHIELD]: "me", [MAGMA]: "mm", [FROST]: "mf"}[l] || (CORES.includes(l) ? "mc" : IMPS.includes(l) ? "mi" : isIce(l) ? "mf" : "on");
+const mini = ({size, cells, dust = []}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${markOf(l)}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}${dust.map(c => `<circle class="md" cx="${c % size + .5}" cy="${(c / size | 0) + .5}" r=".24"/>`).join("")}</svg>`;
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>', DONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg>';
 /* Jede Stufe hat ihren eigenen Planeten, ausgelost aus Startzahl und Stufe. Schwere Level haben einen Ring, sehr schwere zwei. Je Boden: Grund, dunkel, hell. */
 const SOILS = [["#c79f78", "#94704f", "#e2c8a5"], ["#6f93b8", "#456487", "#a8c3dc"], ["#b57f6b", "#7f5142", "#d6a893"], ["#78a59b", "#4b766e", "#aecfc6"], ["#8d86b5", "#5e5785", "#bbb5d8"], ["#a3a878", "#717649", "#cdd1a8"], ["#b08a9d", "#7b5a6b", "#d4b6c5"], ["#929cae", "#626c7e", "#c0c8d6"]];
@@ -53,10 +66,10 @@ const curve = (stage, k) => { const y = 350 - 100 * k, a = sideOf(stage + k), b 
 function stop(stage, k, plan) {
   const e = make("div", `stop${sideOf(stage + k) > 50 ? " right" : ""}${k ? "" : " now"}`), planet = make("div", "planet"), tell = make("div", "tell"); e.style.top = `${(2 - k) * 100 / 3}%`; e.dataset.stage = stage + k;
   planet.innerHTML = `${globe(stage + k, hardOf(stage + k))}<b>${num(stage + k)}</b>${k ? LOCK : ""}`; e.append(planet, tell); if (!plan) { tell.innerHTML = `<small>${T.building}</small>`; return e; }
-  if (!k) plan = planNow(); const running = !k && way.game, goals = running ? way.game.goals : plan.goals, fuel = running ? way.game.fuel : plan.fuel, hard = T.hard[plan.hard];
-  const info = hard ? T.fuelN(fuel) : running ? T.left : T.fields(plan.cells.filter(l => l !== HOLE).length);
-  tell.innerHTML = `<div>${mini(plan)}<span><b${hard && ` class="hard${plan.hard}"`}>${hard || T.fuelN(fuel)}</b><small>${info}</small></span></div><div class="chips">${goals.map(g => `<span>${goalArt(g)}${g.type === "slime" ? "" : num(g.need)}</span>`).join("")}</div>`;
-  tell.lastChild.setAttribute("aria-label", sentence(goals)); if (!k) { const go = make("button", "", running ? T.next : T.go); go.type = "button"; go.id = "level-go"; go.onclick = openLevel; tell.append(go); }
+  if (!k) plan = planNow(); const running = !k && way.game, goals = running ? way.game.goals : plan.goals, fuel = running ? way.game.fuel : plan.fuel, still = running ? way.game.still : plan.still, hard = T.hard[plan.hard], tank = still ? T.moves(fuel) : T.fuelN(fuel);
+  const info = hard || still ? tank : running ? T.left : T.fields(plan.cells.filter(l => l !== HOLE).length);
+  tell.innerHTML = `<div>${mini(running ? {...way.game, size: Math.sqrt(way.game.cells.length)} : plan)}<span><b${hard && ` class="hard${plan.hard}"`}>${hard || (still ? T.riddle : tank)}</b><small>${info}</small></span></div><div class="chips">${goals.map(g => `<span>${goalArt(g)}${g.type === "slime" ? "" : num(g.need)}</span>`).join("")}</div>`;
+  tell.lastChild.setAttribute("aria-label", sentence(goals)); if (!k) { const go = make("button", "", running ? T.next : T.go); go.type = "button"; go.id = "level-go"; go.onclick = meet; tell.append(go); }
   return e;
 }
 let walking = 0; // Zählt mit, damit nur der letzte Aufbau weiterläuft
@@ -68,8 +81,8 @@ function drawPath(stage) {
 /* Baut fehlende Level nacheinander, damit die Seite dazwischen reagiert */
 async function buildPlans(own) {
   for (let k = 0; k <= VIEWED; k++) {
-    const stage = way.stage + k; if (plans.has(stage)) continue; await new Promise(done => setTimeout(done, k < VIEWED ? 30 : 500)); if (own !== walking || $("path").hidden) return;
-    const old = $("hill").querySelector(`[data-stage="${stage}"]`); planOf(stage); old?.replaceWith(stop(way.stage, k, plans.get(stage)));
+    const stage = way.stage + k; if (plans.has(stage)) continue; await new Promise(done => setTimeout(done, k < VIEWED ? 30 : 500)); const going = () => own === walking && (!k || !$("path").hidden); if (!going() || !await buildPlan(stage, going) || $("path").hidden) return; // Das aktuelle wird auch fertig, wenn man schon spielt
+    const old = $("hill").querySelector(`[data-stage="${stage}"]`); for (const n of plans.keys()) if (n < way.stage - 1) plans.delete(n); old?.replaceWith(stop(way.stage, k, plans.get(stage)));
   }
 }
 async function showPath(from) {

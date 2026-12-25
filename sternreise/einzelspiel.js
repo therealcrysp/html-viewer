@@ -4,16 +4,16 @@
 const KEY = "steinrennen", SOLO_SETTINGS = "steinrennen-einstellungen", soloSettings = {};
 const SOLO = {
   level: {...OPTIONS.level, game: true},
-  size: {...OPTIONS.size, game: true}, goal: {label: T.soloGoal, values: [1200, 2400, 4800].map(n => [n, num(n)]), start: 2400, game: true}, extras: {...OPTIONS.extras, game: true},
+  size: {...OPTIONS.size, game: true}, goal: {label: T.soloGoal, values: [400, 800, 1600].map(n => [n, num(n)]), start: 800, game: true}, extras: {...OPTIONS.extras, game: true},
   tips: OPTIONS.tips, wait: OPTIONS.wait
 };
-const FORMER = {500: 1200, 1000: 2400, 2000: 4800}; // Punkteziele bis Fassung 6. Seit es ständig kracht, gibt es je Zug mehr
+const FORMER = {500: 400, 1000: 800, 2000: 1600, 1200: 400, 2400: 800, 4800: 1600}; // Punkteziele früherer Fassungen. Bis Fassung 6 krachte es seltener, danach bis Fassung 10 viel öfter als heute
 {
   let saved = {}; try { saved = parse(localStorage.getItem(SOLO_SETTINGS)); } catch (e) {} saved.goal = FORMER[saved.goal] || saved.goal;
   for (const [key, o] of Object.entries(SOLO)) soloSettings[key] = o.values.some(([v]) => v === saved[key]) ? saved[key] : o.start;
 }
 function saveSolo() { if (trail) return saveLevel(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-function revive(s, rules) { s.forms ??= rules.FORMS.map(() => 0); if (!rules.valid(s, true)) return false; if (!s.wild && FORMER[s.goal]) { s.score = Math.round(s.score * FORMER[s.goal] / s.goal); s.goal = FORMER[s.goal]; } s.wild = true; if (rules.matches(s.cells).length) rules.shuffle(s); return true; }
+function revive(s, rules) { s.forms ??= rules.FORMS.map(() => 0); if (!rules.valid(s, true)) return false; if (FORMER[s.goal]) { s.score = Math.round(s.score * FORMER[s.goal] / s.goal); s.goal = FORMER[s.goal]; } s.wild = true; if (rules.matches(s.cells).length) rules.shuffle(s); return true; }
 function savedSolo() {
   try { const s = JSON.parse(localStorage.getItem(KEY)), size = Math.sqrt(s.cells.length); return SOLO.size.values.some(([v]) => v === size) && revive(s, createRules(size, s.level)) ? s : null; } catch (e) { return null; }
 }

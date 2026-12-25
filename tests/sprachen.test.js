@@ -47,12 +47,20 @@ test("Russisch enthält kein Deutsch und Deutsch kein Russisch", () => {
 });
 
 test("Jeder verwendete Text steht in den Paketen", () => {
-  const js = dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith(".js")).map(f => [`${dir}/${f}`, read(`${dir}/${f}`)]);
+  const js = dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith(".js") && f !== "bauplaene.js").map(f => [`${dir}/${f}`, read(`${dir}/${f}`)]);
   for (const [name, files] of [["oeffner", [["index.html", read("index.html")]]], ...["wortgarten", "sternreise"].map(g => [g, [[`${g}/index.html`, read(`${g}/index.html`)], ...js(g)]]), ["gemeinsam", js("gemeinsam").filter(([f]) => !f.endsWith("sprache.js"))]]) for (const [file, text] of files) {
     const keys = [...text.matchAll(/\{\{(\w+)\}\}/g), ...text.matchAll(/(?<![\w$.])T\.(\w+)/g)].map(m => m[1]);
     for (const k of keys) for (const l of LANGS) for (const T of name === "gemeinsam" ? [packs.wortgarten[l], packs.sternreise[l]] : [packs[name][l]]) assert.ok(k in T, `${file}: ${k} fehlt auf ${l}`);
     // Was zu sehen ist, steht in den Paketen und nicht im Quelltext
     const code = text.replace(/<!--[\s\S]*?-->|<(?:meta|title)[^>]*>/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}])\/\/.*$/gm, "$1"); for (const m of code.matchAll(/"[^"\n]*"|`[^`\n]*`/g)) if (!["\"schräg\"", "\"rückwärts\""].includes(m[0])) /* Kennungen im Speicher */ assert.doesNotMatch(m[0], /[äöüÄÖÜß„][a-zäöüß]/, `${file}: ${m[0].slice(0, 100)}`);
+  }
+});
+
+/* Alle Dateien eines Spiels teilen sich ihre Namen. Zwei gleichnamige Funktionen fallen sonst erst im Spiel auf. Im Block sind sie ein Fehler, ausgeführt wird hier nichts. */
+test("Kein Name kommt in zwei Dateien eines Spiels vor", () => {
+  for (const game of ["wortgarten", "sternreise"]) {
+    const files = [...read(`${game}/index.html`).matchAll(/<script src="([^"]+)"/g)].map(m => path.join(game, m[1])).filter(f => !f.endsWith("sprache.js")); assert.ok(files.length > 9);
+    assert.doesNotThrow(() => new Function(`"use strict"; {${files.map(f => read(f)).join("\n")}\n}`), game);
   }
 });
 

@@ -1,6 +1,6 @@
-/* Spielregeln von Sternreise ohne Browser prüfen: node --test tests/*.test.js */
+/* Spielregeln von Sternreise ohne Browser prüfen: node --test tests/*.test.js. Der Levelgenerator hat eigene Dateien, damit alles gleichzeitig laufen kann. */
 const test = require("node:test"), assert = require("node:assert/strict"), {rulesOf} = require("./laden.js");
-const {createRules, makeStage, rehearse, softer, trend, rise} = rulesOf("sternreise", "createRules, makeStage, rehearse, softer, trend, rise");
+const {createRules} = rulesOf("sternreise", "createRules");
 const R = createRules(8, "mittel"), at = (r, c) => r * 8 + c;
 /* Ein Feld ohne jede Dreierlinie und ohne Quadrat, in das einzelne Steine gelegt werden. Es benutzt nur d, e und f, damit a bis c frei sind. */
 const base = () => Array.from({length: 64}, (_, i) => "def"[((i >> 3) + i % 8) % 3]);
@@ -156,7 +156,7 @@ const block = need => [{type: "block", need}];
 test("Das leere Level-Feld ist ruhig", () => assert.equal(L.matches([...calmField.join("")]).length, 0));
 
 test("Gruppen daneben nehmen einem Block eine Lage, ein Extra zertrümmert ihn sofort", () => {
-  const wall = 5 * 7 + 3, near = staged(withRows({5: "aab3deb", 4: "dcacebc"}), block(1)); const n = L.play(near, 4 * 7 + 2, 5 * 7 + 2); assert.deepEqual(n.steps[0].chips, [{cell: wall, left: 2}]); assert.equal(n.steps[0].cells[wall], "2"); assert.equal(n.steps[0].have[0], 0);
+  const wall = 5 * 7 + 3, near = staged(withRows({5: "aab3deb", 4: "dcacebc"}), block(1)); const n = L.play(near, 4 * 7 + 2, 5 * 7 + 2); assert.deepEqual(n.steps[0].chips, [{cell: wall, left: "2"}]); assert.equal(n.steps[0].cells[wall], "2"); assert.equal(n.steps[0].have[0], 0);
   const bomb = staged(withRows({5: "ecb3deb", 3: "bcd*dcd"}), block(1)), b = L.tap(bomb, 3 * 7 + 3); assert.equal(b.steps[0].have[0], 1); assert.ok(L.won(bomb)); assert.ok(!bomb.cells.includes("3"));
 });
 
@@ -189,82 +189,9 @@ test("Treibstoff: jeder Zug kostet 1, Energie bringt 3 zurück, leer ist Schluss
   const s = staged(calmField, block(1), {fuel: 0}); assert.ok(L.over(s) && !L.won(s)); const o = L.options(s.cells)[0]; assert.equal(L.play(s, o.a, o.b).ok, false);
 });
 
-test("Starthilfe: Extras liegen bereit, der Treibstoff bleibt gleich", () => {
-  const plan = makeStage(9, 6), R = createRules(plan.size, plan.level); for (const gifts of [0, 1, 4]) { const s = R.create(12, {plan: {...plan, gifts}}); assert.equal(s.cells.filter(R.isExtra).length, gifts); assert.equal(s.fuel, plan.fuel); assert.ok(R.valid(s)); }
-});
-
 test("Kometen suchen ihr Ziel zufällig, die Aufgaben spielen keine Rolle", () => {
   const seen = new Set(); for (let seed = 1; seed <= 60; seed++) { const at = goals => { const s = staged(withRows({3: "bcd%dcd", 6: "bcedb3d"}), goals); s.seed = seed; return L.tap(s, 3 * 7 + 3).steps[0].blasts[0].targets; }; const a = at(block(1)); assert.deepEqual(a, at([{type: "color", what: "a", need: 9}])); seen.add(a[0]); }
   assert.ok(seen.size > 20, `nur ${seen.size} verschiedene Ziele`);
-});
-
-test("Jedes fünfte Level ist schwer, jedes zehnte sehr schwer", () => {
-  for (let stage = 1; stage <= 40; stage++) assert.equal(makeStage(3, stage).hard, stage % 10 === 0 ? 2 : stage % 5 === 0 ? 1 : 0, `Stufe ${stage}`);
-  /* Anteil der Probespiele, die mit dem Treibstoff des Levels gelingen */
-  const rate = (stages, tries) => { let won = 0, all = 0; for (const base of [21, 22, 23, 24]) for (const stage of stages) { const p = softer(makeStage(base, stage), tries); for (let i = 0; i < 8; i++, all++) { const n = rehearse(p, 500 + i, 45); won += n > 0 && n <= p.fuel; } } return won / all; };
-  const usual = rate([9, 18, 27, 36], 0), hard = rate([15, 25, 35, 45], 0), top = rate([10, 20, 30, 40], 0), helped = rate([10, 20, 30, 40], 4), all = [usual, hard, top, helped].map(n => n.toFixed(2)).join(" ");
-  assert.ok(usual > hard + .1 && hard > top + .05, all); assert.ok(helped > top + .08 && helped < usual, `Hilfe macht sehr schwere Level etwas leichter, aber nicht leicht: ${all}`);
-});
-
-test("Die Grundschwierigkeit ist eine Welle, die immer weiter steigt", () => {
-  for (let s = 1; s < 1000; s++) { assert.ok(trend(s + 1) > trend(s)); assert.ok(rise(s + 5) > rise(s), `Stufe ${s + 5} liegt höher als Stufe ${s}`); assert.ok(rise(s) >= 0); }
-  for (let s = 15; s < 500; s += 5) { assert.ok(rise(s) > rise(s - 1) && rise(s - 1) > rise(s - 2), "Zum schweren Level steigt sie an"); assert.ok(rise(s) > rise(s + 1) && rise(s + 1) > rise(s + 2), "Danach fällt sie ab"); }
-  /* Normale Level in Tal und Anstieg der Welle: Anteil der Probespiele, die mit dem Treibstoff des Levels gelingen */
-  const rate = stages => { let won = 0, all = 0; for (const base of [31, 32, 33]) for (const stage of stages) { const p = makeStage(base, stage); for (let i = 0; i < 6; i++, all++) { const n = rehearse(p, 700 + i, 60); won += n > 0 && n <= p.fuel; } } return won / all; };
-  const [start, low, late, high] = [[1, 2, 3, 4], [102, 103, 107, 108], [101, 104, 106, 109], [301, 304, 306, 309]].map(rate), all = [start, low, late, high].map(n => n.toFixed(2)).join(" "); assert.ok(start > .85 && start > low + .08 && low > late + .05 && start > late + .25 && late > .25 && high > .1, all);
-});
-
-test("Jeder verlorene Versuch macht das Level leichter, schwere nur in kleinen Schritten", () => {
-  const thick = p => p.cells.reduce((n, l) => n + (+l || (l === "s" || l === "&" ? 1 : 0)), 0), share = [[], [], []];
-  for (const base of [4, 5]) for (let stage = 1; stage <= 40; stage++) {
-    const plan = makeStage(base, stage), kept = JSON.stringify(plan), R = createRules(plan.size, plan.level); assert.equal(softer(plan, 0), plan); let last = plan;
-    for (let tries = 1; tries <= 12; tries++) {
-      const p = softer(plan, tries), at = `Stufe ${stage}, Versuch ${tries + 1}`; assert.deepEqual(p, softer(plan, tries)); assert.equal(p.fuel, plan.fuel, "Der Treibstoff bleibt"); assert.equal(p.goals.length, plan.goals.length);
-      const steps = [thick(last) - thick(p), (p.gifts || 0) - (last.gifts || 0), ...p.goals.map((g, i) => last.goals[i].need - g.need)]; assert.ok(steps.every(n => n >= 0) && (steps.some(n => n > 0) || tries > 8 && last.gifts === 8 && last.goals.every(g => g.need === 1)), `${at}: ${steps}`);
-      p.cells.forEach((l, c) => { const old = last.cells[c]; assert.ok(l === old || l === null && old !== " " || +l < +old, "Es kommt kein Hindernis dazu"); });
-      p.goals.forEach((g, i) => { assert.ok(g.need > 0); if (g.type === "code") assert.ok(plan.goals[i].what.startsWith(g.what) && g.what.length === g.need); if (g.type === "score") assert.equal(g.need % 10, 0); const l = {block: l => +l > 0, slime: l => l === "s", pod: l => l === "&"}[g.type]; if (l) assert.equal(g.need, p.cells.filter(l).length); });
-      let s = null; for (let seed = tries; !s && seed < tries + 200; seed += 20) s = R.create(seed, {plan: p}); assert.ok(s && R.valid(JSON.parse(JSON.stringify(s))) && !R.won(s), at); assert.equal(s.cells.filter(R.isExtra).length, p.gifts); last = p;
-      if (tries === 3) for (const [i, g] of p.goals.entries()) if (plan.goals[i].need >= 12) share[plan.hard].push(1 - g.need / plan.goals[i].need);
-    }
-    assert.ok(softer(plan, 500).goals.every(g => g.need > 0)); assert.equal(JSON.stringify(plan), kept, "Das Level selbst bleibt unverändert");
-  }
-  const [a, b, c] = share.map(l => l.reduce((x, y) => x + y, 0) / l.length); assert.ok(a > b + .05 && b > c + .02 && c > .05, `Nach drei Fehlversuchen fallen weg: ${a} ${b} ${c}`);
-});
-
-/* Nach jedem Zug: nichts schwebt, Blöcke bleiben an ihrem Platz, die Wege passen zueinander */
-function sound(R, before, r) {
-  let cells = before; const size = R.SIZE, hole = l => l === " ";
-  for (const step of r.steps) {
-    const next = step.cells; next.forEach((l, c) => { assert.equal(hole(l), hole(cells[c])); if (R.isWall(l) && cells[c] !== l) assert.ok(+cells[c] > +l, "Blöcke bewegen sich nicht"); });
-    next.forEach((l, c) => { if (l !== null) return; let a = c - size; while (a >= 0 && hole(next[a])) a -= size; assert.ok(a >= 0, "Oben ist immer aufgefüllt"); assert.ok(!R.loose(next[a]), "Nichts schwebt"); });
-    assert.equal(new Set(step.moves.map(m => m.to)).size, step.moves.length); assert.equal(step.moves.length, next.filter(l => l !== null && !hole(l)).length);
-    const busy = {}; for (const m of step.moves) { let old = -1; for (const p of m.path) { assert.ok(p.at > p.start && p.start >= old); old = p.at; (busy[p.cell] ??= []).push(p.at); } if (m.path.length) assert.equal(m.path.at(-1).cell, m.to); }
-    for (const list of Object.values(busy)) assert.equal(new Set(list).size, list.length, "Zwei Steine nie gleichzeitig auf einem Feld"); cells = next;
-  }
-}
-
-test("Generator: gleiche Zahlen ergeben dasselbe Level, jedes ist gültig und zu schaffen", () => {
-  const types = new Set(), sizes = new Set();
-  for (const base of [1, -99]) for (const stage of base > 0 ? [1, 2, 3, 4, 5, 6, 7, 8, 13] : [9, 20, 33, 47]) {
-    const plan = makeStage(base, stage); if (stage % 4 === 1) assert.deepEqual(plan, makeStage(base, stage)); const R = createRules(plan.size, plan.level); plan.goals.forEach(g => { types.add(g.type); assert.ok(g.need > 0); }); sizes.add(plan.cells.filter(l => l !== " ").length);
-    assert.ok(plan.fuel >= 8 && plan.fuel <= 45); let won = 0; for (let i = 0; i < 8; i++) { const n = rehearse(plan, 1000 + i, 90); won += n > 0 && n <= plan.fuel + 10; } assert.ok(won >= 3, `Stufe ${stage}: nur ${won} von 8`);
-    const s = R.create(stage, {plan}); assert.ok(R.valid(JSON.parse(JSON.stringify(s)))); assert.ok(!R.won(s));
-  }
-  assert.equal(types.size, 8, "Alle Aufgaben kommen vor"); assert.ok(sizes.size > 6, "Verschiedene Feldformen");
-});
-
-test("Zufallszüge in Leveln: das Feld bleibt immer gültig", () => {
-  let r = 11; const rnd = n => (r = (r * 48271) % 2147483647) % n; let moves = 0;
-  for (let stage = 1; stage <= 40; stage++) {
-    const plan = makeStage(5, stage), R = createRules(plan.size, plan.level), s = R.create(stage, {plan: {...plan, fuel: 60}});
-    while (!R.over(s)) {
-      if (R.stuck(s)) { const kept = s.cells.map(l => R.isWall(l) || l === "&" || l === null || l === " " ? l : "?"); R.shuffle(s); assert.deepEqual(s.cells.map(l => R.isWall(l) || l === "&" || l === null || l === " " ? l : "?"), kept); }
-      const extra = s.cells.findIndex(R.isExtra), all = R.options(s.cells), o = all[rnd(all.length || 1)], before = [...s.cells], m = extra >= 0 && (!o || rnd(3) === 0) ? R.tap(s, extra) : R.play(s, o.a, o.b); assert.ok(m.ok); if (m.steps.length) sound(R, before, m); assert.ok(R.valid(s)); moves++;
-      s.goals.forEach(g => assert.ok(g.have <= g.need)); if (s.goals.some(g => g.type === "slime")) { const g = s.goals.find(g => g.type === "slime"); assert.equal(g.need - g.have, s.cells.filter(l => l === "s").length); }
-      for (const g of s.goals) if (g.type === "block") assert.equal(g.need - g.have, s.cells.filter(l => "123".includes(l ?? "?")).length); else if (g.type === "pod") assert.equal(g.need - g.have, s.cells.filter(l => l === "&").length);
-    }
-  }
-  assert.ok(moves > 500);
 });
 
 test("Gekauftes Extra ersetzt einen Stein: kein Zug, keine Punkte, die Energie ist weg", () => {
@@ -288,23 +215,14 @@ test("Vor dem Ende und ohne Extras passiert beim Schlusszünden nichts", () => {
   for (const s of [board({0: "*"}), board({}, {goal: 5, score: 5})]) { const before = structuredClone(s); assert.equal(R.finale(s).ok, false); assert.deepEqual(s, before); }
 });
 
-test("Schlusszünden im Level: Aufgaben zählen mit, ein leerer Tank kann noch zum Sieg führen", () => {
-  let turned = 0, more = 0, ended = 0;
-  for (let stage = 1; stage < 60; stage++) {
-    const plan = makeStage(7, stage), rules = createRules(plan.size, plan.level), s = rules.create(stage, {plan}), free = s.cells.flatMap((c, i) => rules.isStone(c) ? [i] : []); s.fuel = 0; for (const c of [free[3], free[free.length >> 1], free[free.length - 4]]) s.cells[c] = rules.BOMB; s.hay = s.hay.filter(c => rules.isStone(s.cells[c]));
-    assert.ok(rules.over(s)); const have = s.goals.map(g => g.have), r = rules.finale(s); assert.ok(r.ok); assert.ok(rules.valid(s), `Stufe ${stage}`); assert.ok(s.goals.every((g, i) => g.have >= have[i])); if (rules.won(s)) turned++; else if (s.fuel) more++; else ended++;
-  }
-  assert.ok(ended > 0); assert.ok(turned + more > 0);
-});
-
 test("Längste Reihe: die größte Gruppe mit ihrer Farbe", () => {
   const s = board({[at(7, 0)]: "a", [at(7, 1)]: "a", [at(6, 2)]: "a", [at(7, 3)]: "a", [at(7, 4)]: "a"}); R.play(s, at(6, 2), at(7, 2)); assert.ok(s.long >= 5); if (s.long === 5) assert.equal(s.hue, "a"); const long = s.long;
   const o = R.options(s.cells).find(o => o.size === 3) || R.options(s.cells)[0]; R.play(s, o.a, o.b); assert.ok(s.long >= long); assert.equal(R.valid({...s, long: -1}), false); assert.equal(R.valid({...s, bought: "x"}), false);
 });
 
-test("Freies Spiel: lange Ketten, viele Extras, immer gültig und bei gleichem Seed gleich", () => {
+test("Freies Spiel: mehr Ketten und Extras als sonst, aber nicht zu viele, immer gültig und bei gleichem Seed gleich", () => {
   const run = wild => { let chain = 0, lit = 0, n = 0; for (let seed = 1; seed < 9; seed++) { const s = R.create(seed, {goal: 1e6, ...wild && {wild}}), twin = wild && structuredClone(s); for (let i = 0; i < 20; i++) { const all = R.options(s.cells), o = all[(i * 7 + seed) % all.length], r = R.play(s, o.a, o.b); assert.ok(R.valid(s)); if (twin) { R.play(twin, o.a, o.b); assert.deepEqual(twin, s); } chain += r.chain; lit += r.steps.reduce((a, x) => a + x.lit, 0); n++; if (R.stuck(s)) break; } } return [chain / n, lit / n]; };
-  const [chain, lit] = run(true), [before, few] = run(false); assert.ok(chain > 3 && chain > before * 2, `Kette ${chain} statt ${before}`); assert.ok(lit > few * 3, `Extras ${lit} statt ${few}`);
+  const [chain, lit] = run(true), [before, few] = run(false); assert.ok(chain > before * 1.3 && chain < before * 2.5, `Kette ${chain} statt ${before}`); assert.ok(lit > few * 2 && lit < few * 8, `Extras ${lit} statt ${few}`);
   const s = R.create(4, {goal: 1e6}); assert.equal(s.wild, undefined); assert.equal(R.valid({...s, wild: 1}), false); assert.equal(R.valid({...s, spare: -1}), false);
 });
 
@@ -317,4 +235,63 @@ test("Level geschafft: Jeder übrige Treibstoff wird zu einem zufälligen Extra,
   assert.equal(Object.keys(seen).length, 7); assert.ok(seen[L.ROW] > seen[L.BOMB] && seen[L.BOMB] > seen[L.NOVA] && seen[L.NOVA] > seen[L.RAINBOW], "Je stärker, desto seltener");
   for (const s of [staged(calmField, block(1)), won({fuel: 0}), won({extras: false}), board({}, {goal: 5, score: 9})]) { const old = structuredClone(s); assert.deepEqual((s.goals ? L : R).salute(s), []); assert.deepEqual(s, old); }
   const many = won({fuel: 300}); assert.ok(L.salute(many).length <= 49); assert.ok(L.valid(many));
+});
+
+/* ---------- Besondere Steine ---------- */
+/* Unten links entsteht mit diesem Zug eine Dreiergruppe aus a. more: was in der untersten Reihe daneben liegt */
+const corner = (more = "dbcd", change = {}, goals = [{type: "score", need: 9999}], rest = {}) => staged(withRows({5: "edacdeb", 6: `aae${more}`, ...change}), goals, rest), shut = s => L.play(s, 5 * 7 + 2, 6 * 7 + 2), low = c => 6 * 7 + c;
+
+test("Eingefrorene Steine stecken fest und tauen beim ersten Treffer nur auf", () => {
+  const s = staged(withRows({5: "edacdeb", 6: "aAedbcd"}), [{type: "frost", need: 1}, {type: "color", what: "a", need: 9}]); assert.ok(!L.loose("A") && L.stays("A") && !L.isStone("A")); assert.equal(L.put(s, low(1), "*"), false);
+  const [step] = shut(s).steps; assert.deepEqual(step.groups[0].cells.sort(), [low(0), low(1), low(2)]); assert.deepEqual(step.thaws, [low(1)]); assert.equal(step.cells[low(1)], "a", "Der Stein bleibt liegen"); assert.deepEqual(step.have, [1, 3]);
+  const held = corner("dbcd", {3: "Bcdedcd"}); const [h] = shut(held).steps; assert.equal(h.cells[21], "B", "Eis fällt nicht"); assert.deepEqual(h.moves.find(m => m.from === 21).path, []);
+  const bomb = staged(withRows({3: "bcD*Dcd"}), [{type: "frost", need: 2}]), b = L.tap(bomb, 24).steps[0]; assert.deepEqual(b.thaws.sort(), [23, 25]); assert.ok(L.won(bomb)); assert.equal(b.cells.filter(l => l === "D").length, 0);
+});
+
+test("Kraftfelder halten alles aus, bis der letzte Generator steht", () => {
+  const s = corner("v==d", {}, [{type: "core", need: 1}]), first = shut(s).steps[0]; assert.deepEqual(first.chips, [{cell: low(3), left: "u"}]); assert.equal(first.have[0], 0); assert.deepEqual(first.cells.slice(low(3), low(6)), ["u", "=", "="]);
+  const t = corner("u==d", {}, [{type: "core", need: 1}]), last = shut(t).steps[0]; assert.deepEqual(last.chips.map(x => x.cell), [low(3), low(4), low(5)]); assert.ok(L.won(t)); assert.ok(!last.cells.includes("=") && !last.cells.includes("u"));
+  const two = corner("u==u"); assert.ok(shut(two).steps[0].cells.includes("="), "Der zweite läuft noch");
+  const bomb = staged(withRows({3: "bc=*=cd", 0: "vedbcbv"}), block(1)); L.tap(bomb, 24); assert.equal(bomb.cells.filter(l => l === "=").length, 2, "Auch eine Bombe richtet nichts aus");
+  const hit = staged(withRows({3: "b=v*dcd"}), block(1)); L.tap(hit, 24); assert.ok(!hit.cells.includes("v") && !hit.cells.includes("="), "Ein Extra schaltet einen Generator sofort aus");
+});
+
+test("Sternenstaub sammelt man nur ein, wo etwas verschwindet", () => {
+  const s = corner("dbcd", {}, [{type: "dust", need: 3}], {dust: [low(0), low(2), low(6)]}), [step] = shut(s).steps; assert.deepEqual(step.swept, [low(0), low(2)]); assert.equal(step.have[0], 2); assert.equal(s.dust.length, 3 - s.goals[0].have);
+  const wall = corner("1bcd", {}, [{type: "dust", need: 1}], {dust: [low(3)]}); shut(wall); assert.ok(L.won(wall), "Auch unter einem Block");
+});
+
+test("Wurmlöcher: Was unten hineinfällt, kommt am Ausgang heraus", () => {
+  /* Oben und unten getrennt. Links oben geht es nach rechts unten, rechts oben nach links unten. Unten rechts entsteht eine Dreiergruppe aus a. */
+  const warps = [[14, 34], [20, 28]], s = staged(["dedbcbd", "ebcdedc", "&debcbe", "       ", "dbcbebc", "edbcdea", "bcecaad"], [{type: "pod", need: 1}], {warps}), over = s.cells[7], [step] = L.play(s, 5 * 7 + 6, 6 * 7 + 6).steps;
+  const pod = step.moves.find(m => m.from === 14); assert.equal(pod.to, 34); assert.ok(pod.path.some(p => p.warp && p.cell === 34 && p.at - p.start === 2)); assert.equal(step.cells[34], "&"); assert.equal(step.cells[14], over, "Darüber rutscht es nach");
+  assert.equal(L.lowest(s.cells, 14, warps), false, "Ein Eingang ist nie das Ende"); assert.equal(L.above(s.cells, 34, warps), 14); assert.equal(L.below(s.cells, 14, warps), 34);
+});
+
+test("Ein Prisma passt zu jeder Farbe, auch zu zweien auf einmal", () => {
+  const s = staged(withRows({5: "edacdeb", 6: "awedbcd"}), [{type: "color", what: "a", need: 3}]); assert.ok(L.options(s.cells).some(o => o.a === 37 && o.b === low(2))); assert.equal(shut(s).steps[0].have[0], 3);
+  const row = l => L.matches([...withRows({6: l}).join("")]).filter(g => g.cells.some(c => c >= low(0))).map(g => [g.color, g.cells.length]).sort(); assert.deepEqual(row("bbwaacd"), [["a", 3], ["b", 3]]); assert.deepEqual(row("aawadcd"), [["a", 4]]); assert.deepEqual(row("cwadbcd"), []);
+});
+
+test("Magma sinkt mit jedem Zug, zerstört, was darunter liegt, und lässt sich lenken", () => {
+  const top = {0: "dedmcbd"}, s = corner("dbcd", top), r = shut(s), sunk = r.steps.find(x => x.sunk); assert.deepEqual(sunk.sunk, [{from: 3, to: 10}]); assert.equal(sunk.cells[10], "m"); assert.notEqual(sunk.cells[3], null); assert.equal(sunk.points, 1);
+  const side = staged(withRows(top), block(1)), m = L.play(side, 3, 4); assert.ok(m.ok, "Zur Seite geht es immer"); assert.equal(side.fuel, 19); assert.deepEqual(m.steps.find(x => x.sunk).sunk, [{from: 4, to: 11}]);
+  const end = corner("dbcm"), out = shut(end).steps.find(x => x.sunk); assert.deepEqual(out.sunk, [{from: low(6), to: -1}]); assert.ok(!end.cells.includes("m"), "Unten verglüht er");
+  const wall = corner("dbcd", {2: "cdemcbe", 3: "bcd2dcd"}, block(1)); shut(wall); assert.ok(L.won(wall), "Er schmilzt auch dicke Blöcke");
+  for (const l of ["=", "&", "r"]) { const held = corner("dbcd", {2: "cdemcbe", 3: `bcd${l}dcd`, 0: "uedbcbd"}); assert.ok(!shut(held).steps.some(x => x.sunk), `Auf ${l} bleibt er liegen`); }
+  const bomb = corner("dbcd", {2: "cdemcbe", 3: "bcd*dcd"}), b = shut(bomb).steps; assert.ok(b.some(x => x.blasts.some(y => y.kind === "*"))); assert.ok(!bomb.cells.includes("m") && !bomb.cells.includes("*"));
+});
+
+test("Der Frostling braucht drei Treffer, springt davon und lässt Eis zurück", () => {
+  const goals = [{type: "imp", need: 3}], s = corner("rbcd", {}, goals), r = shut(s); assert.deepEqual(r.steps[0].chips, [{cell: low(3), left: "q"}]); assert.equal(r.steps[0].have[0], 1); if (r.steps.length === 1) { const [l] = r.leaps; assert.equal(l.from, low(3)); assert.equal(s.cells[l.to], "q"); assert.match(s.cells[l.from], /[A-G]/); assert.ok(Math.abs((l.to / 7 | 0) - 6) + Math.abs(l.to % 7 - 3) > 2); }
+  const bomb = staged(withRows({3: "bcr*dcd"}), goals); assert.equal(L.tap(bomb, 24).steps[0].cells.filter(l => l === "q").length, 1, "Auch ein Extra nimmt nur ein Leben");
+  const weak = corner("pbcd", {}, [{type: "imp", need: 1}]), end = shut(weak); assert.ok(L.won(weak)); assert.deepEqual(end.leaps, []); assert.ok(!weak.cells.includes("p"));
+  let jumped = 0; const calm = corner("dbcd", {0: "dedrcbd"}); for (let i = 0; i < 6; i++) { const o = L.options(calm.cells).find(o => o.size); if (!o) break; const n = L.play(calm, o.a, o.b); jumped += n.leaps.length; assert.ok(L.valid(calm)); } assert.ok(jumped > 1, "Auch ohne Treffer springt er ab und zu");
+  const cold = corner("rbcd", {0: "DEDBCBD", 1: "EBCdedc"}, goals), last = shut(cold); if (last.leaps.length) assert.equal(last.leaps[0].cold, false, "Mehr als zehn Eissteine kommen nicht dazu");
+});
+
+test("Beschädigte Level werden abgelehnt", () => {
+  const s = corner("dbcd", {}, [{type: "dust", need: 1}], {dust: [3], warps: [[14, 34]], prisms: 1, prismNew: 0, magmas: 1, magmaNew: 0, hop: 1}); assert.ok(L.valid(s)); assert.ok(L.valid(JSON.parse(JSON.stringify(s))));
+  for (const more of [{dust: [3, 3]}, {dust: [49]}, {dust: "3"}, {warps: [[1]]}, {warps: [[1, 99]]}, {warps: 5}, {still: false}, {prisms: -1}, {magmas: "x"}, {hop: 1.5}, {cells: s.cells.with(0, "G")}, {cells: s.cells.with(0, "z")}, {goals: [{type: "toString", need: 1, have: 0}]}]) assert.equal(L.valid({...s, ...more}), false, JSON.stringify(more).slice(0, 60));
+  assert.equal(R.valid({...board({}), cells: base().with(0, "w")}), false, "Besondere Steine gibt es nur in Leveln");
 });

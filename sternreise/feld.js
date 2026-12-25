@@ -25,7 +25,7 @@ function say(text = "", info = "", kind = "") {
   clearTimeout(sayTimer); $("gain").textContent = text; $("info").textContent = info;
   $("gain").style.setProperty("--n", Math.max(text.length, 1)); $("say").className = kind;
 }
-const hint = () => trail ? say("", state.count ? "" : `${sentence(state.goals)}.`) : say("", state.count ? "" : T.hint(solo && state.goal));
+const hint = () => trail ? say("", state.count ? "" : state.still ? T.riddleTask(state.fuel) : `${sentence(state.goals)}.`) : say("", state.count ? "" : T.hint(solo && state.goal));
 
 /* Jede Farbe hat ihre eigene Form, so sind die Steine auch ohne Farben zu unterscheiden. */
 const SHAPES = {
@@ -46,40 +46,64 @@ const ICON = {
 };
 /* Was es nur in den Leveln gibt */
 const slab = (face, edge, more) => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="4" width="36" height="35" rx="8" fill="${edge}"/><rect x="2" y="1.500" width="36" height="34" rx="8" fill="${face}"/><path d="M8 6h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>${more}</svg>`;
+const twinkle = (x, y, r) => `M${x} ${y - r}Q${x + r * .14} ${y - r * .14} ${x + r} ${y}Q${x + r * .14} ${y + r * .14} ${x} ${y + r}Q${x - r * .14} ${y + r * .14} ${x - r} ${y}Q${x - r * .14} ${y - r * .14} ${x} ${y - r}z`; // Stern mit vier Zacken
+const engine = more => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="4" width="36" height="35" rx="10" fill="#33415f"/><rect x="2" y="1.500" width="36" height="35" rx="10" fill="#8494b8"/><circle cx="20" cy="19" r="12" fill="#1d2740"/><circle cx="20" cy="19" r="9" fill="#2ee0d0"/><circle cx="20" cy="19" r="5" fill="#e9ffff"/><path d="M21.500 11.500l-6 8.500h4l-1.500 6.500 6.500-9h-4z" fill="#0a7f8a"/>${more}</svg>`; // Generator
+/* Frostling: Er hat so viele Eiszacken auf dem Kopf wie Leben */
+const imp = lives => `<svg viewBox="0 0 40 40" aria-hidden="true">${[[20, 0], [10.500, 3.500], [29.500, 3.500]].slice(0, lives).map(([x, y]) => `<path d="M${x - 4.500} ${y + 13}L${x} ${y}l4.500 ${13}z" fill="#e8fbff" stroke="#3d8fd1" stroke-width="1.500" stroke-linejoin="round"/>`).join("")}<path d="M4 25c0-9 7-15 16-15s16 6 16 15-5 14-16 14S4 34 4 25z" fill="#3d8fd1"/><path d="M4 23.500c0-8.500 7-14 16-14s16 5.500 16 14S31 36.500 20 36.500 4 32 4 23.500z" fill="#8fdcff"/><path d="M9 19q2.500-5 8-6" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><path d="M9.500 17.500l7 3M30.500 17.500l-7 3" stroke="#14406b" stroke-width="2.400" stroke-linecap="round"/><circle cx="14" cy="23" r="3.200" fill="#fff"/><circle cx="26" cy="23" r="3.200" fill="#fff"/><circle cx="14.700" cy="23.300" r="1.700" fill="#14406b"/><circle cx="25.300" cy="23.300" r="1.700" fill="#14406b"/><path d="M13 29.500q7 4.500 14 0z" fill="#14406b" stroke="#14406b" stroke-width="1.600" stroke-linejoin="round"/><path d="M16.500 30.300l1.500 2 1.500-1.700" fill="#fff"/></svg>`;
+const ICE = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.500" y="1.500" width="37" height="37" rx="9" fill="#bfeaff" fill-opacity=".46" stroke="#f2fcff" stroke-width="2.200"/><path d="M6 14V9q0-3 3-3h7M34 27v5q0 2.500-2.500 2.500H26" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><path d="M29 4l-5 8 4 4-6 7M8 35l6-6-2-5" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>';
 const THING = {
   "1": slab("#bfaee6", "#6f5c9e", '<path d="M21 2l-4 9 6 6-5 8 4 10M17 11L7 15M23 17l12-3M18 25L6 29M20 27l12 5" fill="none" stroke="#4c3b78" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>'),
   "2": slab("#9a86cf", "#4d3b80", '<path d="M3 18h34M14 18V3M26 18v17M13 35V19" fill="none" stroke="#4d3b80" stroke-width="2.200" opacity=".75"/><path d="M26 6l4 5-3 4" fill="none" stroke="#4d3b80" stroke-width="2" stroke-linecap="round"/>'),
   "3": slab("#8ea6d6", "#2b3b63", '<rect x="7" y="6.500" width="26" height="24" rx="5" fill="#5d76ad"/><path d="M12 25L25 11M19 27L30 15" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35"/><g fill="#eaf1ff" stroke="#2b3b63" stroke-width="1"><circle cx="7" cy="7" r="2.600"/><circle cx="33" cy="7" r="2.600"/><circle cx="7" cy="30" r="2.600"/><circle cx="33" cy="30" r="2.600"/></g>'),
   s: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 21C2 9 11 3 20 3s18 6 16 18c3 5 1 14-5 13-3 5-8 4-10 1-3 4-9 4-11-1-7 1-9-8-6-13z" fill="#5d9412"/><path d="M5 19C4 9 12 2.500 20 2.500S36 9 35 19c2 5 0 11-5 10-2 4-7 4-10 1-3 3-8 3-10-1-5 1-7-5-5-10z" fill="#b4ee35"/><path d="M10 12q3-5 8-5.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="14" cy="17" r="4.500" fill="#fff"/><circle cx="26" cy="17" r="4.500" fill="#fff"/><circle cx="15" cy="18" r="2.200" fill="#23380a"/><circle cx="25" cy="18" r="2.200" fill="#23380a"/><path d="M15 24.500q5 4 10 0" fill="none" stroke="#23380a" stroke-width="2.200" stroke-linecap="round"/></svg>',
   "&": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 31l-4 7h10zM32 31l4 7H26z" fill="#ff7a1f"/><path d="M20 1c10 0 15 8 15 18 0 9-4 16-15 16S5 28 5 19C5 9 10 1 20 1z" fill="#8c9cc7"/><path d="M20 1c10 0 15 8 15 17 0 8-4 15-15 15S5 26 5 18C5 9 10 1 20 1z" fill="#fff"/><circle cx="20" cy="17" r="10.500" fill="#1d3f8f"/><circle cx="20" cy="18.500" r="7" fill="#ffd9b0"/><path d="M13 17q1-6 7-6t7 6q-7-3-14 0z" fill="#8a4b1f"/><circle cx="17.300" cy="19.500" r="1.400" fill="#1a0a45"/><circle cx="22.700" cy="19.500" r="1.400" fill="#1a0a45"/><path d="M17.500 22.500q2.500 2 5 0" fill="none" stroke="#1a0a45" stroke-width="1.300" stroke-linecap="round"/><path d="M12.500 13q1.500-4 5-5" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".85"/></svg>',
+  "=": '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.500" y="1.500" width="37" height="37" rx="7" fill="#0f8fc4" fill-opacity=".5" stroke="#7ff3ff" stroke-width="2.200"/><path d="M20 7l11 6.500v13L20 33 9 26.500v-13z" fill="#7ff3ff" fill-opacity=".3" stroke="#d8fdff" stroke-width="1.800"/><path d="M20 7V2M31 13.500l6-3.500M31 26.500l6 3.500M20 33v5M9 26.500L3 30M9 13.500L3 10" stroke="#a9f6ff" stroke-width="1.600" stroke-linecap="round"/><path d="M14 16q2-3 6-3.500" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/></svg>',
+  u: engine('<path d="M12 9l4 6-3 4M29 24l-4 2 1 5" fill="none" stroke="#1d2740" stroke-width="2" stroke-linecap="round"/>'),
+  v: engine('<circle cx="20" cy="19" r="14.500" fill="none" stroke="#dfe8fb" stroke-width="3.600"/><path d="M20 2.500v5M20 30.500v5M3.500 19h5M31.500 19h5" stroke="#5c6d94" stroke-width="4" stroke-linecap="round"/>'),
+  w: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2.500l14 8.500v18L20 38 6 29V11z" fill="#8fa0d8"/><path d="M20 2.500L34 11v15.500L20 35 6 26.500V11z" fill="#f6f9ff"/><path d="M20 2.500L34 11l-14 7.500z" fill="#ffc2dc"/><path d="M34 11v15.500l-14-8z" fill="#ffe59a"/><path d="M34 26.500L20 35V18.500z" fill="#b9f2c4"/><path d="M20 35L6 26.500l14-8z" fill="#a8e4ff"/><path d="M6 26.500V11l14 7.500z" fill="#cfc4ff"/><path d="M6 11l14-8.500v16z" fill="#fff"/><path d="M20 2.500L34 11v15.500L20 35 6 26.500V11z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M20 11.500q.900 6.100 7 7-6.100.900-7 7-.9-6.100-7-7 6.100-.9 7-7z" fill="#fff" stroke="#7d6bd8" stroke-width="1"/></svg>',
+  m: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 25q-1 8 2 11 3-2 3-6 2 8 6 9 4-1 6-9 0 4 3 6 3-3 2-11z" fill="#ff7a1f"/><path d="M14 27q0 6 6 9 6-3 6-9z" fill="#ffd23c"/><path d="M12 3h15l8 9-1 13-9 7H13l-8-8V11z" fill="#2a1512"/><path d="M12 3h15l8 9-1 10-9 7H13l-8-8V11z" fill="#5b2f25"/><path d="M11 9l7 5-3 6 5 3-1 5M18 14l8-4 3 4M20 23l8-2 3-4" fill="none" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 9l7 5-3 6 5 3-1 5M18 14l8-4 3 4M20 23l8-2 3-4" fill="none" stroke="#ffd23c" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  p: imp(1), q: imp(2), r: imp(3),
+  dust: `<svg viewBox="0 0 40 40" aria-hidden="true">${[[17, 22, 14], [31, 9, 8], [32, 31, 6]].map(([x, y, r]) => `<path d="${twinkle(x, y, r)}" fill="#ffd23c" stroke="#b06a00" stroke-width="1.200" stroke-linejoin="round"/>`).join("")}<circle cx="17" cy="22" r="2.400" fill="#fff"/></svg>`,
+  warp: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#1a0a45" stroke="#2ee0d0" stroke-width="3"/><path d="M20 20q4-5 8-1t-1 10-14 1-3-16 18-4" fill="none" stroke="#2ee0d0" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="2.500" fill="#fff"/></svg>',
+  riddle: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h9q-2.500-7.500 4-8t4 8h9v9q7.500-2.500 8 4t-8 4v7H5v-8q7 1 7-4t-7-4z" fill="#8a5cff"/><path d="M5 10h9q-2.500-7.500 4-8t4 8h9v9q7.500-2.500 8 4t-8 4v7H5v-8q7 1 7-4t-7-4z" fill="#b99bff" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></svg>',
   score: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21.500" r="17" fill="#c07a00"/><circle cx="20" cy="19" r="17" fill="#ffd23c"/><path d="M20 8.500l3.300 7 7.700.900-5.700 5.200 1.500 7.500-6.800-3.700-6.800 3.700 1.500-7.500L9 16.400l7.700-.9z" fill="#fff"/></svg>'
 };
-const DUST = {"1": ["#bfaee6", "#8f7cc4", "#fff"], "2": ["#9a86cf", "#6f5c9e", "#fff"], "3": ["#8ea6d6", "#5d76ad", "#fff"], s: ["#b4ee35", "#5d9412", "#eaffb0"]};
+/* Bilder zu Aufgaben, Regeln und Hinweisen */
+const PICTURE = {block: THING["2"], slime: THING[SLIME], pod: THING[POD], dust: THING.dust, frost: `<span class="iced b">${gemArt("b")}${ICE}</span>`, core: THING.v, warp: THING.warp, prism: THING[PRISM], magma: THING[MAGMA], imp: THING.r, riddle: THING.riddle, score: THING.score};
+const FROSTY = ["#fff", "#bfeaff", "#7cc8f5"], DUST = {"=": ["#7ff3ff", "#2ea6d8", "#fff"], u: ["#8494b8", "#2ee0d0", "#fff"], v: ["#8494b8", "#2ee0d0", "#fff"], m: ["#ff7a1f", "#ffd23c", "#5b2f25"], p: FROSTY, q: FROSTY, r: FROSTY, "1": ["#bfaee6", "#8f7cc4", "#fff"], "2": ["#9a86cf", "#6f5c9e", "#fff"], "3": ["#8ea6d6", "#5d76ad", "#fff"], s: ["#b4ee35", "#5d9412", "#eaffb0"]};
 const gem = l => { const e = document.createElement("span"); e.className = `gem ${l}`; e.innerHTML = gemArt(l); return e; };
 
 function place(tile, cell, ms = 0, ease = "") {
   tile.style.setProperty("--t", `${ms}ms`); tile.style.setProperty("--ease", ease || "cubic-bezier(.45,.05,.55,1.18)"); tile.style.setProperty("--c", (cell % SIZE + SIZE) % SIZE); tile.style.setProperty("--r", Math.floor(cell / SIZE));
 }
 function makeTile(kind, cell) {
-  const tile = document.createElement("div"), extra = Rules.isExtra(kind); tile.kind = kind;
-  tile.className = `tile ${extra ? `extra${kind === Rules.ROW ? " lying" : ""}` : kind === POD ? "pod" : kind === SLIME ? "wall slime" : THING[kind] ? "wall" : kind}`; tile.innerHTML = `<i>${extra ? ICON[kind] : THING[kind] || gemArt(kind)}</i>`;
-  place(tile, cell); $("field").append(tile); return tile;
+  const tile = document.createElement("div"); dress(tile, kind); place(tile, cell); $("field").append(tile); return tile;
 }
-/* Feldform und Mulden eines Levels. Eine Ecke ist rund, wenn dort kein Nachbar liegt. */
+const KINDS = {[SLIME]: "wall slime", [POD]: "pod", [SHIELD]: "wall shield", [PRISM]: "pod prism", [MAGMA]: "pod magma"};
+function dress(tile, kind) {
+  tile.kind = kind; tile.className = `tile ${Rules.isExtra(kind) ? `extra${kind === Rules.ROW ? " lying" : ""}` : isIce(kind) ? `${melt(kind)} ice` : KINDS[kind] || (IMPS.includes(kind) ? "wall imp" : THING[kind] ? "wall" : kind)}`;
+  tile.innerHTML = `<i>${Rules.isExtra(kind) ? ICON[kind] : THING[kind] || gemArt(melt(kind)) + (isIce(kind) ? ICE : "")}</i>`;
+}
+/* Feldform und Mulden eines Levels. Eine Ecke ist rund, wenn dort kein Nachbar liegt. In #gates liegt, was über den Steinen zu sehen ist: Wurmlöcher und das Glitzern des Sternenstaubs. */
+const GATE = ["#2ee0d0", "#ff6bd0", "#ffd23c", "#a78bff"];
 function layGround() {
-  const box = $("ground"), {cells, goals} = state; $("board").classList.toggle("shaped", !!goals); box.replaceChildren(); if (!goals) return;
+  const box = $("ground"), gates = $("gates"), {cells, goals, warps = [], dust = []} = state; $("board").classList.toggle("shaped", !!goals); box.replaceChildren(); gates.replaceChildren(); if (!goals) return;
   const all = [...cells.keys()].filter(c => cells[c] !== HOLE), on = (r, c) => r >= 0 && c >= 0 && r < SIZE && c < SIZE && cells[r * SIZE + c] !== HOLE;
   const plate = (c, by, radius) => {
     const r = c / SIZE | 0, k = c % SIZE, [n, e, s, w] = [on(r - 1, k), on(r, k + 1), on(r + 1, k), on(r, k - 1)], a = r - by, b = k + 1 + by, d = r + 1 + by, f = k - by, q = (x, y) => x || y ? 0 : radius, [nw, ne, se, sw] = [q(n, w), q(n, e), q(s, e), q(s, w)];
     return `M${f + nw} ${a}H${b - ne}Q${b} ${a} ${b} ${a + ne}V${d - se}Q${b} ${d} ${b - se} ${d}H${f + sw}Q${f} ${d} ${f} ${d - sw}V${a + nw}Q${f} ${a} ${f + nw} ${a}z`;
   };
-  box.setAttribute("viewBox", `0 0 ${SIZE} ${SIZE}`);
+  for (const e of [box, gates]) e.setAttribute("viewBox", `0 0 ${SIZE} ${SIZE}`);
   box.innerHTML = `<path class="rim" d="${all.map(c => plate(c, .09, .32)).join("")}"/><path class="floor" d="${all.map(c => plate(c, .015, .26)).join("")}"/><path class="dent" d="${all.map(c => `M${c % SIZE + .06} ${(c / SIZE | 0) + .5}a.44.44 0 1 0 .88 0a.44.44 0 1 0-.88 0z`).join("")}"/>`
-    + (goals.some(g => g.type === "pod") ? `<path class="exit" d="${all.filter(c => Rules.lowest(cells, c)).map(c => `M${c % SIZE + .12} ${(c / SIZE | 0) + 1.03}h.76l-.38.2z`).join("")}"/>` : "");
+    + dust.map(c => `<path class="dust" data-c="${c}" d="${plate(c, -.04, .2)}"/>`).join("")
+    + (goals.some(g => g.type === "pod") ? `<path class="exit" d="${all.filter(c => Rules.lowest(cells, c, warps)).map(c => `M${c % SIZE + .12} ${(c / SIZE | 0) + 1.03}h.76l-.38.2z`).join("")}"/>` : "");
+  /* Ein Wurmloch: unten der Eingang, oben der Ausgang in derselben Farbe und mit gleich vielen Punkten */
+  const gate = (c, y, i) => { const x = c % SIZE + .5, h = (c / SIZE | 0) + y; return `<g style="--c:${GATE[i % 4]}"><ellipse cx="${x}" cy="${h}" rx=".47" ry=".15"/>${Array.from({length: i % 4 + 1}, (_, k) => `<circle cx="${x + (k - (i % 4) / 2) * .16}" cy="${h}" r=".045"/>`).join("")}</g>`; };
+  gates.innerHTML = dust.map(c => `<path class="star" data-c="${c}" d="${[[.14, .14, .13], [.87, .86, .13], [.87, .15, .08], [.13, .86, .08]].map(([x, y, r]) => twinkle(c % SIZE + x, (c / SIZE | 0) + y, r)).join("")}"/>`).join("") + warps.map(([a, b], i) => gate(a, 1.02, i) + gate(b, -.02, i)).join("");
 }
 /* Aufgaben eines Levels: Bild, Zahl und Satz */
 const FORM_KIND = ["%", "-", "*", "x", "@", "$"];
-const goalArt = (g, from = g.have || 0) => g.type === "code" ? `<span class="pic folge">${[...g.what.slice(from, from + 3)].map(l => `<i class="${l}">${gemArt(l)}</i>`).join("")}</span>` : g.type === "color" ? `<span class="pic ${g.what}">${gemArt(g.what)}</span>` : `<span class="pic">${g.type === "form" ? ICON[FORM_KIND[g.what]] : g.type === "energy" ? ENERGY : THING[{block: "2", slime: SLIME, pod: POD}[g.type] || g.type]}</span>`;
+const goalArt = (g, from = g.have || 0) => g.type === "code" ? `<span class="pic folge">${[...g.what.slice(from, from + 3)].map(l => `<i class="${l}">${gemArt(l)}</i>`).join("")}</span>` : g.type === "color" ? `<span class="pic ${g.what}">${gemArt(g.what)}</span>` : `<span class="pic">${g.type === "form" ? ICON[FORM_KIND[g.what]] : g.type === "energy" ? ENERGY : PICTURE[g.type]}</span>`;
 const sentence = goals => { const t = T.tasks(goals); return t[0].toUpperCase() + t.slice(1); }, goalText = g => T.tasks([g]);
 let have = [], gauge = 0; // So weit sind Aufgaben und Treibstoff in der Anzeige
 function showGoals() {
@@ -94,7 +118,7 @@ function carry(cell, i, art, wait = 0) {
 }
 function stats() {
   if (state.goals) {
-    $("score").textContent = gauge; $("goal").textContent = T.fuelUnit; $("score").parentNode.setAttribute("aria-label", T.fuel); $("count-box").hidden = true; $("meter").style.setProperty("--done", Math.min(1, gauge / state.tank)); $("meter").classList.toggle("few", gauge <= 3 && playing()); countGoals(); return showLongest();
+    $("score").textContent = gauge; $("goal").textContent = state.still ? T.movesUnit(gauge) : T.fuelUnit; $("score").parentNode.setAttribute("aria-label", state.still ? T.movesLabel : T.fuel); $("count-box").hidden = true; $("meter").style.setProperty("--done", Math.min(1, gauge / state.tank)); $("meter").classList.toggle("few", gauge <= 3 && !state.still && playing()); countGoals(); return showLongest();
   }
   $("score").parentNode.setAttribute("aria-label", T.points); $("count-box").hidden = false; $("meter").classList.remove("few"); showLongest();
   countUp(shown); $("meter").style.setProperty("--done", Math.min(1, shown / state.goal)); $("goal").textContent = solo && shown > 999 && innerWidth < 430 ? "" : ` / ${num(state.goal)}`; $("count").textContent = state.count; renderRace();
@@ -125,11 +149,15 @@ async function drop(moves, cells) {
 }
 /* In Leveln mit Löchern und Blöcken geht jeder Stein seinen eigenen Weg, Takt für Takt. So überholt keiner den anderen. */
 async function wind(list) {
-  const beat = 66 * pace(), at = c => `translate(${c % SIZE * 100}%,${Math.floor(c / SIZE) * 100}%)`; let longest = 0;
+  const beat = 66 * pace(), at = (c, by = 0) => `translate(${c % SIZE * 100}%,${(Math.floor(c / SIZE) + by) * 100}%)`; let longest = 0; if (list.some(([, , , path]) => path.some(p => p.warp))) sound.warp();
   for (const [t, from, to, path] of list) {
     place(t, to); if (calm.matches) continue; const end = path.at(-1).at, first = path[0], frames = []; longest = Math.max(longest, end); let old = from < 0 ? first.cell - SIZE : from;
     frames.push({transform: at(old), offset: 0, ...(from < 0 && {opacity: 0})}); if (from < 0 && !first.start) frames[0].opacity = .3;
-    for (const p of path) { if (p.start) frames.push({transform: at(old), offset: p.start / end, ...(from < 0 && p === first && {opacity: 0})}); frames.push({transform: at(p.cell), offset: p.at / end, opacity: 1}); old = p.cell; }
+    for (const p of path) {
+      if (p.start) frames.push({transform: at(old), offset: p.start / end, opacity: from < 0 && p === first ? 0 : 1});
+      if (p.warp) { const offset = (p.start + p.at) / 2 / end; frames.push({transform: at(old, .6), offset, opacity: 0}, {transform: at(p.cell, -.6), offset, opacity: 0}); } // Hinein in das Wurmloch und am anderen Ende heraus
+      frames.push({transform: at(p.cell), offset: p.at / end, opacity: 1}); old = p.cell;
+    }
     t.animate(frames, {duration: end * beat, fill: "backwards"}); t.firstChild.animate([{transform: "none"}, {transform: "translateY(6%) scale(1.07,.9)"}, {transform: "none"}], {duration: 150, delay: end * beat});
   }
   await pause(longest * beat + 40); sound.land();
@@ -137,8 +165,8 @@ async function wind(list) {
 /* Austeilen: Alle Steine fallen gestaffelt von oben herein. */
 async function deal() {
   clearField(); const own = round; shown = state.score; record = [state.long || 0, Rules.COLORS.includes(state.hue) ? state.hue : "a"]; purse = bag.coins; pot = bag[spare()]; armed = ""; $("score").dataset.at = shown; $("chainlet").dataset.key = ""; if (record[0]) $("chainlet").dataset.key = record[0]; showCoins(); showItems(); fitUnder(); layGround(); if (state.goals) showGoals(); stats();
-  if (trail && !state.count) cheer(T.stageN(state.stage));
-  state.cells.forEach((l, c) => { if (THING[l] && l !== POD) tiles[c] = makeTile(l, c); }); // Blöcke liegen schon da
+  if (trail && !state.count) cheer(state.still ? T.riddle : T.stageN(state.stage));
+  state.cells.forEach((l, c) => { if (l && Rules.stays(l)) tiles[c] = makeTile(l, c); }); // Blöcke und Eis liegen schon da
   await drop(state.cells.flatMap((l, to) => l === null || l === HOLE ? [] : [{from: tiles[to] ? to : to - SIZE * SIZE, to}]), state.cells); if (own !== round) return;
   showHay(state.hay); await settle();
 }
@@ -169,12 +197,17 @@ async function mix() {
 /* Nach der eingestellten Zeit ohne Eingabe hüpft ein möglicher Zug dreimal kurz hintereinander: Die beiden Steine zeigen, wohin sie getauscht werden. Dann ist wieder so lange Ruhe wie eingestellt. Math.random, weil der Tipp den Zufall des Spiels nicht verändern darf. */
 function wake() { clearTimeout(idleTimer); hops.forEach(h => h.cancel()); hops = []; }
 function idle() { wake(); if (settings.tips && playing() && !busy && !armed) idleTimer = setTimeout(nudge, settings.wait * 1000); }
+/* Im Rätsel hüpft erst nach einigen Versuchen etwas, und zwar der nächste Zug der Lösung, solange man auf ihrem Weg ist. */
+function clue() {
+  const plan = planNow(), dry = way.tries > 1 && plan.way && Rules.create(0, {plan}); if (!dry || !plan.way[state.count]) return null;
+  for (const [a, b] of plan.way.slice(0, state.count)) if (b === undefined) Rules.tap(dry, a); else Rules.play(dry, a, b); const [a, b = a] = plan.way[state.count]; return dry.cells.every((l, c) => l === state.cells[c]) ? {a, b, cells: [a, b], size: 1} : null;
+}
 function nudge() {
   if (busy || drag || !playing()) return; if (document.querySelector("dialog[open]")) return idle();
-  const all = Rules.options(state.cells), some = all.filter(o => o.size); if (!all.length) return; const {a, b, cells} = (some.length ? some : all)[Math.floor(Math.random() * (some.length || all.length))];
+  if (state.still && !clue()) return; const all = state.still ? [clue()] : Rules.options(state.cells), some = all.filter(o => o.size); if (!all.length) return; const {a, b, cells} = (some.length ? some : all)[Math.floor(Math.random() * (some.length || all.length))];
   const go = (cell, other) => { const move = `translate(${(other % SIZE - cell % SIZE) * 24}%,${((other / SIZE | 0) - (cell / SIZE | 0)) * 24}%)`; return calm.matches ? [{opacity: 1}, {opacity: .45}, {opacity: 1}] : [{transform: "none"}, {transform: move, offset: .4}, {transform: "none", offset: .8}, {transform: "none"}]; };
   const pulse = calm.matches ? [{opacity: 1}, {opacity: .45}, {opacity: 1}] : [{transform: "none"}, {transform: "scale(1.13)", offset: .4}, {transform: "none", offset: .8}, {transform: "none"}];
-  hops = [...new Set([...cells, a, b])].map(c => tiles[c].firstChild.animate(c === a ? go(a, b) : c === b ? go(b, a) : pulse, {duration: 600, iterations: 3, easing: "ease-in-out"}));
+  hops = [...new Set([...cells, a, b])].filter(c => tiles[c]).map(c => tiles[c].firstChild.animate(c === a ? go(a, b) : c === b ? go(b, a) : pulse, {duration: 600, iterations: 3, easing: "ease-in-out"}));
   idleTimer = setTimeout(nudge, 1800 + settings.wait * 1000);
 }
 

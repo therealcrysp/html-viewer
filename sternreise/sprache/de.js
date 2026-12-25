@@ -81,6 +81,12 @@ Object.assign(T, {
     Andere Gruppen dazwischen schaden nicht.
   `,
 
+  ruleRiddle: paragraph`
+    <b>Rätsel:</b> Ab und zu kommt ein festes Feld mit nur wenigen Zügen.
+    Nichts fällt nach, und nur mit den richtigen Zügen verschwindet der ganze Sternenstaub.
+    Beim nächsten Versuch liegt alles wieder genauso da.
+  `,
+
   ruleHard: paragraph`
     <b>Schwere Level:</b> Jedes fünfte ist schwer, jedes zehnte sehr schwer.
     Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
@@ -88,8 +94,8 @@ Object.assign(T, {
   `,
 
   ruleFree: paragraph`
-    <b>Freies Spiel:</b> Hier brauchst du keinen Treibstoff, und es kracht ständig.
-    Neue Steine fallen in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es mit.
+    <b>Freies Spiel:</b> Hier brauchst du keinen Treibstoff, und es kracht öfter als in den Leveln.
+    Neue Steine fallen gern in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es manchmal mit.
     Was von selbst verschwindet, zählt dafür nur halb.
     Erreiche dein Punkteziel mit möglichst wenigen Zügen.
   `,
@@ -110,7 +116,7 @@ Object.assign(T, {
     Für den Rekord im freien Spiel zählen nur Spiele ohne gekaufte Extras, im Wettrennen gibt es sie nicht.
   `,
 
-  obstacles: "Hindernisse",
+  obstacles: "Hindernisse und besondere Steine",
 
   ruleRace: paragraph`
     Alle starten mit demselben Feld.
@@ -155,9 +161,10 @@ Object.assign(T, {
     Ohne Garantie.
   `,
 
-  // Hindernisse in den Regeln: Name, Beschreibung
+  // Hindernisse und besondere Steine: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten
+  // Mal vorkommen
   hurdles: {
-    "2": [
+    block: [
       "Block",
       paragraph`
         Hält fallende Steine auf.
@@ -165,7 +172,7 @@ Object.assign(T, {
       `,
     ],
 
-    s: [
+    slime: [
       "Schleim",
       paragraph`
         Räume direkt daneben etwas ab.
@@ -173,7 +180,45 @@ Object.assign(T, {
       `,
     ],
 
-    "&": ["Kapsel", "Bring sie ganz nach unten: Räume unter ihr ab oder tausche sie."],
+    pod: ["Kapsel", "Bring sie ganz nach unten: Räume unter ihr ab oder tausche sie."],
+    dust: ["Sternenstaub", "Liegt unter den Steinen. Räume genau dort etwas ab, dann ist er eingesammelt."],
+
+    frost: [
+      "Eingefrorener Stein",
+      paragraph`
+        Steckt fest, passt aber zu seiner Farbe.
+        Räumst du ihn mit ab, schmilzt das Eis, und der Stein ist wieder frei.
+      `,
+    ],
+
+    core: [
+      "Generator und Kraftfeld",
+      paragraph`
+        Dem Kraftfeld kann nichts etwas anhaben.
+        Schalte alle Generatoren aus, indem du daneben etwas abräumst: Dann bricht es zusammen.
+      `,
+    ],
+
+    warp: ["Wurmloch", "Was unten hineinfällt, kommt oben am Wurmloch mit derselben Farbe wieder heraus."],
+    prism: ["Prisma", "Passt zu jeder Farbe, sogar zu zweien auf einmal."],
+
+    magma: [
+      "Magma",
+      paragraph`
+        Sinkt nach jedem Zug ein Feld tiefer und zerstört, was dort liegt.
+        Du kannst es immer zur Seite tauschen und so lenken.
+      `,
+    ],
+
+    imp: [
+      "Frostling",
+      paragraph`
+        Jeder Treffer kostet ihn einen Eiszacken, dann springt er davon.
+        Wo er saß, bleibt ein eingefrorener Stein zurück.
+      `,
+    ],
+
+    riddle: ["Rätsel", "Wenige Züge, und nichts fällt nach. Sammle den ganzen Sternenstaub ein."],
   },
 
   // Formen in den Regeln und was ihr Extra macht
@@ -245,6 +290,10 @@ Object.assign(T, {
           form: () => `${many(goal.need, T.forms[FORM_KIND[goal.what]])} bauen`,
           pod: () => `${many(goal.need, ["Kapsel", "Kapseln"])} nach unten bringen`,
           slime: () => "allen Schleim entfernen",
+          dust: () => "allen Sternenstaub einsammeln",
+          frost: () => `${many(goal.need, ["Stein", "Steine"])} auftauen`,
+          core: () => `${many(goal.need, ["Generator", "Generatoren"])} ausschalten`,
+          imp: () => `Frostlinge ${goal.need}-mal treffen`,
         };
         return texts[goal.type]();
       }),
@@ -254,6 +303,9 @@ Object.assign(T, {
   fuelUnit: " Treibstoff", // hinter der Zahl im Tank
   fuelN: n => `${num(n)} Treibstoff`,
   moves: n => many(n, ["Zug", "Züge"]),
+  movesUnit: n => ` ${word(n, ["Zug", "Züge"])}`, // hinter der Zahl der übrigen Züge in einem Rätsel
+  riddle: "Rätsel",
+  riddleTask: moves => `Sammle mit ${many(moves, ["Zug", "Zügen"])} den ganzen Sternenstaub ein.`,
   longestLabel: n => (n ? `Längste Reihe: ${n} Steine` : "Längste Reihe: noch keine"),
   noMove: "Kein Zug mehr",
   mixing: "Die Steine werden gemischt",
@@ -291,6 +343,7 @@ Object.assign(T, {
   fuelPlus: n => `+${n} Treibstoff`,
   energy: "Energie!",
   podSaved: "Kapsel gerettet!",
+  shieldDown: "Kraftfeld aus!",
   spare: n => `${num(n)} Treibstoff übrig: Daraus ${n > 1 ? "werden Extras" : "wird ein Extra"}!`,
   lastChance: "Treibstoff leer. Letzte Chance: alle Extras!",
   saved: "Nachgetankt, du bist wieder im Spiel.",
@@ -313,8 +366,21 @@ Object.assign(T, {
     return title;
   },
 
+  riddleDone: stage => `Stufe ${num(stage)} geschafft!\nRätsel gelöst.`,
+
+  // left: Felder, auf denen noch Sternenstaub liegt
+  riddleLost: left => `Noch nicht gelöst.\nAuf ${many(left, ["Feld", "Feldern"])} liegt noch Sternenstaub.`,
+
+  // Karte vor einem Level, in dem etwas zum ersten Mal vorkommt
+  news: "Neu in diesem Level",
+
+  gotIt: "Los geht’s",
+
   // Was noch gefehlt hat
-  levelLost: goals => `Der Treibstoff ist leer.\nEs fehlt noch: ${goals.map(g => T.tasks([g])).join(", ")}.`,
+  levelLost: (goals, blocked) => {
+    const why = blocked ? "Hier geht nichts mehr." : "Der Treibstoff ist leer.";
+    return `${why}\nEs fehlt noch: ${goals.map(g => T.tasks([g])).join(", ")}.`;
+  },
 
   resultLine: player => `${T.moves(player.count)}${player.top ? `, bester: ${T.pts(player.top)}` : ""}`,
 });

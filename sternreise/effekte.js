@@ -39,9 +39,21 @@ function tick(now) {
 }
 function clearBits() { bits = []; canvas.style.zIndex = ""; cancelAnimationFrame(frame); frame = 0; pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, canvas.width, canvas.height); }
 
+/* Nur das Eis zerspringt, der Stein darunter bleibt liegen. */
+let thawing = new Set();
+function thaw(tile, delay = 0) {
+  if (!isIce(tile.kind)) return; const kind = melt(tile.kind), wait = calm.matches ? 0 : delay * pace(), x = +tile.style.getPropertyValue("--c") + .5, y = +tile.style.getPropertyValue("--r") + .5; tile.kind = kind; sound.thaw();
+  const bare = () => { if (tile.kind === kind) dress(tile, kind); }; if (wait) setTimeout(bare, wait); else bare(); bit("glow", x, y, "#bfeaff", {size: 1.1, life: 320, wait}); spray(x, y, 12, FROSTY, {wait, speed: 5, size: .13, life: 680, kinds: ["strip", "twinkle", "dot"]});
+}
+/* Der Sternenstaub dieser Felder wird eingesammelt. */
+function sweepUp(cells) {
+  if (!cells.length) return; sound.dust(cells.length); for (const [i, c] of cells.entries()) for (const e of document.querySelectorAll(`#ground [data-c="${c}"], #gates [data-c="${c}"]`)) {
+    if (calm.matches) { e.remove(); continue; } e.removeAttribute("data-c"); e.animate([{opacity: 1}, {opacity: 0}], {duration: 260, delay: i * 30, fill: "both"}).onfinish = () => e.remove(); if (e.classList.contains("star")) spray(c % SIZE + .5, (c / SIZE | 0) + .5, 7, ["#ffd23c", "#fff3b0", "#fff"], {wait: i * 30, speed: 3.4, size: .1, life: 720, kinds: ["twinkle"]});
+  }
+}
 /* Ein Stein bläht sich auf und zerspringt: Lichtblitz, Ring, Splitter in seiner Form und buntes Glitzern */
 function burst(tile, delay = 0, few = false) {
-  if (!tile?.isConnected) return; if (DUST[tile.kind]) return crumble(tile, delay); tile.style.zIndex = 1; if (calm.matches) return tile.remove();
+  if (!tile?.isConnected) return; if (thawing.has(tile)) return thaw(tile, delay); if (DUST[tile.kind]) return crumble(tile, delay); tile.style.zIndex = 1; if (calm.matches) return tile.remove();
   const x = +tile.style.getPropertyValue("--c") + .5, y = +tile.style.getPropertyValue("--r") + .5, wait = delay * pace(), pop = wait + 80 * pace(), color = TINT[tile.kind] || PARTY[2], lively = Math.min(4, heat);
   tile.firstChild.animate([{transform: "none"}, {transform: "scale(.86,.8)", offset: .2}, {transform: "scale(1.34) rotate(8deg)", opacity: 1, offset: .55}, {transform: "scale(.1) rotate(40deg)", opacity: 0}], {duration: 210 * pace(), delay: wait, fill: "forwards", easing: "ease-out"}).onfinish = () => tile.remove();
   bit("glow", x, y, color, {size: 1.05, life: 280, wait: pop}); bit("ring", x, y, color, {size: .95, life: 380, wait: pop});
@@ -50,13 +62,13 @@ function burst(tile, delay = 0, few = false) {
 }
 /* Ein Block zerspringt in Brocken, Schleim zerspritzt */
 function crumble(tile, delay = 0) {
-  if (!tile?.isConnected) return; if (calm.matches) return tile.remove(); const x = +tile.style.getPropertyValue("--c") + .5, y = +tile.style.getPropertyValue("--r") + .5, wait = delay * pace(), dust = DUST[tile.kind]; if (tile.kind === SLIME) sound.slime(); else sound.block(true);
+  if (!tile?.isConnected) return; if (calm.matches) return tile.remove(); const x = +tile.style.getPropertyValue("--c") + .5, y = +tile.style.getPropertyValue("--r") + .5, wait = delay * pace(), dust = DUST[tile.kind]; if (tile.kind === SLIME) sound.slime(); else if (IMPS.includes(tile.kind)) sound.thaw(); else if (tile.kind !== SHIELD) sound.block(true);
   tile.firstChild.animate([{transform: "none"}, {transform: "scale(1.12) rotate(-5deg)", offset: .4}, {transform: "scale(1.2) rotate(6deg)", opacity: 0}], {duration: 170 * pace(), delay: wait, fill: "forwards"}).onfinish = () => tile.remove();
   bit("glow", x, y, dust[0], {size: 1.2, life: 300, wait}); bit("ring", x, y, "#fff", {size: 1, life: 360, wait}); spray(x, y, 13, dust, {wait, speed: 6, size: .16, life: 760, kinds: tile.kind === SLIME ? ["dot"] : ["strip", "strip", "dot"]}); spray(x, y, 7, PARTY, {wait, speed: 5, size: .08});
 }
 /* Ein Block verliert eine Lage */
 function crack(tile, left) {
-  if (!tile?.isConnected) return; sound.block(); tile.kind = String(left); const i = tile.firstChild; i.innerHTML = THING[left]; const x = +tile.style.getPropertyValue("--c") + .5, y = +tile.style.getPropertyValue("--r") + .5;
+  if (!tile?.isConnected) return; if (IMPS.includes(left)) sound.imp(); else sound.block(); tile.kind = String(left); const i = tile.firstChild; i.innerHTML = THING[left]; const x = +tile.style.getPropertyValue("--c") + .5, y = +tile.style.getPropertyValue("--r") + .5;
   if (!calm.matches) i.animate([0, -9, 8, -6, 4, 0].map(x => ({transform: `translateX(${x}%) rotate(${x / 2}deg)`})), 300); spray(x, y, 8, DUST[left], {speed: 5, size: .12, life: 560, kinds: ["strip", "dot"]});
 }
 /* Die Steine einer großen Gruppe fliegen zusammen, daraus entsteht das Extra. */

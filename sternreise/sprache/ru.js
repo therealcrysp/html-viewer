@@ -96,6 +96,15 @@ Object.assign(T, {
     Другие группы между ними не мешают.
   `,
 
+  // Rätsel: Ab und zu kommt ein festes Feld mit nur wenigen Zügen.
+  // Nichts fällt nach, und nur mit den richtigen Zügen verschwindet der ganze Sternenstaub.
+  // Beim nächsten Versuch liegt alles wieder genauso da.
+  ruleRiddle: paragraph`
+    <b>Загадка:</b> иногда попадается готовое поле, а ходов совсем мало.
+    Новые камешки не падают, и вся звёздная пыль исчезнет, только если ходить правильно.
+    В следующей попытке всё лежит точно так же.
+  `,
+
   // Schwere Level: Jedes fünfte ist schwer, jedes zehnte sehr schwer.
   // Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
   // Du erkennst sie an den Ringen um den Planeten.
@@ -105,13 +114,13 @@ Object.assign(T, {
     Такие уровни видно по кольцам вокруг планеты.
   `,
 
-  // Freies Spiel: Hier brauchst du keinen Treibstoff, und es kracht ständig.
-  // Neue Steine fallen in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es mit.
+  // Freies Spiel: Hier brauchst du keinen Treibstoff, und es kracht öfter als in den Leveln.
+  // Neue Steine fallen gern in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es manchmal mit.
   // Was von selbst verschwindet, zählt dafür nur halb.
   // Erreiche dein Punkteziel mit möglichst wenigen Zügen.
   ruleFree: paragraph`
-    <b>Свободная игра:</b> топливо здесь не нужно, и всё время что-то взрывается.
-    Новые камешки падают стайками одного цвета, а бонус рядом со взрывом срабатывает сам.
+    <b>Свободная игра:</b> топливо здесь не нужно, и взрывается всё чаще, чем на уровнях.
+    Новые камешки любят падать стайками одного цвета, а бонус рядом со взрывом иногда срабатывает сам.
     Зато то, что исчезло само, считается вполовину.
     Набери нужные очки за наименьшее число ходов.
   `,
@@ -141,7 +150,7 @@ Object.assign(T, {
     В рекорд свободной игры идут только игры без купленных бонусов, а в гонке их нет.
   `,
 
-  obstacles: "Препятствия", // Hindernisse
+  obstacles: "Препятствия и особые камешки", // Hindernisse und besondere Steine
 
   // Alle starten mit demselben Feld.
   // Wer zuerst … hat, gewinnt.
@@ -219,11 +228,12 @@ Object.assign(T, {
     Без гарантий.
   `,
 
-  // Hindernisse in den Regeln: Name, Beschreibung
+  // Hindernisse und besondere Steine: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten
+  // Mal vorkommen
   hurdles: {
     // Block: Hält fallende Steine auf.
     // Jede Gruppe direkt daneben nimmt ihm eine Lage, ein Extra zertrümmert ihn sofort.
-    "2": [
+    block: [
       "Блок",
       paragraph`
         Держит падающие камешки.
@@ -233,7 +243,7 @@ Object.assign(T, {
 
     // Schleim: Räume direkt daneben etwas ab.
     // Triffst du ihn in einem Zug nicht, verschluckt er einen weiteren Stein.
-    s: [
+    slime: [
       "Слизь",
       paragraph`
         Убери что-нибудь рядом с ней.
@@ -242,7 +252,58 @@ Object.assign(T, {
     ],
 
     // Kapsel: Bring sie ganz nach unten: Räume unter ihr ab oder tausche sie.
-    "&": ["Капсула", "Спусти её в самый низ: убирай камешки под ней или меняй её местами."],
+    pod: ["Капсула", "Спусти её в самый низ: убирай камешки под ней или меняй её местами."],
+
+    // Sternenstaub: Liegt unter den Steinen. Räume genau dort etwas ab, dann ist er eingesammelt.
+    dust: ["Звёздная пыль", "Лежит под камешками. Убери что-нибудь прямо над ней, и она собрана."],
+
+    // Eingefrorener Stein: Steckt fest, passt aber zu seiner Farbe.
+    // Räumst du ihn mit ab, schmilzt das Eis, und der Stein ist wieder frei.
+    frost: [
+      "Замёрзший камешек",
+      paragraph`
+        Не двигается, но подходит к своему цвету.
+        Если убрать его вместе с группой, лёд растает, и камешек снова свободен.
+      `,
+    ],
+
+    // Generator und Kraftfeld: Dem Kraftfeld kann nichts etwas anhaben.
+    // Schalte alle Generatoren aus, indem du daneben etwas abräumst: Dann bricht es zusammen.
+    core: [
+      "Генератор и силовое поле",
+      paragraph`
+        Силовое поле ничем не пробить.
+        Выключи все генераторы, убирая камешки рядом с ними, — и поле исчезнет.
+      `,
+    ],
+
+    // Wurmloch: Was unten hineinfällt, kommt oben am Wurmloch mit derselben Farbe wieder heraus.
+    warp: ["Червоточина", "Что упало в неё снизу, вылетит сверху из червоточины того же цвета."],
+
+    prism: ["Призма", "Подходит к любому цвету, даже к двум сразу."], // Prisma: Passt zu jeder Farbe, sogar zu zweien auf einmal.
+
+    // Magma: Sinkt nach jedem Zug ein Feld tiefer und zerstört, was dort liegt.
+    // Du kannst es immer zur Seite tauschen und so lenken.
+    magma: [
+      "Магма",
+      paragraph`
+        После каждого хода опускается на клетку и уничтожает всё, что там лежит.
+        Её всегда можно сдвинуть вбок и так направлять.
+      `,
+    ],
+
+    // Frostling: Jeder Treffer kostet ihn einen Eiszacken, dann springt er davon.
+    // Wo er saß, bleibt ein eingefrorener Stein zurück.
+    imp: [
+      "Ледышка",
+      paragraph`
+        Каждое попадание сбивает с неё одну сосульку, и она отпрыгивает.
+        Там, где она сидела, остаётся замёрзший камешек.
+      `,
+    ],
+
+    // Rätsel: Wenige Züge, und nichts fällt nach. Sammle den ganzen Sternenstaub ein.
+    riddle: ["Загадка", "Ходов мало, и новые камешки не падают. Собери всю звёздную пыль."],
   },
 
   // Formen in den Regeln und was ihr Extra macht
@@ -311,7 +372,8 @@ Object.assign(T, {
   },
 
   // 20 Herzen und 15 Sterne sammeln, 100 Punkte holen, … Blöcke zertrümmern, … Gruppen in der gezeigten Farbfolge
-  // räumen, … Energie sammeln, … Bomben bauen, … Kapseln nach unten bringen, allen Schleim entfernen
+  // räumen, … Energie sammeln, … Bomben bauen, … Kapseln nach unten bringen, allen Schleim entfernen, allen Sternenstaub
+  // einsammeln, … Steine auftauen, … Generatoren ausschalten, Frostlinge …-mal treffen
   // (Mehrere Aufgaben als ein Satz, ein Verb gilt für alle Farben hintereinander. goal.need: wie viele, goal.what:
   // welche Steine)
   tasks: goals =>
@@ -327,6 +389,10 @@ Object.assign(T, {
           form: () => `построй ${many(goal.need, T.forms[FORM_KIND[goal.what]])}`,
           pod: () => `спусти вниз ${many(goal.need, ["капсулу", "капсулы", "капсул"])}`,
           slime: () => "убери всю слизь",
+          dust: () => "собери всю звёздную пыль",
+          frost: () => `разморозь ${many(goal.need, ["камешек", "камешка", "камешков"])}`,
+          core: () => `выключи ${many(goal.need, ["генератор", "генератора", "генераторов"])}`,
+          imp: () => `попади по ледышкам ${many(goal.need, ["раз", "раза", "раз"])}`,
         };
         return texts[goal.type]();
       }),
@@ -336,6 +402,11 @@ Object.assign(T, {
   fuelUnit: " л топлива", // Treibstoff (hinter der Zahl im Tank)
   fuelN: n => `${num(n)} л топлива`, // … Treibstoff
   moves: n => many(n, ["ход", "хода", "ходов"]), // Zug / Züge
+  movesUnit: n => ` ${word(n, ["ход", "хода", "ходов"])}`, // [Zug | Züge] (hinter der Zahl der übrigen Züge in einem Rätsel)
+  riddle: "Загадка", // Rätsel
+
+  // Sammle mit … Zügen den ganzen Sternenstaub ein.
+  riddleTask: moves => `Собери всю звёздную пыль за ${T.moves(moves)}.`,
 
   // [Längste Reihe: … Steine | Längste Reihe: noch keine]
   longestLabel: n =>
@@ -392,6 +463,7 @@ Object.assign(T, {
   fuelPlus: n => `+${n} л топлива`, // +… Treibstoff
   energy: "Энергия!", // Energie!
   podSaved: "Капсула спасена!", // Kapsel gerettet!
+  shieldDown: "Поле отключено!", // Kraftfeld aus!
 
   // … Treibstoff übrig: Daraus [werden Extras | wird ein Extra]!
   spare: n => `В запасе ${num(n)} л топлива: ${n > 1 ? "получай бонусы" : "получай бонус"}!`,
@@ -418,9 +490,20 @@ Object.assign(T, {
     return spare ? `${title}\n${num(spare)} л топлива — это новые бонусы.` : title;
   },
 
-  // Der Treibstoff ist leer. / Es fehlt noch: ….
+  riddleDone: stage => `Уровень ${num(stage)} пройден!\nЗагадка решена.`, // Stufe … geschafft! / Rätsel gelöst.
+
+  // Noch nicht gelöst. / Auf … Feldern liegt noch Sternenstaub.
+  // (left: Felder, auf denen noch Sternenstaub liegt)
+  riddleLost: left => `Пока не решено.\nПыль осталась: ${many(left, ["клетка", "клетки", "клеток"])}.`,
+
+  // Karte vor einem Level, in dem etwas zum ersten Mal vorkommt
+  news: "Новое на этом уровне", // Neu in diesem Level
+
+  gotIt: "Поехали", // Los geht’s
+
+  // [Der Treibstoff ist leer. | Hier geht nichts mehr.] / Es fehlt noch: ….
   // (Was noch gefehlt hat)
-  levelLost: goals => {
+  levelLost: (goals, blocked) => {
     const texts = {
       color: goal =>
         many(
@@ -437,8 +520,12 @@ Object.assign(T, {
         many(goal.need, [T.names[FORM_KIND[goal.what]].toLowerCase(), ...T.forms[FORM_KIND[goal.what]].slice(1)]),
       pod: goal => many(goal.need, ["капсула", "капсулы", "капсул"]),
       slime: () => "слизь",
+      dust: () => "звёздная пыль",
+      frost: goal => many(goal.need, ["замёрзший камешек", "замёрзших камешка", "замёрзших камешков"]),
+      core: goal => many(goal.need, ["генератор", "генератора", "генераторов"]),
+      imp: goal => `ледышки, ${many(goal.need, ["попадание", "попадания", "попаданий"])}`,
     };
-    return `Бак пуст.\nОсталось: ${goals.map(goal => texts[goal.type](goal)).join(", ")}.`;
+    return `${blocked ? "Ходить больше некуда." : "Бак пуст."}\nОсталось: ${goals.map(goal => texts[goal.type](goal)).join(", ")}.`;
   },
 
   // … Züge[, bester: … Punkte]

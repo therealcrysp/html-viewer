@@ -16,7 +16,7 @@ $("solo-go").onclick = () => { showPath(); scrollTo(0, 0); }; $("free-go").oncli
 $("new").onclick = $("solo-again").onclick = () => {
   if (trail) {
     if (Rules.won(state)) { const from = state.stage; wake(); clearTimeout(sayTimer); clearField(); solo = trail = false; $("solo-again").hidden = true; scrollTo(0, 0); return showPath(from); }
-    if ((state.count || state.bought) && !Rules.over(state) && !confirm(T.restartLevel(state.bought))) return;
+    if (!state.still && (state.count || state.bought) && !Rules.over(state) && !confirm(T.restartLevel(state.bought))) return;
     if (!Rules.over(state) && state.count * 2 >= state.tank) way.tries++; // Wer nach der Hälfte aufgibt, hat den Versuch auch verloren
     wake(); freshLevel(); return dealSolo();
   }
@@ -111,9 +111,7 @@ $("leave-lobby").onclick = $("leave-result").onclick = () => { if (net.host && r
 $("leave-game").onclick = () => { if (confirm(net.host ? T.endRace : T.quitRace)) quit(); };
 
 useSize(8);
-for (const art of ["2", SLIME, POD]) {
-  const row = make("div", "gift hurdle"), p = make("p"); row.innerHTML = `<span>${THING[art]}</span>`; const [title, text] = T.hurdles[art]; p.append(make("b", "", title), make("br"), text); row.append(p); $("hurdles").append(row);
-}
+for (const key of Object.keys(T.hurdles)) $("hurdles").append(hurdleRow(key));
 /* Zahlen kommen aus den Spielregeln, damit der Text immer dazu passt */
 document.querySelectorAll("[data-rule]").forEach(e => { e.textContent = Rules[e.dataset.rule]; });
 for (const {kind, title, rows, text} of SHAPE) {

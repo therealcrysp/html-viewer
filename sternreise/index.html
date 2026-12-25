@@ -68,7 +68,7 @@
 <div id="course" class="for-multi"><div id="track" aria-label="{{track}}"></div><div id="net" role="status" hidden>{{netLost}}</div></div>
 <ul id="goals" aria-label="{{goals}}"></ul>
 <div id="say" role="status"><div id="gain"></div><div id="info"></div></div>
-<div id="board" aria-label="{{board}}"><svg id="ground" aria-hidden="true"></svg><div id="field"></div><canvas id="glitter" aria-hidden="true"></canvas>
+<div id="board" aria-label="{{board}}"><svg id="ground" aria-hidden="true"></svg><div id="field"></div><svg id="gates" aria-hidden="true"></svg><canvas id="glitter" aria-hidden="true"></canvas>
   <div id="over" hidden><span id="over-text"></span><span id="earned" class="coin" hidden></span><button id="solo-again" type="button" hidden>{{newGame}}</button></div></div>
 <div id="under"><div id="strip"><div id="longest"><span>{{longestRow}}</span><span id="chainlet" aria-hidden="true"></span><b></b></div><button id="coins" class="for-solo coin" type="button" data-shop><b data-coins>0</b><span>{{shop}}</span></button></div>
 <div id="items" class="for-solo" role="group" aria-label="{{yourExtras}}"></div>
@@ -96,6 +96,11 @@
   <div id="goods"></div>
   <p>{{shopUse}}</p>
 </dialog>
+<dialog id="news" aria-labelledby="news-title">
+  <h2 id="news-title">{{news}}</h2>
+  <div id="news-list"></div>
+  <button class="wide" type="button" data-close autofocus>{{gotIt}}</button>
+</dialog>
 <dialog id="result" aria-labelledby="result-title">
   <h2 id="result-title" tabindex="-1" autofocus></h2><p id="result-why"></p><p id="result-coins" class="coin" hidden></p>
   <div id="podium" aria-hidden="true"></div>
@@ -112,6 +117,7 @@
   <p>{{rulePath}}</p>
   <p>{{ruleFuel}}</p>
   <p>{{ruleCode}}</p>
+  <p>{{ruleRiddle}}</p>
   <p>{{ruleHard}}</p>
   <p>{{ruleFree}}</p>
   <p>{{ruleFinale}}</p>
@@ -145,7 +151,9 @@
 <script src="angaben.js"></script>
 <script src="../gemeinsam/ansichten.js"></script>
 <script src="../gemeinsam/verbindung.js"></script>
+<script src="../gemeinsam/baukasten.js"></script>
 <script src="regeln.js"></script>
+<script src="bauplaene.js"></script>
 <script src="level.js"></script>
 <script src="feld.js"></script>
 <script src="toene.js"></script>

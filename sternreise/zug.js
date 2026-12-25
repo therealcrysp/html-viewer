@@ -7,29 +7,50 @@ function reached(li) {
 }
 /* Zeigt eine Runde: Gruppen abräumen, Extras zünden, nachrutschen */
 async function show(step, n, from) {
-  const own = round, before = tiles, walk = b => { b.tile = before[b.cell]; if (b.partner >= 0) b.mate = before[b.partner]; b.tiles = b.cells.map(c => before[c]); b.next.forEach(walk); }; step.blasts.forEach(walk);
+  const own = round, was = tiles.map(t => t?.kind); if (step.sunk) { await sinkDown(step.sunk); if (own !== round) return; } const under = new Set((step.sunk || []).map(m => m.to)), before = tiles, walk = b => { b.tile = before[b.cell]; if (b.partner >= 0) b.mate = before[b.partner]; b.tiles = b.cells.map(c => before[c]); b.next.forEach(walk); }; step.blasts.forEach(walk);
+  thawing = new Set((step.thaws || []).map(c => before[c])); // Von diesen Steinen verschwindet nur das Eis
   heat = n; if (n > 1) shimmer(n); if (n > 2) { cheer(T.praise[Math.min(3, n - 3)]); sound.cheer(n); }
   if (n < 3) for (const m of step.made) if (m.kind === Rules.RAINBOW || m.kind === Rules.NOVA) cheer(NAME[m.kind] + "!");
   for (const g of step.groups) { sound.pop(n, g.cells.length); if (g.cells.length > record[0]) record = [g.cells.length, g.color]; } if (step.made.length) sound.made();
   step.eaten.forEach(c => feed(before[c])); if (state.goals && !step.dry) topUp($("meter"), Rules.refill([step])); tiles = [...before];
-  for (const g of step.groups) { g.cells.forEach((c, i) => g.kind ? merge(before[c], c, g.at) : burst(before[c], i * 32)); plus(`+${g.points}`, g.cells, TINT[g.color]); }
+  for (const g of step.groups) { g.cells.forEach((c, i) => g.kind && !thawing.has(before[c]) ? merge(before[c], c, g.at) : burst(before[c], i * 32)); plus(`+${g.points}`, g.cells, TINT[g.color]); }
   if (step.blasts.length) plus(`+${step.points}`, [step.blasts[0].cell]);
   if (state.goals) {
-    const full = state.goals.map((g, i) => have[i] >= g.need); for (const {cell, left} of step.chips) if (left) crack(before[cell], left); else crumble(before[cell], 90);
+    const full = state.goals.map((g, i) => have[i] >= g.need); for (const {cell, left} of step.chips) if (left) crack(before[cell], left); else if (!under.has(cell)) crumble(before[cell], was[cell] === SHIELD ? 160 + 30 * around(0, 6) : 90);
+    if (step.chips.some(x => !x.left && was[x.cell] === SHIELD)) { sound.shield(); if (!calm.matches) $("board").animate([0, -4, 4, -3, 0].map(x => ({transform: `translateX(${x}px)`})), 300); } sweepUp(step.swept);
     state.goals.forEach((g, i) => { // Höchstens fünf fliegen je Runde los, gezählt werden alle
-      if (step.have[i] <= have[i]) return; const from = g.type === "color" ? before.flatMap((t, c) => t?.kind === g.what && !step.moves.some(m => m.from === c) ? [c] : []) : g.type === "pod" ? step.home : g.type === "code" ? step.groups.filter(x => g.what.slice(have[i], step.have[i]).includes(x.color)).slice(0, step.have[i] - have[i]).map(x => x.cells[1]) : g.type === "form" ? step.made.map(m => m.cell) : g.type === "energy" ? step.eaten : g.type === "score" ? [] : before.flatMap((t, c) => (g.type === "slime" ? t?.kind === SLIME : BLOCKS.includes(t?.kind)) && !step.moves.some(m => m.from === c) ? [c] : []);
-      from.slice(0, 5).forEach((c, n) => carry(c, i, g.type === "code" ? goalArt({type: "color", what: before[c].kind}) : $("goals").children[i].firstChild.outerHTML, n * 60));
+      if (step.have[i] <= have[i]) return; const off = test => was.flatMap((l, c) => l && test(l) && (step.thaws.includes(c) || !step.moves.some(m => m.from === c)) ? [c] : []);
+      const from = g.type === "color" ? off(l => melt(l) === g.what) : g.type === "pod" ? step.home : g.type === "code" ? step.groups.filter(x => g.what.slice(have[i], step.have[i]).includes(x.color)).slice(0, step.have[i] - have[i]).map(x => x.cells[1]) : g.type === "form" ? step.made.map(m => m.cell) : g.type === "energy" ? step.eaten : g.type === "score" ? [] : g.type === "dust" ? step.swept : g.type === "frost" ? step.thaws : g.type === "imp" ? step.chips.map(x => x.cell).filter(c => IMPS.includes(was[c])) : off(l => (g.type === "slime" ? [SLIME] : g.type === "core" ? CORES : BLOCKS).includes(l));
+      from.slice(0, 5).forEach((c, n) => carry(c, i, g.type === "code" ? goalArt({type: "color", what: step.groups.find(x => x.cells.includes(c)).color}) : $("goals").children[i].firstChild.outerHTML, n * 60));
     });
     for (const c of step.home) { sparks(c); before[c]?.remove(); } if (step.home.length) sound.pod(); have = step.have; if (!step.dry) { gauge += Rules.refill([step]); if (step.eaten.length) sound.fuel(); }
     state.goals.forEach((g, i) => { if (!full[i] && have[i] >= g.need) reached($("goals").children[i]); });
   }
   shown += step.points; stats(); drip(step.points, step.blasts[0]?.cell ?? step.groups[0]?.cells[1] ?? step.home?.[0] ?? 0);
-  const b = step.blasts[0], made = step.made[0], news = [n > 1 && (state.wild ? T.chainOf(n) : T.chainTimes(step.factor)), b && (b.turn ? T.allOf(b.turn) : b.carry ? T.cometWith(b.carry) : b.count ? T.threeComets : NAME[b.kind]), made && `${formOf(made.kind).title}: ${NAME[made.kind]}!`, step.eaten.length && (state.goals ? T.fuelPlus(Rules.refill([step])) : T.energy), step.home?.length && T.podSaved].filter(Boolean);
+  const b = step.blasts[0], made = step.made[0], news = [n > 1 && (state.wild ? T.chainOf(n) : T.chainTimes(step.factor)), b && (b.turn ? T.allOf(b.turn) : b.carry ? T.cometWith(b.carry) : b.count ? T.threeComets : NAME[b.kind]), made && `${formOf(made.kind).title}: ${NAME[made.kind]}!`, step.eaten.length && (state.goals ? T.fuelPlus(Rules.refill([step])) : T.energy), step.home?.length && T.podSaved, state.goals && step.chips.some(x => !x.left && was[x.cell] === SHIELD) && T.shieldDown].filter(Boolean);
   say(`+${num(shown - from)}`, news.join(" · "), "good");
   const all = step.blasts.map(async (b, i) => { if (i) await beat(Math.min(i * 130, 900)); return fire(b); }); /* Mehrere zünden kurz nacheinander */ if (step.groups.length) all.push(beat(step.made.length ? 190 : 240)); if (step.home?.length) all.push(beat(260));
   if (step.made.length) all.push((async () => { await beat(170); if (own !== round) return; for (const m of step.made) { const t = tiles[m.cell] = makeTile(m.kind, m.cell); sparks(m.cell); if (!calm.matches) t.firstChild.animate([{transform: "scale(0)"}, {transform: "scale(1.3)", offset: .7}, {transform: "none"}], {duration: 240, easing: "ease-out"}); } })());
   await Promise.all(all); if (own !== round) return;
   await drop(step.moves, step.cells); if (own !== round) return; showHay(step.hay);
+}
+/* Magma sinkt: Was darunter liegt, verbrennt, und das Magma nimmt seinen Platz ein. */
+async function sinkDown(sunk) {
+  const own = round, ms = calm.matches ? 0 : 300 * pace(); sound.magma(); tiles = [...tiles];
+  for (const {from, to} of sunk) {
+    const t = tiles[from], old = tiles[to], x = from % SIZE + .5, y = (from / SIZE | 0) + .5; tiles[from] = undefined; if (!t) continue; if (to < 0) { crumble(t, 60); continue; }
+    if (old) { old.style.zIndex = 0; if (calm.matches) old.remove(); else old.firstChild.animate([{filter: "none"}, {filter: "brightness(1.8) sepia(1) saturate(5) hue-rotate(-20deg)", offset: .5}, {filter: "brightness(.4)", transform: "scale(.5)", opacity: 0}], {duration: ms, fill: "forwards"}).onfinish = () => old.remove(); }
+    tiles[to] = t; t.style.zIndex = 1; place(t, to, ms, "ease-in"); spray(to % SIZE + .5, (to / SIZE | 0) + .5, 10, DUST[MAGMA], {wait: ms * .6, speed: 4, size: .11, life: 620}); bit("glow", x, y + .5, "#ff7a1f", {size: 1.3, life: 420});
+  }
+  await pause(ms); if (own === round) for (const t of tiles) if (t) t.style.zIndex = "";
+}
+/* Frostlinge springen davon. Wo einer war, friert der Stein ein, mit dem er getauscht hat. */
+async function hopOff(leaps) {
+  const own = round, ms = calm.matches ? 0 : 380 * pace(), cold = []; sound.imp();
+  for (const l of leaps) { const imp = tiles[l.from], stone = tiles[l.to]; tiles[l.to] = imp; tiles[l.from] = stone; imp.style.zIndex = 3; if (l.cold) cold.push([stone, l.from]); place(imp, l.to, ms, "ease-in-out"); place(stone, l.from, ms, "ease-in-out"); if (!calm.matches) imp.firstChild.animate([{transform: "none"}, {transform: "translateY(-45%) scale(1.35) rotate(-14deg)", offset: .5}, {transform: "none"}], {duration: ms, easing: "ease-out"}); }
+  await pause(ms); if (own !== round) return; for (const l of leaps) tiles[l.to].style.zIndex = "";
+  if (cold.length) sound.freeze(); for (const [stone, c] of cold) { dress(stone, state.cells[c] && isIce(state.cells[c]) ? state.cells[c] : stone.kind.toUpperCase()); spray(c % SIZE + .5, (c / SIZE | 0) + .5, 9, FROSTY, {speed: 3, size: .09, kinds: ["twinkle", "dot"]}); if (!calm.matches) stone.lastChild.animate([{transform: "scale(1.16)", filter: "brightness(1.7)"}, {transform: "none", filter: "none"}], 260); }
+  await beat(160);
 }
 /* Tauscht a mit b oder zündet a. */
 async function act(a, b) {
@@ -45,6 +66,7 @@ async function act(a, b) {
   if (state.goals) { gauge = left - Rules.refill(result.steps); stats(); } // Der Zug ist verbraucht, nachgetankt wird mit jeder Energie
   for (const [i, step] of result.steps.entries()) { await show(step, i + 1, from); if (own !== round) return; }
   if (result.help) { shown += result.help; drip(result.help, 0); } if (result.help) $("info").textContent = `${$("info").textContent ? `${$("info").textContent} · ` : ""}+${result.help} Aufholhilfe`;
+  if (result.leaps?.length) { await hopOff(result.leaps); if (own !== round) return; }
   if (result.spread >= 0) { // Der Schleim verschluckt einen Stein
     tiles[result.spread]?.remove(); const t = tiles[result.spread] = makeTile(SLIME, result.spread); if (!calm.matches) t.animate([{opacity: 0}, {opacity: 1}], 200); sound.slime(); spray(result.spread % SIZE + .5, (result.spread / SIZE | 0) + .5, 12, DUST.s, {speed: 4, size: .12, kinds: ["dot"]}); await beat(220); if (own !== round) return;
   }
