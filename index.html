@@ -150,7 +150,7 @@ fillTexts(); document.querySelector('meta[name="apple-mobile-web-app-title"]').c
 const IS_HTML = /\.(?:html?|xhtml|htmltoapp)$/i;
 /* „run“ gilt für ein einzelnes Öffnen: abgelehnte Fragen, gewünschte Server und schnelle Neustarts */
 let current = null, title = "", page = "", data = {}, size = 0, frame = null, run = null, toastTimer;
-function toast(t) { clearTimeout(toastTimer); $("toast").textContent = t; $("toast").hidden = false; toastTimer = setTimeout(() => $("toast").hidden = true, 6000); }
+function toast(t, ms = 6000) { clearTimeout(toastTimer); $("toast").textContent = t; $("toast").hidden = !t; toastTimer = setTimeout(() => $("toast").hidden = true, ms); }
 $("toast").onclick = () => { $("toast").hidden = true; };
 
 /* Lokaler Speicher: „files“ = Apps, „data“ = Daten, die eine Datei selbst speichert */
@@ -506,12 +506,18 @@ async function left(url) {
   if (url) await askLink(url);
   if (frame === f) reload(true);
 }
+let opening = null; // Der letzte Tipp zählt
 async function open(entry, tile) {
+  const mine = opening = {}, s = standardOf(entry);
+  if (s && entry.standard !== s.version && navigator.onLine) { // Erst die neue Fassung holen. Dauert es zu lange, startet die vorhandene
+    toast(T.updating(look(entry).title), PATIENCE); await Promise.race([refresh(s), new Promise(done => setTimeout(done, PATIENCE))]);
+    if (opening !== mine) return; toast(""); if (document.querySelector("dialog[open]")) return; entry = await get("files", entry.name).catch(() => null) || entry;
+  }
   const main = entry.files.find(f => f.name === mainName(entry));
   try { data = await get("data", entry.name) || {}; } catch (e) { data = {}; }
   current = entry; title = look(entry).title; run = {refused: {}, wanted: new Set(), quick: 0, shown: 0, queue: 0, geo: null};
   size = 0; for (const k of Object.keys(data)) size += k.length + data[k].length;
-  const r = tile?.getBoundingClientRect(); $("viewer").style.setProperty("--from", r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : "50% 50%");
+  const r = tile?.isConnected && tile.getBoundingClientRect(); $("viewer").style.setProperty("--from", r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : "50% 50%");
   if (!history.state?.viewer) history.pushState({viewer: true}, "");
   await show(main); greet();
   entry.time = Date.now(); entry.added ||= entry.time;
@@ -521,7 +527,7 @@ async function open(entry, tile) {
 }
 function close() {
   current = frame = run = null; data = {}; $("menu").close(); $("ask").close(); $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false; tint("");
-  document.title = T.title; history.replaceState(null, ""); setEdit(false); renderApps();
+  document.title = T.title; history.replaceState(null, ""); setEdit(false); renderApps(); checkVersions();
 }
 
 /* ---------- Griff und Menü ---------- */
@@ -644,10 +650,23 @@ async function loadStandard(s, update) {
   await put("files", app?.name || s.file, {name: s.file, added: Date.now(), time: 0, ...app, main: s.file, files, standard: s.version});
   if (!current) await renderApps();
 }
-async function updateStandards() {
-  const list = await all("files");
-  for (const s of STANDARD) { const app = added(list, s); if (app && app.standard !== s.version) await loadStandard(s, true).catch(() => {}); } // Ohne Netz beim nächsten Start
+/* Neue Fassungen kommen gleichzeitig, damit die kleine App nicht auf die große wartet. refresh lädt jede nur einmal, auch wenn man die App währenddessen antippt. */
+const PATIENCE = 15000, loads = new Map();
+function refresh(s) {
+  if (!loads.has(s)) loads.set(s, loadStandard(s, true).catch(() => {}).finally(() => loads.delete(s))); // Ohne Netz beim nächsten Start
+  return loads.get(s);
 }
+async function updateStandards() {
+  const list = await all("files"); await Promise.all(STANDARD.filter(s => (added(list, s)?.standard ?? s.version) !== s.version).map(refresh));
+}
+/* Auf dem Home-Bildschirm bleibt der Launcher oft tagelang im Speicher. Kehrt man nach einer Weile zurück, sieht er nach, ob es neue Fassungen gibt, und lädt sich dann selbst neu. */
+let checked = Date.now();
+async function checkVersions() {
+  if (current || document.hidden || Date.now() - checked < 6e5) return; checked = Date.now();
+  const text = await fetch("./", {cache: "no-cache"}).then(r => r.ok ? r.text() : "").catch(() => ""), versions = [...text.matchAll(/version: (\d+)\}/g)].map(m => m[1]).join();
+  if (versions && versions !== STANDARD.map(s => s.version).join() && !current && !loads.size && !document.querySelector("dialog[open]")) location.reload();
+}
+document.addEventListener("visibilitychange", checkVersions);
 async function openAdd(withFile) {
   const list = await all("files").catch(() => []);
   $("add-title").textContent = withFile ? T.addApp : T.addStandard;

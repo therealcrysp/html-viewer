@@ -180,6 +180,7 @@ Object.assign(T, {
   alreadyAdded: "Уже добавлено", // Schon hinzugefügt
   takesOver: "Обновит твоё приложение, данные останутся", // Aktualisiert deine vorhandene App, ihre Daten bleiben
   loading: "Загружаем…", // Wird geladen …
+  updating: name => `Загружаем новую версию: «${name}»…`, // Neue Fassung von „…“ wird geladen …
 
   // „…“ konnte nicht geladen werden.
   // Prüfe deine Internetverbindung.
