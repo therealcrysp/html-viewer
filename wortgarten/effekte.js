@@ -26,7 +26,8 @@ function tick(now) {
     const slow = Math.exp(-b.drag * t); b.vx *= slow; b.vy = b.vy * slow + b.g * t; b.x += b.vx * t; b.y += b.vy * t; b.turn += b.spin * t;
     pen.setTransform(cell, 0, 0, cell, box.left * dots + b.x * cell, box.top * dots + b.y * cell); pen.fillStyle = pen.strokeStyle = b.color; pen.globalAlpha = p < .55 ? 1 : (1 - p) / .45;
     const s = b.size * (p < .12 ? .4 + p * 5 : 1 - Math.max(0, p - .5) * .8);
-    if (b.kind === "glow") { pen.globalAlpha = (1 - p) * .85; const r = b.size * (.55 + p * .6); pen.drawImage(glowOf(b.color), -r, -r, 2 * r, 2 * r); }
+    if (b.kind === "vine") { pen.globalAlpha = Math.min(1, (b.life - b.age) / 380); drawVine(b); }
+    else if (b.kind === "glow") { pen.globalAlpha = (1 - p) * .85; const r = b.size * (.55 + p * .6); pen.drawImage(glowOf(b.color), -r, -r, 2 * r, 2 * r); }
     else if (b.kind === "ring") { const out = 1 - (1 - p) ** 3; pen.globalAlpha = 1 - p; pen.lineWidth = Math.max(.015, .2 * (1 - p)); pen.beginPath(); pen.arc(0, 0, b.size * out, 0, 7); pen.stroke(); }
     else if (b.kind === "dot") { pen.beginPath(); pen.arc(0, 0, s, 0, 7); pen.fill(); }
     else if (b.kind === "drop") { pen.rotate(Math.atan2(b.vy, b.vx) - 1.571 + 3.142); pen.scale(s * 1.4, s * 1.7); pen.fill(SPLASH); } // Die Spitze zeigt nach hinten
@@ -79,11 +80,32 @@ function cheer(text, note = "", long = 1150, white = false) {
   [...text].forEach((l, i) => { const s = make("i", "", l === " " ? "\u00a0" : l); s.style.setProperty("--c", white ? "#fff" : RAINBOW[i % 7]); line.append(s); s.animate([{transform: "translateY(60%) scale(0) rotate(-25deg)", opacity: 0}, {transform: "translateY(-14%) scale(1.25) rotate(6deg)", opacity: 1, offset: .6}, {transform: "none", opacity: 1}], {duration: 340, delay: i * 30, easing: "ease-out", fill: "backwards"}); });
   e.append(line); if (note) e.append(make("small", "", note)); $("board").append(e); e.animate([{opacity: 1, transform: "none"}, {opacity: 1, transform: "none", offset: .78}, {opacity: 0, transform: "translateY(-6%) scale(1.15)"}], {duration: long}).onfinish = () => e.remove();
 }
-/* Ein Regenbogen spannt sich über das Feld */
-function arch(long = 1500) {
-  if (calm.matches) return; document.querySelector(".arch")?.remove(); const e = document.createElementNS("http://www.w3.org/2000/svg", "svg"); e.setAttribute("class", "arch"); e.setAttribute("viewBox", "0 0 100 100"); e.setAttribute("aria-hidden", "true");
-  e.innerHTML = RAINBOW.map((c, i) => `<path style="--c:${c}" pathLength="1" d="M${3 + 3.1 * i} 92a${47 - 3.1 * i} ${62 - 3.1 * i} 0 0 1 ${94 - 6.2 * i} 0"/>`).join(""); $("board").append(e);
-  [...e.children].forEach((p, i) => p.animate([{strokeDashoffset: 1}, {strokeDashoffset: 0}], {duration: 520, delay: i * 40, easing: "ease-out", fill: "backwards"})); e.animate([{opacity: 1}, {opacity: 1, offset: .75}, {opacity: 0}], {duration: long}).onfinish = () => e.remove();
+/* Blütenranken wachsen um das Feld herum, die Buchstaben bleiben frei. all: ringsum bis oben zusammen, sonst nur links und rechts ein Stück hinauf.
+   Gezeichnet werden sie auf derselben Fläche wie die Funken. Jede Ranke ist ein Linienzug (pts), an dem Blätter und Blüten (buds) aufgehen, sobald sie vorbeigewachsen ist. */
+const VINES = {fruehling: ["#4f9a4a", "#7cc069"], sommer: ["#3f8a43", "#6fb85c"], halloween: ["#8a5f2c", "#e08a2c"], weihnachten: ["#2f7a5c", "#4f9a7c"]};
+function vines(life = 1900, all = false) {
+  if (calm.matches) return; bits = bits.filter(b => b.kind !== "vine"); const used = [...state.cells.keys()].filter(c => state.cells[c] !== HOLE), xs = used.map(c => c % SIZE), ys = used.map(c => c / SIZE | 0), season = document.documentElement.dataset.season, [stem, leaf] = VINES[season] || VINES.sommer, {colors} = DRIFT[season] || DRIFT.sommer;
+  const a = Math.min(...xs) - .13, b = Math.max(...xs) + 1.13, top = Math.min(...ys) - .16, low = Math.max(...ys) + 1.16, mid = (a + b) / 2;
+  for (const side of [-1, 1]) {
+    const x = side < 0 ? a : b, corner = [.35, .12, 0], road = [...all ? [[mid, low]] : [], [x - side * .5, low], ...corner.map((d, i) => [x - side * d, low - corner[2 - i]]), ...all ? [...corner.map((d, i) => [x - side * corner[2 - i], top + d]), [mid, top]] : [[x, low - (low - top) * .72]]], pts = [], buds = [];
+    for (let i = 1; i < road.length; i++) { const [p, q] = [road[i - 1], road[i]], far = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(far / .1)); for (let k = 0; k < n; k++) pts.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); }
+    pts.forEach((p, i) => { const q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)], turn = Math.atan2(q[1] - o[1], q[0] - o[0]); p.turn = turn; });
+    pts.forEach((p, i) => { const sway = Math.sin(i * .42) * .055; p[0] -= Math.sin(p.turn) * sway; p[1] += Math.cos(p.turn) * sway; });
+    for (let i = 5; i < pts.length - 2; i += 4) { const bloom = i % 12 === 5, out = (i / 4 | 0) % 2 ? 1 : -1; buds.push({i, bloom, color: bloom ? any(colors) : leaf, turn: pts[i].turn + (bloom ? around(0, 6) : out * around(.6, 1.1)), size: bloom ? around(.2, .29) : around(.2, .27)}); }
+    bits.unshift({kind: "vine", x: 0, y: 0, color: stem, vx: 0, vy: 0, g: 0, drag: 0, size: 1, life, wait: 0, turn: 0, spin: 0, pts, buds, grow: all ? 1200 : 760, petal: season === "halloween" ? "leaf" : season === "weihnachten" ? "flake" : "flower"});
+  }
+  if (!frame) { paintedAt = performance.now(); frame = requestAnimationFrame(tick); }
+}
+/* Die Ranken gehen, bevor das Schlussbild kommt */
+function fadeVines() { for (const b of bits) if (b.kind === "vine") b.life = Math.min(b.life, (b.age || 0) + 300); }
+const BLADE = new Path2D("M0 0C.5-.05 .95-.35 1.250 0 .95 .35 .5 .05 0 0z");
+function drawVine({pts, buds, grow, age, color, petal}) {
+  const t = Math.min(1, age / grow), head = (1 - (1 - t) ** 2) * (pts.length - 1), n = Math.floor(head); pen.lineCap = pen.lineJoin = "round"; pen.lineWidth = .075; pen.beginPath(); pen.moveTo(...pts[0]); for (let i = 1; i <= n; i++) pen.lineTo(pts[i][0], pts[i][1]); pen.stroke();
+  for (const b of buds) {
+    const open = Math.min(1, (head - b.i) / 9); if (open <= 0) continue; const s = b.size * (open < .7 ? open / .7 * 1.18 : 1.18 - (open - .7) / .3 * .18), [x, y] = pts[b.i]; pen.save(); pen.translate(x, y); pen.rotate(b.turn); pen.scale(s, s); pen.fillStyle = b.color;
+    if (!b.bloom) pen.fill(BLADE); else if (petal === "flower") { pen.fill(FLOWER); pen.fillStyle = "#ffc91f"; pen.beginPath(); pen.arc(0, 0, .3, 0, 7); pen.fill(); } else if (petal === "leaf") pen.fill(LEAF); else { pen.lineWidth = .44; pen.strokeStyle = "#5fa8dc"; pen.stroke(FLAKE); pen.lineWidth = .22; pen.strokeStyle = b.color; pen.stroke(FLAKE); } pen.restore();
+  }
+  pen.strokeStyle = color;
 }
 /* Eine Zahl steigt dort auf, wo sie verdient wurde */
 function plus(text, cells) {

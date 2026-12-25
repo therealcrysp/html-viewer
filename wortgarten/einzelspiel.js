@@ -25,22 +25,33 @@ const noteSolo = () => { $("solo-note").textContent = way.stage > 1 || way.game 
 const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(lex, dice32(), {goal, extras, solo: true, wild: true}); };
 const dice32 = () => crypto.getRandomValues(new Int32Array(1))[0];
 let lively = false; // Es wurde schon gespielt, seit das Feld liegt. Nur dann wird am Ende gefeiert
-function dealSolo() { lively = false; $("over").hidden = $("earned").hidden = true; purse = bag.coins; pot = bag[spare()]; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(state.still ? T.riddle : T.stageN(state.stage)); } }
-function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; view("game"); scrollTo(0, 0); dealSolo(); }
+function dealSolo() { lively = false; $("over").hidden = true; unveil(); purse = bag.coins; pot = bag[spare()]; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(state.still ? T.riddle : T.stageN(state.stage), "", 1150, true); } }
+function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; view("game", trail && "in"); scrollTo(0, 0); dealSolo(); }
 function openSolo() {
   if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshSolo(); enterSolo();
 }
-function closeSolo() { if (drag) return; wrapUp(); const from = trail && Rules.won(state) ? state.stage : 0; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("shuffle").hidden = $("solo-again").hidden = $("earned").hidden = true; $("error").hidden = true; purse = bag.coins; showCoins(); step = null; showPath(from); scrollTo(0, 0); }
+function closeSolo() { if (drag) return; wrapUp(); const from = trail && Rules.won(state) ? state.stage : 0, how = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("shuffle").hidden = $("error").hidden = true; purse = bag.coins; showCoins(); step = null; showPath(from, how); scrollTo(0, 0); }
 function startSolo() { wake(); freshSolo(); return dealSolo(); }
 /* Das Ende eines Spiels: erst feiern, dann das Schlussbild. Antippen überspringt die Feier. */
 async function finale() {
-  const own = round, won = Rules.won(state); busy = false; frozen = true; wake(); let skip; const tapped = new Promise(done => { skip = done; }), wait = ms => Promise.race([pause(ms), tapped]); board.addEventListener("pointerdown", skip, {once: true});
+  const own = round, won = Rules.won(state), wide = trail && hardOf(state.stage); busy = false; frozen = true; wake(); let skip; const tapped = new Promise(done => { skip = done; }), wait = ms => Promise.race([pause(ms), tapped]); board.addEventListener("pointerdown", skip, {once: true});
   if (lively && won) {
-    clearTimeout(sayTimer); say(); sound.win(); arch(2900); cheer(trail ? T.reached : T.atGoal, "", 2300, true); fireworks(8 + 3 * hardOf(trail ? state.stage : 1)); await wait(1500);
-    await wait(500);
+    clearTimeout(sayTimer); say(); sound.win(); vines(3400, true); cheer(trail ? T.reached : T.atGoal, "", 2300, true); fireworks(7 + 3 * wide); await wait(2100); if (own === round) fadeVines(); await pause(240);
   } else if (lively) { sound.lose(); await wait(700); }
-  if (own !== round) return; const open = trail ? state.goals.filter(g => g.have < g.need) : [], near = open.length === 1 && open[0].have && (open[0].need - open[0].have) / open[0].need <= .25;
-  $("over-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : won ? state.still ? T.riddleDone(state.stage) : T.levelDone(state.stage, state.spare) : state.still ? T.riddleLost(state.dry.length) : T.levelLost(near, open.map(missing), Rules.blocked(state));
-  $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("shuffle").hidden = true; $("solo-again").hidden = $("over").hidden = false; $("earned").hidden = !state.gold; if (state.gold) countCoins(state.gold); if (!calm.matches) $("over").animate([{opacity: 0}, {opacity: 1}], 260);
+  if (own === round) showEnd(won);
 }
-const missing = g => T.missing[g.type](g.need - g.have, g, openOf(g));
+/* Die Karte am Ende. Geschafft: der Garten, das längste Wort und die Münzen. Verloren: was noch gefehlt hat. */
+function showEnd(won) {
+  const list = $("finish-list"), row = (inner, kind = "") => { const li = make("li", kind); li.innerHTML = inner; list.append(li); return li; }, open = trail ? state.goals.filter(g => g.have < g.need) : [], near = open.length === 1 && open[0].have && (open[0].need - open[0].have) / open[0].need <= .25;
+  list.replaceChildren(); $("finish-art").className = won ? "" : "gloomy"; $("finish-art").innerHTML = won ? trail ? badge(state.stage) : `<svg viewBox="-6 -6 52 52">${STARS[document.documentElement.dataset.season].art.replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>` : document.querySelector("#solo-go .cloudy").outerHTML; if (!won) $("finish-art").querySelector(".face path").setAttribute("d", "M27 25q3.500-3.500 7 0");
+  $("finish-title").textContent = !trail ? T.reached : won ? T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMore : near ? T.soClose : state.still ? T.notSolved : T.noDrops;
+  $("finish-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : won ? state.still ? T.riddleDone : T.nowBlooms(gardenOf(state.stage)) : T.stillOpen;
+  if (won && state.longest) { const li = row("", "spell"); li.append(...bricks(state.longest.word)); li.setAttribute("aria-label", `${T.longestWord}: ${state.longest.word}`); } if (won && state.gold) { const li = row("", ""); li.innerHTML = '<span id="earned" class="coin"></span>'; countCoins(state.gold); }
+  if (!won) for (const g of open) row(`${goalArt(g)}${LIST.has(g.type) ? "" : `<span>${num(g.need - g.have)}</span>`}`).setAttribute("aria-label", sentence([g]));
+  $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");
+  if (!calm.matches) $("finish").animate([{transform: "translateY(115%)"}, {transform: "none"}], {duration: 420, easing: "cubic-bezier(.2,1.1,.4,1)"});
+}
+function unveil() { $("finish").hidden = true; $("game").classList.remove("ended"); }
+/* Rundes Bild eines Gartens: Himmel, Rasen und sein Motiv */
+const badge = stage => `<svg class="paint bloom still" data-land="${landOf(stage).key}" viewBox="-50 -50 100 100"><circle cx="24" cy="-28" r="9" fill="#ffe27a"/>${shape("M-60 6q60-22 120 0v60h-120z", "lawn2")}${shape("M-60 20q60-12 120 0v40h-120z", "lawn1")}${group(0, 26, .92, drawMotif(motifOf(stage)))}${[[-36, 36], [-20, 41], [18, 40], [34, 35]].map(([x, y], i) => flower(x, y, 3.2, tones()[i], i)).join("")}</svg>`;
+$("finish-back").onclick = () => closeSolo();

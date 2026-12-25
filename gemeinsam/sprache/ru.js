@@ -214,6 +214,11 @@ Object.assign(T, {
   finale: "Финал!", // Finale!
   allOut: "Взрываем всё!", // Alles raus!
   goesOn: "Играем дальше!", // Weiter geht’s!
+  stageDone: n => `Уровень ${num(n)} пройден!`, // Stufe … geschafft!
+  soClose: "Совсем чуть-чуть!", // Ganz knapp! (verloren, aber es fehlte nicht viel)
+  notSolved: "Пока не решено", // Noch nicht gelöst (Rätsel verloren)
+  stillOpen: "Не хватило вот этого:", // Das hat noch gefehlt: (darunter stehen die offenen Aufgaben)
+  toWay: "Назад на карту", // Zurück zum Weg
   lastExtras: "А напоследок — все бонусы!", // Und zum Schluss alle Extras!
 
   // [Dieses Level neu beginnen? Eingesetzte Extras sind dann weg. | Dieses Level neu beginnen?]
@@ -229,6 +234,15 @@ Object.assign(T, {
 
   /* ---------- Menüs ---------- */
   done: "Готово", // Fertig
+  menu: "Меню", // Menü
+  cancel: "Отмена", // Abbrechen
+  startOver: "Начать заново", // Neu beginnen (Knöpfe unter Rückfragen)
+  drop: "Бросить", // Verwerfen
+  close: "Закрыть", // Schließen
+  end: "Завершить", // Beenden
+  leave: "Выйти", // Verlassen
+  soundOn: "Звук есть", // Ton an
+  soundOff: "Без звука", // Ton aus
   settings: "Настройки", // Einstellungen
   rules: "Правила", // Regeln
   help: "Подсказки", // Hilfe

@@ -27,15 +27,14 @@ Object.assign(T, {
   together: "Zusammen spielen",
   togetherNote: "Wettrennen für 2 bis 6 Personen im selben WLAN.",
   looks: "Darstellung",
-  looksSounds: "Darstellung und Töne",
   guest: "Spieler",
   youGuest: "Du bist Spieler",
   stalls: "In den Startboxen", // Überschrift über den Mitspielern
   time: "Zeit",
   drops: "Tropfen",
   words: "Wörter",
-  fresh: "Neu", // Knopf für ein neues Spiel
-  shuffle: "Shuffle",
+  fresh: "Neu starten", // Knopf im Menü
+  shuffle: "Neu mischen",
   longest: 'Längstes Wort <b id="longest-points"></b>',
   best: 'Meiste Punkte <b id="best-points"></b>',
   lastWords: "Letzte Wörter",
@@ -66,7 +65,7 @@ Object.assign(T, {
   ruleDrops: paragraph`
     <b>Tropfen:</b> Jedes Wort kostet einen.
     Steht ein Tautropfen auf einem Buchstaben, bekommst du für ihn <b data-rule="DEW"></b> Tropfen zurück.
-    Ein Wort ab <b data-rule="RAINBOW_AT"></b> Buchstaben ist ein Regenbogen und kostet nichts.
+    Wörter ab <b data-rule="RAINBOW_AT"></b> Buchstaben sind gratis, und rund ums Feld ranken Blüten.
     Extras zünden kostet auch nichts.
     Tippst du eine Aufgabe an, steht darunter, was zu tun ist.
   `,
@@ -242,7 +241,7 @@ Object.assign(T, {
   // Aussehen der Steine
   styles: {
     normal: "Normal",
-    classic: "Classic",
+    classic: "Klassisch",
     mono: "Monochrom",
   },
 
@@ -322,24 +321,7 @@ Object.assign(T, {
 
     frost: goal => `taue ${many(goal.need, ["Buchstaben", "Buchstaben"])} auf, indem du sie in Wörtern verwendest`,
     root: goal => `zerstöre ${many(goal.need, ["Wurzel", "Wurzeln"])} mit Wörtern direkt daneben`,
-    gnome: goal => `triff den Frostwichtel noch ${goal.need > 1 ? `${goal.need}-mal` : "einmal"} mit Wörtern direkt daneben`,
-  },
-
-  // Was nach einem verlorenen Level noch gefehlt hat. n: wie viele
-  missing: {
-    score: n => T.pts(n),
-    letter: (n, goal) => `${n} × ${goal.what}`,
-    block: n => many(n, ["Eisblock", "Eisblöcke"]),
-    weed: () => "Unkraut jäten",
-    start: (n, goal, open) => `${open.length > 1 ? "Wörter" : "ein Wort"} mit ${listed(open)} am Anfang`,
-    long: (n, goal) => `${many(n, ["Wort", "Wörter"])} ab ${goal.what} Buchstaben`,
-    ladder: (n, goal, open) => `${open.length > 1 ? "Wörter" : "ein Wort"} mit ${listed(open)} Buchstaben`,
-    seed: n => many(n, ["Samen", "Samen"]),
-    boom: n => many(n, ["Extra", "Extras"]),
-    dry: n => `${many(n, ["Feld", "Felder"])} gießen`,
-    frost: n => `${many(n, ["Buchstaben", "Buchstaben"])} auftauen`,
-    root: n => many(n, ["Wurzel", "Wurzeln"]),
-    gnome: n => many(n, ["Treffer beim Frostwichtel", "Treffer beim Frostwichtel"]),
+    gnome: goal => `triff den Frostwichtel noch ${goal.need > 1 ? `${goal.need}‑mal` : "einmal"} mit Wörtern direkt daneben`,
   },
 
   goalDone: "Geschafft",
@@ -371,7 +353,7 @@ Object.assign(T, {
   praise: {
     5: "Stark!",
     6: "Super!",
-    7: "Regenbogen!",
+    7: "Blütenpracht!",
     8: "Wahnsinn!",
     9: "Unglaublich!",
     10: "Legendär!",
@@ -384,41 +366,28 @@ Object.assign(T, {
   lastChance: "Keine Tropfen mehr. Letzte Chance: alle Extras!",
   saved: "Ein Tautropfen! Du bist wieder im Spiel.",
   withGift: name => ` und ${name}`, // Extra, das ein Wort bringt
-  noCost: ", kostet nichts", // hinter einem Regenbogen
+  noCost: ", kostet nichts", // hinter einem langen Wort
   tooShort: n => `Ein Wort braucht mindestens ${n} Buchstaben`,
   notYet: "ist noch kein ganzes Wort",
   gain: (n, list) => `+${n} ${list.length ? `mit ${list.join(" und ")}` : "Punkte"}`,
-  tapGift: name => `. ${name} zum Zünden antippen`, // hinter einem neuen Extra
+  tapGift: name => ` · ${name} antippen!`, // hinter einem neuen Extra
   streak: n => `${n} lange Wörter in Folge`,
 
   /* ---------- Schlussbilder und Weg ---------- */
   soloNote: "Lass Garten für Garten aufblühen, ohne Zeitdruck.",
-  freeDone: (score, words) => `Geschafft!\n${T.pts(score)} mit ${num(words)} Wörtern.`,
-
-  levelDone: (stage, spare) => {
-    const title = `Stufe ${num(stage)} geschafft!`;
-    if (spare > 1) return `${title}\nAus ${spare} übrigen Tropfen wurden Extras.`;
-    if (spare) return `${title}\nAus dem letzten Tropfen wurde ein Extra.`;
-    return `${title}\nMit dem allerletzten Tropfen!`;
-  },
-
-  // near: es hat nicht mehr viel gefehlt, blocked: es liegen kaum noch Buchstaben im Feld
-  levelLost: (near, list, blocked) =>
-    `${blocked ? "Keine Wörter mehr" : near ? "Ganz knapp!" : "Keine Tropfen mehr"}\nEs fehlt noch: ${listed(list)}.`,
-
-  riddleDone: stage => `Stufe ${num(stage)} geschafft!\nRätsel gelöst.`,
-
-  // left: wie viele Felder noch trocken sind
-  riddleLost: left => `Noch nicht gelöst.\n${many(left, ["Feld ist", "Felder sind"])} noch trocken.`,
-
+  freeDone: (score, words) => `${T.pts(score)} mit ${num(words)} Wörtern.`,
+  nowBlooms: garden => `Ein Garten mehr blüht: ${garden}`,
+  riddleDone: "Rätsel gelöst!",
+  noMore: "Keine Wörter mehr", // es liegen kaum noch Buchstaben im Feld
+  noDrops: "Keine Tropfen mehr",
   onceMore: "Noch einmal", // nach einem verlorenen Level
   dropsN: n => `${num(n)} Tropfen`,
+  tankNote: (n, free) => `Noch ${num(n)} Tropfen. Jedes Wort kostet einen, ab ${free} Buchstaben ist es gratis.`,
   wordsN: n => many(n, ["Wort", "Wörter"]), // Vorrat in einem Rätsel
   riddle: "Rätsel",
   riddleTask: words => `Gieße mit ${many(words, ["Wort", "Wörtern"])} alle trockenen Felder.`,
   news: "Neu in diesem Garten",
   gotIt: "Los geht’s", // Knopf unter den Neuigkeiten
-  blooms: garden => `Der ${garden} blüht auf.`,
 
   // Gärten auf dem Weg
   gardens: {
@@ -437,7 +406,68 @@ Object.assign(T, {
     sun: "Sonnengarten",
     tulip: "Tulpengarten",
     light: "Lichtergarten",
+    scarecrow: "Vogelscheuchengarten",
+    swing: "Schaukelgarten",
+    basket: "Erntegarten",
+    cart: "Obstgarten",
+    boat: "Bootsgarten",
+    duck: "Ententeich",
+    boathouse: "Bootshaus",
+    lavender: "Lavendelgarten",
+    well: "Wunschbrunnen",
+    mill: "Windmühle",
+    mushroom: "Pilzgarten",
+    stump: "Fuchsbau",
+    treehouse: "Baumhaus",
+    vine: "Rebengarten",
+    barrel: "Weinkeller",
+    manor: "Weingut",
+    rock: "Steingarten",
+    sheep: "Schafweide",
+    hut: "Almhütte",
+    koi: "Koiteich",
+    zen: "Kiesgarten",
+    pagoda: "Teehaus",
+    beach: "Strandgarten",
+    sandcastle: "Sandburg",
+    lighthouse: "Leuchtturm",
+    topiary: "Formgarten",
+    urn: "Vasengarten",
+    castle: "Schlösschen",
+    fest: "Gartenfest",
   },
+
+  // Gegenden, alle zehn Stufen eine neue
+  lands: {
+    farm: "Bauerngarten",
+    orchard: "Obstwiese",
+    lake: "Seeufer",
+    lavender: "Lavendelfeld",
+    forest: "Waldlichtung",
+    vineyard: "Weinberg",
+    alps: "Bergwiese",
+    japan: "Teegarten",
+    coast: "Meeresküste",
+    palace: "Schlosspark",
+  },
+
+  landDone: land => `${land} in voller Blüte!`,
+  landNext: land => `Als Nächstes: ${land}`,
+  map: "Weg durch die Gärten",
+  book: "Gartenbuch",
+  toNow: "Zum aktuellen Garten",
+  gardensN: n => word(n, ["Garten blüht", "Gärten blühen"]),
+  bloomN: n => many(n, ["Garten blüht", "Gärten blühen"]),
+  bloomOf: (n, all) => `${n} von ${all} blühen`,
+  fromStage: n => `ab Stufe ${num(n)}`,
+  wordsLaid: "Wörter gelegt",
+  longestWord: "Längstes Wort",
+  newLongest: "Dein bisher längstes Wort!",
+  bookNote: "Tippe auf eine Gegend und flieg noch einmal darüber.",
+  bookEmpty: "Mit jedem geschafften Level blüht hier ein Garten mehr.",
+  freeShort: "Freies Spiel",
+  looksShort: "Aussehen",
+  sowing: "Der Garten wird angelegt …",
 
   resultLine: player =>
     `${many(player.count, ["Wort", "Wörter"])}${player.longest ? `, längstes: ${player.longest.word}` : ""}`,

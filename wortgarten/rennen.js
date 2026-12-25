@@ -86,7 +86,7 @@ function renderLobby() {
   $("options").hidden = !net.host; $("summary").hidden = net.host;
   const o = room.options;
   $("summary").textContent = T.summary(o);
-  if (net.host) for (const [k, v] of Object.entries(o)) for (const i of document.querySelectorAll(`#options [name="${k}"]`)) i.checked = i.value === String(v);
+  if (net.host) for (const [k, v] of Object.entries(o)) showSetting(k, v);
   document.querySelector('#options [data-option="wait"]').hidden = !o.tips;
   const enough = room.players.filter(p => p.online).length > 1, late = unready();
   $("start-race").hidden = !net.host; $("start-race").disabled = !enough || !ready || !!late.length; $("start-race").textContent = !enough ? T.waiting : late.length ? T.waitFor(late.map(p => p.name)) : T.startRace;
@@ -99,7 +99,7 @@ const playing = () => solo ? !Rules.over(state) : !!race?.dealt && room?.phase =
 const progressNow = () => race?.dealt || race?.kept ? {game: race.id, score: Math.floor(state.score), count: state.count, longest: state.longest} : {};
 function save() { if (solo) return trail ? saveLevel() : saveSolo(); try { localStorage.setItem(FIELD, JSON.stringify({id: race?.id, state})); } catch (e) {} if (race && net) net.report(progressNow()); }
 function enterRace() {
-  for (const id of ["rules", "looks"]) if ($(id).open) $(id).close(); // Das Rennen beginnt
+  for (const id of ["rules", "looks", "settings", "ask"]) if ($(id).open) $(id).close(); // Das Rennen beginnt
   settings = room.options; useSize(settings.size, settings.level); race = {id: room.game.id}; view("game");
   let kept = {}; try { kept = parse(localStorage.getItem(FIELD)); } catch (e) {}
   race.kept = kept.id === race.id && Rules.valid(kept.state); if (race.kept) Rules.shine(lex, kept.state);
@@ -143,7 +143,7 @@ function showResult() {
   const mine = winners.includes(me), several = winners.length > 1;
   $("result-title").textContent = several ? T.draw(names) : mine ? T.won : T.hasWon(names[0]);
   $("result-why").textContent = room.why === "goal" ? T.whyGoal(room.options.goal) : room.why === "alone" ? T.whyAlone : T.whyTime;
-  const gold = race?.id === room.game?.id && state?.gold || 0; if (gold) $("result-coins").textContent = T.forShop(gold); $("result-coins").hidden = !gold && !$("result").open; if (!d.open) (mine ? sound.win : () => sound.praise(4))();
+  const gold = race?.id === room.game?.id && state?.gold || 0; if (gold) $("result-coins").textContent = T.forShop(gold); if (gold || !d.open) $("result-coins").hidden = !gold; if (race) countUp(players.find(p => p.id === me)?.score ?? 0); if (!d.open) (mine ? sound.win : () => sound.praise(4))();
   const order = [...players].sort((a, b) => (a.finish || 9) - (b.finish || 9) || winners.includes(b.id) - winners.includes(a.id) || a.gone - b.gone || b.score - a.score);
   const place = p => p.finish ? p.finish : winners.includes(p.id) ? 1 : 1 + order.filter(q => q.finish || winners.includes(q.id) || !p.gone && !q.gone && q.score > p.score || p.gone && (!q.gone || q.score > p.score)).length;
   redraw("podium", [room.game?.id, order.map(p => [p.id, place(p), petOf(p)])], () => [1, 0, 2].filter(i => order[i]).map(i => {

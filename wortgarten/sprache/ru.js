@@ -29,19 +29,14 @@ Object.assign(T, {
   together: "Играть вместе", // Zusammen spielen
   togetherNote: "Гонка для 2–6 игроков в одной сети Wi-Fi.", // Wettrennen für 2 bis 6 Personen im selben WLAN.
   looks: "Вид", // Darstellung
-  looksSounds: "Вид и звук", // Darstellung und Töne
   guest: "Игрок", // Spieler
   youGuest: "Ты игрок", // Du bist Spieler
   stalls: "На старте", // In den Startboxen (Überschrift über den Mitspielern)
   time: "Время", // Zeit
   drops: "Капли", // Tropfen
   words: "Слова", // Wörter
-
-  // Neu
-  // (Knopf für ein neues Spiel)
-  fresh: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M20 11a8 8 0 1 0-2.300 6.200M20 5v6h-6'/></svg>",
-
-  shuffle: "Перемешать", // Shuffle
+  fresh: "Заново", // Neu starten (Knopf im Menü)
+  shuffle: "Перемешать", // Neu mischen
   longest: 'Самое длинное <b id="longest-points"></b>', // Längstes Wort …
   best: 'Лучшее слово <b id="best-points"></b>', // Meiste Punkte …
   lastWords: "Последние слова", // Letzte Wörter
@@ -78,13 +73,13 @@ Object.assign(T, {
 
   // Tropfen: Jedes Wort kostet einen.
   // Steht ein Tautropfen auf einem Buchstaben, bekommst du für ihn … Tropfen zurück.
-  // Ein Wort ab … Buchstaben ist ein Regenbogen und kostet nichts.
+  // Wörter ab … Buchstaben sind gratis, und rund ums Feld ranken Blüten.
   // Extras zünden kostet auch nichts.
   // Tippst du eine Aufgabe an, steht darunter, was zu tun ist.
   ruleDrops: paragraph`
     <b>Капли:</b> каждое слово стоит одну каплю.
     Если на букве лежит росинка, слово вернёт капли: <b data-rule="DEW"></b>.
-    Слово от <b data-rule="RAINBOW_AT"></b> букв — это радуга, оно бесплатное.
+    Слова от <b data-rule="RAINBOW_AT"></b> букв бесплатные, и вокруг поля вьются цветы.
     Взрывать бонусы тоже бесплатно.
     Нажми на задание, и под ним появится подсказка.
   `,
@@ -329,7 +324,7 @@ Object.assign(T, {
   // Aussehen der Steine
   styles: {
     normal: "Обычный", // Normal
-    classic: "Классика", // Classic
+    classic: "Классика", // Klassisch
     mono: "Монохром", // Monochrom
   },
 
@@ -437,29 +432,6 @@ Object.assign(T, {
     gnome: goal => `попади в морозного гнома ещё ${many(goal.need, ["раз", "раза", "раз"])}, составляя слова рядом`,
   },
 
-  // Was nach einem verlorenen Level noch gefehlt hat. n: wie viele
-  missing: {
-    score: n => T.pts(n), // … Punkte
-    letter: (n, goal) => `${n} × ${goal.what}`, // … × …
-    block: n => many(n, ["льдинка", "льдинки", "льдинок"]), // Eisblock / Eisblöcke
-    weed: () => "сорняки", // Unkraut jäten
-
-    // [Wörter | ein Wort] mit … am Anfang
-    start: (n, goal, open) => `${open.length > 1 ? "слова на буквы" : "слово на букву"} ${listed(open)}`,
-
-    long: (n, goal) => `${many(n, ["слово", "слова", "слов"])} от ${goal.what} букв`, // … Wörter ab … Buchstaben
-
-    // [Wörter | ein Wort] mit … Buchstaben
-    ladder: (n, goal, open) => `${open.length > 1 ? "слова" : "слово"} из ${listed(open)} букв`,
-
-    seed: n => many(n, ["семечко", "семечка", "семечек"]), // Samen / Samen
-    boom: n => many(n, ["бонус", "бонуса", "бонусов"]), // Extra / Extras
-    dry: n => `полить ${many(n, ["клетку", "клетки", "клеток"])}`, // … Felder gießen
-    frost: n => `разморозить ${many(n, ["букву", "буквы", "букв"])}`, // … Buchstaben auftauen
-    root: n => many(n, ["корень", "корня", "корней"]), // Wurzel / Wurzeln
-    gnome: n => `${many(n, ["попадание", "попадания", "попаданий"])} в гнома`, // … Treffer beim Frostwichtel
-  },
-
   goalDone: "Готово", // Geschafft
   bestLabel: best => `Лучшее слово: ${best.word}, ${best.points}`, // Meiste Punkte: …, …
   newLetters: "Новые буквы для твоего задания", // Neue Buchstaben für deine Aufgabe
@@ -503,7 +475,7 @@ Object.assign(T, {
   praise: {
     5: "Отлично!", // Stark!
     6: "Супер!", // Super!
-    7: "Радуга!", // Regenbogen!
+    7: "Всё в цвету!", // Blütenpracht!
     8: "Вот это да!", // Wahnsinn!
     9: "Невероятно!", // Unglaublich!
     10: "Легенда!", // Legendär!
@@ -522,44 +494,32 @@ Object.assign(T, {
   lastChance: "Капли закончились. Последний шанс: все бонусы!", // Keine Tropfen mehr. Letzte Chance: alle Extras!
   saved: "Росинка! Ты снова в игре.", // Ein Tautropfen! Du bist wieder im Spiel.
   withGift: name => ` и ${name.toLowerCase()}`, // und … (Extra, das ein Wort bringt)
-  noCost: ", бесплатно", // , kostet nichts (hinter einem Regenbogen)
+  noCost: ", бесплатно", // , kostet nichts (hinter einem langen Wort)
 
   // Ein Wort braucht mindestens … Buchstaben
   tooShort: n => `В слове должно быть хотя бы ${many(n, ["буква", "буквы", "букв"])}`,
 
   notYet: "это ещё не слово", // ist noch kein ganzes Wort
   gain: (n, list) => (list.length ? `+${n}: ${list.join(" и ").toLowerCase()}` : `+${T.pts(n)}`), // +… [mit … | Punkte]
-  tapGift: name => `. ${name}: нажми, чтобы взорвать`, // . … zum Zünden antippen (hinter einem neuen Extra)
+  tapGift: name => ` · ${name}: нажми!`, // · … antippen! (hinter einem neuen Extra)
   streak: n => `Длинных слов подряд: ${n}`, // … lange Wörter in Folge
 
   /* ---------- Schlussbilder und Weg ---------- */
   soloNote: "Сад за садом расцветает, и никто не торопит.", // Lass Garten für Garten aufblühen, ohne Zeitdruck.
 
-  // Geschafft! / … Punkte mit … Wörtern.
-  freeDone: (score, words) => `Получилось!\n${T.pts(score)} за ${many(words, ["слово", "слова", "слов"])}.`,
+  // … Punkte mit … Wörtern.
+  freeDone: (score, words) => `${T.pts(score)} за ${many(words, ["слово", "слова", "слов"])}.`,
 
-  // Stufe … geschafft! / [Aus … übrigen Tropfen wurden Extras. | Aus dem letzten Tropfen wurde ein Extra. | Mit
-  // dem allerletzten Tropfen!]
-  levelDone: (stage, spare) => {
-    const title = `Уровень ${num(stage)} пройден!`;
-    if (spare > 1) return `${title}\nЛишние капли (${spare}) стали бонусами.`;
-    if (spare) return `${title}\nПоследняя капля стала бонусом.`;
-    return `${title}\nНа самой последней капле!`;
-  },
-
-  // [Keine Wörter mehr | Ganz knapp! | Keine Tropfen mehr] / Es fehlt noch: ….
-  // near: es hat nicht mehr viel gefehlt, blocked: es liegen kaum noch Buchstaben im Feld
-  levelLost: (near, list, blocked) =>
-    `${blocked ? "Слов больше нет" : near ? "Совсем чуть-чуть!" : "Капли закончились"}\nОсталось: ${listed(list)}.`,
-
-  riddleDone: stage => `Уровень ${num(stage)} пройден!\nЗагадка решена.`, // Stufe … geschafft! / Rätsel gelöst.
-
-  // Noch nicht gelöst. / … Felder sind noch trocken.
-  // left: wie viele Felder noch trocken sind
-  riddleLost: left => `Пока не решено.\nСухих клеток осталось: ${num(left)}.`,
-
+  nowBlooms: garden => `Расцвёл ещё один сад: ${garden}`, // Ein Garten mehr blüht: …
+  riddleDone: "Загадка решена!", // Rätsel gelöst!
+  noMore: "Слов больше нет", // Keine Wörter mehr (es liegen kaum noch Buchstaben im Feld)
+  noDrops: "Капли закончились", // Keine Tropfen mehr
   onceMore: "Ещё раз", // Noch einmal (nach einem verlorenen Level)
   dropsN: n => many(n, ["капля", "капли", "капель"]), // … Tropfen
+
+  // Noch … Tropfen. Jedes Wort kostet einen, ab … Buchstaben ist es gratis.
+  tankNote: (n, free) => `Осталось капель: ${num(n)}. Слово стоит одну, а от ${free} букв оно бесплатное.`,
+
   wordsN: n => many(n, ["слово", "слова", "слов"]), // … Wörter (Vorrat in einem Rätsel)
   riddle: "Загадка", // Rätsel
 
@@ -568,7 +528,6 @@ Object.assign(T, {
 
   news: "Новое в этом саду", // Neu in diesem Garten
   gotIt: "Поехали", // Los geht’s (Knopf unter den Neuigkeiten)
-  blooms: garden => `${garden} расцветает.`, // Der … blüht auf.
 
   // Gärten auf dem Weg
   gardens: {
@@ -587,7 +546,68 @@ Object.assign(T, {
     sun: "Солнечный сад", // Sonnengarten
     tulip: "Сад тюльпанов", // Tulpengarten
     light: "Сад огоньков", // Lichtergarten
+    scarecrow: "Сад с пугалом", // Vogelscheuchengarten
+    swing: "Сад с качелями", // Schaukelgarten
+    basket: "Сад урожая", // Erntegarten
+    cart: "Фруктовый сад", // Obstgarten
+    boat: "Сад с лодкой", // Bootsgarten
+    duck: "Утиный пруд", // Ententeich
+    boathouse: "Лодочный домик", // Bootshaus
+    lavender: "Лавандовый сад", // Lavendelgarten
+    well: "Колодец желаний", // Wunschbrunnen
+    mill: "Ветряная мельница", // Windmühle
+    mushroom: "Грибная поляна", // Pilzgarten
+    stump: "Лисья нора", // Fuchsbau
+    treehouse: "Домик на дереве", // Baumhaus
+    vine: "Виноградник", // Rebengarten
+    barrel: "Винный погреб", // Weinkeller
+    manor: "Винодельня", // Weingut
+    rock: "Сад камней", // Steingarten
+    sheep: "Овечье пастбище", // Schafweide
+    hut: "Горная хижина", // Almhütte
+    koi: "Пруд с карпами", // Koiteich
+    zen: "Песчаный сад", // Kiesgarten
+    pagoda: "Чайный домик", // Teehaus
+    beach: "Пляжный сад", // Strandgarten
+    sandcastle: "Песочный замок", // Sandburg
+    lighthouse: "Маяк", // Leuchtturm
+    topiary: "Фигурный сад", // Formgarten
+    urn: "Сад ваз", // Vasengarten
+    castle: "Маленький замок", // Schlösschen
+    fest: "Праздник в саду", // Gartenfest
   },
+
+  // Gegenden, alle zehn Stufen eine neue
+  lands: {
+    farm: "Деревенский сад", // Bauerngarten
+    orchard: "Фруктовые луга", // Obstwiese
+    lake: "Берег озера", // Seeufer
+    lavender: "Лавандовое поле", // Lavendelfeld
+    forest: "Лесная поляна", // Waldlichtung
+    vineyard: "Винные холмы", // Weinberg
+    alps: "Горный луг", // Bergwiese
+    japan: "Чайный сад", // Teegarten
+    coast: "Морской берег", // Meeresküste
+    palace: "Дворцовый парк", // Schlosspark
+  },
+
+  landDone: land => `${land} в полном цвету!`, // … in voller Blüte!
+  landNext: land => `Дальше: ${land}`, // Als Nächstes: …
+  map: "Дорога через сады", // Weg durch die Gärten
+  book: "Книга сада", // Gartenbuch
+  toNow: "К текущему саду", // Zum aktuellen Garten
+  gardensN: n => word(n, ["сад цветёт", "сада цветут", "садов цветут"]), // Garten blüht
+  bloomN: n => many(n, ["сад цветёт", "сада цветут", "садов цветут"]), // 1 Garten blüht
+  bloomOf: (n, all) => `Цветут: ${n} из ${all}`, // 3 von 10 blühen
+  fromStage: n => `с уровня ${num(n)}`, // ab Stufe 41
+  wordsLaid: "слов составлено", // Wörter gelegt
+  longestWord: "Самое длинное слово", // Längstes Wort
+  newLongest: "Твоё самое длинное слово!", // Dein bisher längstes Wort!
+  bookNote: "Нажми на местность, чтобы пролететь над ней ещё раз.", // Tippe auf eine Gegend und flieg noch einmal darüber.
+  bookEmpty: "С каждым пройденным уровнем здесь зацветёт ещё один сад.", // Mit jedem geschafften Level blüht hier ein Garten mehr.
+  freeShort: "Свободно", // Freies Spiel
+  looksShort: "Вид", // Aussehen
+  sowing: "Сад готовится…", // Der Garten wird angelegt …
 
   // … Wörter[, längstes: …]
   resultLine: player =>

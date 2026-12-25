@@ -111,7 +111,7 @@ async function submit() {
   const used = tried.map(c => tiles[c]), star = tried.find(c => c === state.star), hay = state.hay, icy = [...state.frost || []], arid = state.dry || [];
   const old = state.goals?.map(g => g.have), letters = {...state.cells}, before = tiles, result = Rules.play(lex, state, tried, help, Math.min(6e4, drawnAt - freeAt)), word = result.letters.join("");
   if (!result.ok) { mark(); say(word, tried.length < Rules.MIN_LENGTH ? T.tooShort(Rules.MIN_LENGTH) : T.notYet, "bad"); shake(); sound.no(); streak = 0; sayTimer = setTimeout(hint, 1800); idle(); return rest(); }
-  freeAt = performance.now(); lively = true; const {thawed = [], eaten = [], swept = [], leaps = []} = result; jumps.push(...leaps); state.lens = 0; showItems(); earn(result.points.total);
+  freeAt = performance.now(); lively = true; const longest = solo && jot(word), {thawed = [], eaten = [], swept = [], leaps = []} = result; jumps.push(...leaps); state.lens = 0; showItems(); earn(result.points.total);
   const {extra} = result, last = tried[tried.length - 1], step = Math.min(45, 330 / tried.length), time = tried.length * step + 150, {hits = [], picked = []} = result, cols = columns([...tried, ...hits, ...picked, ...eaten, ...swept]), bales = [...tried, ...eaten].filter(c => hay.includes(c)).map(c => before[c]), wet = arid.filter(c => !state.dry.includes(c)), size = tried.length; let gift = null;
   if (extra) { gift = tiles[last] = makeTile(extra); gift.at = last; gift.lock = true; place(gift, last); }
   hold(cols); wake(); tip = easy = null; shift(result.moves); save(); stats();
@@ -122,8 +122,8 @@ async function submit() {
   if (eaten.length) { setTimeout(() => own === round && sound.munch(), calm.matches ? 0 : time - 150); eaten.forEach(c => burst(before[c], time - 150, "#8fdc5a", true)); } wither(swept.map(c => before[c]), time * .6); soak(wet, c => Math.max(0, tried.indexOf(c)) * step + 90);
   if (state.goals) { collect(old, {letters, cells: [...tried, ...eaten], hits, cold: hits.filter(c => icy.includes(c)), wet, last, time: c => 80 + Math.max(0, tried.indexOf(c)) * step}); refill(bales, result.points.dew, 120); } else bales.forEach(feed);
   /* Je länger das Wort, desto größer die Freude */
-  streak = size >= 5 ? streak + 1 : 0; plus(`+${result.points.total}`, tried); drip(result.points.total, last); const lob = T.praise[Math.min(10, size)], line = streak > 1 ? T.streak(streak) : "";
-  if (lob) setTimeout(() => { if (own !== round) return; cheer(lob, line, size >= Rules.RAINBOW_AT ? 1500 : 1150, size >= Rules.RAINBOW_AT); sound.praise(Math.min(9, size - 2 + Math.min(3, streak))); if (size >= Rules.RAINBOW_AT) { arch(); for (const x of [.2, .5, .8]) spray(SIZE * x, SIZE / 2, 26, RAINBOW, {speed: 10, size: .12, life: 1100}); } else spray(SIZE / 2, SIZE / 2, 10 + 6 * Math.min(5, streak), RAINBOW, {speed: 7 + streak, size: .1, life: 900}); }, calm.matches ? 0 : time - 60);
+  streak = size >= 5 ? streak + 1 : 0; plus(`+${result.points.total}`, tried); drip(result.points.total, last); const lob = T.praise[Math.min(10, size)], line = longest && size > 5 ? T.newLongest : streak > 1 ? T.streak(streak) : "";
+  if (lob) setTimeout(() => { if (own !== round) return; cheer(lob, line, size >= Rules.RAINBOW_AT ? 1500 : 1150, size >= Rules.RAINBOW_AT); sound.praise(Math.min(9, size - 2 + Math.min(3, streak))); if (size >= Rules.RAINBOW_AT) { vines(); for (const x of [.2, .5, .8]) spray(SIZE * x, SIZE / 2, 26, RAINBOW, {speed: 10, size: .12, life: 1100}); } else spray(SIZE / 2, SIZE / 2, 10 + 6 * Math.min(5, streak), RAINBOW, {speed: 7 + streak, size: .1, life: 900}); }, calm.matches ? 0 : time - 60);
   if (gift && !calm.matches) await gift.firstChild.animate([{transform: "scale(0)"}, {transform: "scale(1.2)", offset: .7}, {transform: "none"}], {delay: time, duration: 260, easing: "ease-out", fill: "backwards"}).finished;
   else await pause(time);
   if (own !== round) return;

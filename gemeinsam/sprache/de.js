@@ -173,6 +173,11 @@ Object.assign(T, {
   finale: "Finale!",
   allOut: "Alles raus!",
   goesOn: "Weiter geht’s!",
+  stageDone: n => `Stufe ${num(n)} geschafft!`,
+  soClose: "Ganz knapp!", // verloren, aber es fehlte nicht viel
+  notSolved: "Noch nicht gelöst", // Rätsel verloren
+  stillOpen: "Das hat noch gefehlt:", // darunter stehen die offenen Aufgaben
+  toWay: "Zurück zum Weg",
   lastExtras: "Und zum Schluss alle Extras!",
   restartLevel: used =>
     used ? "Dieses Level neu beginnen? Eingesetzte Extras sind dann weg." : "Dieses Level neu beginnen?",
@@ -186,6 +191,15 @@ Object.assign(T, {
 
   /* ---------- Menüs ---------- */
   done: "Fertig",
+  menu: "Menü",
+  cancel: "Abbrechen",
+  startOver: "Neu beginnen", // Knöpfe unter Rückfragen
+  drop: "Verwerfen",
+  close: "Schließen",
+  end: "Beenden",
+  leave: "Verlassen",
+  soundOn: "Ton an",
+  soundOff: "Ton aus",
   settings: "Einstellungen",
   rules: "Regeln",
   help: "Hilfe",

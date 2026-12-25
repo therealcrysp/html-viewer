@@ -1,0 +1,65 @@
+/* ---------- Die Spielansicht ----------
+   Oben Kopfzeile und Aufgaben, in der Mitte das Feld, unten Münzen und Extras, dahinter der Garten. */
+#game { flex-direction: column; min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px); } #game:not([hidden]) { display: flex; } #game > * { flex: none; }
+
+/* Kopfzeile: zwei runde Knöpfe und eine Tafel, wie auf dem Weg */
+#game header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; }
+.knob, .knob:active { --h: 0px; --face: var(--panel); position: relative; flex: none; display: grid; place-items: center; width: 46px; min-height: 46px; padding: 0; border-radius: 50%; background: var(--face); color: var(--text); box-shadow: 0 4px 14px -5px #0b142466; } .knob:active { transform: scale(.92); } .knob::after { content: ""; position: absolute; inset: -6px; }
+.knob svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; }
+#plate { --part: 0; position: relative; display: flex; align-items: center; justify-content: center; min-width: 156px; min-height: 46px; padding: 0 20px; border-radius: 20px; background: var(--panel); line-height: 1.15; text-align: center; box-shadow: 0 4px 14px -5px #0b142466; }
+#plate > div { min-width: 0; } #plate b { display: block; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; } #plate b small { display: inline; font-size: 14px; } #plate small { display: block; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+body:not(.solo) #game:not(.solo) #plate .for-free, #plate .for-solo { margin-left: 16px; padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--text) 12%, #0000); }
+#meter { position: absolute; left: 20px; right: 20px; bottom: 4px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--board); } #meter::before { content: ""; position: absolute; inset: 0; border-radius: 2px; background: #3fae62; transform-origin: 0 50%; transform: scaleX(var(--part)); transition: transform .5s ease-out; } #game:not(.level) #plate { padding: 4px 20px 10px; } .level #plate { padding: 0 20px !important; }
+#time.soon { color: var(--danger); }
+
+/* Vorrat und Aufgaben auf einer Tafel. Das Wasser im Vorrat sinkt mit jedem Tropfen. */
+#deck { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; padding: 5px; border-radius: 25px; background: var(--panel); box-shadow: 0 4px 14px -5px #0b142466; }
+#tank, #tank:active { --h: 0px; position: relative; flex: none; display: grid; align-items: center; width: 100px; min-height: 44px; padding: 0 10px 0 56px; border-radius: 20px; background: color-mix(in srgb, #4fa8f0 20%, var(--panel)); box-shadow: none; color: var(--text); text-align: left; transform: none; }
+#tank::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(#a5d9ff, #74bdf8); clip-path: inset(calc(100% - 100% * var(--full, 1)) 0 0 0 round 0); transition: clip-path .5s ease-out; } @media (prefers-color-scheme: dark) { #tank::before { background: linear-gradient(#3f7fc4, #2b62a5); } }
+#tank .cloudy { position: absolute; left: -1px; top: -3px; width: 56px; height: 43px; filter: drop-shadow(0 2px 2px #0b142433); } #tank .drops { opacity: 0; } #tank b { position: relative; font-size: 25px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+#tank.few b { color: var(--danger); } #tank.few .cloudy .body { animation: shiver .28s linear 4 alternate; } @keyframes shiver { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
+#goals { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-evenly; gap: 3px 4px; margin: 0; padding: 0; list-style: none; }
+#goals li { display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 40px; padding: 0 9px 0 6px; border-radius: 99px; font-size: 20px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; cursor: pointer; transition: background .3s; } #goals li.listed { padding: 0 4px; }
+#goals .done { background: #2f9e5b; color: #fff; } #goals .near { fill: #000; box-shadow: inset 0 0 0 2.5px var(--sun); } #deck:has(.tight) #tank { width: 88px; padding-left: 50px; } #goals.tight { gap: 3px 0; } #goals.tight li { padding: 0 4px 0 3px; gap: 4px; font-size: 18px; } #goals.tight .pic svg { width: 25px; height: 25px; } #goals.tight .pic i { min-width: 24px; height: 25px; font-size: 15px; padding: 0 2px 2px; } #goals.tight .list i { min-width: 18px; height: 23px; font-size: 13px; padding: 0 0 2px; } #goals.tight .list { gap: 1.5px; }
+
+/* Was man gerade zieht, und darunter in Ruhe, was zu tun ist */
+#game #say { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 86px; text-align: center; } :is(.solo #game, #game.solo) #say { flex: 1 1 62px; height: auto; min-height: 62px; max-height: 94px; }
+#game #word { font-size: min(34px, calc(var(--size) / (var(--n, 1) * .86))); font-weight: 900; } #game #info { min-height: 0; margin-top: 3px; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--text); text-wrap: balance; } #game #word:empty + #info { margin: 0; } #info:empty { display: none; }
+#game #info { max-width: min(100%, 312px); } [data-look=normal] #info { padding: 3px 12px 4px; border-radius: 14px; background: color-mix(in srgb, var(--panel) 58%, #0000); } .good #info { max-width: 100% !important; color: var(--text) !important; white-space: nowrap; }
+/* Wörter ab sieben Buchstaben: goldene Tafel mit Blüten */
+.good.bow #word { position: relative; background: linear-gradient(#ffffff59, #fff0 60%), var(--sun); color: var(--on-sun); text-shadow: none; } .good.bow #word::before, .good.bow #word::after { content: ""; position: absolute; width: .78em; height: .78em; left: -.34em; top: -.3em; background: var(--posy) center / contain no-repeat; } .good.bow #word::after { left: auto; right: -.34em; top: auto; bottom: -.26em; rotate: 30deg; }
+:root { --posy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23ff6b9d' stroke='%23fff' stroke-width='1.400'%3E%3Cellipse cx='20' cy='9.500' rx='7' ry='8.500'/%3E%3Cellipse cx='20' cy='9.500' rx='7' ry='8.500' transform='rotate(72 20 20)'/%3E%3Cellipse cx='20' cy='9.500' rx='7' ry='8.500' transform='rotate(144 20 20)'/%3E%3Cellipse cx='20' cy='9.500' rx='7' ry='8.500' transform='rotate(216 20 20)'/%3E%3Cellipse cx='20' cy='9.500' rx='7' ry='8.500' transform='rotate(288 20 20)'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='6' fill='%23ffd23c'/%3E%3C/svg%3E"); }
+
+/* Ergebnis: eine Karte unten, wie die Tafel auf dem Weg. Das Feld bleibt darüber zu sehen. */
+#finish { position: fixed; z-index: 5; left: 10px; right: 10px; bottom: max(env(safe-area-inset-bottom), 10px); max-width: 440px; margin: auto; padding: 58px 18px 18px; border-radius: 30px; background: var(--panel); text-align: center; box-shadow: 0 0 0 100vmax #0b142459, 0 18px 44px -14px #0b1424b3; }
+#finish h2 { font-size: 27px; font-weight: 900; line-height: 1.1; text-wrap: balance; } #finish p { margin: 5px 0 0; color: var(--muted); font-weight: 600; text-wrap: balance; } #finish p:empty { display: none; }
+#finish-art { position: absolute; left: 50%; top: -58px; width: 112px; height: 112px; margin-left: -56px; border: 6px solid var(--panel); border-radius: 50%; overflow: hidden; background: linear-gradient(#9ed6fa, #eaf8ff); box-shadow: 0 6px 16px -8px #0b142499; } #finish-art svg { display: block; width: 100%; height: 100%; }
+#finish-art .cloudy { width: 78px; height: 58px; margin: 22px auto 0; } #finish-art .drops { opacity: 0; } .gloomy { background: linear-gradient(#b8c6d8, #e3e9f1) !important; } .gloomy .cloudy .puff { fill: #6d86ad; } .gloomy .cloudy .cheek { opacity: 0; }
+#finish ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; } #finish li { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px 0 9px; border-radius: 99px; background: color-mix(in srgb, var(--board) 60%, var(--panel)); font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; } #finish li:has(.list) { padding: 0 9px; } #finish li small { font-size: 14px; font-weight: 700; color: var(--muted); } #finish ul:empty { display: none; }
+#finish button { width: 100%; min-height: 56px; margin-top: 18px; font-size: 20px; } #finish .second { min-height: 48px; margin-top: 12px; font-size: 17px; }
+#earned { display: flex; align-items: center; gap: 7px; } #earned::before { width: 26px; height: 26px; } #finish .spell { flex: 0 0 100%; justify-content: center; padding: 0; background: none; } #finish .spell i { flex-basis: 34px; font-size: 20px; } .ended #under { visibility: hidden; }
+
+@media (min-width: 700px) { #finish { bottom: 8vh; } }
+@media (max-width: 374px) { #tank, #tank:active { width: 76px; padding-left: 40px; } #tank .cloudy { width: 42px; height: 32px; top: 1px; } #tank b { font-size: 22px; } #goals li { font-size: 18px; padding: 0 6px 0 3px; gap: 4px; } #plate { min-width: 140px; } }
+@media (max-height: 760px) { #game #say { height: 70px; } }
+@media (max-height: 700px) { #game #word { font-size: min(28px, calc(var(--size) / (var(--n, 1) * .86))); } #game #info { margin-top: 1px; font-size: 14px; } }
+@media (max-height: 640px) {
+  #game header { min-height: 40px; } .knob, .knob:active { width: 40px; min-height: 40px; } #plate { min-height: 40px; } #plate b { font-size: 16px; } #plate small { font-size: 12px; } #deck { margin-top: 5px; padding: 4px; border-radius: 21px; } #tank, #tank:active { min-height: 36px; border-radius: 17px; } #goals li { min-height: 34px; }
+  #game #say { height: 54px; } :is(.solo #game, #game.solo) #say { min-height: 50px; } #game #word { font-size: min(24px, calc(var(--size) / (var(--n, 1) * .86))); } #game #info { margin-top: 1px; font-size: 14px; } #game .good #info { padding: 0 10px 1px; font-size: 13px; }
+}
+[data-look=mono] :is(.knob, #plate, #deck, #track, #finish) { box-shadow: inset 0 0 0 2px var(--line); } [data-look=mono] #goals .done { background: var(--text); color: var(--bg); } [data-look=mono] #tank { background: #8882; } [data-look=mono] #tank::before { background: #8885; } [data-look=mono] :is(#finish-art, #finish .coin::before, #word::before, #word::after) { filter: grayscale(1); } [data-look=mono] #finish { box-shadow: 0 0 0 2px var(--line), 0 0 0 100vmax #0006; }
+@media (prefers-reduced-motion: reduce) { #tank::before, #meter::before { transition: none; } #tank.few .cloudy .body { animation: none; } }
+
+/* Im Sommer schweben Pusteblumen vorbei, im Dunkeln leuchten Glühwürmchen */
+:root { --seed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 34'%3E%3Cpath d='M13 27V14M13 14L4 6M13 14L8.500 2.500M13 14l4-12M13 14l9-9M13 14L2 12M13 14l11-3' fill='none' stroke='%23fff' stroke-width='1.500' stroke-linecap='round'/%3E%3Cpath d='M11.300 26h3.400L13 33z' fill='%23946f45'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { [data-season=sommer] #weather i { height: calc(15px * var(--z)); background: radial-gradient(#fff3b0 12%, #ffe27a 22%, #ffe27a40 40%, #ffe27a00 66%); opacity: .75; } }
+
+/* Jede Gegend hat im Level ihre eigene Luft und ihr eigenes Feld: --air färbt den Himmel, --deep das Feld, --dye sagt, wie stark */
+:root { --S1: var(--sky1); --S2: var(--sky2); --B1: var(--b1); --B2: var(--b2); --dye: 78%; --dusk: 0%; } [data-season=weihnachten] { --dye: 46%; } [data-season=halloween] { --dye: 50%; }
+@media (prefers-color-scheme: dark) { :root { --dusk: 58%; } }
+[data-look=normal] body.level[data-land]:not([data-land=farm]), [data-look=normal] body[data-land]:not([data-land=farm]) #game.level {
+  --sky1: color-mix(in srgb, var(--S1), color-mix(in srgb, var(--air), #0d1a33 var(--dusk)) 30%); --sky2: color-mix(in srgb, var(--S2), color-mix(in srgb, var(--air), #0d1a33 var(--dusk)) 46%);
+  --b1: color-mix(in oklch, var(--B1), color-mix(in srgb, var(--deep), #0d1a33 var(--dusk)) var(--dye)); --b2: color-mix(in oklch, var(--B2), color-mix(in srgb, color-mix(in srgb, var(--deep), #10203a 34%), #0d1a33 var(--dusk)) var(--dye));
+}
+[data-land=orchard] { --air: #ffe6a6; --deep: #5f9f45; } [data-land=lake] { --air: #a2f0e2; --deep: #169fb0; } [data-land=lavender] { --air: #d8c6ff; --deep: #7e6bdc; } [data-land=forest] { --air: #bfeccb; --deep: #2c8a68; }
+[data-land=vineyard] { --air: #ffd3a8; --deep: #a34e7d; } [data-land=alps] { --air: #b9dcff; --deep: #4a7fc4; } [data-land=japan] { --air: #ffd2d2; --deep: #bf5763; } [data-land=coast] { --air: #97e8ff; --deep: #1190cf; } [data-land=palace] { --air: #c9cfff; --deep: #4b5fc4; }

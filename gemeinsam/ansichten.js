@@ -3,7 +3,7 @@
 /* Wechselt der Bildschirm, fliegt der neue herein und der alte zur anderen Seite hinaus. Der alte bleibt dafür kurz sichtbar an seiner Stelle stehen. */
 let landed = null, gliding = [];
 let pulled = 0; // So weit hat der Finger die Ansicht schon zur Seite gezogen
-function slide(from, to, back, change) {
+function slide(from, to, back, change, fade) {
   landed?.(); const ahead = back ? pulled : 0; pulled = 0; if (from) from.style.translate = ""; if (!from || from === to || calm.matches) return change();
   const box = from.getBoundingClientRect(), now = getComputedStyle(from), style = from.style.cssText, alone = ["solo", "level"].filter(c => document.body.classList.contains(c)), moves = [];
   const keep = {display: now.display, position: "fixed", margin: "0", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`};
@@ -15,13 +15,18 @@ function slide(from, to, back, change) {
   queueMicrotask(() => { // Erst nach focus(), sonst scrollt der Browser zum Feld außerhalb des Bildes
     if (landed !== end) return;
     const out = `translateX(${back ? 100 : -100}vw)`, start = `translateX(calc(${back ? -100 : 100}vw + ${ahead}px))`, how = {duration: ahead ? 260 : 340, easing: "cubic-bezier(.3,.7,.2,1)", fill: "both"};
+    if (fade && !ahead) { // Überblenden: Der alte Bildschirm verschwindet, der neue liegt schon darunter. "in" geht dabei in die Karte hinein, "out" wieder heraus
+      const [big, small] = fade === "in" ? [from, to] : [to, from], zoom = [{transform: "none"}, {transform: "scale(1.5)"}], step = {duration: 440, easing: "cubic-bezier(.3,.1,.2,1)", fill: "both"}; if (typeof fade === "string") { if (fade === "out") zoom.reverse(); big.style.transformOrigin = `50% ${chart.foot}px`; moves.push(big.animate(zoom, step)); }
+      moves.push(to.animate({opacity: fade === "in" ? [0, 1] : [1, 1]}, step), from.animate({opacity: [1, 0]}, {...step, duration: fade === "in" ? 400 : 420, easing: "ease-out"})); moves.at(-1).onfinish = end; return;
+    }
     moves.push(from.animate({transform: [`translateX(${ahead}px)`, out]}, how), to.animate({transform: [start, "none"]}, how)); moves[1].onfinish = end;
   });
 }
+/* fade: true blendet über, "in" zoomt vom Weg ins Level, "out" zurück */
 const VIEWS = ["setup", "home", "path", "lobby", "game"].filter($);
-function view(name) {
+function view(name, fade) {
   const old = VIEWS.find(id => !$(id).hidden);
-  slide($(old), $(name), VIEWS.indexOf(name) < VIEWS.indexOf(old), () => { for (const id of VIEWS) $(id).hidden = id !== name; document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); GAME.shows(name); });
+  slide($(old), $(name), VIEWS.indexOf(name) < VIEWS.indexOf(old), () => { for (const id of VIEWS) $(id).hidden = id !== name; document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); GAME.shows(name); }, fade);
 }
 /* Schließt ein Menü: Es fährt nach unten hinaus. */
 async function shut(d) {

@@ -4,38 +4,25 @@
 const changedSolo = () => soloSettings.size !== SIZE || soloSettings.level !== Rules.LEVEL || soloSettings.goal !== state.goal || soloSettings.extras !== state.extras, untouched = () => !state.count && !state.score && !state.bought;
 function refreshSolo() { document.querySelector('#settings [data-option="wait"]').hidden = !soloSettings.tips; $("pending").hidden = !changedSolo() || untouched(); }
 for (const [key, o] of Object.entries(SOLO)) {
-  const set = make("fieldset"), row = make("div", "choice"); set.dataset.option = key;
-  for (const [value, text] of o.values) {
-    const label = make("label"), input = make("input"); input.type = "radio"; input.name = `solo-${key}`; input.value = String(value); input.checked = soloSettings[key] === value;
-    input.onchange = () => { soloSettings[key] = value; try { localStorage.setItem(SOLO_SETTINGS, JSON.stringify(soloSettings)); } catch (e) {} refreshSolo(); };
-    label.append(input, make("span", "", text)); row.append(label);
-  }
-  set.append(make("legend", "", o.label), row); $(o.game ? "game-options" : "view-options").append(set);
+  $(o.game ? "game-options" : "view-options").append(setting(key, o, `solo-${key}`, value => { soloSettings[key] = value; try { localStorage.setItem(SOLO_SETTINGS, JSON.stringify(soloSettings)); } catch (e) {} refreshSolo(); })); showSetting(`solo-${key}`, soloSettings[key]);
 }
 $("solo-go").onclick = () => { showPath(); scrollTo(0, 0); }; $("free-go").onclick = openSolo; $("menu").onclick = closeSolo;
-$("new").onclick = $("solo-again").onclick = () => {
-  if (drag || !solo) return; wrapUp();
+$("new").onclick = $("solo-again").onclick = async () => {
+  if (drag || !solo) return; const open = $("settings"), sure = async text => { if (!await confirmed(text, T.startOver)) return false; if (open.open) open.close(); return solo; }; wrapUp();
   if (trail) {
-    if (Rules.won(state)) return closeSolo(); if (!state.still && (state.count || state.bought) && !Rules.over(state) && !confirm(T.restartLevel(state.bought))) return;
+    if (Rules.won(state)) return closeSolo(); if (!state.still && (state.count || state.bought) && !Rules.over(state) && !await sure(T.restartLevel(state.bought))) return;
     if (!Rules.over(state) && state.count * 2 >= state.tank) way.tries++; // Wer nach der Hälfte aufgibt, hat den Versuch auch verloren
-    wake(); freshLevel(); return dealSolo();
+    if (open.open) open.close(); wake(); freshLevel(); return dealSolo();
   }
-  if ((state.count || state.bought) && !Rules.won(state) && !confirm(T.restartGame)) return; startSolo();
+  if ((state.count || state.bought) && !Rules.won(state) && !await sure(T.restartGame)) return; if (open.open) open.close(); startSolo();
 };
-$("settings-open").onclick = () => { if (drag) return; wake(); refreshSolo(); $("settings").showModal(); $("settings").scrollTop = 0; };
+$("settings-open").onclick = () => { if (drag) return; wake(); if (solo) refreshSolo(); $("settings").showModal(); $("settings").scrollTop = 0; };
 $("settings").onclick = e => { if (e.target === $("settings") || e.target.closest("[data-close]")) shut($("settings")); };
 $("settings").onclose = () => { if (busy || !solo) return; if (!trail && changedSolo() && untouched()) startSolo(); else idle(); };
 $("restart").onclick = () => { shut($("settings")); startSolo(); };
 
-
 for (const [key, o] of Object.entries(OPTIONS)) {
-  const set = make("fieldset"), row = make("div", "choice"); set.dataset.option = key;
-  for (const [value, text] of o.values) {
-    const label = make("label"), input = make("input"); input.type = "radio"; input.name = key; input.value = String(value);
-    input.onchange = () => { if (!net?.host || room.phase !== "lobby") return; settings = room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (e) {} net.change(); };
-    label.append(input, make("span", "", text)); row.append(label);
-  }
-  set.append(make("legend", "", o.label), row);
+  const set = setting(key, o, key, value => { if (!net?.host || room.phase !== "lobby") return; settings = room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (e) {} net.change(); });
   if (["minutes", "goal", "level"].includes(key)) $("more").before(set); else $("more").append(set);
 }
 for (const id of ["rules", "looks", "shop"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
@@ -52,7 +39,7 @@ function fitWords() {
   list.toggle("small", space >= 80 && space < 175); list.toggle("line", space < 80);
   $("game").style.setProperty("--rows", Math.max(1, Math.floor((space - 52) / 27)));
 }
-addEventListener("resize", () => { fitWords(); if (!$("path").hidden) layLand(shownStage); });
+addEventListener("resize", () => { fitWords(); if (!$("path").hidden && !chart.flight) drawPath(); });
 const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
 /* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
 function openRules(e) {
@@ -73,7 +60,7 @@ for (const [look, text] of Object.entries(T.styles)) {
 }
 for (const [value, text] of [["", T.auto(SEASONS[seasonOf()])], ...Object.entries(SEASONS)]) {
   const label = make("label"), input = make("input"); input.type = "radio"; input.name = "season"; input.value = value; input.checked = chosenSeason() === value;
-  input.onchange = () => { document.documentElement.dataset.season = value || seasonOf(); try { localStorage.setItem("wortregen-thema", value); } catch (e) {} showStar(); if (!$("path").hidden) drawPath(way.stage); };
+  input.onchange = () => { document.documentElement.dataset.season = value || seasonOf(); try { localStorage.setItem("wortregen-thema", value); } catch (e) {} showStar(); if ($("path").hidden) drawScene(); else drawPath(); if (state?.goals && solo) showGoals(); };
   label.append(input, make("span", "", text)); document.querySelector(".seasons").append(label);
 }
 showStar();
@@ -81,7 +68,9 @@ for (const i of document.querySelectorAll('[name="stones"]')) {
   i.checked = (i.value === "weiss") === ("plain" in document.documentElement.dataset);
   i.onchange = () => { document.documentElement.toggleAttribute("data-plain", i.value === "weiss"); try { localStorage.setItem("wortregen-steine", i.value); } catch (e) {} };
 }
-for (const i of document.querySelectorAll('[name="sounds"]')) { i.checked = (i.value === "an") === loud; i.onchange = () => { loud = i.value === "an"; try { localStorage.setItem(SOUNDS, i.value); } catch (e) {} if (loud) { listen(); chime(9); chime(12, .1); } }; }
+const mutes = document.querySelectorAll("[data-mute]"), showSound = () => { showSetting("sounds", loud); for (const b of mutes) { b.setAttribute("aria-pressed", loud); b.lastChild.textContent = loud ? T.soundOn : T.soundOff; } };
+function setSound(on) { loud = on; try { localStorage.setItem(SOUNDS, on ? "an" : "aus"); } catch (e) {} showSound(); if (on) { listen(); chime(9); chime(12, .1); } }
+$("sound-option").append(setting("sounds", {label: T.sounds, values: YES_NO}, "sounds", setSound)); for (const b of mutes) b.onclick = () => setSound(!loud); showSound();
 for (const b of document.querySelectorAll("[data-looks]")) b.onclick = () => { wake(); $("looks").showModal(); };
 for (const b of document.querySelectorAll("[data-shop]")) b.onclick = () => openShop(); showCoins();
 /* Beim ersten Start: Stil und Steine wählen, das Feld in der Mitte zeigt sofort, wie es aussieht. Gespeichert wird wie unter „Darstellung“, dort lässt es sich ändern. */
@@ -134,16 +123,16 @@ document.querySelectorAll(".pets").forEach((box, n) => {
   }
 });
 showPet();
-$("resume-drop").onclick = () => {
-  if (!confirm(recall()?.role === "host" ? T.dropHost : T.dropGuest)) return;
+$("resume-drop").onclick = async () => {
+  if (!await confirmed(recall()?.role === "host" ? T.dropHost : T.dropGuest, T.drop)) return;
   remember(null); try { localStorage.removeItem(FIELD); } catch (e) {} showHome();
 };
 $("resume-go").onclick = () => { const s = recall(); if (!s || !usable()) return showHome(); awake(); if (s.role === "host" && s.room) openLobby("", s); else enterLobby(s.code, s.name, s.token); };
 $("start-race").onclick = () => { awake(); net.start(); };
 $("ready").onclick = () => { awake(); net.prepare(!room.players.find(p => p.id === me)?.ready); };
 $("again").onclick = () => net.lobby();
-$("leave-lobby").onclick = $("leave-result").onclick = () => { if (net.host && room.players.length > 1 && !confirm(T.closeLobby)) return; quit(); };
-$("leave-game").onclick = () => { if (confirm(net.host ? T.endRace : T.quitRace)) quit(); };
+$("leave-lobby").onclick = $("leave-result").onclick = async () => { if (net.host && room.players.length > 1 && !await confirmed(T.closeLobby, T.close)) return; if (net) quit(); };
+$("leave-game").onclick = async () => { if (await confirmed(net.host ? T.endRace : T.quitRace, net?.host ? T.end : T.leave) && net) quit(); };
 
 useSize(8);
 /* Zahlen kommen aus den Spielregeln, damit der Text immer dazu passt */
@@ -154,11 +143,12 @@ for (const kind of [Rules.ROCKET, Rules.BOMB, Rules.STORM, Rules.MINI]) {
 }
 for (const key of Object.keys(T.hurdles)) $("hurdles").append(hurdleRow(key, THING[PICTURE[key]]));
 for (let i = 0; i < 22; i++) { const e = make("i"); e.style.cssText = `--x:${around(-2, 104).toFixed(1)}%;--z:${around(.7, 1.3).toFixed(2)};--w:${around(-10, 0).toFixed(2)}s`; $("weather").append(e); }
-$("tank").prepend(document.querySelector("#solo-go .cloudy").cloneNode(true));
+for (const id of ["tank", "rover"]) $(id).prepend(document.querySelector("#solo-go .cloudy").cloneNode(true));
+$("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.RAINBOW_AT)); sayTimer = setTimeout(hint, 4000); };
 
 try { $("name").value = cleanName(localStorage.getItem("wortrennen-name")); } catch (e) {}
 for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = true;
-if (isFresh()) openSetup(); else showHome();
+drawScene(); if (isFresh()) openSetup(); else showHome();
 delete document.documentElement.dataset.fresh;
 (async () => {
   try { await later(); const mine = ["common", "hard", "easy"].map(k => readWords(WORDS[k])); list = await loadWords(mine.flat()); lex = Rules.lexicon(list, ...mine); WORDS = null; }

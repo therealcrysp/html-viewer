@@ -40,7 +40,9 @@ function say(word = "", info = "", kind = "") {
   clearTimeout(sayTimer); $("word").textContent = word; $("info").textContent = info;
   $("word").style.setProperty("--n", Math.max(word.length, 1)); $("say").className = kind;
 }
-const hint = () => lens ? caption() : say("", state.still && !state.count ? T.riddleTask(state.fuel) : state.goals ? sentence(state.goals.filter(g => g.have < g.need)) : state.count ? "" : T.hint(solo && state.goal));
+const hint = () => lens ? caption() : say("", state.still && !state.count ? T.riddleTask(state.fuel) : state.goals ? brief(state.goals) : state.count ? "" : T.hint(solo && state.goal));
+/* Kurz, was als Nächstes zu tun ist. Bei mehreren Aufgaben kommt nach jedem Wort die nächste dran, gesuchte Buchstaben stehen zusammen. */
+function brief(goals) { const open = goals.filter(g => g.have < g.need), letters = open.filter(g => g.type === "letter"), list = [...open.filter(g => g.type !== "letter").map(g => [g]), ...letters.length ? [letters] : []]; return list.length ? sentence(list[state.count % list.length]) : ""; }
 const shake = () => { if (!calm.matches) $("word").animate([0, -8, 7, -5, 3, 0].map(x => ({transform: `translateX(${x}px)`})), 280); };
 const sum = (p, short) => { const hay = p.hay ? T.sumHay(p.hay, T.pets[pet].food) : ""; return state.goals || p.help ? T.pts(p.total) : p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${hay} = ${T.pts(p.total)}` : short ? `${p.length} + ${p.values}${hay} = ${T.pts(p.total)}` : T.sumLong(p); };
 const NAME = T.names;
@@ -83,6 +85,7 @@ const tintOf = l => { const t = BASE[l]; return t < 2 ? 1 : t < 4 ? 2 : t < 6 ? 
 let have = [], gauge = 0, tide = 0; // So weit sind Aufgaben und Tropfen in der Anzeige. Sie zählen erst, wenn das Eingesammelte ankommt
 function showGoals() {
   if (!state.goals) return; have = state.goals.map(g => g.have); gauge = state.fuel;
+  $("goals").classList.toggle("tight", state.goals.length > 1 && state.goals.some(g => LIST.has(g.type) && g.what.length > 5) || state.goals.length > 3);
   $("goals").replaceChildren(...state.goals.map(g => { const li = make("li", LIST.has(g.type) ? "listed" : ""); li.innerHTML = `${goalArt(g)}<span></span>`; li.onclick = () => { if (!drag) { say("", sentence([g.have < g.need ? g : {...g, have: 0}])); sayTimer = setTimeout(hint, 4000); } }; return li; })); countGoals();
 }
 function countGoals() {
@@ -90,7 +93,7 @@ function countGoals() {
     const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; li.lastChild.textContent = LIST.has(g.type) ? "" : left || "✓"; li.setAttribute("aria-label", left ? sentence([{...g, have: have[i]}]) : T.goalDone);
     if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n])); li.classList.toggle("done", !left); li.classList.toggle("near", left === 1 && g.need > 1);
   });
-  $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("stage").textContent = state.stage;
+  $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("tank").setAttribute("aria-label", T.dropsN(gauge)); $("stage").textContent = num(state.stage); $("where").textContent = gardenOf(state.stage);
 }
 /* Etwas Eingesammeltes fliegt vom Feld cell zu einer Aufgabe oder zur Wolke */
 function carry(cell, to, art, wait = 0, landed = () => {}) {
@@ -119,15 +122,15 @@ function tileOf(letter, value) {
 }
 let shownScore = 0, scoreRun = 0;
 function countUp(to) {
-  cancelAnimationFrame(scoreRun); const from = shownScore, start = performance.now(), write = n => { shownScore = n; $("score").textContent = n.toLocaleString("de-DE"); }; if (calm.matches || to <= from || $("game").hidden) return write(to);
+  cancelAnimationFrame(scoreRun); const from = shownScore, start = performance.now(), write = n => { shownScore = n; $("score").textContent = num(n); }; if (calm.matches || to <= from || $("game").hidden) return write(to);
   const step = now => { const p = Math.min(1, (now - start) / 600); write(Math.round(from + (to - from) * (1 - (1 - p) ** 3))); if (p < 1) scoreRun = requestAnimationFrame(step); }; scoreRun = requestAnimationFrame(step);
 }
 function stats() {
-  countUp(Math.floor(state.score)); if (state.goals) countGoals(); $("goal").textContent = ` / ${state.goal}`; $("count").textContent = state.count; renderRace();
+  countUp(Math.floor(state.score)); if (state.goals) countGoals(); $("goal").textContent = ` / ${num(state.goal)}`; $("count").textContent = num(state.count); $("plate").style.setProperty("--part", Math.min(1, state.score / state.goal) || 0); renderRace();
   const {longest, best} = state, chip = (tag, l) => { const e = document.createElement(tag), b = document.createElement("b"); b.textContent = l.points; e.append(l.word, b); return e; };
   $("records").hidden = !longest && !solo; $("records").classList.toggle("same", longest?.n === best?.n); if (!longest) { $("longest").textContent = "–"; $("longest").style.setProperty("--n", 1); $("longest-points").textContent = $("best").textContent = $("best-points").textContent = ""; }
   if (longest) for (const [id, l] of [["longest", longest], ["best", best]]) {
-    if (id === "longest" && solo && lively && $(id).textContent !== l.word && !calm.matches) $(id).animate([{transform: "none"}, {transform: "scale(1.5)"}, {transform: "none"}], {duration: 520, delay: 300, easing: "ease-out"});
+    if (id === "longest" && solo && lively && $(id).textContent !== l.word && !calm.matches) $(id).animate([{transform: "none"}, {transform: "scale(1.18)"}, {transform: "none"}], {duration: 460, delay: 300, easing: "ease-out"});
     $(id).textContent = l.word; $(id).style.setProperty("--n", l.word.length); $(`${id}-points`).textContent = l.points;
   }
   const rest = state.last.filter(l => l.n !== longest?.n && l.n !== best?.n).slice(0, 10); if (solo && best && best.n !== longest.n) rest.unshift(best);
@@ -149,7 +152,7 @@ function soak(cells, time) {
 /* Sind alle Wurzeln weg, welken die Ranken */
 const wither = (list, start) => list.forEach((t, i) => crack(t, true, start + i * 45));
 const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
-function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); jumps = []; [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.arch,.plus,.flying").forEach(e => e.remove()); }
+function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); jumps = []; [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.plus,.flying").forEach(e => e.remove()); }
 /* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Der unterste neue Stein einer Spalte ist der, der schon über dem Feld wartet,
    die übrigen bleiben unsichtbar, bis sie an der Reihe sind. */
 function shift(moves) {
@@ -250,7 +253,7 @@ function settle() {
   if (Rules.due(state)) return outro();
   const on = playing(); if (!on && chosen) equip(""); if (state.goals) { tide++; have = state.goals.map(g => g.have); gauge = state.fuel; countGoals(); } if (solo && !on) return finale();
   $("over").hidden = on && (state.cells.some(Rules.isExtra) || !!Rules.findWord(list, state.cells)); // Ein Extra ist immer noch ein Zug
-  $("shuffle").hidden = !on; $("solo-again").hidden = $("earned").hidden = true; if (chosen) $("over").hidden = true;
+  $("shuffle").hidden = !on; if (chosen) $("over").hidden = true;
   $("over-text").textContent = on ? T.noWord : Rules.won(state) ? homeText() : T.timeUp;
   if (frozen) freeAt = performance.now();
   busy = frozen = false; tip = easy = null; idle();

@@ -15,25 +15,16 @@
      Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md
      Die Wortliste ist davon ausgenommen, siehe oben. -->
 <link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="landschaft.css">
+<link rel="stylesheet" href="spiel.css">
+<link rel="stylesheet" href="../gemeinsam/bedienung.css">
 <link rel="stylesheet" href="../gemeinsam/vorfuehrung.css">
 <script src="../gemeinsam/sprache.js" data-pakete="../gemeinsam/sprache/*.js sprache/*.js" data-spaeter="woerter/*.js woerter/*-alle.js"></script>
 </head>
 <body>
 <script src="vorab.js"></script>
 <div id="sky" aria-hidden="true"><i class="orb"></i><svg class="drift" viewBox="0 0 400 200"><path d="M36 60a15 15 0 0 1 5-29 22 22 0 0 1 42-3 17 17 0 0 1 10 32z"/><path d="M268 96a11 11 0 0 1 4-21 17 17 0 0 1 31-2 12 12 0 0 1 8 23z"/><path d="M150 168a9 9 0 0 1 3-17 13 13 0 0 1 25-2 10 10 0 0 1 6 19z"/></svg><div id="weather"></div></div>
-<svg id="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <g class="only halloween"><path class="bat" transform="translate(168 92) scale(0.7)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/><path class="bat" transform="translate(222 76) scale(0.55)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/><path class="bat" transform="translate(246 104) scale(0.5)" d="M0 0q-6-9-20-6 4 3 3 9 7-3 10 3 3-3 7 5 4-8 7-5 3-6 10-3-1-6 3-9-14-3-20 6z"/></g>
-  <path class="far" d="M0 128c60-34 112-34 170-14 80 26 150-24 230 10v96H0z"/>
-  <path class="mid" d="M0 162c90-30 170-22 240-4 60-16 110-14 160 0v62H0z"/>
-  <g class="only weihnachten"><g transform="translate(92 160) scale(1)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(120 163) scale(0.7)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(286 160) scale(0.8)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g><g transform="translate(312 164) scale(1.05)"><path class="trunk" d="M-3 0h6v8h-6z"/><path class="fir" d="M0-46l13 18h-7l11 15h-8l11 14h-40l11-14h-8l11-15h-7z"/><path class="snow" d="M0-46l6 8q-3 3-6 0t-6 0z"/></g></g>
-  <g class="only halloween"><path class="bare" d="M104 176q4-30-2-52-14-6-20-22M102 126q2-18 14-28M103 140q14-6 26-22M116 98l-2-12M116 98l10-7M82 102l-9-4M82 102l1-11"/></g>
-  <g class="only fruehling"><path class="bark" d="M300 176q3-24 0-46M300 146l-16-14M301 140l16-14"/><g class="blossom"><circle cx="284" cy="116" r="17"/><circle cx="316" cy="112" r="18"/><circle cx="300" cy="98" r="20"/><circle cx="298" cy="120" r="17"/></g></g>
-  <g class="fence"><path d="M-4 170h408M-4 183h408"/><path d="M18 160v36M68 160v36M118 160v36M168 160v36M218 160v36M268 160v36M318 160v36M368 160v36"/></g>
-  <path class="near" d="M0 194c120-10 280-10 400 0v26H0z"/>
-  <g class="only weihnachten"><g class="bulbs"><circle cx="30" cy="177" r="3.500" fill="#d8323c"/><circle cx="43" cy="179" r="3.500" fill="#ffc93c"/><circle cx="56" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="80" cy="177" r="3.500" fill="#d8323c"/><circle cx="93" cy="179" r="3.500" fill="#ffc93c"/><circle cx="106" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="130" cy="177" r="3.500" fill="#d8323c"/><circle cx="143" cy="179" r="3.500" fill="#ffc93c"/><circle cx="156" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="180" cy="177" r="3.500" fill="#d8323c"/><circle cx="193" cy="179" r="3.500" fill="#ffc93c"/><circle cx="206" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="230" cy="177" r="3.500" fill="#d8323c"/><circle cx="243" cy="179" r="3.500" fill="#ffc93c"/><circle cx="256" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="280" cy="177" r="3.500" fill="#d8323c"/><circle cx="293" cy="179" r="3.500" fill="#ffc93c"/><circle cx="306" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="330" cy="177" r="3.500" fill="#d8323c"/><circle cx="343" cy="179" r="3.500" fill="#ffc93c"/><circle cx="356" cy="177" r="3.500" fill="#2f9a5c"/><circle cx="380" cy="177" r="3.500" fill="#d8323c"/><circle cx="393" cy="179" r="3.500" fill="#ffc93c"/><circle cx="406" cy="177" r="3.500" fill="#2f9a5c"/></g></g>
-  <g class="only halloween"><g transform="translate(126 176) scale(0.85)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g><g transform="translate(166 186) scale(0.55)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g><g transform="translate(272 174) scale(0.9)"><path d="M18 9q-1-6 4-9l3 2q-3 3-2 7z" fill="#3f7d3a"/><rect x="1" y="7" width="38" height="33" rx="14" fill="#b8540a"/><rect x="1" y="7" width="38" height="31" rx="14" fill="#ff962e"/><path d="M12 8q-7 14 0 29M28 8q7 14 0 29M20 7v3M20 35v3" fill="none" stroke="#d96c10" stroke-width="1.800" stroke-linecap="round"/><path d="M10 19l5-6 4 6zM21 19l4-6 5 6zM9 25q11 9 22 0l-3 7q-8 4-16 0z" fill="#4a1c04"/></g></g>
-  <g class="only fruehling"><g transform="translate(24 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(56 202) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(92 192) scale(0.9)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(142 200) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(196 192) scale(0.8)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(244 200) scale(0.95)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(292 192) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#ff8fb8"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(338 202) scale(0.85)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#fff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g><g transform="translate(376 194) scale(1)"><path d="M0 4v12" stroke="#4f9a45" stroke-width="2.500"/><g fill="#b69cff"><circle cy="-4" r="3.600"/><circle cx="4" cy="-1" r="3.600"/><circle cx="2.500" cy="3.500" r="3.600"/><circle cx="-2.500" cy="3.500" r="3.600"/><circle cx="-4" cy="-1" r="3.600"/></g><circle r="2.600" fill="#ffd23c"/></g></g>
-</svg>
+<svg id="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <main>
 <div id="setup" hidden>
   <h1 id="setup-title" tabindex="-1" aria-live="polite"></h1>
@@ -70,9 +61,13 @@
   </form>
 </div>
 <div id="path" hidden>
-  <div class="bar"><button id="path-back" class="icon" type="button" aria-label="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="rank" role="status">{{stage}} <b></b></div><button class="icon" type="button" data-rules aria-label="{{rules}}">?</button></div>
-  <div id="road"><svg id="land" aria-hidden="true"></svg><div id="mist"></div><div id="hill"></div></div>
-  <p class="center"><button id="free-go" class="link" type="button">{{freeGame}}</button><button class="link coin" type="button" data-shop><b data-coins>0</b> {{shop}}</button><button class="link" type="button" data-looks>{{looks}}</button></p>
+  <div id="vista" aria-hidden="true"></div>
+  <div id="road" tabindex="-1" aria-label="{{map}}"><div id="hill"><div id="land" aria-hidden="true"></div><div id="tops" aria-hidden="true"></div><div id="rover" aria-hidden="true"></div></div></div>
+  <div id="mist"></div>
+  <div class="bar"><button id="path-back" class="icon" type="button" aria-label="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="rank" role="status"><span>{{stage}} <b></b></span><small></small></div><button class="icon" type="button" data-rules aria-label="{{rules}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg></button></div>
+  <button id="onward" type="button" aria-label="{{toNow}}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/></svg> </button>
+  <section id="plan" aria-live="polite"></section>
+  <nav class="dock"><button id="free-go" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8.500c0-6 10-6 10 0M17 8.500c0 5-10 2-10 7 0 5 10 5 10 0"/></svg>{{freeShort}}</button><button id="book-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C9.500 4.500 6 4.500 3.500 5.500v13c2.500-1 6-1 8.500 1 2.500-2 6-2 8.500-1v-13c-2.500-1-6-1-8.500 1zM12 6.500v13"/></svg>{{book}}</button><button type="button" data-shop><i class="coin"></i><span data-coins>0</span></button><button type="button" data-looks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17c2 0 2-1.500 1.300-2.500-1-1.500 0-3 1.700-3h2.500c2 0 3-1.500 3-3.500 0-4.500-4-8-8.500-8z"/><path d="M7.500 12h.1M9.500 8h.1M14 7.500h.1"/></svg>{{looksShort}}</button></nav>
 </div>
 <div id="lobby" hidden>
   <h1 id="lobby-title" role="status"></h1>
@@ -87,40 +82,50 @@
   <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button><button class="link" type="button" data-looks>{{looks}}</button><button id="leave-lobby" class="link" type="button">{{leaveLobby}}</button></p>
 </div>
 <div id="game" hidden>
-<header><button id="menu" class="icon for-solo" type="button" aria-label="{{toMenu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="for-multi"><span>{{time}}</span><b id="time">0:00</b></div><div id="tank" class="for-level"><span>{{drops}}</span><b id="fuel">0</b></div><div class="for-level"><span>{{stage}}</span><b id="stage">1</b></div><div class="for-free"><span>{{points}}</span><b><span id="score">0</span><small id="goal"></small></b></div><div class="for-solo for-free words"><span>{{words}}</span><b id="count">0</b></div><button class="icon look for-multi" type="button" data-looks aria-label="{{looks}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h7.500M12 13h9M12 18h6"/></svg></button><button id="help" class="icon" type="button" aria-label="{{rules}}">?</button><button id="settings-open" class="icon for-solo" type="button" aria-label="{{settings}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg></button><button id="new" class="for-solo" type="button" aria-label="{{newGame}}">{{fresh}}</button><button id="leave-game" class="icon for-multi" type="button" aria-label="{{leaveRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<header>
+  <button id="menu" class="knob for-solo" type="button" aria-label="{{toMenu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="leave-game" class="knob for-multi" type="button" aria-label="{{leaveRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>
+  <div id="plate"><div class="for-level"><b>{{stage}} <span id="stage">1</span></b><small id="where"></small></div><div class="for-multi"><b id="time">0:00</b><small>{{time}}</small></div><div class="for-free"><b><span id="score">0</span><small id="goal"></small></b><small>{{points}}</small></div><div class="for-solo for-free"><b id="count">0</b><small>{{words}}</small></div><i id="meter" class="for-free"></i></div>
+  <button id="settings-open" class="knob" type="button" aria-label="{{menu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</header>
 <div id="course" class="for-multi"><div id="track" aria-label="{{track}}"></div><div id="net" role="status" hidden>{{netLost}}</div></div>
-<ul id="goals" class="for-level" aria-label="{{goals}}"></ul>
+<div id="deck" class="for-level"><button id="tank" type="button"><b id="fuel">0</b></button><ul id="goals" aria-label="{{goals}}"></ul></div>
 <div id="say" role="status"><div id="word"></div><div id="info"></div></div>
 <div id="board" aria-label="{{board}}"><div id="field"><svg id="ground" viewBox="0 0 8 8" aria-hidden="true"></svg><svg id="trail" viewBox="0 0 8 8" aria-hidden="true"><g id="line"></g></svg></div>
-  <div id="over" hidden><span id="over-text"></span><span id="earned" class="coin" hidden></span><button id="shuffle" type="button">{{shuffle}}</button><button id="solo-again" type="button" hidden>{{newGame}}</button></div></div>
+  <div id="over" hidden><span id="over-text"></span><button id="shuffle" type="button">{{shuffle}}</button></div></div>
 <div id="under"><div id="strip"><dl id="records" hidden><div><dt>{{longest}}</dt><dd id="longest"></dd></div><div class="for-multi"><dt>{{best}}</dt><dd id="best"></dd></div></dl><button id="coins" class="for-solo coin" type="button" data-shop><b data-coins>0</b><span>{{shop}}</span></button></div>
 <div id="items" class="for-solo" role="group" aria-label="{{yourExtras}}"></div>
 <ul id="last" aria-label="{{lastWords}}"></ul></div>
+<section id="finish" aria-live="polite" hidden><div id="finish-art" aria-hidden="true"></div><h2 id="finish-title"></h2><p id="finish-text"></p><ul id="finish-list"></ul><button id="solo-again" type="button"></button><button id="finish-back" class="second" type="button">{{toWay}}</button></section>
 </div>
 </main>
 <canvas id="glitter" aria-hidden="true"></canvas>
 <dialog id="settings" aria-labelledby="settings-title">
-  <div class="top"><h2 id="settings-title">{{settings}}</h2><button type="button" data-close>{{done}}</button></div>
-  <div class="for-free"><h3>{{game}}</h3>
-  <div id="game-options"></div>
-  <div id="pending" role="status" hidden><p>{{pending}}</p><button id="restart" type="button">{{restart}}</button></div></div>
-  <h3>{{help}}</h3>
-  <div id="view-options"></div>
-  <button class="second wide" type="button" data-looks>{{looksSounds}}</button>
+  <div class="top"><h2 id="settings-title">{{menu}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div class="tray"><button id="new" class="for-solo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg>{{fresh}}</button><button id="help" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg>{{rules}}</button><button type="button" data-looks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500a8.500 8.500 0 1 0 0 17c2 0 2-1.500 1.300-2.500-1-1.500 0-3 1.700-3h2.500c2 0 3-1.500 3-3.500 0-4.500-4-8-8.500-8z"/><path d="M7.500 12h.1M9.500 8h.1M14 7.500h.1"/></svg>{{looksShort}}</button><button type="button" data-mute aria-label="{{sounds}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="loud" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="hush" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span></span></button></div>
+  <div class="sheet for-solo" id="view-options"></div>
+  <div class="sheet for-solo for-free"><h3>{{freeGame}}</h3><div id="game-options"></div></div>
+  <div id="pending" class="for-solo for-free" role="status" hidden><p>{{pending}}</p><button id="restart" type="button">{{restart}}</button></div>
 </dialog>
 <dialog id="looks" aria-labelledby="looks-title">
-  <div class="top"><h2 id="looks-title">{{looksSounds}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div class="top"><h2 id="looks-title">{{looks}}</h2><button type="button" data-close>{{done}}</button></div>
   <p>{{onlyHere}}</p>
   <div class="looks"></div>
   <fieldset><legend>{{theme}}</legend><div class="choice seasons"></div></fieldset>
   <fieldset><legend>{{stones}}</legend><div class="choice"><label><input type="radio" name="stones" value="bunt"><span>{{colored}}</span></label><label><input type="radio" name="stones" value="weiss"><span>{{white}}</span></label></div></fieldset>
-  <fieldset><legend>{{sounds}}</legend><div class="choice"><label><input type="radio" name="sounds" value="an"><span>{{on}}</span></label><label><input type="radio" name="sounds" value="aus"><span>{{off}}</span></label></div></fieldset>
+  <div id="sound-option" class="sheet"></div>
 </dialog>
 <dialog id="shop" aria-labelledby="shop-title">
   <div class="top"><h2 id="shop-title">{{shop}}</h2><span class="purse coin" role="status"><b data-coins>0</b></span><button type="button" data-close>{{done}}</button></div>
   <p>{{shopNote}}</p>
   <div id="goods"></div>
   <p>{{shopUse}}</p>
+</dialog>
+<dialog id="book" aria-labelledby="book-title">
+  <div class="top"><h2 id="book-title">{{book}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div id="facts"></div>
+  <p id="book-note"></p>
+  <div id="pages"></div>
 </dialog>
 <dialog id="news" aria-labelledby="news-title">
   <div class="top"><p id="news-note"></p><button id="news-skip" class="second" type="button" data-close>{{skip}}</button></div>
@@ -171,6 +176,7 @@
   <p>{{licenceNote}}</p>
 </dialog>
 <script src="../gemeinsam/helfer.js"></script>
+<script src="../gemeinsam/fragen.js"></script>
 <script src="angaben.js"></script>
 <script src="../gemeinsam/ansichten.js"></script>
 <script src="../gemeinsam/verbindung.js"></script>
@@ -188,7 +194,11 @@
 <script src="../gemeinsam/vorfuehrung.js"></script>
 <script src="vorfuehrung.js"></script>
 <script src="weg.js"></script>
+<script src="gaerten.js"></script>
+<script src="../gemeinsam/karte.js"></script>
 <script src="landschaft.js"></script>
+<script src="ferne.js"></script>
+<script src="buch.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

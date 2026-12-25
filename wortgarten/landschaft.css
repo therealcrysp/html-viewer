@@ -1,0 +1,144 @@
+/* ---------- Der Weg durch die Gärten ----------
+   Grundfarben je Thema. Die Gegenden mischen ihren Ton (--hue) darunter, siehe weiter unten. --night dunkelt Festes im dunklen Modus ab, --still nimmt im Winter die Farbe der Gegend zurück, --frost legt Reif auf Pflanzen. */
+:root {
+  --haze: #dcefd3; --G1: #a5d587; --G2: #97cb79; --G3: #b1db92; --mow: #ffffff2b;
+  --H1: #5aa354; --H2: #3f8242; --H3: #6fb566; --L1: #62ad58; --L2: #4a9148; --sprout: #7cc069;
+  --sand: #f3e3bd; --sand2: #d9c08f; --water: #86cdee; --water2: #c4e8f8; --roof: #d9705c; --roof2: #e88a74; --snow: #0000; --soil: #8a6142;
+  --night: 0%; --still: 0%; --frost: 0%;
+}
+[data-season=fruehling] {
+  --haze: #e6f3d6; --G1: #badf94; --G2: #acd685; --G3: #c6e6a2; --H1: #76b765; --H2: #579650; --H3: #8cc97a; --L1: #ffbfd6; --L2: #f7a3c2;
+}
+[data-season=halloween] {
+  --haze: #f1e2c2; --G1: #cdbd74; --G2: #c0ae65; --G3: #d6c884; --H1: #a98a3f; --H2: #87692c; --H3: #bd9f53; --L1: #e59142; --L2: #cc7230;
+  --sprout: #8fa04c; --sand: #ecd9b0; --sand2: #cfb27c; --still: 30%;
+}
+[data-season=weihnachten] {
+  --haze: #e3eef7; --G1: #edf4fa; --G2: #e1ecf5; --G3: #f4f9fc; --mow: #c8dbeb52; --H1: #5b9b80; --H2: #417d66; --H3: #6fae92; --L1: #4f9a7c; --L2: #3b8067;
+  --sprout: #7fb39b; --sand: #d8e2ea; --sand2: #b9c9d7; --water: #bfe2f4; --water2: #fff; --snow: #fff; --soil: #a58d7c; --still: 74%; --frost: 46%;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --haze: #13241f; --G1: #3d7252; --G2: #366849; --G3: #447c5a; --mow: #ffffff0d; --H1: #2f6b45; --H2: #225236; --H3: #3a7a50; --L1: #3f8453; --L2: #306b43; --sprout: #569a5f;
+    --sand: #a59a7c; --sand2: #7d7459; --water: #3f86b4; --water2: #7fb6d6; --roof: #a5503f; --roof2: #bb6451; --soil: #5e4331; --night: 36%;
+  }
+  [data-season=fruehling] { --haze: #16271f; --G1: #47794f; --G2: #3f6f47; --G3: #4f8358; --H1: #37724a; --H2: #28583a; --H3: #438056; --L1: #c9829f; --L2: #a96583; }
+  [data-season=halloween] { --haze: #241b14; --G1: #6b5d34; --G2: #61532d; --G3: #75663c; --H1: #66532a; --H2: #4d3d1f; --H3: #766234; --L1: #b56a2c; --L2: #964f22; --sprout: #7a8240; --sand: #a08a64; --sand2: #78664a; }
+  [data-season=weihnachten] {
+    --haze: #17233c; --G1: #56708f; --G2: #4d6685; --G3: #5f7a99; --mow: #ffffff0f; --H1: #356f60; --H2: #28574b; --H3: #40806e; --L1: #2f6f5d; --L2: #245a4c;
+    --sprout: #4f8a78; --sand: #8595ab; --sand2: #667790; --water: #6ea5c6; --water2: #cfe3f0; --snow: #d9e6f2; --soil: #5e5049;
+  }
+}
+[data-look=mono] { --haze: #fff; }
+@media (prefers-color-scheme: dark) { [data-look=mono] { --haze: #111; } }
+
+/* Gegenden: --hue tönt den Rasen, --much sagt wie stark. --green und --lush dasselbe für Laub und Hecken. */
+[data-land] {
+  --tone: color-mix(in srgb, color-mix(in srgb, var(--hue), #10203a var(--night)), var(--G1) var(--still));
+  --g1: color-mix(in srgb, var(--G1), var(--tone) var(--much)); --g2: color-mix(in srgb, var(--G2), var(--tone) var(--much)); --g3: color-mix(in srgb, var(--G3), var(--tone) var(--much));
+  --moss: color-mix(in srgb, color-mix(in srgb, var(--green), #10203a var(--night)), var(--G1) var(--still));
+  --leaf: color-mix(in srgb, var(--L1), var(--moss) var(--lush)); --leaf2: color-mix(in srgb, var(--L2), var(--moss) var(--lush));
+  --hedge: color-mix(in srgb, var(--H1), var(--moss) var(--lush)); --hedge2: color-mix(in srgb, var(--H2), var(--moss) var(--lush)); --hedge3: color-mix(in srgb, var(--H3), var(--moss) var(--lush));
+  --hue: #97cb79; --much: 0%; --green: #4a9148; --lush: 0%;
+}
+[data-land=orchard] { --hue: #e3cf62; --much: 26%; --green: #8aa83c; --lush: 26%; }
+[data-land=lake] { --hue: #6fcdb4; --much: 27%; --green: #3f9a86; --lush: 22%; }
+[data-land=lavender] { --hue: #d9cda2; --much: 44%; --green: #7f9468; --lush: 34%; }
+[data-land=forest] { --hue: #3c7d4f; --much: 42%; --green: #1f6a45; --lush: 42%; }
+[data-land=vineyard] { --hue: #d8ad62; --much: 40%; --green: #7d8f3a; --lush: 30%; }
+[data-land=alps] { --hue: #5cc98f; --much: 24%; --green: #2f7f68; --lush: 26%; }
+[data-land=japan] { --hue: #8fb58f; --much: 48%; --green: #4f7f5c; --lush: 24%; }
+[data-land=coast] { --hue: #f3dfab; --much: 74%; --green: #8fa36a; --lush: 30%; }
+[data-land=palace] { --hue: #55c06a; --much: 28%; --green: #2f7f45; --lush: 26%; }
+/* Im Frühling blühen die Bäume jeder Gegend in einer eigenen Farbe */
+[data-season=fruehling] [data-land] { --leaf: color-mix(in srgb, var(--petal, #ffbfd6), #10203a var(--night)); --leaf2: color-mix(in srgb, var(--petal2, #f7a3c2), #10203a var(--night)); }
+[data-season=fruehling] [data-land=orchard] { --petal: #ffe1ea; --petal2: #f9c6d5; } [data-season=fruehling] [data-land=lake] { --petal: #c5e58f; --petal2: #a5d072; } [data-season=fruehling] [data-land=lavender] { --petal: #dccbf7; --petal2: #c2aaec; }
+[data-season=fruehling] [data-land=forest] { --petal: #b5dc7d; --petal2: #93c65f; } [data-season=fruehling] [data-land=vineyard] { --petal: #ffd7b5; --petal2: #f9bd90; } [data-season=fruehling] [data-land=alps] { --petal: #fdf3e6; --petal2: #ecdcc4; }
+[data-season=fruehling] [data-land=coast] { --petal: #ffe38f; --petal2: #f7cc62; } [data-season=fruehling] [data-land=palace] { --petal: #f7bfe6; --petal2: #e99ed2; }
+:root { --g1: var(--G1); --g2: var(--G2); --g3: var(--G3); --leaf: var(--L1); --leaf2: var(--L2); --hedge: var(--H1); --hedge2: var(--H2); --hedge3: var(--H3); }
+
+/* Jede Klasse einer Zeichnung nennt nur ihre Farbe */
+:where(.paint) [class]:not([fill], g) { fill: var(--c); }
+.paint .l { fill: none; stroke: var(--c); stroke-linecap: round; stroke-linejoin: round; }
+.paint .butt { stroke-linecap: butt; }
+.lawn1 { --c: var(--g1); } .lawn2 { --c: var(--g2); } .lawn3 { --c: var(--g3); } .mow { --c: var(--mow); }
+.hedge { --c: var(--hedge); } .hedge2 { --c: var(--hedge2); } .hedge3 { --c: var(--hedge3); } .leaf { --c: var(--leaf); } .leaf2 { --c: var(--leaf2); } .sprout { --c: var(--sprout); }
+.sand { --c: var(--sand); } .sand2, .pebble { --c: var(--sand2); } .water { --c: var(--water); } .water2 { --c: var(--water2); } .water3 { --c: #eaf8ff; }
+.roof { --c: var(--roof); } .roof2 { --c: var(--roof2); } .cap { --c: var(--snow); } .soil { --c: var(--soil); } .heart { --c: #ffd75e; } .lantern { --c: #ffe08a; } .glow { --c: #ffe27a66; } .shade { --c: #0b142424; } .shine { --c: #ffffff38; } .pane { --c: #dff3fbb0; }
+.paint :is(.trunk, .wood, .wood2, .bark2, .picket, .picket2, .stone, .stone2, .iron, .hive, .hive2, .wall, .ink, .cherry, .torii, .tile2, .bamboo, .bamboo2, .gravel, .earth, .earth2, .sand3, .sea) { --c: color-mix(in srgb, var(--raw), #10203a var(--night)); }
+.paint :is(.young, .maple, .maple2, .fir1, .fir2, .box, .box2, .box3, .moss, .moss2, .lilac, .lilac2, .vines, .grape, .grass) { --c: color-mix(in srgb, color-mix(in srgb, var(--raw), #fff var(--frost)), #10203a var(--night)); }
+.trunk { --raw: #8a6243; } .wood { --raw: #b98a5c; } .wood2 { --raw: #94683f; } .bark2 { --raw: #ece6da; } .picket { --raw: #fffdf6; } .picket2 { --raw: #d9d3c2; } .stone { --raw: #d3d0c8; } .stone2 { --raw: #a9a69e; }
+.iron { --raw: #4a5468; } .hive { --raw: #f0c463; } .hive2 { --raw: #d3a03c; } .wall { --raw: #f7ead2; } .ink { --raw: #39404f; } .cherry { --raw: #e2574c; } .torii { --raw: #d8503c; } .tile2 { --raw: #5f7391; }
+.bamboo { --raw: #d6bf77; } .bamboo2 { --raw: #ab9147; } .gravel { --raw: #e6e0d2; } .earth { --raw: #c19a6b; } .earth2 { --raw: #9f7a50; } .sand3 { --raw: #ecd291; } .sea { --raw: #58b9d6; }
+.paint .peak { --c: color-mix(in srgb, var(--far), var(--tone) var(--much)); } .paint .slope { --c: color-mix(in srgb, var(--mid), var(--tone) var(--much)); } .frost { --c: color-mix(in srgb, #fff, #10203a var(--night)); }
+.young { --raw: #9ccf62; } .maple { --raw: #e2685a; } .maple2 { --raw: #c94f4b; } .fir1 { --raw: #3f8a63; } .fir2 { --raw: #2f7051; } .box { --raw: #3f8a4c; } .box2 { --raw: #327540; } .box3 { --raw: #58a463; }
+.moss { --raw: #8fc06a; } .moss2 { --raw: #74a653; } .lilac { --raw: #9b7fe0; } .lilac2 { --raw: #c3aef5; } .vines { --raw: #5f9a45; } .grape { --raw: #7a45b0; } .grass { --raw: #9fae5a; }
+[data-season=halloween] .paint .vines { --raw: #c9772f; } [data-season=halloween] .paint .young { --raw: #e0b13c; } [data-season=fruehling] .paint :is(.maple) { --raw: #ff9fc0; } [data-season=fruehling] .paint :is(.maple2) { --raw: #f283a8; }
+
+/* Aufblühen */
+.paint .kerb { fill: none; stroke: color-mix(in srgb, #c9c3b6, #10203a var(--night)); stroke-width: 6; stroke-dasharray: 9 2.5; } .sward { --c: var(--g1); opacity: 0; transition: opacity .8s; } .bloom .sward { opacity: 1; }
+.grown, .fresh { transform: scale(0); } .fresh { transform-box: fill-box; transform-origin: 50% 100%; } .dry { transition: opacity .3s; } .bloom .dry { opacity: 0; }
+.bloom .grown { animation: grow .55s cubic-bezier(.3, 1.7, .5, 1) calc(var(--i) * 60ms) both; } .bloom .fresh { animation: grow .6s cubic-bezier(.3, 1.7, .5, 1) calc(var(--i) * 90ms) both; }
+.bloom.still :is(.grown, .fresh) { animation: none; transform: none; }
+@keyframes grow { from { transform: scale(0); } to { transform: none; } }
+.bloom .sails { animation: sails 9s linear infinite; } @keyframes sails { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .bloom :is(.grown, .fresh, .sails) { animation: none; transform: none; } }
+
+/* Die Ansicht: Karte über den ganzen Bildschirm, davor Leiste, Tafel und Knöpfe */
+[data-view=path] { background: var(--haze) !important; } [data-view=path]:not(.glide) :is(#sky, #scene) { display: none !important; }
+#path { position: fixed; inset: 0; overflow: hidden; background: var(--haze); }
+#road { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; } #road::-webkit-scrollbar { display: none; }
+#hill { position: relative; overflow: hidden; } :is(#land, #tops) { position: absolute; left: 0; top: 0; width: 100%; height: 0; }
+.yard { position: absolute; left: 0; width: 100%; } .yard .floor { position: absolute; left: 0; width: 100%; overflow: visible; display: block; } .yard .up { position: absolute; display: block; overflow: visible; }
+.yard :is(.wing, .beyond) { display: none; }
+#mist, #mist::before, #mist::after { position: absolute; inset: 0; pointer-events: none; } #mist::before, #mist::after { content: ""; } /* Dunst: ::before auf der Karte unter der Leiste, ::after im Flug über der Ferne */
+#mist::before { bottom: auto; height: calc(env(safe-area-inset-top) + 130px); background: linear-gradient(var(--haze) env(safe-area-inset-top), color-mix(in srgb, var(--haze) 70%, #0000) calc(env(safe-area-inset-top) + 40px), #0000); }
+#mist::after { opacity: 0; background: linear-gradient(#0000 19%, color-mix(in srgb, var(--haze) 62%, #0000) 25%, color-mix(in srgb, var(--haze) 34%, #0000) 36%, #0000 56%); } .aloft #mist::before { opacity: 0; } .aloft #mist::after { opacity: 1; } .landing #mist::before { opacity: 1; transition: opacity .5s .4s; } .landing #mist::after { opacity: 0; transition: opacity .7s; }
+#vista { position: absolute; inset: 0; display: none; background: var(--haze); } [data-look=normal] #vista { background: linear-gradient(var(--sky1) env(safe-area-inset-top), var(--sky2) 24%); }
+#vista .paint { position: absolute; left: 0; width: 100%; top: calc(23.5% - 92px); height: 220px; } #vista .plain { position: absolute; inset: calc(23.5% + 6px) 0 45%; background: linear-gradient(#0000, var(--g2) 56px); } :root:not([data-look=normal]) #vista :is(.orb, .drift), #vista .drift path:nth-child(3) { display: none; }
+.bar { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 10px); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; pointer-events: none; } .bar > * { pointer-events: auto; }
+.bar .icon { width: 46px; min-height: 46px; margin: 0; background: var(--panel); color: var(--text); box-shadow: 0 4px 14px -5px #0b142466; } .bar .icon svg { stroke-width: 2.8; }
+#rank { --part: 0; position: relative; min-width: 156px; padding: 5px 20px 11px; border-radius: 20px; background: var(--panel); text-align: center; line-height: 1.15; box-shadow: 0 4px 14px -5px #0b142466; }
+#rank span { display: block; font-size: 18px; font-weight: 900; } #rank b { font-variant-numeric: tabular-nums; } #rank small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); }
+#rank::before, #rank::after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 5px; height: 4px; border-radius: 2px; background: var(--board); } #rank::after { background: #3fae62; transform-origin: 0 50%; transform: scaleX(var(--part)); }
+#plan { position: absolute; left: 10px; right: 10px; bottom: calc(max(env(safe-area-inset-bottom), 10px) + 68px); max-width: 460px; margin: auto; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 13px 14px 14px; border-radius: 26px; background: var(--panel); box-shadow: 0 14px 34px -14px #0b142480, 0 2px 8px -4px #0b142440; }
+#plan h2 { margin: 0; font-size: 20px; font-weight: 900; line-height: 1.15; } #plan p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 3px 0 0; color: var(--muted); font-size: 14px; font-weight: 700; line-height: 1.3; }
+#plan em { padding: 1px 9px 2px; border-radius: 99px; background: #2f7fd6; color: #fff; font-style: normal; font-weight: 800; font-size: 13px; } #plan.hard1 em { background: #e07a10; } #plan.hard2 em { background: #d23b33; }
+#plan .mini { width: 60px; height: 60px; grid-row: span 2; align-self: start; } #plan .chips { grid-column: 2 / 4; min-height: 24px; display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; } #plan .chips > span { display: inline-flex; align-items: center; gap: 5px; }
+#plan #level-go { grid-column: 3; grid-row: 1; min-height: 50px; margin: 0 0 4px; padding: 6px 20px; border-radius: 17px; font-size: 18px; font-weight: 900; white-space: nowrap; }
+.dock { position: absolute; left: 10px; right: 10px; bottom: max(env(safe-area-inset-bottom), 10px); max-width: 460px; margin: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dock button { --face: var(--panel); --h: 3px; display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 0; min-height: 0; height: 55px; padding: 0 2px 1px; border-radius: 18px; background: var(--face); color: var(--text); font-size: 12px; font-weight: 800; line-height: 15px; white-space: nowrap; letter-spacing: -.01em; }
+.dock svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; } .dock .coin { gap: 0; } .dock .coin::before { width: 25px; height: 25px; } .dock [data-coins] { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* Schilder an den Beeten */
+.sign { --face: var(--brick); translate: -50% 0; min-width: 32px; height: 32px; padding: 0 8px 3px; display: grid !important; place-items: center; border-radius: 10px; background: linear-gradient(#ffffff73, #fff0 52%), var(--face); color: #14233a; font-size: 17px; font-weight: 900; line-height: 1; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--face) 80%, #24386b), 0 2px 5px #0b142447; font-variant-numeric: tabular-nums; transform-origin: 50% 100%; }
+.sign.now { --face: #ffd75e; min-width: 44px; height: 42px; font-size: 23px; border-radius: 13px; } .sign.hard1 { --face: #ffb765; } .sign.hard2 { --face: #ff8f80; } .sign.shut { opacity: 1; }
+.sign .badge { position: absolute; right: -11px; bottom: -7px; width: 21px; height: 21px; padding: 4px; border-radius: 50%; background: var(--panel); color: var(--text); fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 1px 4px #0b142440; }
+.storm { position: absolute; left: 50%; top: -66px; width: 34px; height: 34px; margin-left: -17px; } .storm svg { display: block; width: 100%; height: 100%; } .now .storm { display: none; }
+.board.up { translate: -50% 0; padding: 4px 13px 6px; border-radius: 9px; border: 2.5px solid #94683f; background: #f3dcae; color: #4a2f14; font-size: 15px; font-weight: 900; line-height: 1.1; white-space: nowrap; box-shadow: 0 3px 6px #0b142433; transform-origin: 50% 47px; }
+#rover { position: absolute; z-index: 2; width: 62px; height: 47px; margin: -92px 0 0 -31px; pointer-events: none; } #rover .cloudy { width: 100%; height: 100%; } #rover:not(.rain) .drops { opacity: 0; }
+
+.board.up::before, .board.up::after { content: ""; position: absolute; z-index: -1; top: 100%; width: 5px; height: 17px; border-radius: 0 0 2px 2px; background: #94683f; } .board.up::before { left: 14%; } .board.up::after { right: 14%; }
+.nameplate { position: absolute; z-index: 3; translate: -50% 0; padding: 5px 12px 6px; border-radius: 12px; background: var(--panel); color: var(--text); font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; box-shadow: 0 5px 16px -5px #0b142480; pointer-events: none; }
+#onward { --face: var(--panel); --h: 3px; position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 78px); width: max-content; min-height: 44px; margin: auto; padding: 6px 18px 7px 12px; display: flex; align-items: center; gap: 7px; border-radius: 22px; background: var(--face); color: var(--text); font-size: 16px; font-weight: 800; }
+#onward[hidden] { display: none; } #onward svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Das Gartenbuch */
+#facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 2px 0 14px; } #facts:empty { display: none; } #facts div { min-width: 0; } #facts .wide { grid-column: 1 / -1; } #facts b, #facts span { display: block; } #facts b { font-size: 28px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; } #facts span { color: var(--muted); font-size: 15px; font-weight: 700; line-height: 1.3; }
+.spell { display: flex; gap: 3px; margin: 0 0 3px !important; } .spell i { flex: 0 1 30px; min-width: 0; aspect-ratio: 1; display: grid; place-items: center; border-radius: 24%; background: linear-gradient(#ffffff73, #fff0 52%), var(--sun); color: var(--on-sun); box-shadow: inset 0 -2px 0 #0002; font-style: normal; font-size: min(17px, 5cqw); font-weight: 900; line-height: 1; }
+#pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; margin: 12px 0 4px; }
+.page { --face: var(--panel); --h: 3px; position: relative; display: block; min-height: 0; margin: 0; padding: 0 0 15px; border-radius: 20px; overflow: hidden; background: var(--face); color: var(--text); text-align: left; box-shadow: 0 2px 8px -3px #0b142440; }
+.page .view { display: block; width: 100%; height: 92px; margin-bottom: 8px; background: linear-gradient(var(--sky1), var(--sky2) 70%); } .page b, .page small { display: block; padding: 0 12px; line-height: 1.25; } .page b { font-size: 16px; font-weight: 900; } .page small { margin-top: 1px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.page::before, .page::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 4px; border-radius: 2px; background: var(--board); } .page::after { background: #3fae62; transform-origin: 0 50%; transform: scaleX(var(--part)); }
+.page.now { box-shadow: 0 0 0 3px var(--sun); } .page.shut { box-shadow: none; } .page.shut > * { opacity: .55; } .page.shut .view { filter: grayscale(1); } .page.shut .badge { position: absolute; right: 10px; top: 60px; width: 26px; height: 26px; padding: 5px; opacity: 1; border-radius: 50%; background: var(--panel); fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Der Flug: Die Karte kippt, alles Stehende klappt auf. Leiste, Tafel und Knöpfe weichen so lange. */
+.aloft #road { overflow: hidden; } .aloft #hill { overflow: visible; } .aloft :is(#land, #tops, .yard) { transform-style: preserve-3d; } .aloft :is(#land, #tops) { transform-origin: 50% 0; will-change: transform; }
+.aloft .up { transform: rotateX(-60deg); } .aloft :is(.floor, .up) { will-change: transform; } .aloft .beyond { display: block; }
+.aloft .wing { display: block; position: absolute; top: 0; bottom: -1px; right: 100%; width: 420%; } .aloft .wing.right { right: auto; left: 100%; }
+.aloft .wing.bank { top: -15px; bottom: auto; height: 26px; background: color-mix(in srgb, #a9a69e, #10203a var(--night)); } .aloft .wing.stream { top: -12.5px; bottom: auto; height: 21px; background: var(--water); }
+.aloft #vista { display: block; }
+:is(.bar, #plan, .dock) { transition: transform .42s cubic-bezier(.2, .8, .2, 1), opacity .3s; } .aloft:not(.landing) .bar { transform: translateY(-90px); opacity: 0; } .aloft:not(.landing) :is(#plan, .dock) { transform: translateY(230px); opacity: 0; }
+.banner { position: absolute; left: 0; right: 0; top: 13%; width: max-content; max-width: 86vw; margin: auto; padding: 14px 26px 16px; border-radius: 24px; background: var(--panel); text-align: center; box-shadow: 0 16px 40px -14px #0b142499; } .banner svg { display: block; width: 190px; margin: 0 auto 6px; } .banner b { display: block; font-size: 22px; font-weight: 900; line-height: 1.2; text-wrap: balance; } .banner small { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--muted); }
+@media (max-width: 350px) { #plan { grid-template-columns: 50px minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 12px 13px; } #plan .mini { width: 50px; height: 50px; } #plan h2 { font-size: 18px; } #plan #level-go { min-height: 46px; padding: 6px 13px; font-size: 16px; border-radius: 15px; } #plan .chips { font-size: 15px; } .dock { gap: 6px; } .dock button { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { :is(.bar, #plan, .dock) { transition: none; } }
