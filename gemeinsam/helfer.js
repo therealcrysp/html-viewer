@@ -10,6 +10,8 @@ const whole = n => Number.isInteger(n) && n >= 0 && n < 1e6 ? n : 0;
 const parse = text => { try { return JSON.parse(text) || {}; } catch (e) { return {}; } };
 const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
 const button = (text, className, action) => { const b = make("button", className, text); b.type = "button"; b.onclick = action; return b; };
+/* Rückt die Einträge einer Zeile zusammen, bis sie hineinpassen: erst enger (tight), dann mit dem Bild über der Zahl (tower) */
+function fitRow(box) { for (const size of ["", "tight", "tower"]) { box.className = size; if (box.scrollWidth <= box.clientWidth) return; } }
 /* Hält den Bildschirm an, wenn der Browser es erlaubt */
 let lock = null;
 async function awake() { try { if (!lock || lock.released) lock = await navigator.wakeLock.request("screen"); } catch (e) {} }

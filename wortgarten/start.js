@@ -40,7 +40,7 @@ function fitWords() {
   $("game").style.setProperty("--rows", Math.max(1, Math.floor((space - 52) / 27)));
 }
 addEventListener("resize", () => {
-  fitWords(); if ($("path").hidden || chart.flight && $("road").clientWidth === chart.W && $("road").clientHeight === chart.H) return; chart.flight?.skip(); drawPath();
+  fitWords(); if (state?.goals) fitRow($("goals")); if ($("path").hidden || chart.flight && $("road").clientWidth === chart.W && $("road").clientHeight === chart.H) return; chart.flight?.skip(); drawPath();
 });
 const sizes = new ResizeObserver(fitWords); for (const id of ["track", "board"]) sizes.observe($(id));
 for (const b of [$("help"), ...document.querySelectorAll("[data-rules],[data-help]")]) b.onclick = openRules;
