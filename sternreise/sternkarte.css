@@ -36,6 +36,10 @@
 #rover::before { content: ""; position: absolute; left: 50%; top: 70%; width: 84px; height: 96px; translate: -50% 0; opacity: 0; background: linear-gradient(#fff3b0d0, #fff3b000); clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); transform: scaleY(.3); transform-origin: 50% 0; transition: opacity .3s, transform .4s cubic-bezier(.2, .8, .2, 1); } #rover.beam::before { opacity: 1; transform: none; }
 #onward { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 88px); width: max-content; min-height: 44px; margin: auto; padding: 6px 18px 7px 12px; display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; } #onward svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Gerade geschafft: Die Fahne wächst aus dem Planeten, und die Lichter zum nächsten gehen an */
+.floor .fresh { opacity: 0; } .bloom .floor .fresh { opacity: 1; transition: opacity .4s; } .bloom .floor .dry { opacity: 0; transition: opacity .3s .3s; }
+.world .fresh { transform: scale(0); transform-origin: 10px -36px; } .bloom .world .fresh { transform: none; transition: transform .5s cubic-bezier(.3, 1.9, .5, 1); }
+
 /* Das Logbuch: oben ein paar Zahlen, darunter jeder Sektor als Streifen mit seinen zehn Planeten */
 #facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin: 2px 0 14px; } #facts:empty { display: none; } #facts div { min-width: 0; } #facts b, #facts span { display: block; } #facts b { font-size: 28px; font-weight: 900; line-height: 34px; font-variant-numeric: tabular-nums; } #facts div > span { color: var(--muted); font-size: 15px; font-weight: 700; line-height: 1.3; }
 .chainlet { display: flex; align-items: center; height: 34px; margin: 0 !important; } .chainlet .gem { flex: 0 1 24px; min-width: 0; aspect-ratio: 1; } .chainlet .gem + .gem { margin-left: 1px; }

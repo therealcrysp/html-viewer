@@ -15,7 +15,7 @@ Oben rechts zeigt eine Flagge die Sprache. Dahinter lassen sich Deutsch und Russ
 
 Wörter aus Buchstabensteinen ziehen und damit Garten für Garten zum Blühen bringen.
 
-- **Der Weg:** Eine Wolke zieht durch zehn Gegenden mit je zehn Gärten, vom Bauerngarten über Seeufer und Waldlichtung bis zum Schlosspark. Ist ein Level geschafft, geht es im Flug über die letzten Gärten zum nächsten. Das Gartenbuch zeigt, was schon alles blüht, und jede Gegend lässt sich von dort noch einmal überfliegen.
+- **Der Weg:** Eine Wolke zieht durch zehn Gegenden mit je zehn Gärten, vom Bauerngarten über Seeufer und Waldlichtung bis zum Schlosspark. Ist ein Level geschafft, blüht sein Garten auf, und es geht einen Schritt weiter. Ist eine ganze Gegend geschafft, führt ein Flug über alle zehn Gärten. Das Gartenbuch zeigt, was schon alles blüht, und jede Gegend lässt sich von dort noch einmal überfliegen.
 - **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen. Es gibt siebzehn Arten von Aufgaben und dazu Eis, Samen, Unkraut, eingefrorene Buchstaben, trockene Erde, Wurzeln mit Ranken, Bienen, Knospen, Raupen und Frostwichtel. Gespeichert werden nur die Stufe und das laufende Level.
 - **Rätsel:** Hier fallen keine neuen Buchstaben nach, und mit ein bis drei Wörtern muss alles gelöst sein.
 - **Tropfen:** Jedes Wort kostet einen. Tau auf einem Buchstaben bringt drei zurück, Wörter ab sieben Buchstaben sind frei. Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld, der letzte leuchtet auf.

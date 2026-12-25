@@ -85,7 +85,7 @@ function plotOf(s, aloft = false) {
 }
 /* Dieselbe Zeile als Elemente der Karte: der Boden und alles Stehende */
 function yardOf(s) {
-  const {W, h} = chart, {land, open, floor, up, at: {bed, mid, out}} = plotOf(s), [ground, e] = ["flat", "tall"].map(kind => { const e = make("div", `yard ${kind} paint${open ? " bloom still" : ""}`); e.dataset.yard = s; e.dataset.land = land; return e; });
+  const {W, h} = chart, {land, open, floor, up, at: {bed, mid, out}} = plotOf(s), [ground, e] = ["flat", "tall"].map(kind => { const e = make("div", `yard ${kind} paint${open && s !== chart.bud ? " bloom still" : ""}`); e.dataset.yard = s; e.dataset.land = land; return e; });
   ground.innerHTML = `<svg class="floor" style="top:-18px;height:${h + 20}px" viewBox="0 -18 ${W} ${h + 20}">${floor}</svg>`; e.innerHTML = up.map(standing).join("");
   if (s > 0) e.append(signOf(s, bed, mid + 7)); if (s > 0 && spotIn(s) === REGION - 1) { const post = make("b", "up board", T.lands[landOf(s + 1).key]); post.style.left = `${short(out)}px`; post.style.top = "-37px"; e.append(post); }
   return [ground, e];
@@ -120,21 +120,20 @@ function drawPlan() {
 
 /* ---------- Den Weg zeigen ---------- */
 let walking = 0; // Zählt mit, damit nur der letzte Aufbau weiterläuft
-function drawPath() { document.body.dataset.land = landOf(way.stage).key; drawPlan(); drawVista(); drawScene(); drawMap(); }
+function drawPath() { document.body.dataset.land = landOf(way.stage).key; drawPlan(); drawScene(); drawMap(); }
 function drawMap() { drawChart(way.stage); const rover = $("rover"); rover.style.left = `${GAME.spot(way.stage)}%`; rover.style.top = `${chart.foot}px`; $("onward").lastChild.data = T.stageN(way.stage); }
 /* Ist das Level fertig gebaut, steht mehr auf der Tafel. Wird sie dadurch höher, rückt die Karte nach. */
 function fitMap() { if (chart.flight || $("path").hidden) return; const {foot, h} = chart; chartSize(); if (chart.foot === foot && chart.h === h) return; drawMap(); if (!calm.matches) $("hill").animate({translate: [`0 ${foot - chart.foot}px`, "0 0"]}, {duration: 240, easing: "ease-out"}); }
 async function showPath(won, how) {
-  const own = ++walking, gone = () => own !== walking || $("path").hidden; storeWay(); view("path", won ? true : how); drawPath(); if (!won || calm.matches) { await pause(360); return sow(); }
-  /* Geschafft: Es geht über die blühenden Gärten bis zum neuen, den gießt die Wolke, und er blüht auf. Nach dem zehnten Garten einer Gegend führt der Flug über alle zehn. */
-  const whole = spotIn(won) === REGION - 1, from = Math.max(won > 1 ? 1 : 0, won - (whole ? REGION - 1 : 4)) - .55;
-  await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 520, act: flight => { if (!gone()) return bloom(flight, won, whole); }}]}); if (gone()) return;
+  const own = ++walking, gone = () => own !== walking || $("path").hidden, lively = won && !calm.matches, whole = lively && spotIn(won) === REGION - 1; storeWay(); view("path", won ? true : how); chart.bud = lively && !whole ? won : 0; drawPath(); if (!lively) { await pause(360); return sow(); }
+  /* Geschafft: Die Wolke gießt den Garten, er blüht auf, und es geht einen Schritt weiter. Erst nach dem zehnten Garten einer Gegend führt ein Flug über alle zehn. */
+  const feast = at => { if (!gone()) return bloom(at, won, whole); }, from = won - REGION + .45; if (whole) { drawVista(); await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 520, act: feast}]}); } else await stride(feast); if (gone()) return;
   $("rank").animate([{transform: "none"}, {transform: "scale(1.12)"}, {transform: "none"}], {duration: 420, easing: "ease-out"}); fitMap(); return sow();
 }
 /* An jedem Garten, über den es geht, ein Ton und ein paar Funken */
 const ringing = () => { let n = 0; return s => { chime(5 + n++ % 8); if (chart.flight) glitz(chart.flight.seat(s), 7, 0); }; };
-async function bloom(flight, stage, whole) {
-  const rover = $("rover"); rover.classList.add("rain"); await pause(420); flight.open(); [0, 2, 4, 5, 7].forEach((n, i) => chime(5 + n, .1 + i * .09)); glitz(flight.seat(stage), 30); if (whole) { banner(T.landDone(T.lands[landOf(stage).key]), T.landNext(T.lands[landOf(stage + 1).key]), REGION); sound.win(); } await pause(whole ? 2900 : 760); rover.classList.remove("rain");
+async function bloom(at, stage, whole) {
+  const rover = $("rover"); rover.classList.add("rain"); await pause(whole ? 420 : 520); at.open(); [0, 2, 4, 5, 7].forEach((n, i) => chime(5 + n, .1 + i * .09)); glitz(at.seat(stage), 30); if (whole) { banner(T.landDone(T.lands[landOf(stage).key]), T.landNext(T.lands[landOf(stage + 1).key]), REGION); sound.win(); } await pause(whole ? 2900 : 700); rover.classList.remove("rain");
 }
 /* Ansage im Flug: Für jeden der n Gärten geht eine Blüte auf. */
 function banner(title, note, n) {

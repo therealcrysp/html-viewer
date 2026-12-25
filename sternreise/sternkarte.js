@@ -41,13 +41,14 @@ function plotOf(s, aloft = false) {
   const {W, h} = chart, sky = skyOf(s), {key} = sectorOf(s), n = spotIn(s), dice = diceOf(way.base, s, 815), at = (a, b) => between(dice, a, b), planet = W * GAME.spot(s) / 100, mid = h / 2, side = planet < W / 2 ? 1 : -1, F = W * (side > 0 ? .765 : .235), small = Math.max(.7, Math.min(1.16, h / 188)), last = s > 0 && n === SECTOR - 1, size = small * (last ? 1.2 : 1.04), out = wayAt(s + .5), open = s < way.stage;
   /* Gemessen wird ab der Erde oder ab dem Tor, durch das man in den Sektor gekommen ist. Jeder Planet liegt auf seinem Ring. */
   const later = s > SECTOR, first = s > 0 ? s - n : 1, cx = later ? wayAt(first - .5) : W * GAME.spot(0) / 100, cy = later ? h * (n + 1) : mid + s * h, ringOf = k => Math.hypot(W * GAME.spot(first + k) / 100 - cx, h * (k + (later ? .5 : 1))), ring = (d, c) => d && `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.200" opacity=".17"/>`;
-  const r = {W, h, F, planet, dice, at, glow: sky.glow, mist: sky.mist, cx, cy, far: s > 0 ? ringOf(n) : 0, cloud: (x, y, a, b) => oval(x, y, a, b, `url(#cloud-${key})`)}, up = [], put = (x, y, w, tall, art, more) => up.push({x, y, w, tall, art, ...more}), both = (dry, fresh) => aloft && s === way.stage - 1 ? `<g class="dry">${dry}</g><g class="fresh">${fresh}</g>` : open ? fresh : dry;
-  const lights = (list, lit) => list.filter(([x, y]) => y >= 0 && y < h && Math.hypot(x - planet, y - mid) > 40 * size + 7).map(([x, y]) => ball(x, y, lit ? 2.5 : 1.7, lit && lookNow() !== "bonbon" ? "#ffffff" : sky.glow, `opacity="${lit ? .92 : .5}"`)).join(""), ahead = s >= 0 ? lightsOf(s) : [], behind = s > 0 ? lightsOf(s - 1).map(([x, y]) => [x, y + h]) : [];
+  const r = {W, h, F, planet, dice, at, glow: sky.glow, mist: sky.mist, cx, cy, far: s > 0 ? ringOf(n) : 0, cloud: (x, y, a, b) => oval(x, y, a, b, `url(#cloud-${key})`)}, up = [], put = (x, y, w, tall, art, more) => up.push({x, y, w, tall, art, ...more}), both = (dry, fresh) => (aloft ? s === way.stage - 1 : s && s === chart.bud) ? `<g class="dry">${dry}</g><g class="fresh">${fresh}</g>` : open ? fresh : dry;
+  const bud = !aloft && s > 0 && s === chart.bud, over = W * GAME.spot(s + 1) / 100; // Gleich gehen von hier bis zum nächsten Planeten alle Lichter auf einmal an, deshalb liegen sie so lange alle in dieser Zeile
+  const lights = (list, lit) => list.filter(([x, y]) => (bud || y >= 0 && y < h) && Math.hypot(x - planet, y - mid) > 40 * size + 7 && Math.hypot(x - over, y - mid + h) > 48 * small + 7).map(([x, y]) => ball(x, y, lit ? 2.5 : 1.7, lit && lookNow() !== "bonbon" ? "#ffffff" : sky.glow, `opacity="${lit ? .92 : .5}"`)).join(""), ahead = s >= 0 ? lightsOf(s) : [], behind = s > 0 ? lightsOf(s - 1).map(([x, y]) => [x, y + h]) : [];
   let floor = ring(Array.from({length: SECTOR}, (_, k) => arcIn(cx, cy, ringOf(k), h)).join(""), sky.glow) + (last ? ring(arcIn(out, 0, Math.hypot(W * GAME.spot(s + 1) / 100 - out, mid), h), skyOf(s + 1).glow) : "") + (s > 0 ? DRIFTS[key](r) : "") + row(9, () => ball(at(0, W), at(0, h), at(.5, 1.3), sky.glow, `opacity="${short(at(.25, .8))}"`)) + shape(twinkle(short(at(8, W - 8)), short(at(8, h - 8)), short(at(2, 3.4))), sky.glow, 'opacity=".6"');
-  floor += lights(behind, s <= way.stage) + both(lights(ahead, false), lights(ahead, true));
+  floor += (!aloft && chart.bud && s === chart.bud + 1 ? "" : lights(behind, s <= way.stage)) + both(lights(ahead, false), lights(ahead, true));
   if (last) put(out, 6, 92, 84, gate(skyOf(s + 1).glow));
   if (s > 0) { const [w, tall, art] = THINGS[key][last ? 3 : n % 3](diceOf(way.base, s, 58)), m = small * (last ? 1 : .94); put(F, h * (last ? .72 : .66), w * m, tall * m, group(0, 0, m, side < 0 && !last ? `<g transform="scale(-1 1)">${art}</g>` : art), {kind: "thing"}); }
-  if (s >= 0) { const wide = 150 * size, tall = 118 * size, round = art => group(0, -52 * size, size, art); put(planet, mid + 52 * size, wide, tall, round(s ? both(globe(s, s <= way.stage), globe(s) + FLAG) : HOME(dice)), {kind: "world", base: mid}); }
+  if (s >= 0) { const wide = 150 * size, tall = 118 * size, round = art => group(0, -52 * size, size, art); put(planet, mid + 52 * size, wide, tall, round(!s ? HOME(dice) : bud ? globe(s) + `<g class="fresh">${FLAG}</g>` : both(globe(s, s <= way.stage), globe(s) + FLAG)), {kind: "world", base: mid}); }
   if (aloft) {
     for (let i = 0; i < 18; i++) { const k = i % 4, high = at(-190, 300); put(W * (i % 3 ? at(-1.1, 2.1) : at(-2.4, 3.4)), h * at(0, 1), 14, 14, group(0, -7, 1, k > 2 ? shape(twinkle(0, 0, 6.5), "#ffffff") : ball(0, 0, 5.6 - k, sky.glow, 'opacity=".2"') + ball(0, 0, 2.6 - k * .6, k ? sky.glow : "#ffffff")), {only: true, lift: high, key: `star ${sky.glow} ${k}`}); }
     [-.42, 1.46, -1.05, 2.1].forEach((x, i) => { const k = (s + i + 12) % 3, [w, tall, art] = THINGS[key][k](diceOf(way.base, k, 59)); if (at(0, 1) < .72) put(W * (x + at(-.16, .16)), h * at(.1, .9), w, tall, art, {only: true, coarse: 1.5, lift: at(-40, 70), key: `${key} ${k}`}); });
@@ -115,17 +116,16 @@ async function buildPlans(own) {
   }
 }
 async function showPath(won, how) {
-  const own = ++walking, gone = () => own !== walking || $("path").hidden; storeWay(); view("path", won ? true : how); drawPath(); if (!won || calm.matches) { await pause(360); return buildPlans(own); }
-  /* Geschafft: Es geht über die besuchten Planeten bis zum neuen, dort kommt die Fahne hin. Nach dem zehnten eines Sektors führt der Flug über alle zehn. */
-  const whole = spotIn(won) === SECTOR - 1, from = Math.max(won > 1 ? 1 : 0, won - (whole ? SECTOR - 1 : 4)) - .55; drawVista(Math.max(1, Math.ceil(from)));
-  await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 460, act: flight => { if (!gone()) return arrive(flight, won, whole); }}]}); if (gone()) return;
+  const own = ++walking, gone = () => own !== walking || $("path").hidden, lively = won && !calm.matches, whole = lively && spotIn(won) === SECTOR - 1; storeWay(); view("path", won ? true : how); chart.bud = lively && !whole ? won : 0; drawPath(); if (!lively) { await pause(360); return buildPlans(own); }
+  /* Geschafft: Der Planet bekommt seine Fahne, und es geht einen Schritt weiter. Erst nach dem zehnten eines Sektors führt ein Flug über alle zehn. */
+  const feast = at => { if (!gone()) return arrive(at, won, whole); }, from = won - SECTOR + .45; if (whole) { drawVista(Math.ceil(from)); await fly({from, bud: won, pass: ringing(), stops: [{at: won, ms: 500 + 330 * (won - from), stay: 460, act: feast}]}); } else await stride(feast); if (gone()) return;
   $("rank").animate([{transform: "none"}, {transform: "scale(1.1)"}, {transform: "none"}], {duration: 420, easing: "ease-out"}); fitMap(); return buildPlans(own);
 }
 /* An jedem Planeten, über den es geht, ein Ton und ein paar Funken */
 const ringing = () => { let n = 0; return s => { sound.pass(n++); if (chart.flight) { drawVista(s, true); glitz(chart.flight.seat(s), 6, 0); } }; };
 /* Ankunft: Der Lichtkegel tastet den Planeten ab, dann leuchtet er auf und trägt die Fahne. */
-async function arrive(flight, stage, whole) {
-  const rover = $("rover"); rover.classList.add("beam"); await pause(420); flight.open(); sound.goal(); glitz(flight.seat(stage), 26); if (whole) { banner(T.sectorDone(T.sectors[sectorOf(stage).key]), T.sectorNext(T.sectors[sectorOf(stage + 1).key]), stage); sound.win(); } await pause(whole ? 2900 : 800); rover.classList.remove("beam"); drawVista(way.stage, true);
+async function arrive(at, stage, whole) {
+  const rover = $("rover"); rover.classList.add("beam"); await pause(whole ? 420 : 520); at.open(); sound.goal(); glitz(at.seat(stage), 26); if (whole) { banner(T.sectorDone(T.sectors[sectorOf(stage).key]), T.sectorNext(T.sectors[sectorOf(stage + 1).key]), stage); sound.win(); } await pause(whole ? 2900 : 620); rover.classList.remove("beam"); drawVista(way.stage, true);
 }
 /* Ansage im Flug, darüber alle zehn Planeten des Sektors */
 function banner(title, note, last, n = SECTOR) {
