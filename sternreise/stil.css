@@ -133,4 +133,4 @@ dialog{border:0;padding:0 20px calc(env(safe-area-inset-bottom) + 24px);width:10
 /* Russisch: längere Wörter */
 :lang(ru) .logo{font-size:min(13.400vw,62px,9vh)}:lang(ru) #path .center{flex-wrap:nowrap;gap:6px}:lang(ru) #path .center .link{padding:8px 11px;font-size:14px;white-space:nowrap}
 :lang(ru) .pets b{font-size:12.500px;letter-spacing:-.02em}
-@media (max-height:420px){.solo #count-box{display:none}} /* Quer ist die Leiste schmal, die Punkte gehen vor */
+@media (max-height:420px){.solo #count-box{display:none}.solo .meter{padding:0 9px}.solo .meter b{font-size:18px}.solo .meter small{font-size:11px}} /* Quer ist die Leiste schmal, die Punkte gehen vor */
