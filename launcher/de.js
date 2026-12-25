@@ -1,5 +1,5 @@
 "use strict";
-/* TEXTE DES HTML-ÖFFNERS, DEUTSCH
+/* TEXTE DES APP-LAUNCHERS, DEUTSCH
 
    SO ÄNDERST DU EINEN TEXT
    1. Ändere nur, was zwischen "…" oder zwischen `…` steht. Davor steht der Name des Eintrags, der bleibt.
@@ -12,7 +12,7 @@
    In ru.js stehen dieselben Einträge in derselben Reihenfolge, mit dem deutschen Text daneben.
 */
 Object.assign(T, {
-  title: "HTML-Öffner",
+  title: "App-Launcher",
   and: "und",
   language: "Sprache",
   current: "ausgewählt", // Zusatz bei der gewählten Sprache
@@ -71,7 +71,7 @@ Object.assign(T, {
   privacy5: "Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.",
 
   privacy6: paragraph`
-    <a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">HTML-Öffner</a> und
+    <a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">App-Launcher</a> und
     Standardapps von therealcrysp sind lizenziert unter <a
     href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener">Creative
     Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International</a>, ohne

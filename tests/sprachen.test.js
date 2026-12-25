@@ -1,7 +1,7 @@
 /* Sprachpakete ohne Browser prüfen: node --test tests/sprachen.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {root, read, packOf, rulesOf, wordsOf, LANGS} = require("./laden.js");
-const GROUPS = {oeffner: [""], wortgarten: ["gemeinsam", "wortgarten"], sternreise: ["gemeinsam", "sternreise"]};
-const fileOf = (part, lang) => part ? `${part}/sprache/${lang}.js` : `oeffner/${lang}.js`;
+const GROUPS = {launcher: [""], wortgarten: ["gemeinsam", "wortgarten"], sternreise: ["gemeinsam", "sternreise"]};
+const fileOf = (part, lang) => part ? `${part}/sprache/${lang}.js` : `launcher/${lang}.js`;
 const load = (parts, lang) => packOf(parts.map(p => fileOf(p, lang)), lang);
 const packs = Object.fromEntries(Object.entries(GROUPS).map(([g, parts]) => [g, Object.fromEntries(LANGS.map(l => [l, load(parts, l).T]))]));
 /* Alle Texte eines Pakets mit ihrem Weg. Funktionen werden mit Beispielen aufgerufen. */
@@ -20,7 +20,7 @@ test("Jede Sprache hat dieselben Schlüssel", () => {
 
 test("Die Pakete sind zum Vergleichen gleich aufgebaut: dieselbe Reihenfolge, lange Texte auf mehreren Zeilen", () => {
   const order = (v, way = "") => v && typeof v === "object" && !Array.isArray(v) && way !== ".letters" ? Object.keys(v).flatMap(k => [`${way}.${k}`, ...(Object.getOwnPropertyDescriptor(v, k).get ? [] : order(v[k], `${way}.${k}`))]) : [];
-  for (const part of ["", "gemeinsam", "wortgarten", "sternreise"]) { const [de, ru] = LANGS.map(l => order(load([part], l).T)); assert.deepEqual(ru, de, part || "oeffner"); for (const l of LANGS) for (const [i, line] of read(fileOf(part, l)).split("\n").entries()) assert.ok(line.length < 150, `${fileOf(part, l)}:${i + 1} ist zu lang`); }
+  for (const part of ["", "gemeinsam", "wortgarten", "sternreise"]) { const [de, ru] = LANGS.map(l => order(load([part], l).T)); assert.deepEqual(ru, de, part || "launcher"); for (const l of LANGS) for (const [i, line] of read(fileOf(part, l)).split("\n").entries()) assert.ok(line.length < 150, `${fileOf(part, l)}:${i + 1} ist zu lang`); }
 });
 
 test("Lange Texte: Umbrüche fallen weg, eine leere Zeile bleibt, Eingesetztes bleibt, wie es ist", () => {
@@ -48,7 +48,7 @@ test("Russisch enthält kein Deutsch und Deutsch kein Russisch", () => {
 
 test("Jeder verwendete Text steht in den Paketen", () => {
   const js = dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith(".js") && f !== "bauplaene.js").map(f => [`${dir}/${f}`, read(`${dir}/${f}`)]);
-  for (const [name, files] of [["oeffner", [["index.html", read("index.html")]]], ...["wortgarten", "sternreise"].map(g => [g, [[`${g}/index.html`, read(`${g}/index.html`)], ...js(g)]]), ["gemeinsam", js("gemeinsam").filter(([f]) => !f.endsWith("sprache.js"))]]) for (const [file, text] of files) {
+  for (const [name, files] of [["launcher", [["index.html", read("index.html")]]], ...["wortgarten", "sternreise"].map(g => [g, [[`${g}/index.html`, read(`${g}/index.html`)], ...js(g)]]), ["gemeinsam", js("gemeinsam").filter(([f]) => !f.endsWith("sprache.js"))]]) for (const [file, text] of files) {
     const keys = [...text.matchAll(/\{\{(\w+)\}\}/g), ...text.matchAll(/(?<![\w$.])T\.(\w+)/g)].map(m => m[1]);
     for (const k of keys) for (const l of LANGS) for (const T of name === "gemeinsam" ? [packs.wortgarten[l], packs.sternreise[l]] : [packs[name][l]]) assert.ok(k in T, `${file}: ${k} fehlt auf ${l}`);
     // Was zu sehen ist, steht in den Paketen und nicht im Quelltext
@@ -81,7 +81,7 @@ for (const lang of LANGS) test(`Wortgarten auf ${lang}: Buchstaben, Wörter und 
   for (const stage of [1, 4, 9, 10]) { const p = makeStage(lex, 5, stage); assert.ok(p.goals.length && p.fuel > 3); assert.ok([0, 1, 2, 3].some(i => { const n = rehearse(lex, p, 40 + i, 60); return n && n <= p.fuel + 6; }), `Stufe ${stage} zu schaffen`); }
 });
 
-test("Öffner: Wer offline ist, findet alle Dateien im Speicher des Browsers", () => {
+test("Launcher: Wer offline ist, findet alle Dateien im Speicher des Browsers", () => {
   const sw = read("sw.js"), kept = JSON.parse(sw.match(/addAll\((\[[^\]]*\])\)/)[1]); for (const f of kept) assert.ok(fs.existsSync(path.join(root, f)), f);
   const page = read("index.html"); for (const f of [page.match(/<script src="([^"]+)"/)[1], ...LANGS.map(l => page.match(/data-pakete="([^"]+)"/)[1].replace("*", l))]) assert.ok(kept.includes(f), f);
 });

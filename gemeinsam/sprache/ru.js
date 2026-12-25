@@ -138,29 +138,29 @@ Object.assign(T, {
 
     // Dieses Rennen läuft auf Russisch.
     // Zusammen spielt ihr nur in derselben Sprache.
-    // Du wählst sie im HTML-Öffner oben rechts bei der Flagge.
+    // Du wählst sie im App-Launcher oben rechts bei der Flagge.
     language: paragraph`
       Эта гонка идёт на немецком.
       Вместе можно играть только на одном языке.
-      Выбрать его можно в открывалке HTML, флажок справа вверху.
+      Выбрать его можно в лаунчере, флажок справа вверху.
     `,
 
     // Deine Version von … ist veraltet.
-    // Schließ den HTML-Öffner ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.
+    // Schließ den App-Launcher ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.
     get old() {
       return paragraph`
         У тебя старая версия игры «${T.title}».
-        Полностью закрой открывалку HTML и снова открой её с интернетом, тогда игра обновится.
+        Полностью закрой лаунчер и снова открой его с интернетом, тогда игра обновится.
       `;
     },
 
     // Der Spielleiter hat eine veraltete Version von ….
-    // Dort muss der HTML-Öffner ganz geschlossen und mit Internet neu gestartet werden, danach das Rennen neu
+    // Dort muss der App-Launcher ganz geschlossen und mit Internet neu gestartet werden, danach das Rennen neu
     // eröffnen.
     get oldHost() {
       return paragraph`
         У ведущего старая версия игры «${T.title}».
-        Пусть он полностью закроет открывалку HTML, снова откроет её с интернетом и начнёт гонку заново.
+        Пусть он полностью закроет лаунчер, снова откроет его с интернетом и начнёт гонку заново.
       `;
     },
   },

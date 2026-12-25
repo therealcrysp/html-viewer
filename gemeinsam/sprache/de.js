@@ -113,20 +113,20 @@ Object.assign(T, {
     language: paragraph`
       Dieses Rennen läuft auf Russisch.
       Zusammen spielt ihr nur in derselben Sprache.
-      Du wählst sie im HTML-Öffner oben rechts bei der Flagge.
+      Du wählst sie im App-Launcher oben rechts bei der Flagge.
     `,
 
     get old() {
       return paragraph`
         Deine Version von ${T.title} ist veraltet.
-        Schließ den HTML-Öffner ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.
+        Schließ den App-Launcher ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.
       `;
     },
 
     get oldHost() {
       return paragraph`
         Der Spielleiter hat eine veraltete Version von ${T.title}.
-        Dort muss der HTML-Öffner ganz geschlossen und mit Internet neu gestartet werden, danach das Rennen neu
+        Dort muss der App-Launcher ganz geschlossen und mit Internet neu gestartet werden, danach das Rennen neu
         eröffnen.
       `;
     },

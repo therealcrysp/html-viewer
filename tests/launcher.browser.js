@@ -1,4 +1,4 @@
-/* HTML-Öffner im echten Browser prüfen: node tests/oeffner.browser.js [Ordner für Bilder] [Teil des Namens einer Prüfung]
+/* App-Launcher im echten Browser prüfen: node tests/launcher.browser.js [Ordner für Bilder] [Teil des Namens einer Prüfung]
    Braucht Playwright mit Chromium. Alle Teile laufen gleichzeitig, jeder mit eigenem Speicher.
    Fremde Server gibt es nur scheinbar: Jeder Name unter evil.test führt zu einem Lauscher auf diesem Rechner. */
 const {chromium} = require("playwright"), assert = require("node:assert/strict"), dgram = require("node:dgram"), fs = require("node:fs"), net = require("node:net"), path = require("node:path"), {serve} = require("./laden.js");
@@ -115,15 +115,15 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       const page = await device(), all = doc(Object.entries(STAYING).map(([n, f]) => f(n)).join("\n")), windows = []; page.context().on("page", p => windows.push(p.url()));
       await load(page, all);
       await Promise.all([wait(4000), ...Object.entries(LEAVING).map(async ([n, f]) => { const p = await device(); p.context().on("page", x => windows.push(x.url())); await pick(p, "x.html", f(n)); await wait(3500); assert.equal(p.url(), url); await p.context().close(); })]);
-      assert.deepEqual([...caught], [], "Der Lauscher hat nichts gehört"); assert.deepEqual(windows, []); assert.equal(page.url(), url); assert.ok(await page.locator("#ask[open]").count(), "Der Öffner fragt nach"); await shot(page, "frage-boese");
-      const open = await browser.newPage(); await open.route("**/offen", r => r.fulfill({body: all, contentType: "text/html"})); await open.goto(`${url}offen`).catch(() => {}); await until(() => caught.size >= 15, "Gegenprobe: ohne Öffner kommt fast alles an");
+      assert.deepEqual([...caught], [], "Der Lauscher hat nichts gehört"); assert.deepEqual(windows, []); assert.equal(page.url(), url); assert.ok(await page.locator("#ask[open]").count(), "Der Launcher fragt nach"); await shot(page, "frage-boese");
+      const open = await browser.newPage(); await open.route("**/offen", r => r.fulfill({body: all, contentType: "text/html"})); await open.goto(`${url}offen`).catch(() => {}); await until(() => caught.size >= 15, "Gegenprobe: ohne Launcher kommt fast alles an");
     },
     async "Bösartige Datei: keine direkte Verbindung zu anderen Geräten, auch nicht über Umwege"() {
       const run = async (html, open) => { const d = dgram.createSocket("udp4"); let hits = 0; d.on("message", () => hits++); await new Promise(done => d.bind(0, "127.0.0.1", done)); const p = await device(); if (open) await p.setContent(html(rtc(d.address().port))); else await pick(p, "x.html", html(rtc(d.address().port))); await wait(4000); d.close(); await p.context().close(); return hits; };
       const [control, ...hits] = await Promise.all([run(PEERS.direkt, true), ...Object.values(PEERS).map(h => run(h))]);
       assert.ok(control > 0, "Gegenprobe: ohne Schutz kommen Pakete an"); assert.deepEqual(Object.fromEntries(Object.keys(PEERS).map((k, i) => [k, hits[i]])), Object.fromEntries(Object.keys(PEERS).map(k => [k, 0])));
     },
-    async "Bösartige Datei: kein Zugriff auf den Öffner, keine Endlosschleife, keine Fragenflut"() {
+    async "Bösartige Datei: kein Zugriff auf den Launcher, keine Endlosschleife, keine Fragenflut"() {
       const page = await device(), app = await load(page, doc(`<p id="o"></p><script>const t=[];for(const f of [()=>top.document.title,()=>parent.document.title,()=>top.indexedDB,()=>indexedDB.open("html-viewer"),()=>document.cookie="a=b;"+(document.cookie||[].x.y)])try{f();t.push("offen")}catch(e){t.push("zu")}o.textContent=t.join(" ");for(let i=0;i<5000;i++)window.open("https://a"+i+".evil.test/")</script>`));
       await app.getByText("zu zu zu zu zu").waitFor(); for (let i = 0; i < 2; i++) { await page.locator("#ask[open]").waitFor(); await page.click("#ask-no"); await wait(150); } await wait(400); assert.equal(await page.locator("#ask[open]").count(), 0, "Nach zwei Absagen ist Ruhe");
       await home(page); await pick(page, "schleife.html", doc(`<script>location.reload()</script>`)); await until(async () => /ständig neu geladen/.test(await page.textContent("#toast")), "Schleife beendet"); assert.ok(await page.locator("#home").isVisible());
@@ -143,7 +143,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       const page = await device({geolocation: {latitude: 52.5, longitude: 13.4}, permissions: ["geolocation", "clipboard-read", "clipboard-write"], acceptDownloads: true}), opened = []; await page.context().route(/example\.test/, r => r.fulfill({body: "<script>document.title=String(window.opener)</script>", contentType: "text/html"})); page.context().on("page", p => opened.push(p));
       const app = await load(page, doc(`<p id="o"></p><a href="https://seite.example.test/a?b=1">Link</a><a href="#ziel">Sprung</a><button id="d">Sichern</button><button id="g">Ort</button><button id="z">Einfügen</button><button id="l">Weg</button><h2 id="ziel" style="margin-top:2000px">Ziel</h2>
         <script>const q=t=>o.textContent=t;d.onclick=()=>{const a=document.createElement("a"),u=URL.createObjectURL(new Blob(["a;b"],{type:"text/html"}));a.href=u;a.download="Liste\\u202Etxt.csv";a.click();URL.revokeObjectURL(u)};g.onclick=()=>navigator.geolocation.getCurrentPosition(p=>q("Ort "+p.coords.latitude),e=>q("Ort nein "+e.code));z.onclick=()=>navigator.clipboard.readText().then(t=>q("Text "+t),e=>q(e.name));l.onclick=()=>location.href="https://seite.example.test/weg"</script>`));
-      await app.getByText("Link").click(); await page.locator("#ask[open]").waitFor(); assert.equal(await page.textContent("#ask-title"), "seite.example.test öffnen?"); assert.equal(opened.length, 0); await yes(page); await until(() => opened.length === 1, "neuer Tab"); await until(async () => (await opened[0].title()) === "null", "ohne Zugriff auf den Öffner"); await opened[0].close();
+      await app.getByText("Link").click(); await page.locator("#ask[open]").waitFor(); assert.equal(await page.textContent("#ask-title"), "seite.example.test öffnen?"); assert.equal(opened.length, 0); await yes(page); await until(() => opened.length === 1, "neuer Tab"); await until(async () => (await opened[0].title()) === "null", "ohne Zugriff auf den Launcher"); await opened[0].close();
       await app.getByText("Sprung").click(); await until(() => app.locator("#ziel").evaluate(e => scrollY > 500 && location.hash === "#ziel"), "Sprungziel"); await app.locator("#o").evaluate(() => scrollTo(0, 0));
       await app.locator("#d").click(); await page.locator("#ask[open]").waitFor(); assert.match(await page.textContent("#ask-list"), /^Liste_txt\.csv \(1 KB\)$/); const [file] = await Promise.all([page.waitForEvent("download"), yes(page)]); assert.equal(file.suggestedFilename(), "Liste_txt.csv"); assert.equal(fs.readFileSync(await file.path(), "utf8"), "a;b");
       await wait(150); await app.locator("#g").click(); await page.locator("#ask[open]").waitFor(); await yes(page); await app.getByText("Ort 52.5").waitFor();
@@ -162,7 +162,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await app.getByText("Skript läuft").waitFor(); assert.deepEqual(await app.locator("#o").evaluate(e => [getComputedStyle(e).color, b.naturalWidth]), ["rgb(1, 2, 3)", 40]); await wait(700); assert.equal(await page.locator("#ask[open]").count(), 0, "keine Frage nach der eigenen Adresse"); await app.getByText("Weiter").click(); await app.getByText("gemerkt").waitFor();
       await home(page); assert.match(await page.locator(".app img").getAttribute("src"), /^data:image\/svg\+xml;base64,/); await until(() => page.locator(".app img").evaluate(i => i.naturalWidth > 0), "Symbol geladen");
     },
-    async "Rennen zu zweit geht auch im Öffner"() {
+    async "Rennen zu zweit geht auch im Launcher"() {
       await Promise.all(["Sternreise", "Wortgarten"].map(async game => {
         const {host, ben, enter} = await pair(game, "de", "de"); await enter(); await until(async () => /dabei/.test(await ben.app.locator("#lobby-title").textContent()), `${game}: zugelassen`); await shot(ben.page, `lobby-${game}`); await ben.app.locator("#ready").click();
         await host.app.locator("#start-race").click(); await until(() => ben.app.locator("#board").isVisible(), `${game}: Rennen läuft`); assert.equal(await ben.page.locator("#ask[open]").count(), 0, "Standardapps fragen nicht nach Internet");
@@ -176,13 +176,13 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
         const {ben} = await pair("Wortgarten", "de", "ru"); await until(async () => /Эта гонка идёт на немецком/.test(await ben.app.locator("body").innerText()), "Hinweis auf die andere Sprache"); await shot(ben.page, "andere-sprache");
       })()]);
     },
-    async "Flagge oben rechts: stellt Öffner und Standardapps um, bleibt gemerkt und lädt nichts nach"() {
+    async "Flagge oben rechts: stellt Launcher und Standardapps um, bleibt gemerkt und lädt nichts nach"() {
       const page = await device(), {width} = page.viewportSize(), b = await page.locator("#flag").boundingBox(), from = asked.length; assert.ok(b.x + b.width > width - 25 && b.y < 60 && b.height >= 40, "oben rechts, gut zu treffen");
       assert.equal(await page.getAttribute("#flag", "aria-label"), "Sprache: Deutsch"); for (const game of ["Sternreise", "Wortgarten"]) await add(page, game);
       await page.locator(".app", {hasText: "Sternreise"}).click(); let app = appOf(page); await app.locator("#solo-go").waitFor(); await app.locator("body").evaluate(() => localStorage.setItem("steinrennen-probe", "da")); await wait(300); await home(page);
       const fetched = asked.slice(from); assert.ok(fetched.length > 40); assert.ok(fetched.every(a => a.startsWith("GET ")), "Es wird nur gelesen, nie etwas hochgeladen");
       await page.click("#flag"); await wait(300); await shot(page, "sprache"); assert.deepEqual(await page.locator("#languages button").allTextContents(), ["Deutsch", "Русский"]); await page.locator("#languages button", {hasText: "Русский"}).click(); await page.locator('html[lang="ru"]').waitFor(); await page.locator(".app", {hasText: "Звёздный рейс"}).waitFor();
-      assert.equal(await page.title(), "Открывалка HTML"); assert.equal(await page.getAttribute("#flag", "aria-label"), "Язык: Русский"); await shot(page, "start-ru");
+      assert.equal(await page.title(), "Лаунчер"); assert.equal(await page.getAttribute("#flag", "aria-label"), "Язык: Русский"); await shot(page, "start-ru");
       await page.context().route(u => /wortgarten|sternreise|gemeinsam/.test(u.pathname), r => r.abort()); // Ab hier ohne Netz: Beide Sprachen sind schon da
       await page.locator(".app", {hasText: "Звёздный рейс"}).click(); await app.locator("#solo-go", {hasText: "Один игрок"}).waitFor(); assert.equal(await app.locator("body").evaluate(() => localStorage.getItem("steinrennen-probe")), "da", "Der Spielstand bleibt"); assert.doesNotMatch(await app.locator("body").innerText(), GERMAN); await home(page);
       await page.locator(".app", {hasText: "Сад слов"}).click(); for (const name of ["Дальше", "Поехали!"]) { await app.getByRole("button", {name}).first().click(); await wait(400); } await app.locator("#solo-go", {hasText: "Один игрок"}).waitFor(); assert.doesNotMatch(await app.locator("body").innerText(), GERMAN); await shot(page, "wortgarten-ru"); await home(page);

@@ -1,7 +1,7 @@
-/* HTML-Öffner, Copyright (c) 2026 therealcrysp. CC BY-NC-SA 4.0, https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md */
+/* App-Launcher, Copyright (c) 2026 therealcrysp. CC BY-NC-SA 4.0, https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md */
 // Netz zuerst und immer nachgefragt, damit Updates sofort und alle Dateien in derselben Fassung ankommen; ohne Verbindung hilft die gespeicherte Kopie.
-const CACHE = "html-viewer-v2";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "icon.png", "gemeinsam/sprache.js", "oeffner/de.js", "oeffner/ru.js"]))); });
+const CACHE = "html-viewer-v3";
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "icon.png", "gemeinsam/sprache.js", "launcher/de.js", "launcher/ru.js"]))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(names => Promise.all(names.filter(n => n.startsWith("html-viewer-") && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.registration.scope)) return;

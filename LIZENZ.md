@@ -1,6 +1,6 @@
 # Lizenz
 
-„HTML-Öffner“ mit den Spielen „Wortgarten“ und „Sternreise“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
+„App-Launcher“ (früher „HTML-Öffner“) mit den Spielen „Wortgarten“ und „Sternreise“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
 
 **[Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de)**
 
@@ -24,7 +24,7 @@ Das Material wird so bereitgestellt, wie es ist. Es werden keine Garantien gegeb
 
 ## So wird das Repository genannt
 
-> „HTML-Öffner“ von therealcrysp, https://github.com/therealcrysp/html-viewer, lizenziert unter CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+> „App-Launcher“ von therealcrysp, https://github.com/therealcrysp/html-viewer, lizenziert unter CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
 
 Bei Änderungen kommt ein Hinweis dazu, zum Beispiel „verändert“.
 
@@ -35,4 +35,4 @@ Die Wortlisten von Wortgarten stehen nicht unter CC BY-NC-SA 4.0, für sie gelte
 - **Deutsch** (`wortgarten/woerter/de.js` und `de-alle.js`): abgeleitet aus igerman98/Hunspell de_DE (GPL-2.0 oder GPL-3.0), german-pos-dict von LanguageTool (CC BY-SA 4.0), wordfreq (CC BY-SA 4.0) und all-the-german-words (MIT). Dazu kommen geläufige Namen aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt).
 - **Russisch** (`wortgarten/woerter/ru.js` und `ru-alle.js`): abgeleitet aus Hunspell ru_RU von Alexander I. Lebedev (BSD-3-Clause), wordfreq (CC BY-SA 4.0) und OpenCorpora (CC BY-SA 3.0). Dazu kommen Alltagswörter aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter [CC BY-SA 4.0](LICENSE-Wortliste-Russisch.txt).
 
-Dateien, die jemand mit dem HTML-Öffner öffnet, sind von dieser Lizenz nicht betroffen.
+Dateien, die jemand mit dem App-Launcher öffnet, sind von dieser Lizenz nicht betroffen.

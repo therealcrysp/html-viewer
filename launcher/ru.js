@@ -1,5 +1,5 @@
 "use strict";
-/* TEXTE DES HTML-ÖFFNERS, RUSSISCH
+/* TEXTE DES APP-LAUNCHERS, RUSSISCH
 
    SO ÄNDERST DU EINEN TEXT
    1. Ändere nur, was zwischen "…" oder zwischen `…` steht. Davor steht der Name des Eintrags, der bleibt.
@@ -13,7 +13,7 @@
    … steht dort für etwas Eingesetztes, [a | b] für eine Auswahl.
 */
 Object.assign(T, {
-  title: "Открывалка HTML", // HTML-Öffner
+  title: "Лаунчер", // App-Launcher
   and: "и", // und
   language: "Язык", // Sprache
   current: "выбран", // ausgewählt (Zusatz bei der gewählten Sprache)
@@ -92,12 +92,12 @@ Object.assign(T, {
   // Dann wähle alle zusammen aus.
   privacy5: "К файлу относятся картинки, CSS или скрипты? Тогда выбери их все вместе.",
 
-  // HTML-Öffner und Standardapps von therealcrysp sind lizenziert unter Creative Commons Namensnennung - Nicht
+  // App-Launcher und Standardapps von therealcrysp sind lizenziert unter Creative Commons Namensnennung - Nicht
   // kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International, ohne Garantie.
   // Ausnahmen und Einzelheiten stehen in der Lizenzübersicht.
   // Deine eigenen Dateien sind davon nicht betroffen.
   privacy6: paragraph`
-    <a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">Открывалка HTML</a> и
+    <a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">Лаунчер</a> и
     готовые приложения от therealcrysp распространяются по лицензии <a
     href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru" target="_blank" rel="noopener">Creative
     Commons «С указанием авторства — Некоммерческая — С сохранением условий» 4.0 Международная</a>, без гарантий.
