@@ -1,0 +1,38 @@
+"use strict";
+/* ---------- Zeichnungen als Bilder ----------
+   Auf der Karte stellt der Browser die Zeichnungen selbst dar. Für den Flug braucht es sie als fertige Bilder, sofort und in genau der Größe, die nötig ist.
+   paintOn versteht so viel SVG, wie die Zeichnungen benutzen: Pfade, Kreise, Ellipsen, Rechtecke, Gruppen und Text. */
+const TAG = /<(\/?)([a-z]+)([^>]*?)\/?>([^<]*)/g, ATTRIBUTE = /([a-z-]+)="([^"]*)"/g;
+function turnBy(p, transform) {
+  for (const [, how, list] of transform.matchAll(/(\w+)\(([^)]*)\)/g)) {
+    const [a, b, c] = list.trim().split(/[ ,]+/).map(Number);
+    if (how === "translate") p.translate(a, b || 0); else if (how === "scale") p.scale(a, b ?? a); else if (how === "rotate") { p.translate(b || 0, c || 0); p.rotate(a * Math.PI / 180); p.translate(-b || 0, -c || 0); }
+  }
+}
+/* inks: Farbe je Klasse, siehe inksOf. hide: Klassen, die wegbleiben */
+function paintOn(p, art, inks, hide = new Set()) {
+  const outer = []; let now = {fill: "#000", stroke: "none", wide: 1, alpha: 1, off: false};
+  for (const [, end, tag, rest, text] of art.matchAll(TAG)) {
+    if (end) { if (tag === "g") { now = outer.pop(); p.restore(); } continue; }
+    const a = {}; for (const [, name, value] of rest.matchAll(ATTRIBUTE)) a[name] = value; const names = a.class ? a.class.split(" ") : [], off = now.off || names.some(n => hide.has(n)), alpha = now.alpha * (a.opacity ?? 1), wide = +(a["stroke-width"] ?? now.wide);
+    if (tag === "g") { outer.push(now); p.save(); now = {fill: a.fill || now.fill, stroke: a.stroke || now.stroke, wide, alpha, off}; if (!off && a.transform) turnBy(p, a.transform); continue; }
+    if (off) continue; const ink = names.map(n => inks.get(n)).find(Boolean), thin = names.includes("l"), fill = a.fill || (thin ? "none" : ink || now.fill), stroke = thin ? ink : a.stroke || now.stroke, at = name => +(a[name] || 0), d = new Path2D(a.d || "");
+    if (a.transform) { p.save(); turnBy(p, a.transform); } p.globalAlpha = alpha; p.fillStyle = fill;
+    if (tag === "text") { p.font = `900 ${a["font-size"]}px ${getComputedStyle(document.body).fontFamily}`; p.textAlign = "center"; p.fillText(text, at("x"), at("y")); }
+    else {
+      if (tag === "circle") d.arc(at("cx"), at("cy"), at("r"), 0, 2 * Math.PI); else if (tag === "ellipse") d.ellipse(at("cx"), at("cy"), at("rx"), at("ry"), 0, 0, 2 * Math.PI); else if (tag === "rect") d.roundRect(at("x"), at("y"), at("width"), at("height"), at("rx"));
+      if (fill !== "none") p.fill(d);
+      if (stroke !== "none") { p.strokeStyle = stroke; p.lineWidth = wide; p.setLineDash((a["stroke-dasharray"] || "").split(" ").filter(Boolean).map(Number)); p.lineCap = thin && !names.includes("butt") ? "round" : a["stroke-linecap"] || "butt"; p.lineJoin = thin ? "round" : a["stroke-linejoin"] || "miter"; p.stroke(d); }
+    }
+    if (a.transform) p.restore();
+  }
+}
+/* Die Farben der Klassen, so wie der Browser sie in der Umgebung box gerade zeigt. Was eine Zeichnung braucht, wird auf einmal nachgeschlagen. Klassen ohne eigene Farbe (--c) sind leer. */
+function inksOf(box) {
+  const known = new Map(), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); box.append(svg);
+  return art => {
+    const names = [...new Set([...art.matchAll(/class="([^"]+)"/g)].flatMap(m => m[1].split(" ")))].filter(n => !known.has(n)), marks = names.map(n => { const e = svg.appendChild(document.createElementNS(svg.namespaceURI, "path")); e.setAttribute("class", n); return getComputedStyle(e); });
+    names.forEach((n, i) => { const [r, g, b, a = 1] = marks[i].fill.match(/[\d.]+/g)?.map(Number) || [], much = marks[i].fill.startsWith("color(") ? 255 : 1; known.set(n, marks[i].getPropertyValue("--c") && b !== undefined ? `rgba(${Math.round(r * much)},${Math.round(g * much)},${Math.round(b * much)},${a})` : ""); });
+    svg.replaceChildren(); return known;
+  };
+}

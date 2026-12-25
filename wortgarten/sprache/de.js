@@ -375,7 +375,7 @@ Object.assign(T, {
   goods: {
     "*": "Räumt alle acht Nachbarn ab.",
     "^": "Räumt ihre ganze Reihe und Spalte ab.",
-    "!": "Räumt in alle acht Richtungen bis zum Rand ab.",
+    "!": "Räumt in alle acht Richtungen ab.",
     "?": "Zieht für dich das längste und beste Wort.",
   },
 

@@ -38,7 +38,7 @@ Object.assign(T, {
   hostCode: "Код от ведущего", // Code vom Spielleiter
   join: "Войти", // Mitspielen
   openRace: "Открыть гонку", // Rennen eröffnen
-  sameWifi: "Вы все в одной сети Wi-Fi?", // Seid ihr alle im selben WLAN?
+  sameWifi: "Вы все в одной сети Wi‑Fi?", // Seid ihr alle im selben WLAN?
   connectHelp: "Помощь с подключением", // Hilfe beim Verbinden
   badCode: "Код состоит из 4 цифр.", // Der Code besteht aus 4 Ziffern.
 
@@ -114,7 +114,7 @@ Object.assign(T, {
   // Im Hotspot eines anderen Handys müssen deine mobilen Daten aus sein.
   notFound: paragraph`
     Устройства не видят друг друга.
-    Вы все в одной сети Wi-Fi?
+    Вы все в одной сети Wi‑Fi?
     Гостевые сети часто это блокируют.
     Если раздаёт чужой телефон, выключи у себя мобильный интернет.
   `,
@@ -307,7 +307,7 @@ Object.assign(T, {
   // Beim Hotspot schalten die anderen ihre mobilen Daten aus.
   // Reißt die Verbindung ab, spiel einfach weiter, sie kommt von selbst zurück.
   connectNote: paragraph`
-    Все должны быть в одной сети Wi-Fi или в одной точке доступа, а при входе нужен интернет.
+    Все должны быть в одной сети Wi‑Fi или в одной точке доступа, а при входе нужен интернет.
     Гостевые сети часто не подходят.
     Если раздаёт телефон, остальные выключают мобильный интернет.
     Если связь прервётся, просто играй дальше, она вернётся сама.
@@ -318,10 +318,10 @@ Object.assign(T, {
     title: "Подключение", // Verbinden
 
     // Alle brauchen dasselbe WLAN, beim Beitreten auch Internet. Gäste-WLANs klappen oft nicht.
-    wifi: "Всем нужна одна сеть Wi-Fi, а при входе ещё и интернет. Гостевые сети часто не подходят.",
+    wifi: "Всем нужна одна сеть Wi‑Fi, а при входе ещё и интернет. Гостевые сети часто не подходят.",
 
     // Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.
-    hotspot: "Без Wi-Fi выручит точка доступа с телефона. Остальные тогда выключают мобильный интернет.",
+    hotspot: "Без Wi‑Fi выручит точка доступа с телефона. Остальные тогда выключают мобильный интернет.",
 
     // Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.
     lost: "Если связь прервётся, просто играй дальше. Она вернётся сама.",

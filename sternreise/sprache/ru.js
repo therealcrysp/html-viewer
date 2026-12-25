@@ -22,7 +22,7 @@ Object.assign(T, {
   /* ---------- Startseite und Anzeigen ---------- */
   solo: "Один игрок", // Solo
   race: "Гонка", // Wettrennen
-  raceNote: "Для 2–6 игроков в одной сети Wi-Fi.", // Für 2 bis 6 Personen im selben WLAN.
+  raceNote: "Для 2–6 игроков в одной сети Wi‑Fi.", // Für 2 bis 6 Personen im selben WLAN.
   worlds: "Миры", // Welten
   worldsSounds: "Миры и звук", // Welten und Töne
   worldSounds: "Мир и звук", // Welt und Töne

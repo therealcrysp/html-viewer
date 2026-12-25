@@ -27,7 +27,7 @@ Object.assign(T, {
   /* ---------- Startseite und Anzeigen ---------- */
   alone: "Один игрок", // Allein spielen
   together: "Играть вместе", // Zusammen spielen
-  togetherNote: "Гонка для 2–6 игроков в одной сети Wi-Fi.", // Wettrennen für 2 bis 6 Personen im selben WLAN.
+  togetherNote: "Гонка для 2–6 игроков в одной сети Wi‑Fi.", // Wettrennen für 2 bis 6 Personen im selben WLAN.
   looks: "Вид", // Darstellung
   guest: "Игрок", // Spieler
   youGuest: "Ты игрок", // Du bist Spieler
@@ -483,7 +483,7 @@ Object.assign(T, {
   goods: {
     "*": "Убирает всех восьмерых соседей.", // Räumt alle acht Nachbarn ab.
     "^": "Убирает весь ряд и весь столбец.", // Räumt ihre ganze Reihe und Spalte ab.
-    "!": "Бьёт во все восемь сторон до края.", // Räumt in alle acht Richtungen bis zum Rand ab.
+    "!": "Бьёт во все восемь сторон.", // Räumt in alle acht Richtungen ab.
     "?": "Находит за тебя самое длинное и самое выгодное слово.", // Zieht für dich das längste und beste Wort.
   },
 
