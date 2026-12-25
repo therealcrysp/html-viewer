@@ -31,12 +31,12 @@ function spray(x, y, n, colors, {speed = 5, wait = 0, size = .1, life = 600, kin
   for (let i = 0; i < n; i++) { const a = (i + Math.random()) / n * 6.283, v = speed * around(.45, 1.1); bit(any(kinds), x, y, any(colors), {vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * .25, g: 9, drag: 2.6, size: size * around(.7, 1.5), life: life * around(.7, 1.3), wait, turn: a, spin: around(-9, 9)}); }
 }
 function tick(now) {
-  const dt = Math.max(0, Math.min(50, now - drawnAt)), t = dt / 1000, box = $("field"), dots = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dots), h = Math.round(canvas.clientHeight * dots), cell = box.clientWidth / SIZE * dots; drawnAt = now;
+  const dt = Math.max(0, Math.min(50, now - drawnAt)), t = dt / 1000, map = $("game").hidden, box = $(map ? "hill" : "field").getBoundingClientRect(), dots = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * dots), h = Math.round(innerHeight * dots), cell = (map ? 42 : box.width / SIZE) * dots; drawnAt = now; // Auf der Karte ist ein Feld 42 Punkte groß
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, w, h);
   bits = bits.filter(b => {
     if (b.wait > 0) { b.wait -= dt; return true; } b.age = (b.age || 0) + dt; const p = b.age / b.life; if (p >= 1) return false;
     const slow = Math.exp(-b.drag * t); b.vx *= slow; b.vy = b.vy * slow + b.g * t; b.x += b.vx * t; b.y += b.vy * t; b.turn += b.spin * t;
-    pen.setTransform(cell, 0, 0, cell, box.offsetLeft * dots + b.x * cell, box.offsetTop * dots + b.y * cell); pen.fillStyle = pen.strokeStyle = b.color; pen.globalAlpha = p < .55 ? 1 : (1 - p) / .45;
+    pen.setTransform(cell, 0, 0, cell, box.left * dots + b.x * cell, box.top * dots + b.y * cell); pen.fillStyle = pen.strokeStyle = b.color; pen.globalAlpha = p < .55 ? 1 : (1 - p) / .45;
     const s = b.size * (p < .12 ? .4 + p * 5 : 1 - Math.max(0, p - .5) * .8);
     if (b.kind === "glow") { pen.globalAlpha = (1 - p) * .85; const r = b.size * (.55 + p * .6); pen.drawImage(glowOf(b.color), -r, -r, 2 * r, 2 * r); }
     else if (b.kind === "ray") { const long = b.far * Math.min(1, .3 + p * 5), w = b.size * (1 - p * .5), glow = w + b.glow; pen.rotate(b.turn); pen.globalAlpha = p < .15 ? p / .15 : p < .5 ? 1 : (1 - p) * 2; pen.drawImage(streakOf(b.color), 0, -glow, long, 2 * glow); pen.fillStyle = "#fff"; pen.fillRect(0, -w, long, 2 * w); }
@@ -49,7 +49,7 @@ function tick(now) {
   });
   frame = bits.length ? requestAnimationFrame(tick) : 0;
 }
-function clearBits() { bits = []; canvas.style.zIndex = ""; cancelAnimationFrame(frame); frame = 0; pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, canvas.width, canvas.height); }
+function clearBits() { bits = []; cancelAnimationFrame(frame); frame = 0; pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, canvas.width, canvas.height); }
 
 /* Nur das Eis zerspringt, der Stein darunter bleibt liegen. */
 let thawing = new Set();
@@ -95,7 +95,6 @@ function effect(className, cell) {
 function sparks(cell) { const x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5; bit("glow", x, y, PARTY[2], {size: 1.6, life: 420}); bit("ring", x, y, any(PARTY), {size: 1.5, life: 520}); spray(x, y, 26, PARTY, {speed: 7, size: .1, life: 800}); }
 /* Feuerwerk über dem ganzen Feld, wenn das Ziel erreicht ist */
 function fireworks() {
-  canvas.style.zIndex = 5; // Vor dem Schlussbild
   for (let i = 0; i < 9; i++) { const x = around(1, SIZE - 1), y = around(.8, SIZE * .7), wait = i * 210, own = [PARTY[i % 8], PARTY[(i + 3) % 8], "#fff"]; bit("glow", x, y, own[0], {size: 2.2, life: 420, wait}); bit("ring", x, y, own[1], {size: 2, life: 600, wait}); spray(x, y, 40, own, {speed: 9, size: .1, life: 1100, wait}); }
 }
 /* Lob für lange Ketten: Jeder Buchstabe springt in einer anderen Farbe herein */

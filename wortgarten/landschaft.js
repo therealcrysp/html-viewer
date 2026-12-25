@@ -54,8 +54,6 @@ const GROUNDS = {
 };
 const starfish = (x, y) => `<path d="M${short(x)} ${short(y - 6)}l2 4.500 5 .500-3.700 3.300 1.200 4.900-4.500-2.600-4.500 2.600 1.200-4.900-3.700-3.300 5-.500z" fill="#ff9f5a" opacity=".85"/>`;
 const bale3 = s => group(0, 0, s, oval(0, 1, 19, 4.5, "shade") + ball(0, -14, 15, "hive2") + ball(0, -14, 12.5, "hive") + '<path d="M0-14q3-4 5 0t-5 5-9-6 9-8 12 6-8 12-15 8" class="l hive2" stroke-width="1.800"/>' + oval(0, -27, 9, 2.6, "cap"));
-/* Was steht, als Element der Karte */
-const standing = ({x, y, w, tall, art, kind}) => `<svg class="up${kind ? ` ${kind}` : ""}" style="left:${short(x - w / 2)}px;top:${short(y - tall)}px;width:${short(w)}px;height:${short(tall + 8)}px;transform-origin:50% ${short(tall)}px" viewBox="${short(-w / 2)} ${short(-tall)} ${short(w)} ${short(tall + 8)}">${art}</svg>`;
 /* Die Pflanzen im Beet, vertrocknet (dry) und in Blüte (fresh) */
 function plantList(stage, land) {
   const dice = diceOf(way.base, stage, 4711), between = (a, b) => +(a + roll(dice) * (b - a)).toFixed(1), {big, small} = PLANTS[theme()], some = mingle(dice, small), flip = roll(dice) < .5 ? -1 : 1, kind = land.trees[stage % land.trees.length], tall = kind === "round" || winter() && !BARE.has(kind) ? big[0] : [bare, group(0, 0, .74, TREES[kind]())]; let i = 0;
@@ -67,12 +65,9 @@ const plantsOf = (stage, land) => plantList(stage, land).map(p => `<g transform=
    Mit aloft kommt dazu, was nur im Flug zu sehen ist: Zaun und Bäume weit neben der Karte und die Schilder als Zeichnung. Was die Angaben bedeuten, steht in flug.js. */
 function plotOf(s, aloft = false) {
   const {W, h} = chart, land = landOf(s), n = spotIn(s), dice = diceOf(way.base, s, 815), between = (a, b) => a + roll(dice) * (b - a), spot = GAME.spot(s), bed = W * spot / 100, side = bed < W / 2 ? 1 : -1, F = W / 2 + side * W * .26, small = Math.max(.6, Math.min(1.12, h / 196));
-  const out = W * (spot + GAME.spot(s + 1)) / 200, into = W * (spot + GAME.spot(s - 1)) / 200, mid = h / 2;
-  /* Der Weg vom Beet zum Tor in Richtung d (-1 nach oben) und ein Stück weiter bis in die Nachbarzeile, damit er am Zaun nicht abreißt */
-  const leg = (from, to, y, d) => [[from, y], [from, y + d * .275 * h], [from + (to - from) * .5, y + d * .39 * h], [to, y + d * h / 2]], spell = p => `C${p.slice(1).flat().map(short).join(" ")}`, part = (p, t) => { const cut = (a, b) => a.map((v, i) => v + (b[i] - v) * t), [a, b, c] = [cut(p[0], p[1]), cut(p[1], p[2]), cut(p[2], p[3])], [e, f] = [cut(a, b), cut(b, c)]; return [p[0], a, e, cut(e, f)]; };
-  const half = (x, d) => `M${short(bed)} ${short(mid)}${spell(leg(bed, x, mid, d))}${spell(part(leg(W * GAME.spot(s - d) / 100, x, mid + d * h, -d).reverse(), .34))}`;
+  const {out, up: ahead, down} = laneOf(s), mid = h / 2;
   const fence = land.fences[(s >> 0) % land.fences.length] || land.fences[0], brook = fence === "brook", port = gate(brook ? "bridge" : land.gates[n % land.gates.length], s), r = {W, h, s, n, bed, side, F, small, between}, field = FIELDS[land.key][n % 3](r), garden = s > 0;
-  const lane = WAYS[land.way]((garden ? half(out, -1) + half(into, 1) : s ? "" : half(out, -1)));
+  const lane = WAYS[land.way](garden ? ahead + down : s ? "" : ahead);
   const lawn = `lawn${(s % 3 + 3) % 3 + 1}`, up = [], put = (x, y, w, tall, art, more) => up.push({x, y, w, tall, art, ...more}); let floor = slab(-1, 0, W + 2, h + 2, lawn) + GROUNDS[land.key](r) + (garden && field.floor || "") + (brook ? border("brook", W, -2, W + 2) : "") + lane + (brook ? group(out, 0, 1, port) : "");
   if (garden) floor += oval(bed, mid + 3, 62, 29, "sand2") + oval(bed, mid + 1, 60, 27, "sand") + `<ellipse cx="${short(bed)}" cy="${short(mid - 1)}" rx="50" ry="20" class="l butt kerb" stroke-width="6" stroke-dasharray="9 2.500"/>` + oval(bed, mid - 3, 45, 16, "soil") + oval(bed, mid - 3, 45, 16, "sward");
   floor += row(10, i => { const x = i % 2 ? between(8, W - 8) : bed + between(-78, 78), y = i % 2 ? between(h * .3, h * .95) : mid + between(33, 52) * small; return flower(x, y, between(1.8, 2.6), tones()[i % 5], i); });

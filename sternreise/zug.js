@@ -56,7 +56,7 @@ async function hopOff(leaps) {
 async function act(a, b) {
   const own = round, from = shown; wake(); select(-1); busy = true;
   const result = b === undefined ? Rules.tap(state, a, help) : Rules.play(state, a, b, help), ends = [], left = state.fuel;
-  if (result.ok) { for (let r; ;) { const gifts = Rules.salute(state); r = Rules.finale(state); if (!r.ok) break; ends.push({...r, gifts}); } earn([result, ...ends].reduce((n, r) => n + r.points, 0)); } // Der Stand ist damit schon fertig, die Anzeige holt nach
+  if (result.ok) { for (let r; ;) { const gifts = Rules.salute(state); r = Rules.finale(state); if (!r.ok) break; ends.push({...r, gifts}); } earn([result, ...ends].reduce((n, r) => n + r.points, 0)); jot([result, ...ends]); } // Der Stand ist damit schon fertig, die Anzeige holt nach
   if (b !== undefined) {
     const [x, y] = [tiles[a], tiles[b]], ms = calm.matches ? 0 : 130 * pace(), swap = (p, q) => { place(x, p, ms, "ease-in-out"); place(y, q, ms, "ease-in-out"); }; if (!x || !y || !Rules.loose(x.kind) || !Rules.loose(y.kind)) { busy = false; return idle(); } x.style.zIndex = 1;
     if (result.ok) { save(); tiles[a] = y; tiles[b] = x; } swap(b, a); sound[result.ok ? "swap" : "no"](); if (!calm.matches) for (const t of [x, y]) t.firstChild.animate([{transform: "none"}, {transform: Math.abs(a - b) > 1 ? "scale(.86,1.16)" : "scale(1.16,.86)"}, {transform: "none"}], {duration: ms + 60}); await pause(ms); if (own !== round) return;

@@ -498,9 +498,71 @@ Object.assign(T, {
   saved: "Заправились, ты снова в игре.", // Nachgetankt, du bist wieder im Spiel.
 
   /* ---------- Schlussbilder und Weg ---------- */
-  soloNote: "Лети по маршруту уровень за уровнем.", // Fliege Level für Level den Weg hinauf.
-  building: "Создаём уровень…", // Level entsteht …
-  fields: n => many(n, ["клетка", "клетки", "клеток"]), // … Felder
+  soloNote: "Лети в космосе от планеты к планете.", // Fliege von Planet zu Planet durchs All.
+  building: "Прокладываем курс…", // Der Kurs wird berechnet …
+
+  // Sektoren auf der Sternkarte, alle zehn Stufen ein neuer
+  sectors: {
+    home: "Солнечная система", // Sonnensystem
+    belt: "Пояс астероидов", // Asteroidengürtel
+    ice: "Ледяные кольца", // Eisringe
+    mist: "Туманное море", // Nebelmeer
+    comet: "Путь комет", // Kometenbahn
+    crystal: "Кристальное облако", // Kristallwolke
+    twin: "Двойное солнце", // Doppelsonne
+    yard: "Космоверфь", // Raumwerft
+    cradle: "Колыбель звёзд", // Sternenwiege
+    hole: "Чёрная дыра", // Schwarzes Loch
+  },
+
+  // Die zehn Planeten jedes Sektors, der Reihe nach
+  planets: {
+    // Mond, Venus, Mars, Jupiter, Saturn, Titan, Uranus, Neptun, Triton, Pluto
+    home: ["Луна", "Венера", "Марс", "Юпитер", "Сатурн", "Титан", "Уран", "Нептун", "Тритон", "Плутон"],
+
+    // Ceres, Vesta, Pallas, Juno, Hygiea, Eunomia, Psyche, Iris, Hebe, Eros
+    belt: ["Церера", "Веста", "Паллада", "Юнона", "Гигея", "Эвномия", "Психея", "Ирида", "Геба", "Эрос"],
+
+    // Europa, Enceladus, Ganymed, Kallisto, Rhea, Dione, Tethys, Mimas, Iapetus, Oberon
+    ice: ["Европа", "Энцелад", "Ганимед", "Каллисто", "Рея", "Диона", "Тефия", "Мимас", "Япет", "Оберон"],
+
+    // Lyra, Perseus, Carina, Pegasus, Orion, Phönix, Cygnus, Kassiopeia, Helix, Andromeda
+    mist: ["Лира", "Персей", "Карина", "Пегас", "Орион", "Феникс", "Лебедь", "Кассиопея", "Геликс", "Андромеда"],
+
+    // Halley, Encke, Borrelly, Tempel, Biela, Wild, Tschuri, Hyakutake, Neowise, Hale-Bopp
+    comet: ["Галлей", "Энке", "Боррелли", "Темпель", "Биэла", "Вильд", "Чурюмов", "Хякутакэ", "Неовайз", "Хейл-Бопп"],
+
+    // Quarz, Opal, Topas, Achat, Jade, Amethyst, Beryll, Rubin, Saphir, Diamant
+    crystal: ["Кварц", "Опал", "Топаз", "Агат", "Нефрит", "Аметист", "Берилл", "Рубин", "Сапфир", "Алмаз"],
+
+    // Vega, Castor, Pollux, Mizar, Algol, Albireo, Capella, Spica, Antares, Sirius
+    twin: ["Вега", "Кастор", "Поллукс", "Мицар", "Алголь", "Альбирео", "Капелла", "Спика", "Антарес", "Сириус"],
+
+    // Sputnik, Wostok, Gemini, Apollo, Sojus, Voyager, Galileo, Cassini, Rosetta, Hubble
+    yard: ["Спутник", "Восток", "Джемини", "Аполлон", "Союз", "Вояджер", "Галилео", "Кассини", "Розетта", "Хаббл"],
+
+    // Maia, Elektra, Taygeta, Merope, Alkione, Kelaino, Asterope, Atlas, Plejone, Aldebaran
+    cradle: ["Майя", "Электра", "Тайгета", "Меропа", "Альциона", "Келено", "Астеропа", "Атлас", "Плейона", "Альдебаран"],
+
+    // Styx, Nyx, Hydra, Kerberos, Charon, Lethe, Erebos, Orkus, Hades, Sagittarius
+    hole: ["Стикс", "Никта", "Гидра", "Кербер", "Харон", "Лета", "Эреб", "Орк", "Аид", "Стрелец"],
+  },
+
+  earth: "Земля", // Erde
+  sectorDone: sector => `${sector}: всё изучено!`, // … erkundet!
+  sectorNext: sector => `Дальше: ${sector}`, // Als Nächstes: …
+  map: "Звёздная карта", // Sternkarte
+  book: "Бортжурнал", // Logbuch
+  bookNote: "Нажми на сектор и пролети над ним ещё раз.", // Tippe auf einen Sektor und flieg noch einmal darüber.
+  bookEmpty: "Сюда попадёт каждая пройденная планета.", // Jeder geschaffte Planet wird hier eingetragen.
+  planetsN: n => word(n, ["планета пройдена", "планеты пройдены", "планет пройдено"]), // Planeten besucht
+  visitedN: n => many(n, ["планета пройдена", "планеты пройдены", "планет пройдено"]), // … Planeten besucht
+  visitedOf: (n, all) => `пройдено ${n} из ${all}`, // … von … besucht
+  fromStage: n => `с уровня ${num(n)}`, // ab Stufe …
+  stonesN: n => word(n, ["камень собран", "камня собрано", "камней собрано"]), // Steine geräumt
+  longestChain: "Самая длинная цепочка", // Längste Kette
+  toNow: "К текущей планете", // Zum aktuellen Planeten
+  freeShort: "Свободно", // Freies Spiel
 
   // Geschafft! … Punkte mit … Zügen. [Neuer Rekord, bisher waren es …!] [Mit gekauften Extras zählt es nicht als
   // Rekord.]

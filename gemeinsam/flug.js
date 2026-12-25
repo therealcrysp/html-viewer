@@ -4,13 +4,14 @@
    Was vorn auftaucht, wird unterwegs gemalt, was hinter dem Auge liegt, weggeworfen. So bleibt der Speicher klein, egal wie weit es geht.
    Das Spiel liefert GAME.plot(stufe), alles in Punkten ab der linken oberen Ecke der Zeile: floor ist die Zeichnung des Bodens, bands sind einfarbige Streifen links und rechts davon als [oben, Höhe, Klasse],
    up ist, was steht, als {x, y, w, tall, art}, der Fuß bei x und y. coarse: steht weit weg und darf so viel gröber sein, wait: wächst beim Aufblühen so viele Millisekunden später,
-   key: Dieselbe Zeichnung kommt in vielen Zeilen vor und wird nur einmal gemalt. open sagt, ob die Zeile schon blüht. */
+   key: Dieselbe Zeichnung kommt in vielen Zeilen vor und wird nur einmal gemalt, lift: schwebt so viele Punkte über dem Boden, base: hier schneidet es den Boden, wenn der Fuß darunter hängt, only: gibt es nur im Flug und verschwindet bei der Landung.
+   open sagt, ob die Zeile schon blüht, over und under, wie weit ihr Boden oben und unten übersteht, faint, dass er im Flug links und rechts ausläuft. */
 const PITCH = 60, DEEP = 420, SKYLINE = .235, AHEAD = 8, BEHIND = 2.6, LOW = 14; // Neigung im Flug in Grad, Abstand des Auges in Punkten, Höhe des Horizonts als Teil des Bildschirms, so viele Zeilen reicht die Landschaft voraus und zurück, so viele Punkte unter dem Fuß hat ein Schatten Platz
 const SCENE = `attribute vec2 p; uniform vec4 box, cut, lens, view; uniform float base; varying vec2 uv;
   void main() {
     vec2 m = box.xy + p * box.zw; float y = mix(m.y, base, lens.w), deep = 1. - y * lens.x / lens.z, high = view.z + y * lens.y + m.y - y - view.w;
     uv = mix(cut.xy, cut.zw, p); gl_Position = vec4(m.x / view.x, (view.y - view.w) / view.y * deep - high / view.y, 0., deep);
-  }`, LIGHT = "precision highp float; varying vec2 uv; uniform sampler2D sheet; uniform vec4 tint; void main() { gl_FragColor = texture2D(sheet, uv) * tint; }";
+  }`, LIGHT = "precision highp float; varying vec2 uv; uniform sampler2D sheet; uniform vec4 tint; uniform float side; void main() { gl_FragColor = texture2D(sheet, uv) * tint * mix(1., smoothstep(0., .2, uv.x) * (1. - smoothstep(.8, 1., uv.x)), side); }";
 let studio = null; // Die Grafikeinheit, eingerichtet beim ersten Flug
 function openStudio() {
   if (studio) return studio; const film = $("film"), how = {antialias: false, depth: false}, gl = film.getContext("webgl2", how) || film.getContext("webgl", how); if (!gl) return null;
@@ -25,12 +26,12 @@ function openStudio() {
     if (small) gl.generateMipmap(T2); gl.texParameteri(T2, gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (slant) gl.texParameteri(T2, slant.TEXTURE_MAX_ANISOTROPY_EXT, 8); sizes.set(t, image.width * image.height * 5.4); return t;
   }, drop = t => { gl.deleteTexture(t); sizes.delete(t); };
   film.addEventListener("webglcontextlost", () => { studio = null; chart.flight?.skip(); film.hidden = true; film.replaceWith(film.cloneNode()); }, {once: true}); // Nimmt das Gerät dem Bild den Speicher weg, geht es ohne Flug weiter
-  studio = {gl, picture, drop, sizes, sheet: document.createElement("canvas"), at: Object.fromEntries(["box", "cut", "lens", "view", "base", "tint"].map(n => [n, gl.getUniformLocation(program, n)]))}; studio.plain = picture(dot); return studio;
+  studio = {gl, picture, drop, sizes, sheet: document.createElement("canvas"), at: Object.fromEntries(["box", "cut", "lens", "view", "base", "tint", "side"].map(n => [n, gl.getUniformLocation(program, n)]))}; studio.plain = picture(dot); return studio;
 }
 /* Malt den Boden einer Zeile. hide: siehe paintOn, fine: Bildpunkte je Punkt */
 function paintFloor(plot, tones, hide, fine) {
-  const {W, h} = chart, {sheet, picture} = studio, p = sheet.getContext("2d", {willReadFrequently: true}); sheet.width = Math.round(W * fine); sheet.height = Math.round((h + 20) * fine);
-  p.setTransform(sheet.width / W, 0, 0, sheet.height / (h + 20), 0, 18 * sheet.height / (h + 20)); paintOn(p, plot.floor, tones, hide); return picture(sheet);
+  const {W, h} = chart, {over = 18, under = 2} = plot, high = h + over + under, {sheet, picture} = studio, p = sheet.getContext("2d", {willReadFrequently: true}); sheet.width = Math.round(W * fine); sheet.height = Math.round(high * fine);
+  p.setTransform(sheet.width / W, 0, 0, sheet.height / high, 0, over * sheet.height / high); paintOn(p, plot.floor, tones, hide); return picture(sheet);
 }
 /* Malt eine Reihe von Zeichnungen dicht gepackt auf ein Blatt. Jede bekommt t, das Blatt, und cut, ihren Ausschnitt darin. */
 function paintSheet(list, tones, hide, fine) {
@@ -78,21 +79,21 @@ async function fly({from, stops, home = chart.stage, pass = () => {}, land = 950
   const put = (cutout, x, y, w, high, a, base = 0) => { gl.uniform4f(at.box, x, y, w, high); gl.uniform4f(at.cut, ...cutout); gl.uniform1f(at.base, base); gl.uniform4f(at.tint, a, a, a, a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }, WHOLE = [0, 0, 1, 1];
   const draw = () => {
     const [sin, cos] = lean(), mx = W / 2 + swing(spot.s) * spot.tilt, my = middleOf(spot.s), order = [...rows.values()].sort((a, b) => b.s - a.s), grown = flight.fresh, topOf = r => Math.round(middleOf(r.s) - h / 2) - my, seen = r => part((clock - r.born) / 260) * part((spot.s + AHEAD - r.s) / 1.6); // Ganz hinten und frisch gemalt ist eine Zeile noch durchsichtig
-    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(at.view, W / 2, H / 2, foot, eye); gl.uniform4f(at.lens, sin, cos, DEEP, 0);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform4f(at.view, W / 2, H / 2, foot, eye); gl.uniform4f(at.lens, sin, cos, DEEP, 0); gl.uniform1f(at.side, 0);
     for (const r of order) {
       const top = topOf(r), a = seen(r); if (1 - (top - 20) * sin / DEEP < .02) continue; gl.bindTexture(gl.TEXTURE_2D, room.plain);
       for (const [y, high, name] of r.plot.bands) { const [red, green, blue, thick] = r.tones.get(name).match(/[\d.]+/g).map(Number), k = a * thick / 255; for (const x of [-4.2 * W, W]) { gl.uniform4f(at.box, x - mx, top + y, 4.2 * W, high); gl.uniform4f(at.cut, 0, 0, 1, 1); gl.uniform4f(at.tint, red * k, green * k, blue * k, a * thick); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
-      r.looks.forEach((v, i) => { const see = i ? grown : 1; if (!see) return; gl.bindTexture(gl.TEXTURE_2D, v.floor); put(WHOLE, -mx, top - 18, W, h + 20, a * see); });
+      r.looks.forEach((v, i) => { const see = i ? grown : 1; if (!see) return; gl.bindTexture(gl.TEXTURE_2D, v.floor); const {over = 18, under = 2, faint} = r.plot; if (faint) gl.uniform1f(at.side, spot.tilt); put(WHOLE, -mx, top - over, W, h + over + under, a * see); });
     }
-    gl.uniform4f(at.lens, sin, cos, DEEP, 1); let bound = null;
+    gl.uniform4f(at.lens, sin, cos, DEEP, 1); gl.uniform1f(at.side, 0); let bound = null;
     for (const r of order) {
       const top = topOf(r), a = seen(r), two = r.looks.length > 1;
       r.looks.forEach((v, i) => {
         if (i && !grown) return;
         for (const u of v.up) {
-          const y = top + u.y, deep = 1 - y * sin / DEEP, near = spot.tilt < 1 ? 1 : part((deep - .1) / .16); if (near <= 0 || deep <= .05) continue; let see = a * near, size = 1;
+          const foot = u.base ?? u.y, y = top + foot, deep = 1 - y * sin / DEEP, near = spot.tilt < 1 ? 1 : part((deep - .1) / .16); if (near <= 0 || deep <= .05) continue; let see = a * near * (u.only ? spot.tilt : 1), size = 1; if (!see) continue;
           if (two && opened >= 0) { const t = clock - opened - (u.wait || 0); if (u.wait === undefined) see *= i ? part(t / 500) : 1; else if (i) size = spring(t / 700); else see *= 1 - part(t / 260); if (!see || !size) continue; }
-          const wide = u.w * size, x = u.x - wide / 2 - mx; if (x / deep > W / 2 || (x + wide) / deep < -W / 2) continue; if (bound !== u.t) gl.bindTexture(gl.TEXTURE_2D, bound = u.t); put(u.cut, x, y - u.tall * size, wide, (u.tall + LOW) * size, see, y);
+          const wide = u.w * size, x = u.x - wide / 2 - mx; if (x / deep > W / 2 || (x + wide) / deep < -W / 2) continue; if (bound !== u.t) gl.bindTexture(gl.TEXTURE_2D, bound = u.t); put(u.cut, x, y + u.y - foot - (u.lift || 0) - u.tall * size, wide, (u.tall + LOW) * size, see, y);
         }
       });
     }

@@ -370,9 +370,52 @@ Object.assign(T, {
   saved: "Nachgetankt, du bist wieder im Spiel.",
 
   /* ---------- Schlussbilder und Weg ---------- */
-  soloNote: "Fliege Level für Level den Weg hinauf.",
-  building: "Level entsteht …",
-  fields: n => `${n} Felder`,
+  soloNote: "Fliege von Planet zu Planet durchs All.",
+  building: "Der Kurs wird berechnet …",
+
+  // Sektoren auf der Sternkarte, alle zehn Stufen ein neuer
+  sectors: {
+    home: "Sonnensystem",
+    belt: "Asteroidengürtel",
+    ice: "Eisringe",
+    mist: "Nebelmeer",
+    comet: "Kometenbahn",
+    crystal: "Kristallwolke",
+    twin: "Doppelsonne",
+    yard: "Raumwerft",
+    cradle: "Sternenwiege",
+    hole: "Schwarzes Loch",
+  },
+
+  // Die zehn Planeten jedes Sektors, der Reihe nach
+  planets: {
+    home: ["Mond", "Venus", "Mars", "Jupiter", "Saturn", "Titan", "Uranus", "Neptun", "Triton", "Pluto"],
+    belt: ["Ceres", "Vesta", "Pallas", "Juno", "Hygiea", "Eunomia", "Psyche", "Iris", "Hebe", "Eros"],
+    ice: ["Europa", "Enceladus", "Ganymed", "Kallisto", "Rhea", "Dione", "Tethys", "Mimas", "Iapetus", "Oberon"],
+    mist: ["Lyra", "Perseus", "Carina", "Pegasus", "Orion", "Phönix", "Cygnus", "Kassiopeia", "Helix", "Andromeda"],
+    comet: ["Halley", "Encke", "Borrelly", "Tempel", "Biela", "Wild", "Tschuri", "Hyakutake", "Neowise", "Hale-Bopp"],
+    crystal: ["Quarz", "Opal", "Topas", "Achat", "Jade", "Amethyst", "Beryll", "Rubin", "Saphir", "Diamant"],
+    twin: ["Vega", "Castor", "Pollux", "Mizar", "Algol", "Albireo", "Capella", "Spica", "Antares", "Sirius"],
+    yard: ["Sputnik", "Wostok", "Gemini", "Apollo", "Sojus", "Voyager", "Galileo", "Cassini", "Rosetta", "Hubble"],
+    cradle: ["Maia", "Elektra", "Taygeta", "Merope", "Alkione", "Kelaino", "Asterope", "Atlas", "Plejone", "Aldebaran"],
+    hole: ["Styx", "Nyx", "Hydra", "Kerberos", "Charon", "Lethe", "Erebos", "Orkus", "Hades", "Sagittarius"],
+  },
+
+  earth: "Erde",
+  sectorDone: sector => `${sector} erkundet!`,
+  sectorNext: sector => `Als Nächstes: ${sector}`,
+  map: "Sternkarte",
+  book: "Logbuch",
+  bookNote: "Tippe auf einen Sektor und flieg noch einmal darüber.",
+  bookEmpty: "Jeder geschaffte Planet wird hier eingetragen.",
+  planetsN: n => word(n, ["Planet besucht", "Planeten besucht"]),
+  visitedN: n => many(n, ["Planet besucht", "Planeten besucht"]),
+  visitedOf: (n, all) => `${n} von ${all} besucht`,
+  fromStage: n => `ab Stufe ${num(n)}`,
+  stonesN: n => word(n, ["Stein geräumt", "Steine geräumt"]),
+  longestChain: "Längste Kette",
+  toNow: "Zum aktuellen Planeten",
+  freeShort: "Freies Spiel",
 
   freeDone: (score, moves, old, bought) => {
     const record = old ? ` Neuer Rekord, bisher waren es ${old}!` : "";

@@ -47,7 +47,9 @@ function fitUnder() {
   $("under").style.marginTop = ""; for (const name of ["tight", "low", "none"]) { if ($("under").offsetHeight <= space + 6) break; list.add(name); }
   $("under").style.marginTop = `${Math.max(0, Math.min(44, (space - $("under").offsetHeight) * .3))}px`; // Ist Platz übrig, sitzt alles etwas tiefer
 }
-addEventListener("resize", fitUnder);
+addEventListener("resize", () => {
+  fitUnder(); if ($("path").hidden || chart.flight && $("road").clientWidth === chart.W && $("road").clientHeight === chart.H) return; chart.flight?.skip(); drawPath();
+});
 const sizes = new ResizeObserver(fitUnder); for (const id of ["track", "board"]) sizes.observe($(id));
 /* Im Raum gelten die Einstellungen des Hosts, auf der Startseite die üblichen. */
 function openRules(e) {
@@ -64,7 +66,7 @@ const tint = () => { document.querySelector('meta[name="theme-color"]').content 
 for (const [look, text] of Object.entries(LOOKS)) {
   const label = make("label"), input = make("input"), box = make("span"), sample = make("span", "pv"); sample.dataset.look = look;
   input.type = "radio"; input.name = "look"; input.value = look; input.checked = document.documentElement.dataset.look === look; sample.setAttribute("aria-hidden", "true"); sample.append(...[..."adcb"].map(gem)); box.append(sample, text);
-  input.onchange = () => { document.documentElement.dataset.look = look; tint(); try { localStorage.setItem("steinrennen-darstellung", look); } catch (e) {} };
+  input.onchange = () => { document.documentElement.dataset.look = look; tint(); try { localStorage.setItem("steinrennen-darstellung", look); } catch (e) {} if (!$("path").hidden) { chart.flight?.skip(); drawPath(); } };
   label.append(input, box); document.querySelector(".looks").append(label);
 }
 tint();

@@ -31,5 +31,5 @@ function openSolo() {
   if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) useSize(Math.sqrt(state.cells.length), state.level); else freshSolo();
   clearField(); $("over").hidden = true; view("game"); scrollTo(0, 0); return dealSolo();
 }
-function closeSolo() { wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("solo-again").hidden = $("earned").hidden = true; $("error").hidden = true; armed = ""; purse = bag.coins; showCoins(); step = null; showPath(); scrollTo(0, 0); }
+function closeSolo() { const out = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("solo-again").hidden = $("earned").hidden = true; $("error").hidden = true; armed = ""; purse = bag.coins; showCoins(); step = null; showPath(0, out); scrollTo(0, 0); }
 function startSolo() { wake(); $("over").hidden = true; freshSolo(); return dealSolo(); }
