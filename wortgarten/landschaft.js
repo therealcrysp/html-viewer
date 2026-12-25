@@ -64,10 +64,10 @@ const sideOf = stage => stage % 2 ? 25 : 75, rowOf = k => (2.5 - k) * 100 / 3;
 function stop(stage, k, plan) {
   const e = make("div", `stop${sideOf(stage) > 50 ? " right" : ""}${k < 0 ? " past" : k ? "" : " now"}`), plot = make("div", "plot"), tell = make("div", "tell"), rank = k < 0 ? 0 : hardOf(stage); e.style.top = `${(2 - k) * 100 / 3}%`; e.dataset.stage = stage; if (k >= VIEWED) e.dataset.later = "";
   plot.innerHTML = `${isle(stage)}${`<span class="storm">${ICON["!"]}</span>`.repeat(rank)}<b>${stage}</b>${k < 0 ? TICK : k ? LOCK : ""}`; if (k < 0) { plot.firstChild.classList.add("bloom"); e.setAttribute("aria-hidden", "true"); e.append(plot); return e; } e.append(plot, tell); if (!plan) { tell.innerHTML = `<small>${gardenOf(stage)}</small>`; return e; }
-  if (!k) plan = planNow(); const running = !k && way.game, goals = running ? way.game.goals : plan.goals, fuel = running ? way.game.fuel : plan.fuel, hard = T.hard[rank];
-  const info = hard ? T.dropsN(fuel) : running ? T.left : gardenOf(stage);
-  tell.innerHTML = `<div>${mini(plan)}<span><strong${hard && ` class="hard${rank}"`}>${hard || T.dropsN(fuel)}</strong><small>${info}</small></span></div><div class="chips">${goals.map(g => `<span>${goalArt(g)}${LIST.has(g.type) ? "" : g.need}</span>`).join("")}</div>`;
-  tell.lastChild.setAttribute("aria-label", sentence(goals.map(g => ({...g, have: 0})))); if (!k) { const go = make("button", "", running ? T.next : T.go); go.type = "button"; go.id = "level-go"; go.onclick = openLevel; tell.append(go); }
+  if (!k) plan = planNow(); const running = !k && way.game, goals = running ? way.game.goals : plan.goals, fuel = running ? way.game.fuel : plan.fuel, hard = T.hard[rank], tank = plan.still ? T.wordsN(fuel) : T.dropsN(fuel);
+  const info = hard || plan.still ? tank : running ? T.left : gardenOf(stage);
+  tell.innerHTML = `<div>${mini(running ? {...way.game, size: Math.sqrt(way.game.cells.length)} : plan)}<span><strong${hard && ` class="hard${rank}"`}>${hard || (plan.still ? T.riddle : tank)}</strong><small>${info}</small></span></div><div class="chips">${goals.map(g => `<span>${goalArt(g)}${LIST.has(g.type) ? "" : g.need}</span>`).join("")}</div>`;
+  tell.lastChild.setAttribute("aria-label", sentence(goals.map(g => ({...g, have: 0})))); if (!k) { const go = make("button", "", running ? T.next : T.go); go.type = "button"; go.id = "level-go"; go.onclick = meet; tell.append(go); }
   return e;
 }
 let walking = 0, shownStage = 1; // walking zählt mit, damit nur der letzte Aufbau weiterläuft. shownStage ist die Stufe ganz unten

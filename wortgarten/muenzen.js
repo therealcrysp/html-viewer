@@ -26,7 +26,7 @@ function drip(points, cell) {
 /* Die Münzen dieses Spiels zählen im Schlussbild hoch */
 function countCoins(n) { const e = $("earned"), own = round, most = Math.min(n, 12); if (calm.matches) return void (e.textContent = `+${n}`); e.textContent = "+0"; for (let i = 1; i <= most; i++) setTimeout(() => { if (own !== round) return; e.textContent = `+${Math.round(n * i / most)}`; clink(); bump(e); }, 260 + i * 75); }
 function showItems() {
-  const box = $("items"); box.hidden = $("coins").hidden = !state?.extras;
+  const box = $("items"); $("coins").hidden = !state?.extras; box.hidden = !state?.extras || !!state.still; // Im Rätsel gibt es keine Hilfen
   if (!box.children.length) for (const {kind} of GOODS) { const b = make("button"); b.type = "button"; b.dataset.kind = kind; b.innerHTML = `${ICON[kind]}<span>${NAME[kind]}</span><b></b>`; b.onclick = () => take(kind); box.append(b); }
   for (const b of box.children) { const {kind} = b.dataset, n = stock(kind); b.lastChild.textContent = n || "+"; b.classList.toggle("empty", !n && !(kind === LENS && state?.lens)); b.setAttribute("aria-pressed", kind === LENS ? !!state?.lens : chosen === kind); b.setAttribute("aria-label", n ? (kind === LENS ? T.lensLabel : T.useLabel)(NAME[kind], n) : T.shopFor(NAME[kind])); }
   $("board").classList.toggle("aim", !!chosen);
@@ -40,7 +40,7 @@ function equip(kind) {
 /* Das gewählte Extra landet auf dem Stein. Er verpufft, Punkte gibt es dafür nicht. */
 async function insert(cell, kind) {
   const own = round, old = tiles[cell], cols = [cell % SIZE], x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5;
-  if (!stock(kind) || !Rules.put(state, cell, kind)) { sound.no(); if (old && !calm.matches) old.firstChild.animate([0, -7, 6, -4, 0].map(x => ({transform: `translateX(${x}%)`})), 220); return say("", T.onlyLetter); }
+  if (!stock(kind) || !Rules.put(state, cell, kind)) { sound.no(); if (old && !calm.matches) old.firstChild.animate([0, -7, 6, -4, 0].map(x => ({transform: `translateX(${x}%)`})), 220); return say("", old?.cold ? T.frozen : T.onlyLetter); }
   bag.items[kind]--; storeBag(); save(); hold(cols); chosen = ""; tip = easy = null; showItems(); wake(); sound.put();
   if (calm.matches) old.remove(); else old.firstChild.animate([{transform: "none", opacity: 1}, {transform: "scale(.2)", opacity: 0}], {duration: 170, easing: "ease-in", fill: "forwards"}).onfinish = () => old.remove();
   spray(x, y, 9, ["#fff", "#c9d6e6"], {speed: 2.4, size: .09, life: 420, kinds: ["dot"]}); const t = tiles[cell] = makeTile(kind); t.at = cell; t.lock = true; place(t, cell); showHay(); say(NAME[kind], T.placed(kind), "good"); sayTimer = setTimeout(hint, 2600);
@@ -70,8 +70,8 @@ function magnify() {
 }
 /* Eine Welle durch die fertige Kette erinnert daran, dass man sie nur noch antippen muss */
 function wave() { if (!lens?.drawn || drag || chosen) return; if (!calm.matches) lens.way.forEach((c, i) => tiles[c].firstChild.animate([{transform: "scale(1.1)"}, {transform: "translateY(-16%) scale(1.2)"}, {transform: "scale(1.1)"}], {duration: 360, delay: i * 55, easing: "ease-in-out"})); lensTimer = setTimeout(wave, 3200); }
-/* Ton und Funken zu jedem Buchstaben, der an die Kette kommt */
-function linked(cell) { const n = path.length - 1, x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5; sound.pick(n); if (calm.matches) return; bit("ring", x, y, RAINBOW[n % 7], {size: .85, life: 320}); spray(x, y, 4, [RAINBOW[n % 7]], {speed: 3.500, size: .08, life: 460, kinds: ["drop"]}); }
+/* Ton und Effekt der Jahreszeit zu jedem Buchstaben, der an die Kette kommt */
+function linked(cell) { const n = path.length - 1, x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5; sound.pick(n); if (calm.matches) return; bit("ring", x, y, RAINBOW[n % 7], {size: .85, life: 320}); drift(x, y, 4); }
 function openShop(kind) { wake(); if (chosen) equip(""); wake(); drawShop(kind); $("shop").showModal(); $("shop").scrollTop = 0; }
 function drawShop(wanted) {
   $("goods").replaceChildren(...GOODS.map(({kind, price}) => {

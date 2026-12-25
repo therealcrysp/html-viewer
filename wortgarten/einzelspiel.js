@@ -25,7 +25,7 @@ const noteSolo = () => { $("solo-note").textContent = way.stage > 1 || way.game 
 const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(lex, dice32(), {goal, extras, solo: true, wild: true}); };
 const dice32 = () => crypto.getRandomValues(new Int32Array(1))[0];
 let lively = false; // Es wurde schon gespielt, seit das Feld liegt. Nur dann wird am Ende gefeiert
-function dealSolo() { lively = false; $("over").hidden = $("earned").hidden = true; purse = bag.coins; pot = bag[spare()]; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(T.stageN(state.stage)); } }
+function dealSolo() { lively = false; $("over").hidden = $("earned").hidden = true; purse = bag.coins; pot = bag[spare()]; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(state.still ? T.riddle : T.stageN(state.stage)); } }
 function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; view("game"); scrollTo(0, 0); dealSolo(); }
 function openSolo() {
   if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshSolo(); enterSolo();
@@ -40,7 +40,7 @@ async function finale() {
     await wait(500);
   } else if (lively) { sound.lose(); await wait(700); }
   if (own !== round) return; const open = trail ? state.goals.filter(g => g.have < g.need) : [], near = open.length === 1 && open[0].have && (open[0].need - open[0].have) / open[0].need <= .25;
-  $("over-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : won ? T.levelDone(state.stage, state.spare) : T.levelLost(near, open.map(missing));
+  $("over-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : won ? state.still ? T.riddleDone(state.stage) : T.levelDone(state.stage, state.spare) : state.still ? T.riddleLost(state.dry.length) : T.levelLost(near, open.map(missing), Rules.blocked(state));
   $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("shuffle").hidden = true; $("solo-again").hidden = $("over").hidden = false; $("earned").hidden = !state.gold; if (state.gold) countCoins(state.gold); if (!calm.matches) $("over").animate([{opacity: 0}, {opacity: 1}], 260);
 }
 const missing = g => T.missing[g.type](g.need - g.have, g, openOf(g));

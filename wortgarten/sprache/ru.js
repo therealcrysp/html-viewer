@@ -96,6 +96,17 @@ Object.assign(T, {
     Когда остаётся последняя, она светится.
   `,
 
+  // Rätsel: Alle Buchstaben liegen schon da, und keiner fällt nach.
+  // Gieße mit wenigen Wörtern die ganze trockene Erde.
+  // Oft geht das nur, wenn ein langes Wort ein Extra bringt und du es an der richtigen Stelle zündest.
+  ruleRiddle: paragraph`
+    <b>Загадки:</b> все буквы уже на поле, новые не падают.
+    Полей всю сухую землю, составив совсем мало слов.
+    Часто это удаётся, только если длинное слово даст бонус, а ты взорвёшь его в нужном месте.
+  `,
+
+  obstacles: "Препятствия и особые клетки", // Hindernisse und Besonderes
+
   // Erreiche das Punkteziel mit möglichst wenigen Wörtern.
   // Hier liegen öfter lange Wörter bereit, und es kracht ständig: Liegt ein Extra direkt neben deinem Wort, zündet
   // es mit.
@@ -213,11 +224,12 @@ Object.assign(T, {
     "%": "Задевает всё вокруг, но очков даёт вдвое меньше.", // Trifft alles ringsum, bringt aber nur halb so viel.
   },
 
-  // Hindernisse in den Regeln: Name, Beschreibung
+  // Hindernisse und Besonderes: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten Mal
+  // vorkommen
   hurdles: {
     // Eis: Ein Wort direkt daneben oder ein Extra nimmt ihm eine Schicht, die Flocke hat drei.
     // Eis hält auf, was darüber liegt, darunter wachsen neue Buchstaben.
-    "3": [
+    block: [
       "Лёд",
       paragraph`
         Слово рядом или бонус снимает один слой, у снежинки их три.
@@ -227,11 +239,57 @@ Object.assign(T, {
 
     // Samen: Er fällt mit den Buchstaben.
     // Ganz unten blüht er auf.
-    "&": ["Семечко", "Падает вместе с буквами. В самом низу оно расцветает."],
+    seed: ["Семечко", "Падает вместе с буквами. В самом низу оно расцветает."],
 
     // Unkraut: Wörter direkt daneben und Extras jäten es.
     // Triffst du keins, wächst ein neues.
-    "#": ["Сорняк", "Его убирают слова рядом и бонусы. Если не задеть ни одного, вырастет новый."],
+    weed: ["Сорняк", "Его убирают слова рядом и бонусы. Если не задеть ни одного, вырастет новый."],
+
+    // Trockene Erde: Liegt unter den Buchstaben. Nutze einen Buchstaben, der darauf liegt: Dann ist sie gegossen.
+    dry: ["Сухая земля", "Лежит под буквами. Используй букву, которая на ней стоит, и земля полита."],
+
+    // Eingefrorener Buchstabe: Er fällt nicht und hält auf, was über ihm liegt.
+    // Du kannst ihn trotzdem in Wörtern verwenden: Dann taut er auf und bleibt noch einmal liegen.
+    frost: [
+      "Замёрзшая буква",
+      paragraph`
+        Она не падает и держит всё, что над ней.
+        Но в словах её можно использовать: тогда лёд растает, а буква останется ещё на один раз.
+      `,
+    ],
+
+    // Wurzel und Ranken: An die Ranken kommst du nicht heran.
+    // Triff die Wurzeln mit Wörtern direkt daneben oder mit Extras: Sind alle weg, welken die Ranken.
+    root: [
+      "Корни и заросли",
+      paragraph`
+        Сами заросли не убрать.
+        Бей по корням словами рядом или бонусами: когда корней не останется, заросли завянут.
+      `,
+    ],
+
+    // Raupe: Sie frisst nach jedem Wort den Buchstaben unter sich.
+    // Ganz unten wird sie zum Schmetterling und lässt dir ein Extra da.
+    worm: [
+      "Гусеница",
+      paragraph`
+        После каждого слова съедает букву под собой.
+        В самом низу она станет бабочкой и оставит тебе бонус.
+      `,
+    ],
+
+    // Frostwichtel: Wörter direkt daneben und Extras treffen ihn, jeder Treffer kostet ihn einen Stern.
+    // Er springt gern davon, und wo er saß, friert ein Buchstabe ein.
+    gnome: [
+      "Морозный гном",
+      paragraph`
+        В него попадают слова рядом и бонусы, каждое попадание отнимает одну звезду.
+        Он любит отпрыгивать, а там, где он сидел, замерзает буква.
+      `,
+    ],
+
+    // Rätsel: Wenige Wörter, und nichts fällt nach. Gieße die ganze trockene Erde.
+    riddle: ["Загадка", "Слов мало, и новые буквы не падают. Полей всю сухую землю."],
   },
 
   /* ---------- Einstellungen und erster Start ---------- */
@@ -332,6 +390,21 @@ Object.assign(T, {
     seed: goal => `опусти ${many(goal.need, ["семечко", "семечка", "семечек"])} в самый низ`,
 
     boom: goal => `взорви ${many(goal.need, ["бонус", "бонуса", "бонусов"])}`, // zünde … Extras
+
+    // [gieße … trockene Felder mit Wörtern darauf | gieße das trockene Feld mit einem Wort darauf]
+    dry: goal =>
+      goal.need > 1
+        ? `полей сухую землю: ${many(goal.need, ["клетка", "клетки", "клеток"])}, составляя слова на ней`
+        : "полей последнюю сухую клетку словом на ней",
+
+    // taue … Buchstaben auf, indem du sie in Wörtern verwendest
+    frost: goal => `разморозь ${many(goal.need, ["букву", "буквы", "букв"])}, используя их в словах`,
+
+    // zerstöre … Wurzeln mit Wörtern direkt daneben
+    root: goal => `уничтожь ${many(goal.need, ["корень", "корня", "корней"])}, составляя слова рядом`,
+
+    // triff den Frostwichtel noch [einmal | …-mal] mit Wörtern direkt daneben
+    gnome: goal => `попади в морозного гнома ещё ${many(goal.need, ["раз", "раза", "раз"])}, составляя слова рядом`,
   },
 
   // Was nach einem verlorenen Level noch gefehlt hat. n: wie viele
@@ -351,6 +424,10 @@ Object.assign(T, {
 
     seed: n => many(n, ["семечко", "семечка", "семечек"]), // Samen / Samen
     boom: n => many(n, ["бонус", "бонуса", "бонусов"]), // Extra / Extras
+    dry: n => `полить ${many(n, ["клетку", "клетки", "клеток"])}`, // … Felder gießen
+    frost: n => `разморозить ${many(n, ["букву", "буквы", "букв"])}`, // … Buchstaben auftauen
+    root: n => many(n, ["корень", "корня", "корней"]), // Wurzel / Wurzeln
+    gnome: n => `${many(n, ["попадание", "попадания", "попаданий"])} в гнома`, // … Treffer beim Frostwichtel
   },
 
   goalDone: "Готово", // Geschafft
@@ -373,6 +450,7 @@ Object.assign(T, {
   aim: kind => `Нажми на букву: туда встанет ${T.names[kind].toLowerCase()}.`,
 
   onlyLetter: "Так можно только с буквой.", // Das geht nur auf einem Buchstaben.
+  frozen: "Эта буква замёрзла.", // Dieser Buchstabe ist eingefroren.
   placed: () => "Нажми на неё, когда захочешь взорвать.", // Zünde [es | sie] durch Antippen, wann du willst.
   noneNow: "Сейчас здесь нет слов.", // Hier steckt gerade kein Wort.
 
@@ -439,11 +517,27 @@ Object.assign(T, {
     return `${title}\nНа самой последней капле!`;
   },
 
-  // [Ganz knapp! | Keine Tropfen mehr] / Es fehlt noch: ….
-  levelLost: (near, list) => `${near ? "Совсем чуть-чуть!" : "Капли закончились"}\nОсталось: ${listed(list)}.`,
+  // [Keine Wörter mehr | Ganz knapp! | Keine Tropfen mehr] / Es fehlt noch: ….
+  // near: es hat nicht mehr viel gefehlt, blocked: es liegen kaum noch Buchstaben im Feld
+  levelLost: (near, list, blocked) =>
+    `${blocked ? "Слов больше нет" : near ? "Совсем чуть-чуть!" : "Капли закончились"}\nОсталось: ${listed(list)}.`,
+
+  riddleDone: stage => `Уровень ${num(stage)} пройден!\nЗагадка решена.`, // Stufe … geschafft! / Rätsel gelöst.
+
+  // Noch nicht gelöst. / … Felder sind noch trocken.
+  // left: wie viele Felder noch trocken sind
+  riddleLost: left => `Пока не решено.\nСухих клеток осталось: ${num(left)}.`,
 
   onceMore: "Ещё раз", // Noch einmal (nach einem verlorenen Level)
   dropsN: n => many(n, ["капля", "капли", "капель"]), // … Tropfen
+  wordsN: n => many(n, ["слово", "слова", "слов"]), // … Wörter (Vorrat in einem Rätsel)
+  riddle: "Загадка", // Rätsel
+
+  // Gieße mit … Wörtern alle trockenen Felder.
+  riddleTask: words => `Полей всю сухую землю. У тебя ${many(words, ["слово", "слова", "слов"])}.`,
+
+  news: "Новое в этом саду", // Neu in diesem Garten
+  gotIt: "Поехали", // Los geht’s (Knopf unter den Neuigkeiten)
   blooms: garden => `${garden} расцветает.`, // Der … blüht auf.
 
   // Gärten auf dem Weg

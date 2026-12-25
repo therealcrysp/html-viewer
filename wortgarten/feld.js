@@ -40,7 +40,7 @@ function say(word = "", info = "", kind = "") {
   clearTimeout(sayTimer); $("word").textContent = word; $("info").textContent = info;
   $("word").style.setProperty("--n", Math.max(word.length, 1)); $("say").className = kind;
 }
-const hint = () => lens ? caption() : say("", state.goals ? sentence(state.goals.filter(g => g.have < g.need)) : state.count ? "" : T.hint(solo && state.goal));
+const hint = () => lens ? caption() : say("", state.still && !state.count ? T.riddleTask(state.fuel) : state.goals ? sentence(state.goals.filter(g => g.have < g.need)) : state.count ? "" : T.hint(solo && state.goal));
 const shake = () => { if (!calm.matches) $("word").animate([0, -8, 7, -5, 3, 0].map(x => ({transform: `translateX(${x}px)`})), 280); };
 const sum = (p, short) => { const hay = p.hay ? T.sumHay(p.hay, T.pets[pet].food) : ""; return state.goals || p.help ? T.pts(p.total) : p.factor > 1 ? `(${p.length} + ${p.values}) × ${p.factor}${hay} = ${T.pts(p.total)}` : short ? `${p.length} + ${p.values}${hay} = ${T.pts(p.total)}` : T.sumLong(p); };
 const NAME = T.names;
@@ -54,15 +54,27 @@ const ICON = {
 const ice = (...lines) => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.500" y="1.500" width="37" height="37" rx="10" fill="#8fd2f7"/><rect x="1.500" y="1.500" width="37" height="33" rx="10" fill="#c9ecff"/><path d="M8 13l7-7M8 21L23 6" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/><path d="${lines.join("")}" fill="none" stroke="#3f8fc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const DROP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500C15 7 20 10.500 20 15.500a8 8 0 0 1-16 0C4 10.500 9 7 12 1.500z" fill="#2b8cf5" stroke="#fff" stroke-width="1.800"/><path d="M8 15.500a4 4 0 0 0 3 4" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".85"/></svg>';
 const blossom = (color, heart = "#ffd23c") => `<g fill="${color}" stroke="#0b14242b" stroke-width=".8">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="20" cy="9.500" rx="7" ry="8.500" transform="rotate(${a} 20 20)"/>`).join("")}</g><circle cx="20" cy="20" r="6" fill="${heart}"/>`;
+const RIME = '<rect x="1.500" y="1.500" width="37" height="37" rx="9" fill="#bfe9ff" fill-opacity=".42" stroke="#e9f8ff" stroke-width="2.600"/><path d="M2 12V9q0-7 7-7h22q7 0 7 7v3q-2.500 0-3-4-1 7-4 7t-4-6q-1 4-3 4t-3-5q-2 9-5 9t-4-8q-1 4-3 4t-2-4q-1 4-5 3z" fill="#fff" fill-opacity=".9"/><path d="M34 29l-6 6M35 22l-4 4" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>'; // Eis über einem Buchstaben
+const stump = more => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 12Q8 5 3 4M29 12q3-7 8-7M10 28q-2 6-7 8M30 28q2 6 7 7M20 8V2M20 32v6" fill="none" stroke="#6b4220" stroke-width="5.500" stroke-linecap="round"/><circle cx="20" cy="21" r="15" fill="#6b4220"/><circle cx="20" cy="19.500" r="13.500" fill="#e0ad6c"/><circle cx="20" cy="19.500" r="9" fill="none" stroke="#b17a42" stroke-width="2"/><circle cx="20" cy="19.500" r="4" fill="none" stroke="#b17a42" stroke-width="2"/>${more}</svg>`;
+/* Frostwichtel: So viele Sterne wie auf seiner Mütze sind, so oft muss man ihn noch treffen */
+const gnome = lives => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 27q0 12 14 12t14-12z" fill="#fff" stroke="#9fb6d4" stroke-width="1.400"/><path d="M9 24q0-5 11-5t11 5-4 7H13q-4-2-4-7z" fill="#ffd9b8"/><path d="M8 29q5 3 9-1l3-1 3 1q4 4 9 1-1 10-12 10T8 29z" fill="#fff"/><circle cx="15" cy="24.500" r="1.900" fill="#14233a"/><circle cx="25" cy="24.500" r="1.900" fill="#14233a"/><ellipse cx="20" cy="27.500" rx="3" ry="2.400" fill="#ff9d7d"/><path d="M5 20Q9 4 24 1q3 0 3 3l-1 2q7 5 9 14z" fill="#2f6fd6" stroke="#fff" stroke-width="1.400" stroke-linejoin="round"/><rect x="3" y="17.500" width="34" height="5.500" rx="2.750" fill="#fff" stroke="#9fb6d4" stroke-width="1.200"/><circle cx="25" cy="3.500" r="3.200" fill="#fff" stroke="#9fb6d4" stroke-width="1.200"/>${[[20, 11.500], [13, 13.500], [27.500, 13]].slice(0, lives).map(([x, y]) => `<path d="M${x} ${y - 3.800}l1.100 2.500 2.700.300-2 1.800.600 2.700-2.400-1.400-2.400 1.400.600-2.700-2-1.800 2.700-.300z" fill="#ffe27a"/>`).join("")}</svg>`;
 const THING = {
   1: ice("M27 14l-6 5 3 5-8 4 1 6M21 19l-8-1M24 24l8 2"), 2: ice("M29 12l-5 5 2 5-5 4"), 3: ice("M20 10v20M11.300 15l17.400 10M28.700 15L11.300 25M17 12l3 3 3-3M17 28l3-3 3 3"),
   "&": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 16C19 9 14 5 7 6c1 7 6 10 13 10z" fill="#5cb84a" stroke="#fff" stroke-width="1.600"/><path d="M20 15c1-6 5-10 12-10 0 7-5 11-12 11z" fill="#7fd067" stroke="#fff" stroke-width="1.600"/><path d="M20 12c8 0 13 7 13 14s-6 12-13 12S7 33 7 26s5-14 13-14z" fill="#8a5526" stroke="#fff" stroke-width="2.400"/><path d="M20 12c7 0 11 6 11 13 0 6-5 10-11 10S9 31 9 25c0-7 4-13 11-13z" fill="#b87838"/><path d="M14 20q-2 4-1 9" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".5"/></svg>',
   "+": `<svg viewBox="0 0 40 40" aria-hidden="true">${blossom("#ff6b9d")}</svg>`,
   "#": '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 38C9 38 4 30 3 20c5 1 8 3 10 7C11 18 12 9 16 3c5 4 7 10 7 16 2-6 6-10 12-12 1 9-1 15-5 20 3-2 5-2 8-1-3 8-9 12-18 12z" fill="#3f8a37" stroke="#d6f5bf" stroke-width="1.800" stroke-linejoin="round"/><path d="M17 8c2 8 3 16 3 26M32 12c-6 6-9 13-11 21M7 23c5 3 9 7 11 11" fill="none" stroke="#8ccb6b" stroke-width="1.800" stroke-linecap="round"/></svg>',
+  [VINE]: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.500" y="1.500" width="37" height="37" rx="10" fill="#23502f"/><rect x="1.500" y="1.500" width="37" height="34" rx="10" fill="#356f3f"/><path d="M3 9c9-3 9 9 17 10s8-10 17-7M4 30c8 3 8-9 16-10s8 11 16 8M12 3c-3 9 8 10 8 17s-9 8-6 16M29 3c3 8-9 9-9 17s8 8 6 15" fill="none" stroke="#b07a43" stroke-width="3.200" stroke-linecap="round"/><g fill="#93d873" stroke="#23502f" stroke-width=".8"><path d="M8 17q-5-1-5-6 6 0 5 6zM32 17q0-6 6-6-1 6-6 6zM11 33q-6 0-7-5 6-1 7 5zM30 33q1-6 7-5-1 5-7 5zM20 12q-4-3-1-8 5 3 1 8zM21 29q4 3 1 8-5-3-1-8z"/></g></svg>',
+  5: stump('<path d="M21 5l-4 8 6 5-5 6 4 9" fill="none" stroke="#4a2c12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'), 6: stump('<path d="M30 9c-1-4 1-7 6-7 0 5-2 7-6 7z" fill="#93d873" stroke="#23502f" stroke-width=".8"/><path d="M9 31c0 4-2 6-7 6 0-4 3-6 7-6z" fill="#93d873" stroke="#23502f" stroke-width=".8"/>'),
+  7: gnome(1), 8: gnome(2), 9: gnome(3),
+  [WORM]: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 10q0-6 5-7M32 10q3-5 6-4" fill="none" stroke="#2f7a33" stroke-width="2" stroke-linecap="round"/><g stroke="#fff" stroke-width="1.600"><circle cx="7" cy="29" r="6" fill="#4fa84a"/><circle cx="14" cy="24" r="7" fill="#8fdc5a"/><circle cx="21" cy="28" r="7.500" fill="#4fa84a"/><circle cx="29" cy="18" r="10" fill="#a5e86c"/></g><circle cx="26" cy="17" r="2.700" fill="#fff"/><circle cx="33" cy="17" r="2.700" fill="#fff"/><circle cx="26.500" cy="17.500" r="1.400" fill="#14233a"/><circle cx="33" cy="17.500" r="1.400" fill="#14233a"/><path d="M26 22.500q3.500 3 7 0" fill="none" stroke="#14233a" stroke-width="1.800" stroke-linecap="round"/><circle cx="32" cy="3" r="1.800" fill="#ff922b"/><circle cx="38" cy="6" r="1.800" fill="#ff922b"/><g fill="#2f7a33"><circle cx="5" cy="36" r="1.600"/><circle cx="13" cy="33" r="1.600"/><circle cx="21" cy="37" r="1.600"/></g></svg>',
+  dry: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.500" y="1.500" width="37" height="37" rx="9" fill="#a8743f"/><rect x="1.500" y="1.500" width="37" height="34" rx="9" fill="#dcb478"/><path d="M2 14l9 3 5-7-2-8M11 17l3 9-6 9M14 26l10 1 4 8M24 27l3-9 11-3M27 18l-6-6 5-10" fill="none" stroke="#8a5a2c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/><path d="M29 18c3 5 7 8 7 13a7 7 0 0 1-14 0c0-5 4-8 7-13z" fill="#2b8cf5" stroke="#fff" stroke-width="1.800"/></svg>',
+  frost: `<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.500" y="1.500" width="37" height="37" rx="9" fill="#ffd45e"/><path d="M12.500 30L20 10l7.500 20M15 24h10" fill="none" stroke="#14233a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${RIME}</svg>`,
+  riddle: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h9q-2.500-7.500 4-8t4 8h9v9q7.500-2.500 8 4t-8 4v7H5v-8q7 1 7-4t-7-4z" fill="#c9640c"/><path d="M5 10h9q-2.500-7.500 4-8t4 8h9v9q7.500-2.500 8 4t-8 4v7H5v-8q7 1 7-4t-7-4z" fill="#ffb03b" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></svg>',
   star: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l5.200 10.800 11.800 1.600-8.600 8.200 2.100 11.800L20 29.700 9.500 35.400l2.100-11.800L3 15.400l11.800-1.600z" fill="#ffc93c" stroke="#cf9210" stroke-width="1.800" stroke-linejoin="round"/></svg>'
 };
 /* Aufgaben: Bild, Satz und Zähler */
-const GOAL_ART = {block: "2", weed: WEED, seed: SEED, score: "star"}, LIST = new Set(["start", "ladder"]);
+const GOAL_ART = {block: "2", weed: WEED, seed: SEED, score: "star", dry: "dry", frost: "frost", root: "6", gnome: "9"}, PICTURE = {block: "3", seed: SEED, weed: WEED, dry: "dry", frost: "frost", root: "6", worm: WORM, gnome: "9", riddle: "riddle"}, // PICTURE: die Hindernisse in den Regeln
+  frail = l => l === WEED || layersOf(l)?.[0] === l,  LIST = new Set(["start", "ladder"]);
 const goalArt = g => g.type === "letter" ? `<span class="pic"><i style="--face:var(--t${tintOf(g.what)})">${g.what}</i></span>` : g.type === "long" ? `<span class="pic long"><i>${g.what}+</i></span>` : LIST.has(g.type) ? `<span class="pic list">${[...g.what].map((l, i) => `<i${g.done?.[i] ? ' class="got"' : ""}>${l}</i>`).join("")}</span>` : `<span class="pic">${g.type === "boom" ? ICON["*"] : THING[GOAL_ART[g.type]]}</span>`;
 const openOf = g => LIST.has(g.type) ? [...g.what].filter((_, i) => !g.done?.[i]) : [], goalText = g => T.goal[g.type](g, openOf(g));
 const sentence = goals => { if (!goals.length) return ""; const letters = goals.filter(g => g.type === "letter"), t = [...letters.length ? [T.collect(letters.map(g => `${g.need - (g.have || 0)} × ${g.what}`))] : [], ...goals.filter(g => g.type !== "letter").map(g => goalText(LIST.has(g.type) ? g : {...g, need: g.need - (g.have || 0)}))].join(T.then); return `${t[0].toUpperCase()}${t.slice(1)}.`; };
@@ -77,7 +89,7 @@ function countGoals() {
     const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; li.lastChild.textContent = LIST.has(g.type) ? "" : left || "✓"; li.setAttribute("aria-label", left ? sentence([{...g, have: have[i]}]) : T.goalDone);
     if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n])); li.classList.toggle("done", !left); li.classList.toggle("near", left === 1 && g.need > 1);
   });
-  $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && playing()); $("stage").textContent = state.stage;
+  $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("stage").textContent = state.stage;
 }
 /* Etwas Eingesammeltes fliegt vom Feld cell zu einer Aufgabe oder zur Wolke */
 function carry(cell, to, art, wait = 0, landed = () => {}) {
@@ -86,12 +98,12 @@ function carry(cell, to, art, wait = 0, landed = () => {}) {
   e.innerHTML = art; e.style.cssText = `left:${x - 16}px;top:${y - 16}px`; $("game").append(e);
   e.animate([{transform: "scale(.8)", opacity: 0}, {transform: `translate(${around(-20, 20)}px,-10px) scale(1.5)`, opacity: 1, offset: .3, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.75)`, opacity: 1}], {duration: 620, delay: wait, easing: "ease-out", fill: "backwards"}).onfinish = () => { e.remove(); land(); to.animate([{transform: "none"}, {transform: "scale(1.18)"}, {transform: "none"}], 220); };
 }
-/* Verteilt auf die Aufgaben, was ein Wort oder Extra gebracht hat. was: Stand vorher, from: woher es kommt, letters: Feld → Buchstabe vorher, time: wann das Feld platzt */
-function collect(was, {letters = {}, cells = [], hits = [], before = [], last, time = () => 0}) {
+/* Verteilt auf die Aufgaben, was ein Wort oder Extra gebracht hat. was: Stand vorher, letters: Feld → was dort lag, cells: abgeräumte Felder, hits: getroffene Hindernisse, cold: davon im Eis, wet: gegossene Felder, time: wann das Feld platzt */
+function collect(was, {letters, cells, hits, cold, wet, last, time = () => 0}) {
   state.goals.forEach((g, i) => {
-    let more = g.have - was[i]; if (more <= 0 || g.type === "seed") return; const li = $("goals").children[i], art = goalArt({...g, done: null});
-    const from = g.type === "letter" ? cells.filter(c => letters[c] === g.what) : g.type === "block" || g.type === "weed" ? hits.filter(c => (before[c]?.kind === WEED) === (g.type === "weed") && (g.type === "weed" || before[c]?.kind === "1")) : [];
-    if (!from.length) return carry(last, li, g.type === "letter" || g.type === "score" || g.type === "boom" ? art : THING.star, time(last), () => { have[i] += more; }); from.length = Math.min(from.length, more, 8);
+    let more = g.have - was[i]; if (more <= 0 || g.type === "seed") return; const li = $("goals").children[i], art = g.type === "dry" ? DROP : goalArt({...g, done: null});
+    const from = g.type === "letter" ? cells.filter(c => letters[c] === g.what) : g.type === "dry" ? [...wet] : g.type === "frost" ? [...cold] : g.type === "weed" ? [...hits, ...cells].filter(c => letters[c] === WEED) : hits.filter(c => g.type === "block" ? letters[c] === ICE[0] : g.type === "root" ? letters[c] === ROOTS[0] : g.type === "gnome" && GNOMES.includes(letters[c]));
+    if (!from.length) return carry(last, li, LIST.has(g.type) || g.type === "long" ? THING.star : art, time(last), () => { have[i] += more; }); from.length = Math.min(from.length, more, 8);
     from.forEach((c, n) => { const part = n < from.length - 1 ? 1 : more; more -= part; carry(c, li, art, time(c), () => { have[i] += part; chime(12 + n); }); });
   });
 }
@@ -103,7 +115,7 @@ function makeTile(letter) {
     const tile = document.createElement("div"); tile.className = "tile extra"; tile.innerHTML = `<i>${ICON[letter]}</i>`; tile.kind = letter; $("field").append(tile);
     return tile;
   }
-  if (THING[letter]) { const tile = document.createElement("div"); tile.className = "tile thing"; tile.innerHTML = `<i>${THING[letter]}</i>`; tile.kind = letter; $("field").append(tile); return tile; }
+  if (letter in THING) { const tile = document.createElement("div"); tile.className = "tile thing"; tile.innerHTML = `<i>${THING[letter]}</i>`; tile.kind = letter; $("field").append(tile); return tile; }
   const v = Rules.VALUES[letter], tile = document.createElement("div"), face = document.createElement("i"), small = document.createElement("small");
   tile.kind = letter; tile.className = `tile v${tintOf(letter)}`; small.textContent = v; face.append(letter, small); tile.append(face); $("field").append(tile);
   return tile;
@@ -124,8 +136,23 @@ function stats() {
   const rest = state.last.filter(l => l.n !== longest?.n && l.n !== best?.n).slice(0, 10); if (solo && best && best.n !== longest.n) rest.unshift(best);
   $("last").replaceChildren(...rest.flatMap(l => { const e = chip("li", l); if (l === best) { e.className = "best"; e.setAttribute("aria-label", T.bestLabel(l)); } return [e, " "]; })); // Leerzeichen für den Blocksatz
 }
+/* Eis auf einem Buchstaben: kommt mit dem Frostwichtel und schmilzt, wenn der Buchstabe in einem Wort vorkommt. tile.cold merkt es sich. */
+function freeze(tile, show = false) {
+  if (tile.cold) return; tile.cold = true; const e = make("span", "rime"); e.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${RIME}</svg>`; tile.firstChild.append(e); if (!show) return;
+  sound.freeze(); const [x, y] = spotOf(tile); spray(x, y, 9, ["#fff", "#c9ecff"], {speed: 3, size: .11, life: 700, kinds: ["flake", "dot"]}); if (!calm.matches) e.animate([{transform: "scale(.2)", opacity: 0}, {transform: "scale(1.15)", opacity: 1, offset: .7}, {transform: "none"}], {duration: 320, easing: "ease-out"});
+}
+function melt(tile, delay = 0) {
+  if (!tile?.cold) return; tile.cold = false; const e = tile.querySelector(".rime"), own = round;
+  setTimeout(() => { if (own !== round) return e.remove(); const [x, y] = spotOf(tile); sound.thaw(); spray(x, y, 12, DUST.ice, {speed: 4.500, size: .11, life: 700, kinds: ["strip", "drop", "twinkle"]}); if (calm.matches) return e.remove(); e.animate([{transform: "none"}, {transform: "scale(1.3) rotate(5deg)", opacity: 0}], {duration: 240, easing: "ease-out", fill: "forwards"}).onfinish = () => e.remove(); }, calm.matches ? 0 : delay);
+}
+/* Trockene Erde liegt unter den Buchstaben. Ist sie gegossen, wird sie zu normalem Boden. */
+function soak(cells, time) {
+  const own = round; cells.forEach(c => setTimeout(() => { const e = $("ground").querySelector(`[data-c="${c}"]`); if (own !== round || !e) return; delete e.dataset.c; e.classList.add("wet"); setTimeout(() => e.remove(), 500); sound.soak(); spray(c % SIZE + .5, (c / SIZE | 0) + .5, 7, ["#2b8cf5", "#8fd2f7"], {speed: 3.500, size: .1, life: 600, kinds: ["drop"]}); }, calm.matches ? 0 : time(c)));
+}
+/* Sind alle Wurzeln weg, welken die Ranken */
+const wither = (list, start) => list.forEach((t, i) => crack(t, true, start + i * 45));
 const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
-function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.arch,.plus,.flying").forEach(e => e.remove()); }
+function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); jumps = []; [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.arch,.plus,.flying").forEach(e => e.remove()); }
 /* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Der unterste neue Stein einer Spalte ist der, der schon über dem Feld wartet,
    die übrigen bleiben unsichtbar, bis sie an der Reihe sind. */
 function shift(moves) {
@@ -139,7 +166,7 @@ function shift(moves) {
     }
     else { const t = next[m.to] = hide(makeTile(state.cells[m.to]), col); t.grow = m.grow; }
   }
-  for (let col = 0; col < SIZE; col++) if (!queue[col]) { queue[col] = hide(makeTile(state.next[col]), col); queue[col].setAttribute("aria-hidden", "true"); }
+  if (!state.still) for (let col = 0; col < SIZE; col++) if (!queue[col]) { queue[col] = hide(makeTile(state.next[col]), col); queue[col].setAttribute("aria-hidden", "true"); }
   tiles = next; showHay(); if (playing()) for (const c of state.fuse || []) if (tiles[c]) { armed.add(tiles[c]); tiles[c].classList.add("armed"); } // Diese Extras brennen schon und zünden, sobald alles liegt
 }
 /* Der Boden unter den Steinen. In Leveln zeigt er die Form des Felds. */
@@ -149,7 +176,8 @@ function layGround() {
     const r = c / SIZE | 0, k = c % SIZE, [n, e, s, w] = [on(r - 1, k), on(r, k + 1), on(r + 1, k), on(r, k - 1)], a = r - by, b = k + 1 + by, d = r + 1 + by, f = k - by, q = (x, y) => x || y ? 0 : radius, [nw, ne, se, sw] = [q(n, w), q(n, e), q(s, e), q(s, w)];
     return `M${f + nw} ${a}H${b - ne}Q${b} ${a} ${b} ${a + ne}V${d - se}Q${b} ${d} ${b - se} ${d}H${f + sw}Q${f} ${d} ${f} ${d - sw}V${a + nw}Q${f} ${a} ${f + nw} ${a}z`;
   };
-  box.innerHTML = (goals ? `<defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${SIZE}"><stop style="stop-color:var(--b1)"/><stop offset="1" style="stop-color:var(--b2)"/></linearGradient></defs><path class="rim" d="${all.map(c => plate(c, .1, .34)).join("")}"/><path class="floor" d="${all.map(c => plate(c, .05, .3)).join("")}"/>` : "") + `<path class="dent" d="${all.map(c => { const x = c % SIZE + .07, y = (c / SIZE | 0) + .07; return `M${x + .22} ${y}h.42q.22 0 .22.22v.42q0 .22-.22.22h-.42q-.22 0-.22-.22v-.42q0-.22.22-.22z`; }).join("")}"/>`;
+  box.innerHTML = (goals ? `<defs><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${SIZE}"><stop style="stop-color:var(--b1)"/><stop offset="1" style="stop-color:var(--b2)"/></linearGradient></defs><path class="rim" d="${all.map(c => plate(c, .1, .34)).join("")}"/><path class="floor" d="${all.map(c => plate(c, .05, .3)).join("")}"/>` : "") + `<path class="dent" d="${all.map(c => { const x = c % SIZE + .07, y = (c / SIZE | 0) + .07; return `M${x + .22} ${y}h.42q.22 0 .22.22v.42q0 .22-.22.22h-.42q-.22 0-.22-.22v-.42q0-.22.22-.22z`; }).join("")}"/>` + (state.dry || []).map(c => `<g class="arid" data-c="${c}" transform="translate(${c % SIZE} ${c / SIZE | 0}) scale(${c % 2 ? -1 : 1} ${c / SIZE & 1 ? -1 : 1}) translate(${c % 2 ? -1 : 0} ${c / SIZE & 1 ? -1 : 0})"><rect width="1" height="1" rx=".2"/><path d="M0 .3L.3 .36.4 0M.3 .36L.36 .7 .1 1M.36 .7L.7 .66 .8 1M.7 .66L.74 .4 1 .3M.74 .4L.6 .2 .72 0"/></g>`).join("");
+  $("board").classList.toggle("dusty", !!state.dry?.length);
 }
 /* Hält Spalten an, bis alles in ihnen geplatzt ist. Erst wenn die letzte Sperre weg ist, fällt die Spalte. */
 const columns = cells => [...new Set(cells.map(c => c % SIZE))], topRow = col => { let n = 0; while (n < SIZE && state.cells[n * SIZE + col] === HOLE) n++; return n; }; // Oberste Zeile, die zum Feld gehört
@@ -161,12 +189,12 @@ function drop(cols) {
   for (const cells of falling) {
     const col = cells[0] % SIZE, top = topRow(col), fresh = cells.filter(c => tiles[c].at < 0 && !tiles[c].grow), n = fresh.length; if (!n) continue;
     fresh.forEach((c, i) => { tiles[c].at = (i - n + top) * SIZE + col; place(tiles[c], tiles[c].at); if (top && !calm.matches) tiles[c].firstChild.animate([{opacity: 0}, {opacity: 1}], 170 + 45 * n); }); // Beginnt das Feld weiter unten, tauchen sie aus dem Himmel auf
-    place(queue[col], col - (n + 1) * SIZE); // Der nächste Stein rückt mit nach
+    if (queue[col]) place(queue[col], col - (n + 1) * SIZE); // Der nächste Stein rückt mit nach
   }
   if (falling.length) $("field").offsetWidth;
   for (const cells of falling) {
     const id = ++falls, own2 = cells.map(c => tiles[c]), col = cells[0] % SIZE, n = cells.filter(c => tiles[c].at < topRow(col) * SIZE && !tiles[c].grow).length; let longest = 0; moving++;
-    if (n) place(queue[col], col - SIZE, 170 + 45 * n);
+    if (n && queue[col]) place(queue[col], col - SIZE, 170 + 45 * n);
     for (const c of cells) {
       const t = tiles[c]; t.fall = id;
       if (t.grow) { t.grow = false; t.at = c; place(t, c); longest = Math.max(longest, 260); if (!calm.matches) t.firstChild.animate([{transform: "translateY(45%) scale(0)"}, {transform: "translateY(-6%) scale(1.12)", offset: .7}, {transform: "none"}], {duration: 260, easing: "ease-out"}); continue; } // Unter Eis fällt nichts nach, dort wächst es aus dem Boden
@@ -175,14 +203,21 @@ function drop(cols) {
     pause(longest).then(() => { if (own !== round) return; for (const t of own2) if (t.fall === id) t.fall = 0; moving--; rest(); });
   }
 }
-/* Was sich auf dem Feld verwandelt hat, sieht man erst, wenn es liegt: Samen blühen auf, Unkraut breitet sich aus. */
+/* Was sich auf dem Feld verwandelt hat, sieht man erst, wenn es liegt: Samen blühen auf, Unkraut breitet sich aus, Raupen werden zu Schmetterlingen, Wichtel springen, Buchstaben frieren ein oder tauen auf. */
+let jumps = []; // Sprünge der Wichtel, die noch zu zeigen sind: {from, to}
 function polish() {
-  if (state?.goals) tiles.forEach((t, c) => {
-    const now = state.cells[c]; if (t.kind === now || !lies(c)) return; const next = makeTile(now); next.at = c; place(next, c); tiles[c] = next; t.remove();
-    if (now === BLOOM) { spray(c % SIZE + .5, (c / SIZE | 0) + .5, 16, ["#ff6b9d", "#ffb3cf", "#ffd23c"], {speed: 4.500, size: .1, life: 800}); chime(9); chime(14, .1); const i = state.goals.findIndex(g => g.type === "seed"); if (i >= 0) carry(c, $("goals").children[i], THING[BLOOM], 180, () => { have[i] = Math.min(state.goals[i].have, have[i] + 1); }); }
-    if (now === WEED) { sound.weed(); countGoals(); }
-    if (!calm.matches) next.firstChild.animate([{transform: "scale(0) rotate(-40deg)"}, {transform: "scale(1.2) rotate(8deg)", offset: .7}, {transform: "none"}], {duration: 360, easing: "ease-out"});
+  if (!state?.goals) return; const waiting = jumps.filter(j => !lies(j.from) || !lies(j.to)), later = new Set(waiting.flatMap(j => [j.from, j.to])), landing = jumps.filter(j => !waiting.includes(j)); jumps = waiting;
+  tiles.forEach((t, c) => {
+    if (!lies(c) || later.has(c)) return; const now = state.cells[c]; if (t.kind !== now) change(t, c, now, landing.find(j => j.to === c)); if (Rules.isCold(state, c)) freeze(tiles[c], true); else melt(tiles[c]);
   });
+}
+function change(t, c, now, jump) {
+  const next = makeTile(now); next.at = c; place(next, c); tiles[c] = next; t.remove();
+  if (now === BLOOM) { spray(c % SIZE + .5, (c / SIZE | 0) + .5, 16, ["#ff6b9d", "#ffb3cf", "#ffd23c"], {speed: 4.500, size: .1, life: 800}); chime(9); chime(14, .1); const i = state.goals.findIndex(g => g.type === "seed"); if (i >= 0) carry(c, $("goals").children[i], THING[BLOOM], 180, () => { have[i] = Math.min(state.goals[i].have, have[i] + 1); }); }
+  if (now === WEED) { sound.weed(); countGoals(); }
+  if (t.kind === WORM) { sound.flit(); for (let i = 0; i < 5; i++) bit("moth", c % SIZE + .5, (c / SIZE | 0) + .4, ["#ff922b", "#ffc91f", "#ff6b9d", "#1fb6dd", "#a05bff"][i], {vx: around(-2.500, 2.500), vy: around(-3.500, -1.500), g: -.6, drag: .8, size: around(.16, .26), life: around(1300, 2000), turn: around(-.5, .5), spin: around(-.6, .6)}); sparks(c); }
+  if (jump && GNOMES.includes(now)) { sound.hop(); if (!calm.matches) { next.style.zIndex = 3; const x = (jump.from % SIZE - c % SIZE) * 100, y = ((jump.from / SIZE | 0) - (c / SIZE | 0)) * 100; next.firstChild.animate([{transform: `translate(${x}%,${y}%)`}, {transform: `translate(${x / 2}%,${y / 2 - 90}%) scale(1.25) rotate(${x > 0 ? -14 : 14}deg)`, offset: .5}, {transform: "none", offset: .86}, {transform: "scale(1.12,.85)", offset: .93}, {transform: "none"}], {duration: 520, easing: "ease-in-out"}).onfinish = () => { next.style.zIndex = ""; }; } return; }
+  if (!calm.matches) next.firstChild.animate([{transform: "scale(0) rotate(-40deg)"}, {transform: "scale(1.2) rotate(8deg)", offset: .7}, {transform: "none"}], {duration: 360, easing: "ease-out"});
 }
 /* Nach jeder Bewegung: wartende Extras zünden, und wenn alles liegt, aufräumen */
 function rest() {
@@ -204,7 +239,7 @@ async function turn(cell, kind = Rules.MINI) {
   tile.lock = false; release(cols);
 }
 function deal() {
-  clearField(); layGround(); shift(state.cells.map((_, to) => ({from: -Infinity, to})).filter(m => state.cells[m.to] !== HOLE)); const cols = [...Array(SIZE).keys()].filter(col => topRow(col) < SIZE); hold(cols); release(cols);
+  clearField(); layGround(); shift(state.cells.map((_, to) => ({from: -Infinity, to})).filter(m => state.cells[m.to] !== HOLE && state.cells[m.to] !== EMPTY)); tiles.forEach((t, c) => { if (Rules.isCold(state, c)) freeze(t); }); const cols = [...Array(SIZE).keys()].filter(col => topRow(col) < SIZE); hold(cols); release(cols);
 }
 function settle() {
   showHay();
@@ -224,21 +259,27 @@ function settle() {
 let leaps = 0; // So oft ist der aktuelle Tipp schon gehüpft
 function wake() { leaps = 0; clearTimeout(idleTimer); hops.forEach(h => h.cancel()); hops = []; }
 function idle() { wake(); if (state?.lens && playing() && !busy) return magnify(); if (settings.tips && playing() && !chosen && $("over").hidden) idleTimer = setTimeout(nudge, settings.wait * 1000); }
-/* Vorwärts lesbare Wörter zuerst, davon am liebsten gerade. Math.random, weil der Tipp den gemeinsamen Zufall des Spiels nicht verändern darf. */
+/* Am liebsten gerade Wörter, rückwärts kommt keins vor. Math.random, weil der Tipp den gemeinsamen Zufall des Spiels nicht verändern darf. */
 function pickTip(length) {
   const prefer = (paths, test) => { const some = paths.filter(test); return some.length ? some : paths; };
-  const fits = prefer(prefer(easy.filter(p => p.length === length), Rules.isForward), p => p.every((c, i) => i < 2 || c - p[i - 1] === p[1] - p[0]));
+  const fits = prefer(easy.filter(p => p.length === length), p => p.every((c, i) => i < 2 || c - p[i - 1] === p[1] - p[0]));
   return fits[Math.floor(Math.random() * fits.length)];
+}
+/* Im Rätsel hüpft erst nach einigen Versuchen etwas, und zwar der nächste Zug der Lösung, solange man auf ihrem Weg ist. */
+function clue() {
+  const plan = planNow(); if (way.tries < 2 || !plan.way) return null; const dry = Rules.create(lex, 0, {solo: true, plan}), same = () => dry.cells.every((l, c) => l === state.cells[c]);
+  for (const move of plan.way) { if (same()) return move; if (move.length < 2) Rules.trigger(lex, dry, move[0]); else Rules.play(lex, dry, move); } return null;
 }
 function nudge() {
   if (busy || drag || !playing() || document.querySelector("dialog[open]")) return;
   if (!leaps) {
     if (!easy?.length) easy = Rules.readable(lex.tips, state.cells).filter(p => p.length >= Rules.MIN_LENGTH);
     const unused = easy.filter(p => !Rules.isRecent(state, p.map(c => state.cells[c]))); if (unused.length) easy = unused; // Lieber ein neues Wort zeigen
-    if (state.goals && easy.length) { const rate = p => Rules.promise(state, p) + (Rules.isForward(p) ? .05 : 0) - (p.length > 5 ? .1 : 0); tip = easy.reduce((a, b) => rate(b) > rate(a) ? b : a); }
-    else tip = tip && pickTip(tip.length + 1) || pickTip(LEVELS[Rules.LEVEL].tip) || pickTip(LEVELS[Rules.LEVEL].tip + 1) || pickTip(5) || pickTip(4) || Rules.findWord(list, state.cells, Math.max(4, Rules.MIN_LENGTH)) || Rules.findWord(list, state.cells) || [];
-    easy = easy.filter(p => p !== tip); // Jedes Wort nur einmal zeigen, solange es andere gibt
+    if (state.goals && easy.length) { const rate = p => Rules.promise(state, p) - (p.length > 5 ? .1 : 0); tip = easy.reduce((a, b) => rate(b) > rate(a) ? b : a); }
+    else tip = tip && pickTip(tip.length + 1) || pickTip(LEVELS[Rules.LEVEL].tip) || pickTip(LEVELS[Rules.LEVEL].tip + 1) || pickTip(5) || pickTip(4) || Rules.findWord(list, state.cells, Math.max(4, Rules.MIN_LENGTH), true) || Rules.findWord(list, state.cells, Rules.MIN_LENGTH, true) || [];
+    if (state.still) tip = clue() || []; easy = easy.filter(p => p !== tip); // Jedes Wort nur einmal zeigen, solange es andere gibt
   }
+  if (!tip.length) { tip = null; return; }
   const frames = calm.matches ? [{opacity: 1}, {opacity: .45}, {opacity: 1}] : [{transform: "none"}, {transform: "translateY(-26%)", offset: .42}, {transform: "translateY(4%)", offset: .82}, {transform: "none"}];
   hops = tip.map((c, i) => tiles[c].firstChild.animate(frames, {duration: 420, delay: i * 120, easing: "ease-in-out"})); // Der nächste springt los, kurz bevor der vorige oben ist
   leaps = (leaps + 1) % 3; idleTimer = setTimeout(nudge, tip.length * 120 + 300 + (leaps ? 200 : settings.wait * 1000));

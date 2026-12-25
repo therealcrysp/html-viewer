@@ -76,6 +76,14 @@ Object.assign(T, {
     Suchst du nur noch einen, leuchtet er auf.
   `,
 
+  ruleRiddle: paragraph`
+    <b>Rätsel:</b> Alle Buchstaben liegen schon da, und keiner fällt nach.
+    Gieße mit wenigen Wörtern die ganze trockene Erde.
+    Oft geht das nur, wenn ein langes Wort ein Extra bringt und du es an der richtigen Stelle zündest.
+  `,
+
+  obstacles: "Hindernisse und Besonderes",
+
   ruleFree: paragraph`
     Erreiche das Punkteziel mit möglichst wenigen Wörtern.
     Hier liegen öfter lange Wörter bereit, und es kracht ständig: Liegt ein Extra direkt neben deinem Wort, zündet
@@ -152,9 +160,10 @@ Object.assign(T, {
     "%": "Trifft alles ringsum, bringt aber nur halb so viel.",
   },
 
-  // Hindernisse in den Regeln: Name, Beschreibung
+  // Hindernisse und Besonderes: Name, Beschreibung. Stehen in den Regeln und vor dem Level, in dem sie zum ersten Mal
+  // vorkommen
   hurdles: {
-    "3": [
+    block: [
       "Eis",
       paragraph`
         Ein Wort direkt daneben oder ein Extra nimmt ihm eine Schicht, die Flocke hat drei.
@@ -162,8 +171,43 @@ Object.assign(T, {
       `,
     ],
 
-    "&": ["Samen", "Er fällt mit den Buchstaben. Ganz unten blüht er auf."],
-    "#": ["Unkraut", "Wörter direkt daneben und Extras jäten es. Triffst du keins, wächst ein neues."],
+    seed: ["Samen", "Er fällt mit den Buchstaben. Ganz unten blüht er auf."],
+    weed: ["Unkraut", "Wörter direkt daneben und Extras jäten es. Triffst du keins, wächst ein neues."],
+    dry: ["Trockene Erde", "Liegt unter den Buchstaben. Nutze einen Buchstaben, der darauf liegt: Dann ist sie gegossen."],
+
+    frost: [
+      "Eingefrorener Buchstabe",
+      paragraph`
+        Er fällt nicht und hält auf, was über ihm liegt.
+        Du kannst ihn trotzdem in Wörtern verwenden: Dann taut er auf und bleibt noch einmal liegen.
+      `,
+    ],
+
+    root: [
+      "Wurzel und Ranken",
+      paragraph`
+        An die Ranken kommst du nicht heran.
+        Triff die Wurzeln mit Wörtern direkt daneben oder mit Extras: Sind alle weg, welken die Ranken.
+      `,
+    ],
+
+    worm: [
+      "Raupe",
+      paragraph`
+        Sie frisst nach jedem Wort den Buchstaben unter sich.
+        Ganz unten wird sie zum Schmetterling und lässt dir ein Extra da.
+      `,
+    ],
+
+    gnome: [
+      "Frostwichtel",
+      paragraph`
+        Wörter direkt daneben und Extras treffen ihn, jeder Treffer kostet ihn einen Stern.
+        Er springt gern davon, und wo er saß, friert ein Buchstabe ein.
+      `,
+    ],
+
+    riddle: ["Rätsel", "Wenige Wörter, und nichts fällt nach. Gieße die ganze trockene Erde."],
   },
 
   /* ---------- Einstellungen und erster Start ---------- */
@@ -247,6 +291,13 @@ Object.assign(T, {
       `finde ${open.length > 1 ? "je " : ""}ein Wort mit ${listed(open.length ? open : goal.what)} Buchstaben`,
     seed: goal => `bring ${many(goal.need, ["Samen", "Samen"])} ganz nach unten`,
     boom: goal => `zünde ${many(goal.need, ["Extra", "Extras"])}`,
+
+    dry: goal =>
+      goal.need > 1 ? `gieße ${goal.need} trockene Felder mit Wörtern darauf` : "gieße das trockene Feld mit einem Wort darauf",
+
+    frost: goal => `taue ${many(goal.need, ["Buchstaben", "Buchstaben"])} auf, indem du sie in Wörtern verwendest`,
+    root: goal => `zerstöre ${many(goal.need, ["Wurzel", "Wurzeln"])} mit Wörtern direkt daneben`,
+    gnome: goal => `triff den Frostwichtel noch ${goal.need > 1 ? `${goal.need}-mal` : "einmal"} mit Wörtern direkt daneben`,
   },
 
   // Was nach einem verlorenen Level noch gefehlt hat. n: wie viele
@@ -260,6 +311,10 @@ Object.assign(T, {
     ladder: (n, goal, open) => `${open.length > 1 ? "Wörter" : "ein Wort"} mit ${listed(open)} Buchstaben`,
     seed: n => many(n, ["Samen", "Samen"]),
     boom: n => many(n, ["Extra", "Extras"]),
+    dry: n => `${many(n, ["Feld", "Felder"])} gießen`,
+    frost: n => `${many(n, ["Buchstaben", "Buchstaben"])} auftauen`,
+    root: n => many(n, ["Wurzel", "Wurzeln"]),
+    gnome: n => many(n, ["Treffer beim Frostwichtel", "Treffer beim Frostwichtel"]),
   },
 
   goalDone: "Geschafft",
@@ -279,6 +334,7 @@ Object.assign(T, {
   lensLabel: (name, n) => `${name} benutzen, ${n} übrig`,
   aim: kind => `Tippe auf einen Buchstaben: Dort kommt ${kind === "!" ? "das" : "die"} ${T.names[kind]} hin.`,
   onlyLetter: "Das geht nur auf einem Buchstaben.",
+  frozen: "Dieser Buchstabe ist eingefroren.",
   placed: kind => `Zünde ${kind === "!" ? "es" : "sie"} durch Antippen, wann du willst.`,
   noneNow: "Hier steckt gerade kein Wort.",
   lensOnly: points => `Längstes Wort, ${points} Punkte. Tippe die Kette an!`,
@@ -321,9 +377,22 @@ Object.assign(T, {
     return `${title}\nMit dem allerletzten Tropfen!`;
   },
 
-  levelLost: (near, list) => `${near ? "Ganz knapp!" : "Keine Tropfen mehr"}\nEs fehlt noch: ${listed(list)}.`,
+  // near: es hat nicht mehr viel gefehlt, blocked: es liegen kaum noch Buchstaben im Feld
+  levelLost: (near, list, blocked) =>
+    `${blocked ? "Keine Wörter mehr" : near ? "Ganz knapp!" : "Keine Tropfen mehr"}\nEs fehlt noch: ${listed(list)}.`,
+
+  riddleDone: stage => `Stufe ${num(stage)} geschafft!\nRätsel gelöst.`,
+
+  // left: wie viele Felder noch trocken sind
+  riddleLost: left => `Noch nicht gelöst.\n${many(left, ["Feld ist", "Felder sind"])} noch trocken.`,
+
   onceMore: "Noch einmal", // nach einem verlorenen Level
   dropsN: n => `${num(n)} Tropfen`,
+  wordsN: n => many(n, ["Wort", "Wörter"]), // Vorrat in einem Rätsel
+  riddle: "Rätsel",
+  riddleTask: words => `Gieße mit ${many(words, ["Wort", "Wörtern"])} alle trockenen Felder.`,
+  news: "Neu in diesem Garten",
+  gotIt: "Los geht’s", // Knopf unter den Neuigkeiten
   blooms: garden => `Der ${garden} blüht auf.`,
 
   // Gärten auf dem Weg

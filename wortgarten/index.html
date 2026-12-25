@@ -120,6 +120,11 @@
   <div id="goods"></div>
   <p>{{shopUse}}</p>
 </dialog>
+<dialog id="news" aria-labelledby="news-title">
+  <h2 id="news-title">{{news}}</h2>
+  <div id="news-list"></div>
+  <button class="wide" type="button" data-close autofocus>{{gotIt}}</button>
+</dialog>
 <dialog id="result" aria-labelledby="result-title">
   <h2 id="result-title" tabindex="-1" autofocus></h2><p id="result-why"></p><p id="result-coins" class="coin" hidden></p>
   <div id="podium" aria-hidden="true"></div>
@@ -134,6 +139,8 @@
   <p>{{ruleWayText}}</p>
   <p>{{ruleDrops}}</p>
   <p>{{ruleStart}}</p>
+  <p>{{ruleRiddle}}</p>
+  <h3>{{obstacles}}</h3>
   <div id="hurdles"></div>
   <h3>{{freeGame}}</h3>
   <p>{{ruleFree}}</p>
@@ -164,7 +171,9 @@
 <script src="angaben.js"></script>
 <script src="../gemeinsam/ansichten.js"></script>
 <script src="../gemeinsam/verbindung.js"></script>
+<script src="../gemeinsam/baukasten.js"></script>
 <script src="regeln.js"></script>
+<script src="bauplaene.js"></script>
 <script src="level.js"></script>
 <script src="feld.js"></script>
 <script src="muenzen.js"></script>

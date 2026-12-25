@@ -20,6 +20,14 @@ function freshLevel() { const plan = planNow(); useSize(plan.size, plan.level); 
 function openLevel() {
   if (solo || net || !lex) return; solo = trail = true; settings = soloSettings; if (way.game) { state = way.game; useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshLevel(); enterSolo();
 }
+/* Was in einem Level zum ersten Mal vorkommt, wird davor kurz erklärt. Gemerkt wird nur, was man schon kennt. */
+const KNOWN = "wortregen-bekannt", known = new Set(way.stage > 9 ? ["block", "seed", "weed"] : []); try { for (const k of parse(localStorage.getItem(KNOWN)).list || []) known.add(k); } catch (e) {}
+function hurdleRow(key) { const row = make("div", "gift hurdle"), p = make("p"), [title, text] = T.hurdles[key]; row.innerHTML = THING[PICTURE[key]]; p.append(make("b", "", title), make("br"), text); row.append(p); return row; }
+function meet() {
+  if (!lex) return; const plan = planNow(), news = way.game ? [] : [...plan.still ? ["riddle"] : [], ...partsIn(plan)].filter(k => !known.has(k)); if (!news.length) return openLevel();
+  $("news-list").replaceChildren(...news.map(hurdleRow)); $("news").onclose = () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} openLevel(); }; $("news").showModal(); $("news").scrollTop = 0;
+}
+$("news").onclick = e => { if (e.target === $("news") || e.target.closest("[data-close]")) shut($("news")); };
 /* Baut fehlende Level in kleinen Schritten, solange kein Spiel läuft. So ruckelt nichts, und die nächsten Gärten sind meist schon fertig. */
 let sowing = false;
 async function sow() {
@@ -32,7 +40,8 @@ async function sow() {
   sowing = false;
 }
 /* Kleines Bild vom Feld eines Levels */
-const mini = ({size, cells}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${l === null ? "on" : l === SEED ? "ms" : l === WEED ? "mw" : `m${l}`}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}</svg>`;
+const markOf = l => l === EMPTY ? "no" : ICE.includes(l) ? "mi" : ROOTS.includes(l) ? "mr" : GNOMES.includes(l) ? "mg" : {[SEED]: "ms", [WEED]: "mw", [VINE]: "mv", [WORM]: "mo", [FROST]: "mf"}[l] || "on";
+const mini = ({size, cells, dry = [], frost = []}) => `<svg class="mini" viewBox="0 0 ${size} ${size}" aria-hidden="true">${cells.map((l, c) => l === HOLE ? "" : `<rect class="${frost.includes(c) ? "mf" : markOf(l)}${dry.includes(c) ? " md" : ""}" x="${c % size + .06}" y="${(c / size | 0) + .06}" width=".88" height=".88" rx=".25"/>`).join("")}</svg>`;
 const LOCK = '<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>', TICK = '<svg class="badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l5 5L19.500 7"/></svg>';
 /* In der Mitte jedes Gartens liegt ein Beet auf einem kleinen Platz, ausgelost aus Startzahl und Stufe. dry sieht man, bis das Level geschafft ist, fresh danach. Pflanzen je Thema: erst die großen hinten, dann die kleinen vorn. */
 const stem = (h, bend = 0, c = "#4f9a45") => `<path d="M0 0q${bend} ${-h / 2} ${bend / 2} ${-h}" fill="none" stroke="${c}" stroke-width="2.200" stroke-linecap="round"/>`, bare = '<path d="M0 0v-15M0-11l-7-8M0-14l6-9M-4-15.500l-5-1" fill="none" stroke="#8a6a4c" stroke-width="2.600" stroke-linecap="round"/>', twig = '<path d="M0 0q1-6-1-10M-.500-6l4-4" fill="none" stroke="#a3835c" stroke-width="1.800" stroke-linecap="round"/>', heap = '<path d="M-8 0q1-7 8-7t8 7z" fill="#fff" stroke="#b9cadb" stroke-width="1"/>';

@@ -3,7 +3,8 @@
    Teilchen: Orte und Größen in Feldern, Zeiten in Millisekunden. Eine Zeichenfläche statt vieler Elemente, damit auch hunderte flüssig bleiben. Sie läuft nur, solange etwas fliegt. */
 const RAINBOW = ["#ff4d4d", "#ff922b", "#ffc91f", "#35c759", "#1fb6dd", "#3d7bff", "#a05bff"], MOST = 600, canvas = $("glitter"), pen = canvas.getContext("2d"), glows = {};
 let bits = [], frame = 0, paintedAt = 0, streak = 0; // streak: lange Wörter in Folge
-const TWINKLE = new Path2D("M0-1Q.12-.12 1 0 .12.12 0 1-.12.12-1 0-.12-.12 0-1z"), SPLASH = new Path2D("M0-1C.35-.35.75 0 .75.42a.75.75 0 0 1-1.500 0C-.75 0-.35-.35 0-1z"), any = list => list[Math.floor(Math.random() * list.length)], around = (from, to) => from + Math.random() * (to - from);
+const TWINKLE = new Path2D("M0-1Q.12-.12 1 0 .12.12 0 1-.12.12-1 0-.12-.12 0-1z"), SPLASH = new Path2D("M0-1C.35-.35.75 0 .75.42a.75.75 0 0 1-1.500 0C-.75 0-.35-.35 0-1z"), FLOWER = new Path2D([0, 1, 2, 3, 4].map(i => { const a = i * 1.2566, x = Math.sin(a), y = -Math.cos(a); return `M${(x * .16).toFixed(3)} ${(y * .16).toFixed(3)}C${(x * .7 - y * .75).toFixed(3)} ${(y * .7 + x * .75).toFixed(3)} ${(x * 1.3 - y * .35).toFixed(3)} ${(y * 1.3 + x * .35).toFixed(3)} ${(x * .92).toFixed(3)} ${(y * .92).toFixed(3)}C${(x * 1.3 + y * .35).toFixed(3)} ${(y * 1.3 - x * .35).toFixed(3)} ${(x * .7 + y * .75).toFixed(3)} ${(y * .7 - x * .75).toFixed(3)} ${(x * .16).toFixed(3)} ${(y * .16).toFixed(3)}z`; }).join("")),
+  LEAF = new Path2D("M0 1.250V.7L-.62 .86-.5 .5-1 .22-.78 .08-.95-.42-.58-.3-.42-.5-.3-.06-.34-.72-.14-.6 0-1.050 .14-.6 .34-.72 .3-.06 .42-.5 .58-.3 .95-.42 .78 .08 1 .22 .5 .5 .62 .86 0 .7"), FLAKE = new Path2D([0, 60, 120, 180, 240, 300].map(d => { const at = (r, t = 0) => { const a = (d + t) * Math.PI / 180; return `${(Math.sin(a) * r).toFixed(3)} ${(-Math.cos(a) * r).toFixed(3)}`; }; return `M0 0L${at(1)}M${at(.92, 24)}L${at(.55)}L${at(.92, -24)}`; }).join("")), WING = new Path2D("M.06-.1C.3-.95 1.050-.9 1-.35 .97-.02 .5 .08 .1 .06 .55 .1 .85 .4 .62 .75 .4 1.020 .1 .6 .06 .2z"), any = list => list[Math.floor(Math.random() * list.length)], around = (from, to) => from + Math.random() * (to - from);
 /* Weicher Lichtschein, je Farbe einmal vorgezeichnet */
 function glowOf(color) {
   if (glows[color]) return glows[color]; const c = document.createElement("canvas"), p = c.getContext("2d"), g = p.createRadialGradient(32, 32, 0, 32, 32, 32); c.width = c.height = 64;
@@ -30,12 +31,25 @@ function tick(now) {
     else if (b.kind === "dot") { pen.beginPath(); pen.arc(0, 0, s, 0, 7); pen.fill(); }
     else if (b.kind === "drop") { pen.rotate(Math.atan2(b.vy, b.vx) - 1.571 + 3.142); pen.scale(s * 1.4, s * 1.7); pen.fill(SPLASH); } // Die Spitze zeigt nach hinten
     else if (b.kind === "strip") { pen.rotate(b.turn); pen.scale(1, Math.cos(b.age / 70 + b.spin)); pen.fillRect(-s, -s * .55, 2 * s, 1.1 * s); }
+    else if (b.kind === "flower") { pen.rotate(b.turn * .4); pen.scale(s, s); pen.fill(FLOWER); pen.fillStyle = b.heart; pen.beginPath(); pen.arc(0, 0, .3, 0, 7); pen.fill(); }
+    else if (b.kind === "leaf") { pen.rotate(b.turn * .5 + Math.sin(b.age / 160) * .5); pen.scale(s * (.35 + .65 * Math.abs(Math.cos(b.age / 210 + b.spin))), s); pen.fill(LEAF); pen.lineWidth = .14; pen.beginPath(); pen.moveTo(0, .6); pen.lineTo(0, 1.400); pen.stroke(); }
+    else if (b.kind === "flake") { pen.rotate(b.turn * .25); pen.scale(s, s); pen.lineCap = "round"; pen.lineWidth = .44; pen.strokeStyle = "#5fa8dc"; pen.stroke(FLAKE); pen.lineWidth = .22; pen.strokeStyle = b.color; pen.stroke(FLAKE); }
+    else if (b.kind === "moth") { pen.rotate(b.turn * .4); const flap = s * (.3 + .7 * Math.abs(Math.cos(b.age / 65 + b.spin))); for (const side of [1, -1]) { pen.save(); pen.scale(side * flap, s); pen.fill(WING); pen.restore(); } pen.scale(s, s); pen.fillStyle = "#3b2a1a"; pen.fillRect(-.07, -.42, .14, .95); }
     else { pen.rotate(b.turn * .3); const r = s * 2.1 * (.75 + .25 * Math.sin(b.age / 45)); pen.scale(r, r); pen.fill(TWINKLE); }
     return true;
   });
   frame = bits.length ? requestAnimationFrame(tick) : 0;
 }
 function clearBits() { bits = []; cancelAnimationFrame(frame); frame = 0; pen.setTransform(1, 0, 0, 1, 0, 0); pen.clearRect(0, 0, canvas.width, canvas.height); }
+/* Passend zur Jahreszeit: im Frühling Blüten, im Sommer Schmetterlinge, im Herbst Blätter, im Winter Schneeflocken. g: So schnell fallen sie, Schmetterlinge steigen auf */
+const DRIFT = {
+  fruehling: {kind: "flower", colors: ["#ff8fb8", "#ffc1d8", "#fff", "#c79bff", "#ffe27a"], size: [.13, .2], g: 2.600, up: 1.2}, sommer: {kind: "moth", colors: ["#ff922b", "#ffd23c", "#ff6b9d", "#1fb6dd", "#a05bff", "#fff"], size: [.17, .25], g: -1.2, up: 1.4},
+  halloween: {kind: "leaf", colors: ["#e8571c", "#ff922b", "#ffc42e", "#b8371f", "#a9682a"], size: [.15, .22], g: 3, up: 1.600}, weihnachten: {kind: "flake", colors: ["#fff", "#e3f5ff"], size: [.13, .21], g: 1.700, up: 1}
+};
+function drift(x, y, n) {
+  const {kind, colors, size, g, up} = DRIFT[document.documentElement.dataset.season] || DRIFT.sommer, start = Math.random() * 6.283;
+  for (let i = 0; i < n; i++) { const a = start + (i + Math.random() * .6) / n * 6.283, v = around(1.300, 2.500), color = any(colors); bit(kind, x + Math.cos(a) * .3, y + Math.sin(a) * .3, color, {heart: color === "#ffe27a" ? "#ff922b" : "#ffc91f", vx: Math.cos(a) * v, vy: Math.sin(a) * v - up, g, drag: 1.600, size: around(...size), life: around(750, 1200), turn: around(-.6, .6), spin: around(-3, 3)}); }
+}
 const spotOf = tile => [+tile.style.getPropertyValue("--c") + .5, +tile.style.getPropertyValue("--r") + .5];
 /* Ein Stein platzt wie ein Farbtropfen. color: seine Farbe im Regenbogen, few: weniger Teilchen, wenn viele auf einmal platzen */
 function burst(tile, delay = 0, color = any(RAINBOW), few = false) {
@@ -44,12 +58,12 @@ function burst(tile, delay = 0, color = any(RAINBOW), few = false) {
   bit("glow", x, y, color, {size: 1.1, life: 300, wait: pop}); bit("ring", x, y, color, {size: .95, life: 400, wait: pop});
   spray(x, y, few ? 3 : 8, [color], {wait: pop, speed: 5.500, size: .12, life: 700, kinds: ["drop", "drop", "dot"]}); if (!few) spray(x, y, 5, ["#fff", ...RAINBOW], {wait: pop, speed: 4, size: .07, life: 800, kinds: ["twinkle", "dot"]});
 }
-/* Eis verliert eine Lage oder zerspringt, Unkraut wird ausgerissen */
-const DUST = {"#": ["#3b7a34", "#8ccb6b", "#234f22"], ice: ["#c9ecff", "#8fd2f7", "#fff"]};
+/* Ein Hindernis verliert eine Lage oder ist ganz weg: Eis zerspringt, Unkraut wird ausgerissen, Wurzeln splittern, der Wichtel verpufft. Bei einem Buchstaben im Eis schmilzt nur das Eis. */
+const DUST = {[WEED]: ["#3b7a34", "#8ccb6b", "#234f22"], [VINE]: ["#356f3f", "#93d873", "#b07a43"], root: ["#6b4220", "#e0ad6c", "#b17a42"], gnome: ["#2f6fd6", "#fff", "#ffe27a"], ice: ["#c9ecff", "#8fd2f7", "#fff"]};
 function crack(tile, gone, delay = 0) {
-  if (!tile?.isConnected) return; const weed = tile.kind === WEED, [x, y] = spotOf(tile), i = tile.firstChild, own = round; if (!gone) tile.kind = String(tile.kind - 1);
+  if (!tile?.isConnected) return; if (tile.cold) return melt(tile, delay); const what = DUST[tile.kind] ? tile.kind : layersOf(tile.kind) === ROOTS ? "root" : layersOf(tile.kind) === GNOMES ? "gnome" : "ice", weed = !!DUST[tile.kind] && DUST[what] === DUST[tile.kind], [x, y] = spotOf(tile), i = tile.firstChild, own = round; if (!gone) tile.kind = String(tile.kind - 1);
   setTimeout(() => {
-    if (own !== round) return; weed ? sound.weed() : sound.ice(gone); spray(x, y, gone ? 16 : 8, DUST[weed ? WEED : "ice"], {speed: gone ? 6 : 4.500, size: .13, life: 700, kinds: weed ? ["drop", "dot"] : ["strip", "twinkle", "dot"]}); if (gone) { bit("ring", x, y, "#fff", {size: 1, life: 380}); if (calm.matches) return tile.remove(); i.animate([{transform: "none"}, {transform: "scale(1.15) rotate(-6deg)", offset: .4}, {transform: weed ? "translateY(-60%) rotate(30deg) scale(.6)" : "scale(1.25) rotate(6deg)", opacity: 0}], {duration: 240, fill: "forwards"}).onfinish = () => tile.remove(); return; }
+    if (own !== round) return; weed ? sound.weed() : what === "ice" ? sound.ice(gone) : sound[what](gone); spray(x, y, gone ? 16 : 8, DUST[what], {speed: gone ? 6 : 4.500, size: .13, life: 700, kinds: weed ? ["drop", "dot"] : what === "gnome" ? ["flake", "twinkle", "dot"] : ["strip", "twinkle", "dot"]}); if (gone) { bit("ring", x, y, "#fff", {size: 1, life: 380}); if (calm.matches) return tile.remove(); i.animate([{transform: "none"}, {transform: "scale(1.15) rotate(-6deg)", offset: .4}, {transform: weed ? "translateY(-60%) rotate(30deg) scale(.6)" : "scale(1.25) rotate(6deg)", opacity: 0}], {duration: 240, fill: "forwards"}).onfinish = () => tile.remove(); return; }
     i.innerHTML = THING[tile.kind]; if (!calm.matches) i.animate([0, -9, 8, -6, 4, 0].map(x => ({transform: `translateX(${x}%) rotate(${x / 2}deg)`})), 300);
   }, calm.matches ? 0 : delay);
 }
