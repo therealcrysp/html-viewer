@@ -13,6 +13,12 @@ function wordsOf(lang) {
   const mine = Object.fromEntries(["easy", "common", "hard"].map(k => [k, readWords(w[k])])), known = new Set(list), extra = Object.values(mine).flat().filter(x => !known.has(x));
   return {list: extra.length ? [...new Set([...list, ...extra])].sort() : list, ...mine, dropped: [w.easy, w.common, w.hard].join(" ").trim().split(/\s+/).filter(x => !readWords(x).length)};
 }
+/* Für Fragen zur Schwierigkeit von Wortgarten: rate liefert den Anteil der Probespiele eines Anfängers, die mit den Tropfen des Levels gelingen. Dazu die Regeln des Generators */
+function beginner(games = 4) {
+  const rules = rulesOf("wortgarten", "createRules, makeStage, rehearse, softer, trend, rise, hardOf, isPuzzle", "de"), {createRules, makeStage, rehearse, softer, isPuzzle} = rules, w = wordsOf("de"), words = createRules(8, "mittel").lexicon(w.list, w.common, w.hard, w.easy), made = {};
+  const rate = (bases, stages, tries = 0) => { let won = 0, all = 0; for (const base of bases) for (const stage of stages) { if (isPuzzle(base, stage)) continue; const plan = softer(made[`${base} ${stage}`] ??= makeStage(words, base, stage), tries); for (let i = 0; i < games; i++, all++) { const n = rehearse(words, plan, 700 + i, 45, 2); won += n > 0 && n <= plan.fuel; } } return won / all; };
+  return {...rules, made, rate};
+}
 const versionOf = game => +read(`${game}/angaben.js`).match(/version: (\d+)/)[1];
 /* asked: Methode und Adresse jeder Anfrage, damit ein Test sieht, dass nichts hochgeladen wird */
 async function serve() {
@@ -25,4 +31,4 @@ async function serve() {
   });
   await new Promise(done => server.listen(0, done)); return {server, asked, url: `http://localhost:${server.address().port}/`};
 }
-module.exports = {root, read, packOf, rulesOf, wordsOf, versionOf, serve, LANGS};
+module.exports = {root, read, packOf, rulesOf, wordsOf, beginner, versionOf, serve, LANGS};
