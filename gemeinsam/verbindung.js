@@ -1,31 +1,63 @@
 "use strict";
 /* ---------- Verbindung ----------
    Der öffentliche PeerJS-Server vermittelt nur den Verbindungsaufbau, danach sprechen die Geräte direkt miteinander.
-   Ohne STUN- und TURN-Server geht das nur im gemeinsamen WLAN oder Hotspot. Der Host führt das Rennen und schickt
-   jede Sekunde den ganzen Stand. Geht eine Nachricht verloren, stimmt spätestens der nächste Stand wieder.
-   Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf seine eigene Uhr um,
-   zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät kommen könnte. */
+   Zuerst ruft der Gast an, und beide suchen sich nur im eigenen Netz. Das reicht im gemeinsamen WLAN oder Hotspot. Steht
+   nach RETRY noch nichts, rufen sich beide gegenseitig an und nehmen die Umwege aus DETOURS dazu. So klappt es auch aus
+   verschiedenen Netzen und mit Browsern, die nur in einer der beiden Rollen einen Weg finden. Die erste Leitung, die steht, gilt.
+   Der Host führt das Rennen und schickt jede Sekunde den ganzen Stand. Geht eine Nachricht verloren, stimmt spätestens
+   der nächste Stand wieder. Start und Ende sind feste Zeitpunkte auf der Uhr des Hosts. Jedes Gerät rechnet sie einmal auf
+   seine eigene Uhr um, zählt dann selbst und stellt auch den Ablauf selbst fest. Es gibt kein Startsignal, das zu spät
+   kommen könnte. */
 /* Was ein Spiel zu jedem Mitspieler zusätzlich führt, steht in GAME.extra. Zusammen spielen nur gleiche Fassungen. */
 const SERVER = "wss://0.peerjs.com/peerjs", PREFIX = `${GAME.id}-`, VERSION = GAME.version, SEATS = 6, MISSED = 6, COUNTDOWN = 5000, GRACE = 1200, ALONE = 5000;
+const SEARCH = 30, RETRY = 2500; // So viele Sekunden sucht ein Gast die Lobby, nach so vielen Millisekunden folgt der zweite Versuch
+/* STUN nennt einem Gerät seine Adresse im Internet, TURN reicht die verschlüsselten Daten weiter, wenn es gar keinen direkten Weg gibt. Die Zugangsdaten sind die öffentlichen der PeerJS-Bibliothek. */
+const DETOURS = [{urls: "stun:stun.cloudflare.com:3478"}, {urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp"}];
 const randomId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
 const cleanPet = p => typeof p === "string" && Object.hasOwn(PETS, p) ? p : GAME.pet;
 
-function signal(id, on) {
-  const ws = new WebSocket(`${SERVER}?key=peerjs&id=${id}&token=${randomId()}&version=1.5.5`); let beat;
+/* Meldet das Gerät beim Vermittler an. Wer sich mit demselben Schlüssel noch einmal meldet, bekommt seinen Platz sofort zurück, auch wenn die alte Verbindung dort noch als offen gilt. */
+function signal(id, key, on) {
+  const ws = new WebSocket(`${SERVER}?key=peerjs&id=${id}&token=${key}&version=1.5.5`); let beat;
   ws.onmessage = e => { const m = parse(e.data); if (m.type === "OPEN") beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"type":"HEARTBEAT"}'); }, 5000); on(m); };
   ws.onclose = () => { clearInterval(beat); on({type: "CLOSED"}); };
-  return {send: (type, dst, sdp, connectionId) => {
-    // Der Server trennt jeden, dessen Nachricht nicht wie die der PeerJS-Bibliothek aufgebaut ist.
-    const payload = {sdp, type: "data", connectionId, ...(type === "OFFER" && {label: connectionId, reliable: true, serialization: "json"})};
-    if (ws.readyState === 1) ws.send(JSON.stringify({type, payload, dst}));
-  }, close: () => { clearInterval(beat); ws.onclose = ws.onmessage = null; ws.close(); }};
+  // Der Server trennt jeden, dessen Nachricht nicht wie die der PeerJS-Bibliothek aufgebaut ist.
+  return {send: (type, dst, payload) => { if (ws.readyState === 1) ws.send(JSON.stringify({type, payload: {...payload, type: "data"}, dst})); },
+    close: () => { clearInterval(beat); ws.onclose = ws.onmessage = null; ws.close(); }};
 }
-async function describe(pc, description) {
-  const gathered = new Promise(done => { pc.addEventListener("icecandidate", e => { if (!e.candidate) done(); }); setTimeout(done, 4000); });
-  await pc.setLocalDescription(description); await gathered;
-  return {type: pc.localDescription.type, sdp: pc.localDescription.sdp};
+/* Eine Leitung zum anderen Gerät. say(type, inhalt) geht über den Vermittler, got(channel) meldet den Kanal, sobald es ihn gibt. far: mit Umwegen.
+   Gefundene Wege gehen einzeln hinterher, niemand wartet, bis alle beisammen sind. */
+function wire(say, far, got) {
+  const pc = new RTCPeerConnection({iceServers: far ? DETOURS : []}), mine = [], theirs = []; let told = null;
+  const tell = candidate => say("CANDIDATE", {candidate});
+  pc.onicecandidate = ({candidate: c}) => { if (!c?.candidate) return; if (told) tell(c); else mine.push(c); };
+  async function describe(type, description) {
+    await pc.setLocalDescription(await description); await new Promise(done => setTimeout(done, 250)); // Die ersten Wege passen noch hinein
+    if (pc.signalingState === "closed") return;
+    told = () => say(type, {sdp: {type: pc.localDescription.type, sdp: pc.localDescription.sdp}, ...(type === "OFFER" && {label: "rennen", reliable: true, serialization: "json"})});
+    told(); mine.forEach(tell);
+  }
+  return {
+    call() { got(pc.createDataChannel("rennen")); return describe("OFFER", pc.createOffer()); },
+    async take(type, {sdp, candidate}) {
+      if (type === "CANDIDATE") { if (!candidate?.candidate) return; if (pc.remoteDescription) await pc.addIceCandidate(candidate); else theirs.push(candidate); return; }
+      if (type === "OFFER") { // Safari sucht beim Abnehmen nur nach Wegen, wenn es selbst schon einen Kanal angelegt hat. Er bleibt leer.
+        pc.createDataChannel("still"); pc.ondatachannel = e => { if (e.channel.label === "rennen") got(e.channel); };
+      } else if (pc.signalingState !== "have-local-offer") return; // Antwort auf ein wiederholtes Angebot
+      await pc.setRemoteDescription({type: type.toLowerCase(), sdp: String(sdp?.sdp)});
+      for (const c of theirs.splice(0)) pc.addIceCandidate(c).catch(() => {});
+      if (type === "OFFER") await describe("ANSWER", pc.createAnswer());
+    },
+    again: () => told?.(), close: () => pc.close()
+  };
+}
+/* Ruft work jede Sekunde auf und sofort, wenn die Seite wieder zu sehen ist. away: Das Gerät hat dazwischen geschlafen oder das Netz gewechselt. */
+function pulse(work) {
+  let last = Date.now(); const run = () => { const now = Date.now(), away = now - last > 4000; last = now; work(away); }, seen = () => { if (!document.hidden) run(); }, online = () => { last = 0; run(); };
+  const timer = setInterval(run, 1000); document.addEventListener("visibilitychange", seen); addEventListener("pageshow", seen); addEventListener("online", online);
+  return () => { clearInterval(timer); document.removeEventListener("visibilitychange", seen); removeEventListener("pageshow", seen); removeEventListener("online", online); };
 }
 /* Wer im Ziel ist, trägt in finish seinen Platz. War beim Ablauf der Zeit niemand dort, zählen die Punkte. */
 const best = players => { const first = players.find(p => p.finish === 1); return first ? [first.id] : leaders(players); };
@@ -54,7 +86,7 @@ function openLobby(name, saved) {
   const change = () => { remember({role: "host", code: room.code, token, room}); share(); apply(); };
   const dismiss = (peer, reason) => { post(peer.dc, {type: "no", reason, version: VERSION}); peer.player = null; asking = asking.filter(a => a !== peer); setTimeout(() => drop(peer), 600); };
   function drop(peer) {
-    peers.delete(peer); asking = asking.filter(a => a !== peer); peer.dc?.close(); peer.pc.close();
+    peers.delete(peer); asking = asking.filter(a => a !== peer); peer.dc?.close(); peer.wire.close();
     if (peer.player && ![...peers].some(p => p.player === peer.player)) peer.player.online = false;
     peer.player = null;
   }
@@ -84,6 +116,7 @@ function openLobby(name, saved) {
       if (known) { known.pet = peer.pet; return seated(peer, known); }
       if (room.phase === "race") return dismiss(peer, "running");
       if (seat() === undefined) return dismiss(peer, "full");
+      for (const old of asking) if (old.token === peer.token) drop(old); // Wer noch wartet und neu anruft, fragt nicht zweimal
       asking.push(peer); post(peer.dc, {type: "ask"}); apply();
     } else if (m.type === "clock") post(peer.dc, {type: "clock", t: m.t, now: Date.now()});
     else if (m.type === "me" && peer.player) { peer.player.online = true; progress(peer.player, m); }
@@ -94,31 +127,43 @@ function openLobby(name, saved) {
       if (p) { p.gone = true; if (room.phase === "lobby") room.players = room.players.filter(x => x !== p); if (!decided()) change(); } else apply();
     }
   }
-  async function welcome(m) {
-    if (peers.size >= 12) return;
-    const pc = new RTCPeerConnection({iceServers: []}), peer = {pc, missed: 0}; peers.add(peer);
-    pc.ondatachannel = e => { peer.dc = e.channel; e.channel.onmessage = x => { if (peers.has(peer)) heard(peer, parse(x.data)); }; e.channel.onclose = () => { if (net === self && peers.has(peer)) { drop(peer); share(); apply(); } }; };
-    try {
-      await pc.setRemoteDescription({type: "offer", sdp: m.payload.sdp.sdp});
-      link.send("ANSWER", m.src, await describe(pc, await pc.createAnswer()), m.payload.connectionId);
-    } catch (e) { drop(peer); }
+  /* Neue Leitung zu einem Gast. src: seine Kennung beim Vermittler, id: die der Leitung */
+  function connect(src, id, far) {
+    const peer = {src, id, missed: 0}; peers.add(peer);
+    peer.wire = wire((type, payload) => link.send(type, src, {...payload, connectionId: id}), far, channel => {
+      peer.dc = channel; channel.onmessage = e => { if (peers.has(peer)) heard(peer, parse(e.data)); };
+      channel.onclose = () => { if (net === self && peers.has(peer)) { drop(peer); share(); apply(); } };
+    });
+    return peer;
+  }
+  function called({type, src, payload}) {
+    const id = String(payload.connectionId), known = [...peers].find(p => p.src === src && p.id === id);
+    if (known) { if (type === "OFFER") known.wire.again(); else known.wire.take(type, payload).catch(() => {}); return; }
+    if (type !== "OFFER") return;
+    if (peers.size >= 24) { const old = [...peers].find(p => !p.dc); if (!old) return; drop(old); }
+    const second = [...peers].some(p => p.src === src), peer = connect(src, id, second); peer.wire.take(type, payload).catch(() => drop(peer));
+    if (!second) setTimeout(() => { if (net !== self || !peers.has(peer) || peer.dc) return; const back = connect(src, `dc_${randomId()}`, true); back.wire.call().catch(() => drop(back)); }, RETRY);
   }
   function listen() {
-    link = signal(PREFIX + room.code, m => {
+    clearTimeout(timer); link?.close();
+    link = signal(PREFIX + room.code, token, m => {
       if (m.type === "OPEN") { opened = true; tries = 0; self.ready = true; change(); }
-      else if (m.type === "ID-TAKEN" && !opened && tries++ < 8) { link.close(); room.code = newCode(); listen(); }
-      else if (m.type === "OFFER" && m.src && typeof m.payload?.sdp?.sdp === "string") welcome(m);
-      else if (/^(CLOSED|ID-TAKEN|ERROR)$/.test(m.type)) {
+      else if (m.type === "ID-TAKEN" && !opened && tries++ < 8) { room.code = newCode(); listen(); }
+      else if (/^(OFFER|ANSWER|CANDIDATE)$/.test(m.type) && m.src && m.payload) called(m);
+      else if (m.type === "EXPIRE") { for (const p of [...peers]) if (p.src === m.src && !p.dc) drop(p); } // Der Gast ist schon wieder weg
+      else if (/^(CLOSED|ID-TAKEN|ID-TAKEOVER|ERROR)$/.test(m.type)) {
         link.close(); self.ready = false;
         if (!opened) return quit(T.noServer);
         timer = setTimeout(listen, 3000); apply(); // Code behalten, damit alle zurückfinden
       }
     });
   }
-  const beat = setInterval(() => {
-    for (const p of [...peers]) { if (++p.missed > MISSED && p.player) p.player.online = false; if (p.missed > 15) drop(p); }
+  /* Nach einer Pause, etwa zum Verschicken des Codes, gilt die Anmeldung beim Vermittler oft nicht mehr. */
+  const stop = pulse(away => {
+    if (away) listen();
+    for (const p of [...peers]) { if (++p.missed > MISSED && p.player) p.player.online = false; if (p.missed > (p.dc ? 15 : SEARCH)) drop(p); }
     share(); apply();
-  }, 1000);
+  });
   const referee = setInterval(() => {
     if (room.phase !== "race" || Date.now() < room.endsAt + GRACE) return;
     finish(best(room.players), room.players.some(p => p.finish) ? "goal" : "time");
@@ -143,39 +188,59 @@ function openLobby(name, saved) {
     lobby() { room.players = room.players.filter(p => !p.gone); for (const p of room.players) p.ready = false; room.phase = "lobby"; change(); },
     pet() { room.players[0].pet = pet; change(); },
     report: m => progress(room.players[0], m),
-    close() { clearInterval(beat); clearInterval(referee); clearTimeout(timer); link.close(); for (const p of peers) post(p.dc, {type: "bye"}); setTimeout(() => peers.forEach(p => p.pc.close()), 400); }
+    close() { stop(); clearInterval(referee); clearTimeout(timer); link.close(); for (const p of peers) post(p.dc, {type: "bye"}); setTimeout(() => peers.forEach(p => p.wire.close()), 400); }
   };
   listen(); apply();
 }
 
 function enterLobby(code, name, token = randomId()) {
-  let link, pc, dc, missed = 0, admitted = false, timer, limit, since = Date.now(), attempt = 0, clock = null;
+  const dst = PREFIX + code, lines = new Map(); let link, dc, first, missed = 0, known = false, admitted = false, timer, since = Date.now(), attempt = 0, clock = null;
+  let opened = false, waited = 0, sign = "", register = null; // Stand der Suche. sign: was der Vermittler gemeldet hat, "none" oder "answered"
   room = {phase: "connect", code, players: [], options: cleanOptions(), winners: []}; me = -1;
-  const hangUp = () => { clearTimeout(limit); link?.close(); if (dc) dc.onclose = dc.onmessage = null; pc?.close(); link = pc = dc = null; };
+  const hangUp = () => { attempt++; clearTimeout(timer); link?.close(); if (dc) dc.onclose = dc.onmessage = null; for (const w of lines.values()) w.close(); lines.clear(); link = dc = first = register = null; };
+  /* known: Der Host hat uns schon einmal gehört. Dann suchen wir weiter, statt aufzugeben. */
   function failed(message) {
-    hangUp(); clearTimeout(timer);
-    if (!admitted) return quit(message);
+    hangUp();
+    if (!known) return quit(message);
     if (Date.now() - since > 6e5) return quit(T.hostGone);
-    self.lost = true; apply(); timer = setTimeout(dial, 1500);
+    self.lost = true; apply(); timer = setTimeout(search, 1500);
   }
-  function dial() {
-    const mine = ++attempt, dst = PREFIX + code, id = `dc_${randomId()}`, current = () => net === self && mine === attempt && link;
-    let opened = false;
-    limit = setTimeout(() => { if (current()) failed(T.notFound); }, admitted ? 12000 : 20000);
-    link = signal(`${PREFIX}gast-${randomId()}`, async m => {
-      if (!current()) return;
-      if (m.type === "OPEN") {
-        opened = true; pc = new RTCPeerConnection({iceServers: []}); dc = pc.createDataChannel("rennen"); const channel = dc;
-        pc.onconnectionstatechange = () => { if (current() && pc?.connectionState === "failed") failed(T.notFound); };
-        dc.onopen = () => { clearTimeout(limit); missed = 0; post(channel, {type: "hello", name, pet, token, version: VERSION, lang: GAME.lang}); };
-        dc.onmessage = e => { if (current()) heard(parse(e.data)); };
-        dc.onclose = () => { if (current()) failed(T.hostBroke); };
-        try { const sdp = await describe(pc, await pc.createOffer()); if (current()) link.send("OFFER", dst, sdp, id); } catch (e) { if (current()) failed(T.failed); }
-      } else if (m.type === "ANSWER" && m.src === dst) pc.setRemoteDescription({type: "answer", sdp: String(m.payload?.sdp?.sdp)}).catch(() => { if (current()) failed(T.failed); });
-      else if (m.type === "EXPIRE" && dc?.readyState !== "open") failed(T.noLobby);
-      else if (m.type === "CLOSED" && dc?.readyState !== "open") failed(opened ? T.serverGone : T.noServer);
-    });
+  function search() {
+    const id = `${PREFIX}gast-${randomId()}`, key = randomId(), mine = ++attempt, current = () => net === self && mine === attempt;
+    opened = false; waited = 0; sign = "";
+    function line(connection, far) {
+      const w = wire((type, payload) => link?.send(type, dst, {...payload, connectionId: connection}), far, channel => {
+        const ready = () => {
+          if (!current() || dc) { if (dc !== channel) w.close(); return; }
+          dc = channel; for (const [k, o] of lines) if (o !== w) { o.close(); lines.delete(k); }
+          missed = 0; post(dc, {type: "hello", name, pet, token, version: VERSION, lang: GAME.lang});
+        };
+        channel.onopen = ready; channel.onmessage = e => { if (current() && dc === channel) heard(parse(e.data)); };
+        channel.onclose = () => { if (current() && dc === channel) failed(T.hostBroke); }; if (channel.readyState === "open") ready();
+      });
+      lines.set(connection, w); return w;
+    }
+    register = () => {
+      link?.close(); clearTimeout(timer);
+      link = signal(id, key, m => {
+        if (!current() || dc) return;
+        const p = m.payload || {}, w = lines.get(p.connectionId);
+        if (m.type === "OPEN" && opened) first.again();
+        else if (m.type === "OPEN") { opened = true; first = line(`dc_${randomId()}`, false); first.call().catch(() => { if (current()) failed(T.failed); }); }
+        else if (m.type === "EXPIRE") { if (!sign) { sign = "none"; advise(); } }
+        else if (m.type === "CLOSED") { if (opened) timer = setTimeout(register, 1000); else failed(T.noServer); }
+        else if (m.src !== dst) return;
+        else if (w) {
+          if (m.type === "ANSWER" && sign !== "answered") { sign = "answered"; waited = 0; advise(); setTimeout(() => { if (current() && !dc) line(`dc_${randomId()}`, true).call().catch(() => {}); }, RETRY); }
+          w.take(m.type, p).catch(() => {});
+        } else if (m.type === "OFFER") line(p.connectionId, true).take(m.type, p).catch(() => {});
+      });
+    };
+    register();
   }
+  /* Was der Suche gerade im Weg steht. Es erscheint erst als Hinweis und zuletzt als Grund, warum es nicht ging. */
+  const trouble = () => !opened ? T.noServer : sign === "none" ? T.noLobby : sign ? T.notFound : T.silent;
+  function advise() { const text = !known && (sign === "none" || waited >= 8) ? trouble() : ""; if (room.hint !== text) { room.hint = text; apply(); } }
   const askClock = () => post(dc, {type: "clock", t: Date.now()});
   /* Abstand zur Uhr des Hosts. Die schnellste Antwort ist die genaueste. */
   function setClock(m) {
@@ -185,25 +250,31 @@ function enterLobby(code, name, token = randomId()) {
   function heard(m) {
     missed = 0; since = Date.now();
     if (m.type === "clock") return setClock(m);
-    if (m.type === "ask") { room.phase = "ask"; apply(); }
+    if (m.type === "ask") { known = true; self.lost = false; room.phase = "ask"; room.hint = ""; apply(); }
     else if (m.type === "no") quit(T.reasons[m.reason === "version" ? m.version > VERSION ? "old" : "oldHost" : m.reason] || T.noEntry);
     else if (m.type === "bye") quit(T.hostClosed);
     else if (m.type === "state" && Array.isArray(m.players) && ["lobby", "race", "done"].includes(m.phase)) {
       const now = Date.now(), fixed = room.startsAt && room.game?.id === m.game?.id, own = t => t - (clock ? clock.offset : m.now - now); // Einmal umgerechnet bleibt der Zeitpunkt fest
-      if (!admitted) { admitted = true; remember({role: "guest", code, token, name}); link.close(); for (let i = 0; i < 6; i++) setTimeout(askClock, i * 150); }
+      if (!admitted) { known = admitted = true; remember({role: "guest", code, token, name}); for (let i = 0; i < 6; i++) setTimeout(askClock, i * 150); }
+      link?.close(); link = null; // Der Vermittler wird erst wieder gebraucht, wenn die Leitung reißt
       self.lost = false; me = m.you;
       room = {code, phase: m.phase, options: cleanOptions(m.options), game: m.game, winners: m.winners || [], why: m.why, startsAt: fixed ? room.startsAt : own(m.startsAt), endsAt: fixed ? room.endsAt : own(m.endsAt),
         players: m.players.filter(p => Number.isInteger(p?.id) && p.id >= 0 && p.id < SEATS).slice(0, SEATS).map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), score: whole(p.score), count: whole(p.count), ...GAME.extra(p), online: !!p.online, gone: !!p.gone, ready: !!p.ready, finish: whole(p.finish)}))};
       apply(); self.report(progressNow());
     }
   }
-  const beat = setInterval(() => {
-    if (admitted && !self.lost) askClock();
+  const stop = pulse(away => {
     // Der Host schweigt nach dem Ablauf: Ergebnis selbst aus dem letzten bekannten Stand bilden, bis er wieder da ist
     if (room.phase === "race" && Date.now() > room.endsAt + ALONE) { const mine = room.players.find(p => p.id === me); if (mine) Object.assign(mine, GAME.mine()); room = {...room, phase: "done", winners: best(room.players), why: "alone"}; apply(); }
-    if (admitted && !self.lost && dc && ++missed > MISSED) failed(); else if (room.phase === "ask") { post(dc, {type: "wait"}); if (++missed > MISSED * 2) missed = 0; } }, 1000);
-  const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), pet: () => post(dc, {type: "pet", pet}), prepare: on => post(dc, {type: "ready", ready: on}), close() { clearInterval(beat); clearTimeout(timer); post(dc, {type: "bye"}); const old = pc; attempt++; clearTimeout(limit); link?.close(); setTimeout(() => old?.close(), 400); }};
-  dial(); apply();
+    if (away) since = Math.max(since, Date.now() - 5e5); // Wer lange weg war, bekommt trotzdem noch Zeit zurückzufinden
+    if (dc) { askClock(); if (away) missed = Math.max(missed, MISSED - 2); if (++missed > MISSED) failed(T.silent); }
+    else if (register) {
+      if (++waited > (known ? 12 : SEARCH)) return failed(trouble()); advise();
+      if (away) register(); else if (sign !== "answered" && waited % 3 === 0) first?.again();
+    }
+  });
+  const self = net = {host: false, lost: false, report: m => post(dc, {type: "me", ...m}), pet: () => post(dc, {type: "pet", pet}), prepare: on => post(dc, {type: "ready", ready: on}), close() { stop(); clearTimeout(timer); post(dc, {type: "bye"}); attempt++; link?.close(); setTimeout(() => { for (const w of lines.values()) w.close(); }, 400); }};
+  search(); apply();
 }
 function quit(message = "") {
   net?.close(); net = room = null; remember(null); leaveRace();

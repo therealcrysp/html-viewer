@@ -1,7 +1,7 @@
 /* Wortgarten im echten Browser prüfen: node tests/wortregen.browser.js [Ordner für Bilder] [frei|gesten|weg|aufgaben|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {packOf, rulesOf, wordsOf, versionOf, serve, read: source} = require("./laden.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {packOf, rulesOf, wordsOf, versionOf, serve, read: source, broker} = require("./laden.js");
 const shots = process.argv[2], part = process.argv[3], packed = wordsOf("de"), {list} = packed;
 const {createRules, makeStage, softer, rulesFor, isPuzzle, partsIn} = rulesOf("wortgarten", "createRules, makeStage, softer, rulesFor, isPuzzle, partsIn", "de");
 const words = createRules(8, "mittel").lexicon(list, packed.common, packed.hard, packed.easy), lexOf = level => ({...words, tips: words.deal[level].tips});
@@ -10,16 +10,11 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
 
 (async () => {
   const {server, asked, url} = await serve();
-  const app = `${url}wortgarten/`, browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], clients = new Map(); let reachable = true;
+  const app = `${url}wortgarten/`, browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], office = broker();
   async function device({fresh, ...more} = {}, name = "") { // fresh: kennt noch keine Hindernisse, vor dem Level erscheint die Erklärung
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, ...more}), page = await context.newPage(); await page.addInitScript(all => { try { localStorage.getItem("wortregen-eingerichtet") ?? localStorage.setItem("wortregen-eingerichtet", "1"); if (all) localStorage.getItem("wortregen-bekannt") ?? localStorage.setItem("wortregen-bekannt", JSON.stringify({list: all})); } catch (e) {} }, fresh ? null : ["word", "dew", "gift", "block", "seed", "bee", "weed", "dry", "bud", "frost", "root", "worm", "chain", "gnome", "riddle"]);
     page.on("pageerror", e => problems.push(`${name} ${e.stack}`)); page.on("console", m => { if (m.type() === "error" && !/favicon|WebSocket|Blocked autofocusing/.test(m.text())) problems.push(`${name} ${m.text()}`); });
-    await context.routeWebSocket(/peerjs/, ws => { // Verhält sich wie der PeerJS-Server
-      const id = new URL(ws.url()).searchParams.get("id"), send = m => ws.send(JSON.stringify(m)); if (!reachable) return ws.close();
-      if (clients.has(id)) return send({type: "ID-TAKEN"});
-      clients.set(id, send); ws.onClose(() => clients.delete(id)); setTimeout(() => send({type: "OPEN"}), 20);
-      ws.onMessage(t => { const m = JSON.parse(t); if (m.type === "HEARTBEAT") return; const to = clients.get(m.dst); if (to) to({...m, src: id}); else send({type: "EXPIRE", src: m.dst}); });
-    });
+    await office.attach(context);
     return page;
   }
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
@@ -334,7 +329,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
         await move(ben, field, p => -p.length); const s = await calm(ben, field); for (const p of all) await until(async () => (await p.textContent('.lane[data-id="1"] b')) === String(Math.floor(s.score)), "Punkte von Ben"); for (const [p, n] of [[host, "rennen"], [ben, "rennen-dunkel"], [cleo, "rennen-klein"]]) { await shot(p, n); assert.ok(await fits(p), `${n}: Feld passt ins Bild`); assert.ok(!await p.locator("#tank").isVisible() && !await p.locator("#goals").isVisible() && !await p.locator("#items").isVisible() && !await p.locator("#coins").isVisible()); }
       });
       await step("Neu laden mitten im Rennen", async () => { const s = await calm(ben, field); await ben.reload(); await until(() => ben.locator("#resume-go").isEnabled(), "Wörter geladen"); await ben.click("#resume-go"); await until(() => ben.locator("#game").isVisible(), "zurück im Rennen"); const again = await calm(ben, field); assert.deepEqual([again.cells, again.score], [s.cells, s.score]); });
-      await step("Der Vermittlungsserver fällt aus, das Rennen läuft weiter", async () => { reachable = false; const s = await move(cleo, field, p => -p.length); await until(async () => (await field(cleo)).score > s.score, "Wort von Cleo"); const n = await calm(cleo, field); await until(async () => (await host.textContent('.lane[data-id="2"] b')) === String(Math.floor(n.score)), "Punkte von Cleo"); reachable = true; });
+      await step("Der Vermittlungsserver fällt aus, das Rennen läuft weiter", async () => { office.reachable = false; const s = await move(cleo, field, p => -p.length); await until(async () => (await field(cleo)).score > s.score, "Wort von Cleo"); const n = await calm(cleo, field); await until(async () => (await host.textContent('.lane[data-id="2"] b')) === String(Math.floor(n.score)), "Punkte von Cleo"); office.reachable = true; });
       await step("Rennen bis zum Ergebnis, danach zurück in die Lobby", async () => {
         let end = false; const run = async p => { while (!end && !await p.locator("#result").isVisible() && !await p.locator("#over").isVisible()) await move(p, field).catch(() => wait(300)); }; const watch = until(() => host.locator("#result").isVisible(), "Ergebnis", 280000).finally(() => { end = true; }); await Promise.all([watch, ...all.map(run)]); await wait(2600);
         const titles = await Promise.all(all.map(p => p.textContent("#result-title"))); assert.equal(titles.filter(t => t === "Du hast gewonnen!").length, 1); await shot(host, "ergebnis"); await shot(cleo, "ergebnis-klein"); await host.click("#again"); await until(() => ben.locator("#lobby").isVisible(), "Lobby"); assert.equal(await host.textContent("#start-race"), "Noch 2 nicht bereit", "Vor jedem Rennen neu"); await ben.click("#leave-lobby"); await until(async () => (await host.locator(".stall.full").count()) === 2, "Ben ist weg");

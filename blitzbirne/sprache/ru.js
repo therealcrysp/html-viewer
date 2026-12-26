@@ -24,7 +24,7 @@ Object.assign(T, {
   soloNote: "Улучшай своё время или тренируйся.", // Jage deine Bestzeit oder übe einzeln.
   soloBest: (time, n) => `Лучшее время ${time}, мини-игр: ${n}`, // Bestzeit … für … Minispiele
   race: "Вместе", // Zusammen
-  raceNote: "Для 2–6 игроков в одной сети Wi‑Fi.", // Für 2 bis 6 Personen im selben WLAN.
+  raceNote: "Для 2–6 игроков, лучше в одной сети Wi‑Fi.", // Für 2 bis 6 Personen, am besten im selben WLAN.
   guest: "Участник", // Mitspieler
   youGuest: "Ты играешь с нами", // Du spielst mit
   stalls: "В игре", // Mit dabei (Überschrift über den Mitspielern)
@@ -272,11 +272,15 @@ Object.assign(T, {
 
   // Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
   // Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
-  // Namen, Spielstände und Streiche gehen direkt von Gerät zu Gerät.
+  // Finden sich eure Geräte nicht direkt, helfen öffentliche Server von Cloudflare und PeerJS, die ebenfalls die
+  // IP-Adresse sehen.
+  // Namen, Spielstände und Streiche gehen verschlüsselt von Gerät zu Gerät.
   serverNote: paragraph`
     При игре вместе войти в комнату помогает открытый сервер 0.peerjs.com.
     Он видит код комнаты и технические данные, например IP-адрес.
-    Имена, результаты и шалости идут прямо с устройства на устройство.
+    Если устройства не находят друг друга напрямую, помогают открытые серверы Cloudflare и PeerJS, они тоже видят
+    IP-адрес.
+    Имена, результаты и шалости идут с устройства на устройство в зашифрованном виде.
   `,
 
   // Von therealcrysp, github.com/therealcrysp/html-viewer, lizenziert unter Creative Commons Namensnennung - Nicht

@@ -21,7 +21,7 @@ Object.assign(T, {
   /* ---------- Startseite und Anzeigen ---------- */
   solo: "Solo",
   race: "Wettrennen",
-  raceNote: "Für 2 bis 6 Personen im selben WLAN.",
+  raceNote: "Für 2 bis 6 Personen, am besten im selben WLAN.",
   worlds: "Welten",
   worldsSounds: "Welten und Töne",
   fresh: "Neu starten", // Knopf im Menü
@@ -135,7 +135,9 @@ Object.assign(T, {
   serverNote: paragraph`
     Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
     Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
-    Namen, Züge und Punkte gehen direkt von Gerät zu Gerät.
+    Finden sich eure Geräte nicht direkt, helfen öffentliche Server von Cloudflare und PeerJS, die ebenfalls die
+    IP-Adresse sehen.
+    Namen, Züge und Punkte gehen verschlüsselt von Gerät zu Gerät.
   `,
 
   licenceNote: paragraph`

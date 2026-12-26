@@ -40,7 +40,7 @@ Object.assign(T, {
   hostCode: "Код от ведущего", // Code vom Spielleiter
   join: "Войти", // Mitspielen
   openRace: "Открыть гонку", // Rennen eröffnen
-  sameWifi: "Вы все в одной сети Wi‑Fi?", // Seid ihr alle im selben WLAN?
+  sameWifi: "Лучше всем быть в одной сети Wi‑Fi.", // Am besten seid ihr alle im selben WLAN.
   connectHelp: "Помощь с подключением", // Hilfe beim Verbinden
   badCode: "Код состоит из 4 цифр.", // Der Code besteht aus 4 Ziffern.
 
@@ -61,7 +61,10 @@ Object.assign(T, {
   opening: "Открываем гонку…", // Rennen wird eröffnet …
   youreIn: "Ты в игре!", // Du bist dabei!
   code: code => `Код ${code}`, // Code …
-  codeNote: "Этот код вводят остальные.", // Diesen Code geben die anderen ein.
+
+  // Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.
+  codeNote: "Этот код вводят остальные. Не закрывай игру, пока все не войдут.",
+
   readyNote: "Нажми «Готово», когда можно начинать.", // Tippe auf „Bereit“, wenn es für dich losgehen kann.
   hostWillStart: "Гонку начнёт ведущий.", // Der Spielleiter startet das Rennen.
   wantsIn: name => `${name || "Кто-то"} хочет играть`, // … möchte mitspielen (in der Lobby)
@@ -104,26 +107,28 @@ Object.assign(T, {
   // Hast du gerade Internet?
   noServer: "Нет связи с сервером. Интернет сейчас работает?",
 
-  // Der Vermittlungsserver hat die Verbindung getrennt.
-  // Versuch es noch einmal.
-  serverGone: "Сервер прервал соединение. Попробуй ещё раз.",
-
   hostGone: "Ведущий больше не отвечает.", // Der Spielleiter ist nicht mehr erreichbar.
 
-  // Die Geräte finden sich nicht.
-  // Seid ihr alle im selben WLAN?
-  // Gäste-WLANs sperren das oft.
-  // Im Hotspot eines anderen Handys müssen deine mobilen Daten aus sein.
+  // Was der Suche nach einer Lobby im Weg steht
+  // Unter diesem Code ist gerade keine Lobby offen.
+  // Stimmt der Code, und ist das Spiel auf dem anderen Handy noch offen?
+  noLobby: paragraph`
+    Комнаты с таким кодом сейчас нет.
+    Код верный? И игра на другом телефоне ещё открыта?
+  `,
+
+  // Das andere Handy antwortet nicht. Dort muss das Spiel offen und der Bildschirm an sein.
+  silent: "Другой телефон не отвечает. Там должна быть открыта игра и включён экран.",
+
+  // Die Lobby ist da, aber eure Handys finden nicht zueinander.
+  // Geht am besten ins selbe WLAN oder in den Hotspot eines Handys.
   notFound: paragraph`
-    Устройства не видят друг друга.
-    Вы все в одной сети Wi‑Fi?
-    Гостевые сети часто это блокируют.
-    Если раздаёт чужой телефон, выключи у себя мобильный интернет.
+    Комната есть, но телефоны не могут найти друг друга.
+    Лучше подключиться к одной сети Wi‑Fi или к точке доступа на одном из телефонов.
   `,
 
   hostBroke: "Связь с ведущим прервалась.", // Die Verbindung zum Spielleiter ist abgebrochen.
   failed: "Не удалось подключиться.", // Die Verbindung ist fehlgeschlagen.
-  noLobby: "Комнаты с таким кодом нет.", // Es gibt keine Lobby mit diesem Code.
   noEntry: "В эту комнату войти нельзя.", // Du kannst dieser Lobby nicht beitreten.
   hostClosed: "Ведущий закрыл комнату.", // Der Spielleiter hat die Lobby geschlossen.
 
@@ -320,11 +325,14 @@ Object.assign(T, {
   connection: {
     title: "Подключение", // Verbinden
 
-    // Alle brauchen dasselbe WLAN, beim Beitreten auch Internet. Gäste-WLANs klappen oft nicht.
-    wifi: "Всем нужна одна сеть Wi‑Fi, а при входе ещё и интернет. Гостевые сети часто не подходят.",
+    // Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.
+    wifi: "Лучше всего быть в одной сети Wi‑Fi. Для входа всем нужен интернет.",
 
     // Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.
     hotspot: "Без Wi‑Fi выручит точка доступа с телефона. Остальные тогда выключают мобильный интернет.",
+
+    // Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft auch, aber nicht immer.
+    far: "Из разных сетей или из гостевой часто тоже получается, но не всегда.",
 
     // Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.
     lost: "Если связь прервётся, просто играй дальше. Она вернётся сама.",

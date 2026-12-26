@@ -1,20 +1,16 @@
 /* Blitzbirne im echten Browser prüfen: node tests/blitzbirne.browser.js [Ordner für Bilder] [spiele|allein|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, versionOf, serve, read: source} = require("./laden.js"), {playNext, now, SPOIL, wait, wipe} = require("./blitzbirne.loesen.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, versionOf, serve, read: source, broker, grip} = require("./laden.js"), {playNext, now, SPOIL, wait, wipe} = require("./blitzbirne.loesen.js");
 const shots = process.argv[2], part = process.argv[3], {T} = packOf(["gemeinsam/sprache/*.js", "blitzbirne/sprache/*.js"], "de"), {T: RU} = packOf(["gemeinsam/sprache/*.js", "blitzbirne/sprache/*.js"], "ru");
 async function until(test, what, ms = 15000) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
 
 (async () => {
-  const {server, asked, url} = await serve(), browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], clients = new Map(); let reachable = true;
+  const {server, asked, url} = await serve(), browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], office = broker();
   async function device(name, more = {}) {
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, locale: "de-DE", ...more}), page = await context.newPage(); page.setDefaultTimeout(20000);
     page.on("pageerror", e => problems.push(`${name} ${e.message}`)); page.on("console", m => { if (m.type() === "error" && !/favicon|WebSocket|Blocked autofocusing/.test(m.text())) problems.push(`${name} ${m.text()}`); });
-    await context.routeWebSocket(/peerjs/, ws => { // Verhält sich wie der PeerJS-Server
-      const id = new URL(ws.url()).searchParams.get("id"), send = m => ws.send(JSON.stringify(m)); if (!reachable) return ws.close(); if (clients.has(id)) return send({type: "ID-TAKEN"});
-      clients.set(id, send); ws.onClose(() => clients.delete(id)); setTimeout(() => send({type: "OPEN"}), 20);
-      ws.onMessage(t => { const m = JSON.parse(t); if (m.type === "HEARTBEAT") return; const to = clients.get(m.dst); if (to) to({...m, src: id}); else send({type: "EXPIRE", src: m.dst}); });
-    });
+    await office.attach(context);
     await page.goto(`${url}blitzbirne/`); await page.waitForFunction(() => document.querySelector("#crowd").children.length); return page;
   }
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
@@ -69,7 +65,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       await step("Als Standardapp im App-Launcher", async () => {
         const p = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, locale: "de-DE"}).then(c => c.newPage()); p.on("pageerror", e => problems.push(`Launcher ${e.message}`)); await p.goto(url); await p.click("#first-standard"); await wait(400); await shot(p, "launcher"); await p.locator(".standard", {hasText: "Blitzbirne"}).click(); await p.locator(".app", {hasText: "Blitzbirne"}).click();
         const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#gallery [data-key='legs']").click(); await app.locator("#card").click({timeout: 15000}); await app.locator("#scene .option").first().waitFor(); await wait(500); await shot(p, "launcher-spiel");
-        await app.locator("#menu").click(); await app.locator("#lengths input[value='10']").evaluate(e => e.click()); await wait(400); await p.click("#handle"); await p.click("#menu-home"); await p.locator(".app", {hasText: "Blitzbirne"}).click(); await app.locator("#solo-go").click(); assert.equal(await app.locator("#lengths input:checked").getAttribute("value"), "10", "Gemerkt über das Schließen hinaus");
+        await app.locator("#menu").click(); await app.locator("#lengths input[value='10']").evaluate(e => e.click()); await wait(400); await grip(p); await p.click("#menu-home"); await p.locator(".app", {hasText: "Blitzbirne"}).click(); await app.locator("#solo-go").click(); assert.equal(await app.locator("#lengths input:checked").getAttribute("value"), "10", "Gemerkt über das Schließen hinaus");
         assert.equal(+source("index.html").match(/file: "Blitzbirne\.html".*?version: (\d+)/)[1], game, "Fassung in beiden Dateien gleich"); await p.context().close();
       });
       await page.context().close();
@@ -95,7 +91,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       });
       await step("Neu laden mitten im Rennen und ein Ausfall des Vermittlungsservers", async () => {
         await playedUp(boris, 1); const before = await now(boris); await boris.reload(); await boris.click("#resume-go"); await boris.locator("#game").waitFor(); await until(async () => (await now(boris))?.key, "zurück im Rennen"); const after = await now(boris); assert.deepEqual([after.score, after.key], [before.score, before.key]);
-        reachable = false; await playedUp(cem, 1); const n = (await now(cem)).score; await everyone(p => p.evaluate(n => room.players[2].score === n, n), "Stand von Cem bei allen"); reachable = true;
+        office.reachable = false; await playedUp(cem, 1); const n = (await now(cem)).score; await everyone(p => p.evaluate(n => room.players[2].score === n, n), "Stand von Cem bei allen"); office.reachable = true;
       });
       await step("Ziel, Siegerehrung und zurück in die Lobby", async () => {
         const left = 5 - (await now(anna)).score; await playedUp(anna, left); await until(async () => await text(anna, "over-text") === "Fertig, Platz 1!", "Anna ist im Ziel"); await wait(300); await shot(anna, "im-ziel"); assert.equal(await anna.locator("#result").isVisible(), false, "Die anderen spielen weiter"); await until(async () => /Платз|Место|место/.test(await text(boris, "notice")) || await lane(boris, 0).evaluate(e => e.style.getPropertyValue("--at") === "1"), "Boris sieht Anna im Ziel");

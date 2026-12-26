@@ -60,11 +60,11 @@ details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;di
 #frame{position:absolute;inset:0}#viewer.inset #frame{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #frame iframe{width:100%;height:100%;border:0;display:block;background:#fff;opacity:0;transform:scale(.9);transform-origin:var(--from,50% 50%);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}#frame.ready iframe{opacity:1;transform:none}
 /* Der Griff am Rand: beim Öffnen kurz als Knopf zu sehen, danach nur noch ein schmaler Strich */
-#handle{position:fixed;z-index:3;top:clamp(env(safe-area-inset-top) + 44px,var(--y,76%),100% - env(safe-area-inset-bottom) - 44px);right:env(safe-area-inset-right);width:18px;height:76px;min-height:0;margin-top:-38px;padding:0;border-radius:0;background:none;display:flex;align-items:center;justify-content:flex-end;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#handle{position:fixed;z-index:3;top:clamp(env(safe-area-inset-top) + 44px,var(--y,76%),100% - env(safe-area-inset-bottom) - 44px);right:env(safe-area-inset-right);width:18px;height:76px;min-height:0;margin-top:-38px;padding:0;border-radius:0;background:none;display:flex;align-items:center;justify-content:flex-end;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:width 0s .3s}
 #handle.left{right:auto;left:env(safe-area-inset-left);justify-content:flex-start}#handle:active{opacity:1}
 #handle i{display:grid;place-items:center;flex:none;width:5px;height:42px;margin:0 3px;border-radius:12px;background:#85858c;opacity:.6;color:#fff;box-shadow:0 0 0 1px #ffffff8c,0 1px 5px #0006;transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),background .28s,opacity .28s}
 #handle svg{width:20px;height:20px;fill:currentColor;stroke:none;opacity:0;transition:opacity .15s}
-#handle.awake{width:48px}#handle.awake i{width:42px;height:42px;background:#2c2c30;opacity:.94}#handle.awake svg{opacity:1}#handle.drag{transition:none}
+#handle.awake{width:48px;transition:none}#handle.awake i{width:42px;height:42px;background:#2c2c30;opacity:.94}#handle.awake svg{opacity:1}
 dialog{border:0;padding:22px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px);background:var(--panel);color:var(--text);width:100%;max-width:520px;max-height:90vh;max-height:90dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0}
 dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:#0007}dialog h2:focus{outline:none}
 #menu{width:min(250px,100vw - 76px);margin:0;padding:14px;border-radius:22px;position:fixed;top:clamp(env(safe-area-inset-top) + 10px,var(--top,30vh),100% - env(safe-area-inset-bottom) - var(--tall,240px) - 10px);left:auto;right:calc(env(safe-area-inset-right) + 58px);box-shadow:0 12px 40px #0005;transform-origin:100% 40%}
@@ -621,7 +621,7 @@ function icon(app, l = look(app)) {
 /* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Jede liegt in einem eigenen Ordner und besteht aus mehreren Dateien. Bei jeder Änderung „version“ hier und in angaben.js erhöhen,
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
    id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. */
-const STANDARD = [{file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], version: 29}, {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], version: 14}, {file: "Blitzbirne.html", id: "blitzbirne", former: [], version: 1}];
+const STANDARD = [{file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], version: 30}, {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], version: 15}, {file: "Blitzbirne.html", id: "blitzbirne", former: [], version: 2}];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
 /* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */
