@@ -1,0 +1,45 @@
+"use strict";
+/* Minispiele zum Zählen und Rechnen */
+{
+  const full = (color, d = "M0 0h100v120H0z") => flat(d, color), star = (x, y, r = 1) => flat(`M${x} ${y - 2 * r}q${.3 * r} ${1.7 * r} ${2 * r} ${2 * r}-${1.7 * r} ${.3 * r}-${2 * r} ${2 * r}-${.3 * r}-${1.7 * r}-${2 * r}-${2 * r} ${1.7 * r}-${.3 * r} ${2 * r}-${2 * r}z`, "#fff6c4");
+  const NIGHT = full("#3a2d8f") + dot(80, 22, 11, "#ffe98a") + dot(84.500, 19, 9.500, "#3a2d8f") + star(14, 16, 1.4) + star(36, 30) + star(58, 14, 1.3) + star(24, 46) + star(66, 42, .9) + star(90, 50, 1.2) + full("#2c7d74", "M0 70Q26 54 52 66t48-6v60H0z") + full("#3fa85c", "M0 88q50-9 100 0v32H0z");
+  const plank = x => `<path d="M${x} 58v36" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/><path d="M${x} 58v36" stroke="#f3c078" stroke-width="3.4" stroke-linecap="round"/>`, FENCE = `<path d="M34 68h32M34 81h32" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M34 68h32M34 81h32" stroke="#e0a566" stroke-width="3.2" stroke-linecap="round"/>${plank(39)}${plank(50)}${plank(61)}`;
+
+  /* Schafe springen über den Zaun, dazwischen mogeln sich andere Tiere mit */
+  GAMES.sheep = {
+    kind: "count", icon: () => headArt("sheep", {shut: true}),
+    plan(dice) { const right = 5 + dice(4), guests = range(1 + dice(3)).map(() => oneOf(dice, ["pig", "cow", "dog"])); return {flock: mixed(dice, [...Array(right).fill("sheep"), ...guests]), right, offers: guesses(dice, right, {least: 3})}; },
+    async play(stage, {flock, right, offers}) {
+      stage.paint(NIGHT); stage.paint(FENCE, "scenery front");
+      for (const [i, kind] of flock.entries()) {
+        const e = stage.put(beastArt(kind), -15, 82, 27, {name: "beast"}), n = 26, step = t => { const x = -15 + 130 * t, over = Math.max(0, 1 - ((x - 50) / 25) ** 2), trot = over ? 0 : Math.abs(Math.sin(t * 26)) * 2.4; return {translate: spotted(x, 82 - 35 * over - trot), rotate: `${over ? (x - 50) * .8 : Math.sin(t * 26) * 5}deg`}; };
+        e.animate(range(n + 1).map(k => step(k / n)), {duration: 1750, easing: "linear", fill: "forwards"}).onfinish = () => e.remove(); stage.wait(640).then(() => sound.hop(i)); await stage.wait(i < 2 ? 640 : 450);
+      }
+      await stage.wait(1250); stage.write(T.howMany, 50, 34, 9.500, {name: "shout"}); stage.choose(offers, right);
+    }
+  };
+
+  /* Wie viele Beine hat die ganze Gesellschaft? Schlangen und Fische haben keine */
+  GAMES.legs = {
+    kind: "count", icon: () => beastArt("spider"),
+    plan(dice) { const crew = mixed(dice, [oneOf(dice, ["spider", "ant"]), oneOf(dice, ["snake", "fish", "stool"]), ...some(dice, ["hen", "cow", "pig", "dog", "cat", "elephant", "sheep"], 1 + dice(2))]), right = crew.reduce((n, k) => n + LEGS[k], 0); return {crew, right, offers: guesses(dice, right, {step: 2, least: 1})}; },
+    play(stage, {crew, right, offers}) {
+      stage.paint(full("#8fe0ff") + full("#fff", "M12 22q2-9 11-7 5-9 14-3 9-1 9 8 0 5-6 5H17q-6 0-5-3zM66 14q2-6 8-5 4-5 9-1 6 0 6 5 0 4-4 4H70q-4 0-4-3z") + full("#8bd450", "M0 36q30-9 56-2t44-4v90H0z") + full("#79c440", "M0 80q40-10 100 2v38H0z"));
+      crew.forEach((kind, i) => { const e = stage.put(beastArt(kind), crew.length < 4 && i === 2 ? 50 : i % 2 ? 73 : 27, i < 2 ? 29 : 70, 37, {name: "beast"}); stage.show(e, i * 80); }); stage.choose(offers, right);
+    }
+  };
+
+  /* Münzen antippen, bis der Preis stimmt. Zu viel ist nicht schlimm, dann nimmt man wieder eine weg. */
+  const COINS = {1: "#f0a35c", 2: "#f0a35c", 5: "#dfe5f2", 10: "#ffd21f"}, money = n => sym(disc(50, 54, 42, INK, 42) + disc(50, 49, 42, COINS[n]) + `<circle cx="50" cy="49" r="33" fill="none" stroke="${INK}" stroke-width="2.4" opacity=".4"/>` + gleam("M18 44q3-16 17-21", 5, .8), 100);
+  GAMES.coins = {
+    kind: "count", icon: () => money(10),
+    plan(dice) { const purse = mixed(dice, [1, 1, 2, 2, 5, 5, 10, 10].filter((_, i) => i !== dice(8))), n = 3 + dice(2), price = purse.slice(0, n).reduce((a, b) => a + b, 0); return {ware: oneOf(dice, Object.keys(FOOD)), purse: mixed(dice, purse), price}; },
+    play(stage, {ware, purse, price}) {
+      stage.paint(full("#ffb0c9") + turnsOf(6, (_, i) => flat(`M${i * 17} 0h8.500v13q-4.250 6-8.500 0z`, "#ff5c9a") + flat(`M${i * 17 + 8.500} 0H${i * 17 + 17}v13q-4.250 6-8.500 0z`, "#fffaf0")) + full("#c98a50", "M0 60h100v8H0z") + full("#a8672f", "M0 68h100v3H0z") + full("#7a4a86", "M0 71h100v49H0z"));
+      const food = stage.put(thingArt(ware), 31, 43, 31), tag = stage.put(sym(blob("M4 50L26 22h66q4 0 4 4v48q0 4-4 4H26z", "#fffaf0") + disc(22, 50, 5, "#ff5c9a"), 100), 70, 41, 34, {name: "tag"}); tag.append(make("b", "", String(price))); stage.show(food);
+      const paid = new Set(), sum = stage.write("0", 50, 81, 9, {name: "sum"}), list = purse.map((n, i) => { const wide = 4, row = i < wide ? 0 : 1, many = row ? purse.length - wide : Math.min(wide, purse.length); const e = stage.put(money(n), 50 + ((row ? i - wide : i) - (many - 1) / 2) * 23, row ? 111 : 95, 18, {name: "coinage", label: String(n), tap: () => {
+        const on = !paid.has(i); on ? paid.add(i) : paid.delete(i); e.classList.toggle("on", on); sound.coin(); stage.beat(e, [{transform: "none"}, {transform: "translateY(-14%)"}, {transform: "none"}], 200); const total = [...paid].reduce((a, k) => a + purse[k], 0); sum.textContent = total; sum.classList.toggle("over", total > price); if (total === price) stage.win(food);
+      }}); e.append(make("b", "", String(n))); return e; }); list.forEach((e, i) => stage.show(e, i * 35));
+    }
+  };
+}
