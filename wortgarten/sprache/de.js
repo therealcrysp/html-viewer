@@ -58,6 +58,26 @@ Object.assign(T, {
   bedLabel: (n, what) => `Platz ${n}: ${what}`,
   bedFree: "frei",
 
+  guestbook: "Gästebuch",
+  wasHere: "War schon zu Besuch",
+  neverSeen: "War noch nicht da",
+  likes: what => `Kommt gern: ${what}`,
+  visitors: {
+    frog: "Frosch", duck: "Ente", butterfly: "Schmetterling", bee: "Bienen", bird: "Vogel", squirrel: "Eichhörnchen",
+    cat: "Katze", owl: "Eule", hedgehog: "Igel",
+  },
+  visitorSays: {
+    frog: "Quak! Am Wasser sitzt es sich herrlich.",
+    duck: "Die Ente dreht eine Runde und nickt zufrieden.",
+    butterfly: "Der Schmetterling nascht an deinen Blüten.",
+    bee: "Summ, summ! Hier schmeckt es den Bienen.",
+    bird: "Der Vogel zwitschert dir ein kleines Lied.",
+    squirrel: "Das Eichhörnchen hat hier eine Nuss versteckt.",
+    cat: "Die Katze schnurrt und macht es sich gemütlich.",
+    owl: "Schuhu! Die Eule mag dein warmes Licht.",
+    hedgehog: "Der Igel schnuppert und fühlt sich hier wohl.",
+  },
+
   // Dinge für den eigenen Garten
   decor: {
     flowers: "Blumen",
