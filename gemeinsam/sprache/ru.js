@@ -63,7 +63,7 @@ Object.assign(T, {
   code: code => `Код ${code}`, // Code …
 
   // Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.
-  codeNote: "Этот код вводят остальные. Не закрывай игру, пока все не войдут.",
+  codeNote: "Остальные вводят этот код. Держи игру открытой, пока все не войдут.",
 
   invited: "Тебя пригласили!", // Du bist eingeladen!
   invite: "Пригласить", // Einladen
