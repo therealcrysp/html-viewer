@@ -33,7 +33,7 @@ Object.assign(T, {
   timeLeft: "Осталось времени", // Restzeit
   pickWorld: "Выбрать мир", // Welt wählen
   movesLabel: "Ходы", // Züge
-  longestRow: "Самый длинный ряд", // Längste Reihe
+  longestRow: "Лучший ряд", // Längste Reihe
   record: "Рекорд", // Rekord
   bestMove: "Лучший ход", // Bester Zug
   chain: "Цепочка", // Kette
@@ -60,162 +60,123 @@ Object.assign(T, {
     wal: "Кит", // Wal
   },
 
-  /* ---------- Spielregeln ---------- */
-  swap: "Меняй камешки местами", // Steine tauschen
+  /* ---------- Spielregeln ----------
+     Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
+     n kommt aus den Spielregeln. */
+  guide: {
+    way: {
+      title: "Уровни", // Level
 
-  // Wisch über einen Stein oder tippe zwei Nachbarn nacheinander an.
-  // Der Tausch gilt, wenn dabei drei gleiche in einer Linie oder vier im Quadrat liegen.
-  // Geht nichts mehr, wird von selbst gemischt.
-  swapText: paragraph`
-    Проведи пальцем по камешку или нажми по очереди на двух соседей.
-    Обмен засчитывается, если получилось три одинаковых в ряд или четыре квадратом.
-    Когда ходов больше нет, поле перемешивается само.
-  `,
+      // Jeder Zug verbraucht 1 Treibstoff.
+      // Schaffst du alle Aufgaben, bevor der Tank leer ist, geht es weiter zum nächsten Planeten.
+      fuel: paragraph`
+        Каждый ход тратит 1 литр топлива.
+        Выполни все задания, пока бак не опустел, и полетишь к следующей планете.
+      `,
 
-  // Auf dem Weg fliegst du Level für Level nach oben.
-  // Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank.
-  // Schaffst du es, steigst du eine Stufe auf.
-  // Sonst versuchst du es einfach noch einmal.
-  rulePath: paragraph`
-    Ты летишь по маршруту вверх, уровень за уровнем.
-    У каждого своё поле, свои задания и свой бак.
-    Справишься — поднимешься на уровень выше.
-    Нет — просто попробуй ещё раз.
-  `,
+      // Räumst du einen Stein mit Energie ab, bekommst du … Treibstoff zurück.
+      energy: n => `Камешек с энергией возвращает ${many(n, ["литр", "литра", "литров"])} топлива.`,
 
-  // Treibstoff: Jeder Zug verbraucht 1.
-  // Räumst du einen Stein mit Energie ab, bekommst du … zurück.
-  // So bleibst du länger im Spiel.
-  ruleFuel: paragraph`
-    <b>Топливо:</b> каждый ход тратит 1 литр.
-    Камешек с энергией возвращает литров: <b data-rule="REFILL"></b>.
-    Так можно лететь дольше.
-  `,
+      // Farbfolge: Räume Gruppen in der gezeigten Reihenfolge. Andere Farben dazwischen schaden nicht.
+      code: "Порядок цветов: убирай группы так, как показано. Другие цвета между ними не мешают.",
 
-  // Farbfolge: Räume Gruppen in der gezeigten Reihenfolge der Farben.
-  // Andere Gruppen dazwischen schaden nicht.
-  ruleCode: paragraph`
-    <b>Порядок цветов:</b> убирай группы в том порядке, который показан.
-    Другие группы между ними не мешают.
-  `,
+      // Rätsel: wenige Züge, und nichts fällt nach.
+      // Sammle den ganzen Sternenstaub ein. Jeder Versuch beginnt mit demselben Feld.
+      riddle: paragraph`
+        Загадка: ходов мало, и новые камешки не падают.
+        Собери всю звёздную пыль. Каждая попытка начинается с одного и того же поля.
+      `,
 
-  // Rätsel: Ab und zu kommt ein festes Feld mit nur wenigen Zügen.
-  // Nichts fällt nach, und nur mit den richtigen Zügen verschwindet der ganze Sternenstaub.
-  // Beim nächsten Versuch liegt alles wieder genauso da.
-  ruleRiddle: paragraph`
-    <b>Загадка:</b> иногда попадается готовое поле, а ходов совсем мало.
-    Новые камешки не падают, и вся звёздная пыль исчезнет, только если ходить правильно.
-    В следующей попытке всё лежит точно так же.
-  `,
+      // Zum Schluss zünden alle Extras im Feld.
+      // Ist das Level geschafft, wird vorher jeder übrige Treibstoff zu einem weiteren.
+      finale: paragraph`
+        В конце взрываются все бонусы на поле.
+        Если уровень пройден, каждый оставшийся литр топлива сначала тоже превращается в бонус.
+      `,
 
-  // Schwere Level: Jedes fünfte ist schwer, jedes zehnte sehr schwer.
-  // Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
-  // Du erkennst sie an den Ringen um den Planeten.
-  ruleHard: paragraph`
-    <b>Сложные уровни:</b> каждый пятый сложный, каждый десятый очень сложный.
-    После них становится легче, но каждая волна выше предыдущей.
-    Такие уровни видно по кольцам вокруг планеты.
-  `,
+      // Jedes fünfte Level ist schwer, jedes zehnte sehr schwer. Du erkennst sie an den Ringen um den Planeten.
+      hard: "Каждый пятый уровень сложный, каждый десятый очень сложный. Их видно по кольцам вокруг планеты.",
+    },
 
-  // Freies Spiel: Hier brauchst du keinen Treibstoff, und es kracht öfter als in den Leveln.
-  // Neue Steine fallen gern in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es manchmal mit.
-  // Was von selbst verschwindet, zählt dafür nur halb.
-  // Erreiche dein Punkteziel mit möglichst wenigen Zügen.
-  ruleFree: paragraph`
-    <b>Свободная игра:</b> топливо здесь не нужно, и взрывается всё чаще, чем на уровнях.
-    Новые камешки любят падать стайками одного цвета, а бонус рядом со взрывом иногда срабатывает сам.
-    Зато то, что исчезло само, считается вполовину.
-    Набери нужные очки за наименьшее число ходов.
-  `,
+    things: { title: "Препятствия и особые камешки" }, // Hindernisse und besondere Steine
 
-  // Finale: Ist ein Level geschafft, wird jeder übrige Treibstoff zu einem zufälligen Extra irgendwo im Feld.
-  // Starke sind selten.
-  // Dann zünden alle.
-  // Auch sonst zünden am Schluss alle Extras, die noch liegen.
-  // Das zählt mit und kann ein Level retten.
-  ruleFinale: paragraph`
-    <b>Финал:</b> когда уровень пройден, каждый оставшийся литр топлива превращается в случайный бонус где-нибудь
-    на поле.
-    Сильные попадаются редко.
-    Потом все они взрываются.
-    В конце игры тоже срабатывают все бонусы, которые ещё лежат.
-    Их очки считаются и могут спасти уровень.
-  `,
+    stones: {
+      title: "Камешки и очки", // Steine und Punkte
 
-  // Tippe ein Extra unter dem Feld an und dann einen Stein: Dort kommt es hin.
-  // Der Stein verschwindet ohne Punkte, einen Zug kostet das nicht.
-  // Die Rakete dreht sich beim zweiten Antippen.
-  // Für den Rekord im freien Spiel zählen nur Spiele ohne gekaufte Extras, im Wettrennen gibt es sie nicht.
-  ruleShop: paragraph`
-    Нажми на бонус под полем, а потом на камешек: туда он и встанет.
-    Камешек исчезнет без очков, ход на это не тратится.
-    Второе нажатие поворачивает ракету.
-    В рекорд свободной игры идут только игры без купленных бонусов, а в гонке их нет.
-  `,
+      // Wische über einen Stein oder tippe zwei Nachbarn nacheinander an.
+      swap: "Проведи пальцем по камешку или нажми по очереди на двух соседей.",
 
-  obstacles: "Препятствия и особые камешки", // Hindernisse und besondere Steine
+      // Drei gleiche in einer Linie oder vier im Quadrat verschwinden.
+      // Geht nichts mehr, wird von selbst gemischt.
+      match: paragraph`
+        Три одинаковых в ряд или четыре квадратом исчезают.
+        Когда ходов больше нет, поле перемешивается само.
+      `,
 
-  // Alle starten mit demselben Feld.
-  // Wer zuerst … hat, gewinnt.
-  // Schluss ist, wenn drei im Ziel sind, spätestens nach ….
-  // Wer zuerst im Ziel ist, gewinnt.
-  // Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.
-  // Wer mehrere vor sich hat, bekommt je Zug bis zu 5 Punkte Aufholhilfe.
-  ruleRace: paragraph`
-    Все начинают с одинаковым полем.
-    <span data-room="yes">Кто первым наберёт <b id="rule-goal"></b>, тот победит.
-    Гонка заканчивается, когда трое на финише, или через <b id="rule-minutes"></b>.</span>
-    <span data-room="no">Побеждает тот, кто первым дойдёт до финиша.
-    Гонка заканчивается, когда трое на финише или вышло время.</span>
-    Кто отстаёт от нескольких игроков, получает за ход до 5 очков помощи.
-  `,
+      // Jeder Stein zählt 1 Punkt. Bei vier auf einmal zählt jeder doppelt, ab fünf dreifach.
+      points: "Каждый камешек даёт 1 очко. Если их сразу четыре, каждый считается вдвойне, от пяти — втройне.",
 
-  // Jeder Stein zählt 1 Punkt.
-  // Bei vier auf einmal zählt jeder doppelt, ab fünf dreifach.
-  // Ein Stein mit Energie bringt … Punkte extra.
-  rulePoints: paragraph`
-    Каждый камешек даёт 1 очко.
-    Если их сразу четыре, каждый считается вдвойне, а от пяти — втройне.
-    Камешек с энергией даёт дополнительные очки: <b data-rule="HAY"></b>.
-  `,
+      // Passt danach von selbst wieder etwas, zählt es doppelt, dann dreifach, höchstens …-fach.
+      chain: n => `Если потом само совпало что-то ещё, очки удваиваются, затем утраиваются, но не больше чем ×${n}.`,
+    },
 
-  // Kette: Passt nach dem Nachrutschen wieder etwas zusammen, zählt die zweite Runde doppelt, die dritte dreifach,
-  // höchstens …-fach.
-  // Im freien Spiel gilt das nicht.
-  ruleChain: paragraph`
-    <b>Цепочка:</b> если после падения снова что-то совпало, второй раз считается вдвойне, третий — втройне, но не
-    больше чем ×<b data-rule="MAX_FACTOR"></b>.
-    В свободной игре этого нет.
-  `,
+    gifts: {
+      title: "Фигуры и бонусы", // Formen und Extras
 
-  // Längste Reihe: die meisten gleichen Steine, die auf einmal zusammen verschwunden sind.
-  ruleLongest: "<b>Самый длинный ряд:</b> больше всего одинаковых камешков, исчезнувших вместе за один раз.",
+      // Jede Form hinterlässt ein eigenes Extra. Tippe es an oder tausche es mit einem Nachbarn, dann zündet es.
+      leave: "Каждая фигура оставляет свой бонус. Нажми на него или поменяй местами с соседом, и он сработает.",
+    },
 
-  formsExtras: "Фигуры и бонусы", // Formen und Extras
+    mixes: {
+      title: "Два бонуса вместе", // Zwei Extras zusammen
+      two: "Поменяй местами два бонуса: вместе они намного сильнее.", // Tausche zwei Extras miteinander: Zusammen sind sie viel stärker.
 
-  // Jede Form hinterlässt ein eigenes Extra.
-  // Tippe es an oder tausche es mit einem Nachbarn.
-  ruleForms: "Каждая фигура оставляет свой бонус. Нажми на него или поменяй местами с соседом.",
+      // Der Pulsar macht aus einer ganzen Farbe das andere Extra. Zwei Pulsare räumen alles ab.
+      pulsar: "Пульсар превращает целый цвет во второй бонус. Два пульсара убирают всё.",
 
-  stronger: "Вместе сильнее", // Zusammen stärker
-  mixTwo: "Поменяй местами два бонуса:", // Tausche zwei Extras miteinander:
+      // Der Komet bringt das andere Extra gleich an zwei Ziele. Zwei Kometen fliegen zu dritt los.
+      comet: "Комета доставляет второй бонус сразу в два места. Из двух комет получаются три.",
 
-  // Regenbogen macht aus einer ganzen Farbe das andere Extra.
-  // Zwei Regenbogen räumen alles ab.
-  mixRainbow: "<b>Пульсар</b> превращает целый цвет во второй бонус. Два пульсара убирают всё.",
+      // Rakete, Bombe, Laser und Nova treffen gemeinsam einen viel größeren Bereich.
+      rest: "Ракета, бомба, лазер и вспышка вместе накрывают гораздо больше места.",
+    },
 
-  // Komet bringt das andere Extra gleich an zwei Ziele.
-  // Zwei Kometen fliegen zu dritt los.
-  mixComet: "<b>Комета</b> доставляет второй бонус сразу в два места. Из двух комет получаются три.",
+    free: {
+      // Erreiche das Punkteziel mit möglichst wenigen Zügen. Treibstoff brauchst du hier nicht.
+      goal: "Набери нужные очки как можно меньшим числом ходов. Топливо здесь не нужно.",
 
-  // Rakete, Bombe, Laser und Nova treffen gemeinsam einen viel größeren Bereich.
-  mixRest: "<b>Ракета, бомба, лазер и вспышка</b> вместе накрывают гораздо больше места.",
+      // Ein Extra neben einer Explosion zündet manchmal mit, und neue Steine fallen gern in Schwärmen.
+      boom: "Бонус рядом со взрывом иногда срабатывает сам, а новые камешки часто падают стайками.",
+    },
 
-  // Der öffentliche Server 0.peerjs.com vermittelt beim Beitreten.
+    shop: {
+      // Tippe ein Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.
+      // Einen Zug kostet das nicht.
+      use: paragraph`
+        Нажми на бонус под полем, а потом на камешек, вместо которого он встанет.
+        Ход на это не тратится.
+      `,
+
+      // Die Rakete räumt eine Spalte. Tippst du sie noch einmal an, räumt sie eine Reihe.
+      turn: "Ракета убирает столбец. Нажми на неё ещё раз, и она уберёт ряд.",
+    },
+
+    race: {
+      // Alle starten mit demselben Feld. Gekaufte Extras gibt es hier nicht.
+      start: "Все начинают с одинаковым полем. Купленных бонусов здесь нет.",
+
+      energy: n => `Камешек с энергией даёт ещё ${many(n, ["очко", "очка", "очков"])}.`, // Ein Stein mit Energie bringt … Punkte extra.
+
+      // Liegen mehrere vor dir, bekommst du je Zug bis zu 5 Punkte Aufholhilfe.
+      help: "Если впереди несколько игроков, получаешь за ход до 5 очков помощи.",
+    },
+  },
+
+  // Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
   // Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
   // Namen, Züge und Punkte gehen direkt von Gerät zu Gerät.
   serverNote: paragraph`
-    Войти в комнату помогает открытый сервер 0.peerjs.com.
+    При игре вместе войти в комнату помогает открытый сервер 0.peerjs.com.
     Он видит код комнаты и технические данные, например IP-адрес.
     Имена, ходы и очки идут прямо с устройства на устройство.
   `,
@@ -630,6 +591,8 @@ Object.assign(T, {
 
   gotIt: "Поехали", // Los geht’s
 
-  // … Züge[, bester: … Punkte]
-  resultLine: player => `${T.moves(player.count)}${player.top ? `, лучший: ${T.pts(player.top)}` : ""}`,
+  yourLongest: "Твой самый длинный ряд", // Deine längste Reihe (steht nach einem Level über den Steinen)
+
+  // … Züge[ · bester +…] (bester Zug)
+  resultLine: player => `${T.moves(player.count)}${player.top ? ` · лучший +${num(player.top)}` : ""}`,
 });

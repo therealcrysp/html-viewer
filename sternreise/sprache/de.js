@@ -57,102 +57,85 @@ Object.assign(T, {
     wal: "Wal",
   },
 
-  /* ---------- Spielregeln ---------- */
-  swap: "Steine tauschen",
+  /* ---------- Spielregeln ----------
+     Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
+     n kommt aus den Spielregeln. */
+  guide: {
+    way: {
+      title: "Level",
 
-  swapText: paragraph`
-    Wisch über einen Stein oder tippe zwei Nachbarn nacheinander an.
-    Der Tausch gilt, wenn dabei drei gleiche in einer Linie oder vier im Quadrat liegen.
-    Geht nichts mehr, wird von selbst gemischt.
-  `,
+      fuel: paragraph`
+        Jeder Zug verbraucht 1 Treibstoff.
+        Schaffst du alle Aufgaben, bevor der Tank leer ist, geht es weiter zum nächsten Planeten.
+      `,
 
-  rulePath: paragraph`
-    Auf dem Weg fliegst du Level für Level nach oben.
-    Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank.
-    Schaffst du es, steigst du eine Stufe auf.
-    Sonst versuchst du es einfach noch einmal.
-  `,
+      energy: n => `Räumst du einen Stein mit Energie ab, bekommst du ${n} Treibstoff zurück.`,
+      code: "Farbfolge: Räume Gruppen in der gezeigten Reihenfolge. Andere Farben dazwischen schaden nicht.",
 
-  ruleFuel: paragraph`
-    <b>Treibstoff:</b> Jeder Zug verbraucht 1.
-    Räumst du einen Stein mit Energie ab, bekommst du <b data-rule="REFILL"></b> zurück.
-    So bleibst du länger im Spiel.
-  `,
+      riddle: paragraph`
+        Rätsel: wenige Züge, und nichts fällt nach.
+        Sammle den ganzen Sternenstaub ein. Jeder Versuch beginnt mit demselben Feld.
+      `,
 
-  ruleCode: paragraph`
-    <b>Farbfolge:</b> Räume Gruppen in der gezeigten Reihenfolge der Farben.
-    Andere Gruppen dazwischen schaden nicht.
-  `,
+      finale: paragraph`
+        Zum Schluss zünden alle Extras im Feld.
+        Ist das Level geschafft, wird vorher jeder übrige Treibstoff zu einem weiteren.
+      `,
 
-  ruleRiddle: paragraph`
-    <b>Rätsel:</b> Ab und zu kommt ein festes Feld mit nur wenigen Zügen.
-    Nichts fällt nach, und nur mit den richtigen Zügen verschwindet der ganze Sternenstaub.
-    Beim nächsten Versuch liegt alles wieder genauso da.
-  `,
+      hard: "Jedes fünfte Level ist schwer, jedes zehnte sehr schwer. Du erkennst sie an den Ringen um den Planeten.",
+    },
 
-  ruleHard: paragraph`
-    <b>Schwere Level:</b> Jedes fünfte ist schwer, jedes zehnte sehr schwer.
-    Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
-    Du erkennst sie an den Ringen um den Planeten.
-  `,
+    things: { title: "Hindernisse und besondere Steine" },
 
-  ruleFree: paragraph`
-    <b>Freies Spiel:</b> Hier brauchst du keinen Treibstoff, und es kracht öfter als in den Leveln.
-    Neue Steine fallen gern in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es manchmal mit.
-    Was von selbst verschwindet, zählt dafür nur halb.
-    Erreiche dein Punkteziel mit möglichst wenigen Zügen.
-  `,
+    stones: {
+      title: "Steine und Punkte",
+      swap: "Wische über einen Stein oder tippe zwei Nachbarn nacheinander an.",
 
-  ruleFinale: paragraph`
-    <b>Finale:</b> Ist ein Level geschafft, wird jeder übrige Treibstoff zu einem zufälligen Extra irgendwo im
-    Feld.
-    Starke sind selten.
-    Dann zünden alle.
-    Auch sonst zünden am Schluss alle Extras, die noch liegen.
-    Das zählt mit und kann ein Level retten.
-  `,
+      match: paragraph`
+        Drei gleiche in einer Linie oder vier im Quadrat verschwinden.
+        Geht nichts mehr, wird von selbst gemischt.
+      `,
 
-  ruleShop: paragraph`
-    Tippe ein Extra unter dem Feld an und dann einen Stein: Dort kommt es hin.
-    Der Stein verschwindet ohne Punkte, einen Zug kostet das nicht.
-    Die Rakete dreht sich beim zweiten Antippen.
-    Für den Rekord im freien Spiel zählen nur Spiele ohne gekaufte Extras, im Wettrennen gibt es sie nicht.
-  `,
+      points: "Jeder Stein zählt 1 Punkt. Bei vier auf einmal zählt jeder doppelt, ab fünf dreifach.",
+      chain: n => `Passt danach von selbst wieder etwas, zählt es doppelt, dann dreifach, höchstens ${n}-fach.`,
+    },
 
-  obstacles: "Hindernisse und besondere Steine",
+    gifts: {
+      title: "Formen und Extras",
+      leave: "Jede Form hinterlässt ein eigenes Extra. Tippe es an oder tausche es mit einem Nachbarn, dann zündet es.",
+    },
 
-  ruleRace: paragraph`
-    Alle starten mit demselben Feld.
-    <span data-room="yes">Wer zuerst <b id="rule-goal"></b> hat, gewinnt.
-    Schluss ist, wenn drei im Ziel sind, spätestens nach <b id="rule-minutes"></b>.</span>
-    <span data-room="no">Wer zuerst im Ziel ist, gewinnt.
-    Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.</span>
-    Wer mehrere vor sich hat, bekommt je Zug bis zu 5 Punkte Aufholhilfe.
-  `,
+    mixes: {
+      title: "Zwei Extras zusammen",
+      two: "Tausche zwei Extras miteinander: Zusammen sind sie viel stärker.",
+      pulsar: "Der Pulsar macht aus einer ganzen Farbe das andere Extra. Zwei Pulsare räumen alles ab.",
+      comet: "Der Komet bringt das andere Extra gleich an zwei Ziele. Zwei Kometen fliegen zu dritt los.",
+      rest: "Rakete, Bombe, Laser und Nova treffen gemeinsam einen viel größeren Bereich.",
+    },
 
-  rulePoints: paragraph`
-    Jeder Stein zählt 1 Punkt.
-    Bei vier auf einmal zählt jeder doppelt, ab fünf dreifach.
-    Ein Stein mit Energie bringt <b data-rule="HAY"></b> Punkte extra.
-  `,
+    free: {
+      goal: "Erreiche das Punkteziel mit möglichst wenigen Zügen. Treibstoff brauchst du hier nicht.",
+      boom: "Ein Extra neben einer Explosion zündet manchmal mit, und neue Steine fallen gern in Schwärmen.",
+    },
 
-  ruleChain: paragraph`
-    <b>Kette:</b> Passt nach dem Nachrutschen wieder etwas zusammen, zählt die zweite Runde doppelt, die dritte
-    dreifach, höchstens <b data-rule="MAX_FACTOR"></b>-fach.
-    Im freien Spiel gilt das nicht.
-  `,
+    shop: {
+      use: paragraph`
+        Tippe ein Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.
+        Einen Zug kostet das nicht.
+      `,
 
-  ruleLongest: "<b>Längste Reihe:</b> die meisten gleichen Steine, die auf einmal zusammen verschwunden sind.",
-  formsExtras: "Formen und Extras",
-  ruleForms: "Jede Form hinterlässt ein eigenes Extra. Tippe es an oder tausche es mit einem Nachbarn.",
-  stronger: "Zusammen stärker",
-  mixTwo: "Tausche zwei Extras miteinander:",
-  mixRainbow: "<b>Pulsar</b> macht aus einer ganzen Farbe das andere Extra. Zwei Pulsare räumen alles ab.",
-  mixComet: "<b>Komet</b> bringt das andere Extra gleich an zwei Ziele. Zwei Kometen fliegen zu dritt los.",
-  mixRest: "<b>Rakete, Bombe, Laser und Nova</b> treffen gemeinsam einen viel größeren Bereich.",
+      turn: "Die Rakete räumt eine Spalte. Tippst du sie noch einmal an, räumt sie eine Reihe.",
+    },
+
+    race: {
+      start: "Alle starten mit demselben Feld. Gekaufte Extras gibt es hier nicht.",
+      energy: n => `Ein Stein mit Energie bringt ${n} Punkte extra.`,
+      help: "Liegen mehrere vor dir, bekommst du je Zug bis zu 5 Punkte Aufholhilfe.",
+    },
+  },
 
   serverNote: paragraph`
-    Der öffentliche Server 0.peerjs.com vermittelt beim Beitreten.
+    Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
     Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
     Namen, Züge und Punkte gehen direkt von Gerät zu Gerät.
   `,
@@ -471,5 +454,6 @@ Object.assign(T, {
 
   gotIt: "Los geht’s",
 
-  resultLine: player => `${T.moves(player.count)}${player.top ? `, bester: ${T.pts(player.top)}` : ""}`,
+  yourLongest: "Deine längste Reihe", // steht nach einem Level über den Steinen
+  resultLine: player => `${T.moves(player.count)}${player.top ? ` · bester +${num(player.top)}` : ""}`, // bester Zug
 });

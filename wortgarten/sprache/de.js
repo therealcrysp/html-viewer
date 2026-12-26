@@ -61,7 +61,6 @@ Object.assign(T, {
 
       dew: n => `Ein Buchstabe mit Tau bringt ${n} Tropfen zurück.`,
       free: n => `Wörter ab ${n} Buchstaben sind gratis. Extras zünden kostet auch nichts.`,
-      ask: "Tippe oben auf eine Aufgabe, dann steht darunter, was zu tun ist.",
       letter: "Fehlt nur noch ein Buchstabe, leuchtet er auf. Ein Wort damit liegt immer bereit.",
 
       finale: paragraph`
@@ -72,10 +71,7 @@ Object.assign(T, {
       hard: "Jedes fünfte Level ist schwer, jedes zehnte sehr schwer.",
     },
 
-    things: {
-      title: "Hindernisse und Helfer",
-      note: "Tippe etwas an, dann siehst du, wie es geht.",
-    },
+    things: { title: "Hindernisse und Helfer" },
 
     words: {
       title: "Wörter und Punkte",
@@ -100,7 +96,6 @@ Object.assign(T, {
     free: {
       goal: "Erreiche das Punkteziel mit möglichst wenigen Wörtern. Tropfen gibt es hier nicht.",
       boom: "Ein Extra direkt neben deinem Wort zündet mit, und oft fallen brennende Extras nach.",
-      save: "Feldgröße, Schwierigkeit und Punkteziel wählst du im Menü. Dein Spielstand bleibt gespeichert.",
     },
 
     shop: {
@@ -114,19 +109,7 @@ Object.assign(T, {
 
     race: {
       start: "Alle spielen mit denselben Buchstaben. Gekaufte Extras gibt es hier nicht.",
-
-      // In der Lobby mit Punkten und Zeit, sonst ohne
-      goal: (points, time) =>
-        points
-          ? `Wer zuerst ${points} hat, gewinnt. Schluss ist, wenn drei im Ziel sind, spätestens nach ${time}.`
-          : "Wer zuerst im Ziel ist, gewinnt. Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.",
-
       food: (food, n) => `${food} im Wort bringt ${n} Punkte extra.`,
-    },
-
-    about: {
-      title: "Datenschutz und Lizenz",
-      local: "Spielstand, Münzen und Einstellungen bleiben auf deinem Gerät.",
     },
   },
 

@@ -98,7 +98,7 @@ function renderRace() {
   if (!busy && !solo && race?.dealt && Rules.won(state)) $("over-text").textContent = homeText();
   const {goal} = room.options, online = p => p.online || p.id === me;
   redraw("track", room.players.map(p => [p.id, p.name, p.id === me, petOf(p)]), () => room.players.map(p => {
-    const lane = make("div", `lane p${p.id}${p.id === me ? " me" : ""}`); lane.dataset.id = p.id; lane.append(make("div", "trail"), racer(p.id, petOf(p)), make("span", "name", p.name), make("b", "", "0")); return lane;
+    const lane = make("div", `lane p${p.id}${p.id === me ? " me" : ""}`); lane.dataset.id = p.id; const orbit = make("div", "orbit"); orbit.append(make("div", "trail"), racer(p.id, petOf(p))); lane.append(make("span", "name", p.name), orbit, make("b", "", "0")); return lane;
   }));
   for (const p of room.players) {
     const lane = document.querySelector(`.lane[data-id="${p.id}"]`), h = lane.querySelector(".racer"), score = p.id === me && state && race?.id === room.game.id && room.phase === "race" ? shown : p.score;

@@ -43,7 +43,7 @@ function showEnd(won) {
   list.replaceChildren(); $("finish-art").className = won ? "" : "gloomy"; $("finish-art").innerHTML = trail ? badge(state.stage, won) : trophy();
   $("finish-title").textContent = !trail ? T.reached : won ? T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMove : near ? T.soClose : state.still ? T.notSolved : T.tankEmpty;
   $("finish-text").textContent = !trail ? finishSolo() : !won ? T.stillOpen : state.still ? T.riddleDone : T.logged(nameOf(state.stage).replaceAll(" ", "\u00a0"));
-  if (won && state.long) row(T.longestLabel(state.long), "chain", ...Array.from({length: Math.min(7, state.long)}, () => gem(state.hue)), make("b", "", num(state.long)));
+  if (won && state.long) row(`${T.yourLongest}: ${num(state.long)}`, "chain", make("small", "", T.yourLongest), ...Array.from({length: Math.min(7, state.long)}, () => gem(state.hue)), make("b", "", num(state.long)));
   if (won && state.gold) { const e = make("span", "coin"); e.id = "earned"; row("", "", e); countCoins(state.gold); }
   for (const g of won ? [] : open) row(goalText(g), "").innerHTML = `${goalArt(g)}<b>${num(g.need)}</b>`;
   $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");

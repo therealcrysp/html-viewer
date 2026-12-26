@@ -70,9 +70,6 @@ Object.assign(T, {
       // Wörter ab … Buchstaben sind gratis. Extras zünden kostet auch nichts.
       free: n => `Слова от ${n} букв бесплатные. Взрывать бонусы тоже бесплатно.`,
 
-      // Tippe oben auf eine Aufgabe, dann steht darunter, was zu tun ist.
-      ask: "Нажми на задание вверху, и под ним появится подсказка.",
-
       // Fehlt nur noch ein Buchstabe, leuchtet er auf. Ein Wort damit liegt immer bereit.
       letter: "Когда не хватает одной буквы, она светится. Слово с ней всегда есть на поле.",
 
@@ -87,10 +84,7 @@ Object.assign(T, {
       hard: "Каждый пятый уровень сложный, каждый десятый очень сложный.",
     },
 
-    things: {
-      title: "Препятствия и помощники", // Hindernisse und Helfer
-      note: "Нажми на картинку, и увидишь, как это работает.", // Tippe etwas an, dann siehst du, wie es geht.
-    },
+    things: { title: "Препятствия и помощники" }, // Hindernisse und Helfer
 
     words: {
       title: "Слова и очки", // Wörter und Punkte
@@ -128,9 +122,6 @@ Object.assign(T, {
 
       // Ein Extra direkt neben deinem Wort zündet mit, und oft fallen brennende Extras nach.
       boom: "Бонус рядом с твоим словом срабатывает вместе с ним, а сверху часто падают горящие бонусы.",
-
-      // Feldgröße, Schwierigkeit und Punkteziel wählst du im Menü. Dein Spielstand bleibt gespeichert.
-      save: "Размер поля, сложность и цель выбираешь в меню. Игра сохраняется сама.",
     },
 
     shop: {
@@ -149,22 +140,7 @@ Object.assign(T, {
       // Alle spielen mit denselben Buchstaben. Gekaufte Extras gibt es hier nicht.
       start: "Все играют с одинаковыми буквами. Купленных бонусов здесь нет.",
 
-      // In der Lobby mit Punkten und Zeit, sonst ohne:
-      // [Wer zuerst … hat, gewinnt. Schluss ist, wenn drei im Ziel sind, spätestens nach …. |
-      // Wer zuerst im Ziel ist, gewinnt. Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.]
-      goal: (points, time) =>
-        points
-          ? `Побеждает тот, кто первым наберёт ${points}. Конец, когда трое на финише, самое позднее через ${time}.`
-          : "Побеждает тот, кто первым дойдёт до финиша. Конец, когда трое на финише или вышло время.",
-
       food: (food, n) => `${food} в слове — это ещё ${many(n, ["очко", "очка", "очков"])}.`, // … im Wort bringt … Punkte extra.
-    },
-
-    about: {
-      title: "Данные и лицензия", // Datenschutz und Lizenz
-
-      // Spielstand, Münzen und Einstellungen bleiben auf deinem Gerät.
-      local: "Игра, монеты и настройки хранятся только на твоём устройстве.",
     },
   },
 

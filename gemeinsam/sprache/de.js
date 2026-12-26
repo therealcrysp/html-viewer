@@ -251,16 +251,17 @@ Object.assign(T, {
   owned: n => `Du hast ${n}`,
 
   /* ---------- Spielregeln ---------- */
-  connect: "Verbinden",
+  tapToSee: "Tippe etwas an, dann siehst du, wie es geht.",
+  askGoal: "Tippe oben auf eine Aufgabe, dann steht darunter, was zu tun ist.",
+  saveNote: "Feldgröße, Schwierigkeit und Punkteziel wählst du im Menü. Dein Spielstand bleibt gespeichert.",
 
-  connectNote: paragraph`
-    Alle müssen im selben WLAN oder Hotspot sein, mit Internet beim Beitreten.
-    Gäste-WLANs klappen oft nicht.
-    Beim Hotspot schalten die anderen ihre mobilen Daten aus.
-    Reißt die Verbindung ab, spiel einfach weiter, sie kommt von selbst zurück.
-  `,
+  // In der Lobby mit Punkten und Zeit, sonst ohne
+  raceGoal: (points, time) =>
+    points
+      ? `Wer zuerst ${points} hat, gewinnt. Schluss ist, wenn drei im Ziel sind, spätestens nach ${time}.`
+      : "Wer zuerst im Ziel ist, gewinnt. Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.",
 
-  // Kapitel in den Regeln
+  // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Verbinden",
     wifi: "Alle brauchen dasselbe WLAN, beim Beitreten auch Internet. Gäste-WLANs klappen oft nicht.",
@@ -268,5 +269,8 @@ Object.assign(T, {
     lost: "Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.",
   },
 
-  licence: "Lizenz",
+  privacy: {
+    title: "Datenschutz und Lizenz",
+    local: "Spielstand, Münzen und Einstellungen bleiben auf deinem Gerät.",
+  },
 });

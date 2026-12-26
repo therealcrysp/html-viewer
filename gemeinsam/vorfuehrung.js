@@ -48,8 +48,3 @@ function explain(keys, after) {
   $("news-skip").hidden = !after; next.onclick = () => ++page < keys.length ? turn() : shut(box); box.onclose = () => { showing++; $("demo-field").replaceChildren(); after?.(); }; turn(); box.showModal();
 }
 $("news").onclick = e => { if (e.target === $("news") || e.target.closest("[data-close]")) shut($("news")); };
-/* Eine Zeile in den Regeln. Ein Tipp darauf zeigt die Vorführung noch einmal. */
-function hurdleRow(key, art) {
-  const row = make("div", "gift hurdle"), p = make("p"), [title, text] = T.hurdles[key], play = button("", "play", null); row.innerHTML = `<span>${art}</span>`; p.append(make("b", "", title), make("br"), text);
-  play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>'; play.setAttribute("aria-label", T.showMe(title)); row.append(p, play); row.onclick = () => explain([key]); return row;
-}
