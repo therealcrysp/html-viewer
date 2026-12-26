@@ -1,6 +1,8 @@
 /* Sprachpakete ohne Browser prüfen: node --test tests/sprachen.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {root, read, packOf, rulesOf, wordsOf, LANGS} = require("./laden.js");
-const GROUPS = {launcher: [""], wortgarten: ["gemeinsam", "wortgarten"], sternreise: ["gemeinsam", "sternreise"]};
+const APPS = ["wortgarten", "sternreise", "blitzbirne"], GROUPS = {launcher: [""], ...Object.fromEntries(APPS.map(g => [g, ["gemeinsam", g]]))};
+/* Alle Skripte eines Spiels, so wie seine Seite sie lädt */
+const scriptsOf = game => [...read(`${game}/index.html`).matchAll(/<script src="([^"]+)"/g)].map(m => path.join(game, m[1])).filter(f => !f.endsWith("sprache.js"));
 const fileOf = (part, lang) => part ? `${part}/sprache/${lang}.js` : `launcher/${lang}.js`;
 const load = (parts, lang) => packOf(parts.map(p => fileOf(p, lang)), lang);
 const packs = Object.fromEntries(Object.entries(GROUPS).map(([g, parts]) => [g, Object.fromEntries(LANGS.map(l => [l, load(parts, l).T]))]));
@@ -20,7 +22,7 @@ test("Jede Sprache hat dieselben Schlüssel", () => {
 
 test("Die Pakete sind zum Vergleichen gleich aufgebaut: dieselbe Reihenfolge, lange Texte auf mehreren Zeilen", () => {
   const order = (v, way = "") => v && typeof v === "object" && !Array.isArray(v) && way !== ".letters" ? Object.keys(v).flatMap(k => [`${way}.${k}`, ...(Object.getOwnPropertyDescriptor(v, k).get ? [] : order(v[k], `${way}.${k}`))]) : [];
-  for (const part of ["", "gemeinsam", "wortgarten", "sternreise"]) { const [de, ru] = LANGS.map(l => order(load([part], l).T)); assert.deepEqual(ru, de, part || "launcher"); for (const l of LANGS) for (const [i, line] of read(fileOf(part, l)).split("\n").entries()) assert.ok(line.length < 150, `${fileOf(part, l)}:${i + 1} ist zu lang`); }
+  for (const part of ["", "gemeinsam", ...APPS]) { const [de, ru] = LANGS.map(l => order(load([part], l).T)); assert.deepEqual(ru, de, part || "launcher"); for (const l of LANGS) for (const [i, line] of read(fileOf(part, l)).split("\n").entries()) assert.ok(line.length < 150, `${fileOf(part, l)}:${i + 1} ist zu lang`); }
 });
 
 test("Lange Texte: Umbrüche fallen weg, eine leere Zeile bleibt, Eingesetztes bleibt, wie es ist", () => {
@@ -38,7 +40,7 @@ test("Wortlisten vertragen Änderungen von Hand", () => {
 });
 
 test("Russisch enthält kein Deutsch und Deutsch kein Russisch", () => {
-  const known = /^(?:HTML|CSS|JavaScript|localStorage|GitHub|Pages|Safari|Creative|Commons|Wi|Fi|IP|Internet|Android|iPhone|peerjs|com|therealcrysp|iOS|Anna|Ben|undefined)$/i; // Die letzten drei kommen aus den Beispielen
+  const known = /^(?:HTML|CSS|JavaScript|localStorage|GitHub|Pages|Safari|Creative|Commons|Wi|Fi|IP|Internet|Android|iPhone|peerjs|com|therealcrysp|iOS|Anna|Ben|undefined|NaN)$/i; // Die letzten vier kommen aus den Beispielen
   for (const [name, p] of Object.entries(packs)) {
     let n = 0; for (const [way, text] of texts(p.ru)) { if (/^\.(?:letters\.codes|licenceNote)/.test(way)) continue; n++; const plain = text.replace(/<[^>]*>/g, " ").replace(/&\w+;/g, " "); for (const w of plain.match(/[A-Za-zÄÖÜäöüß]{2,}/g) || []) assert.match(w, known, `${name}${way}: ${text.slice(0, 120)}`); assert.doesNotMatch(plain, way.endsWith("()") ? /[„ß]/ : /[„ß]|undefined|NaN|\[object/, `${name}${way}`); }
     for (const [way, text] of texts(p.de)) { assert.doesNotMatch(text, /[А-Яа-яЁё]/, `${name}${way}`); if (!way.endsWith("()")) assert.doesNotMatch(text, /undefined|NaN|\[object/, `${name}${way}`); }
@@ -47,19 +49,24 @@ test("Russisch enthält kein Deutsch und Deutsch kein Russisch", () => {
 });
 
 test("Jeder verwendete Text steht in den Paketen", () => {
-  const js = dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith(".js") && f !== "bauplaene.js").map(f => [`${dir}/${f}`, read(`${dir}/${f}`)]);
-  for (const [name, files] of [["launcher", [["index.html", read("index.html")]]], ...["wortgarten", "sternreise"].map(g => [g, [[`${g}/index.html`, read(`${g}/index.html`)], ...js(g)]]), ["gemeinsam", js("gemeinsam").filter(([f]) => !f.endsWith("sprache.js"))]]) for (const [file, text] of files) {
+  for (const name of ["launcher", ...APPS]) for (const file of name === "launcher" ? ["index.html"] : [`${name}/index.html`, ...scriptsOf(name).filter(f => !f.endsWith("bauplaene.js"))]) {
+    const text = read(file);
     const keys = [...text.matchAll(/\{\{(\w+)\}\}/g), ...text.matchAll(/(?<![\w$.])T\.(\w+)/g)].map(m => m[1]);
-    for (const k of keys) for (const l of LANGS) for (const T of name === "gemeinsam" ? [packs.wortgarten[l], packs.sternreise[l]] : [packs[name][l]]) assert.ok(k in T, `${file}: ${k} fehlt auf ${l}`);
+    for (const k of keys) for (const l of LANGS) assert.ok(k in packs[name][l], `${name}: ${k} aus ${file} fehlt auf ${l}`);
     // Was zu sehen ist, steht in den Paketen und nicht im Quelltext
     const code = text.replace(/<!--[\s\S]*?-->|<(?:meta|title)[^>]*>/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[\s;{}])\/\/.*$/gm, "$1"); for (const m of code.matchAll(/"[^"\n]*"|`[^`\n]*`/g)) if (!["\"schräg\"", "\"rückwärts\""].includes(m[0])) /* Kennungen im Speicher */ assert.doesNotMatch(m[0], /[äöüÄÖÜß„][a-zäöüß]/, `${file}: ${m[0].slice(0, 100)}`);
   }
 });
 
+test("Kein Text im Paket ist übrig geblieben", () => {
+  const always = read("gemeinsam/sprache.js"), used = (files, k) => [always, ...files].some(f => new RegExp(`\\bT\\.${k}\\b|\\{\\{${k}\\}\\}`).test(f)), sourcesOf = game => [...(game ? [`${game}/index.html`, ...scriptsOf(game), `${game}/sprache/de.js`, "gemeinsam/sprache/de.js"] : ["index.html", "launcher/de.js"])].map(read);
+  for (const game of ["", ...APPS]) assert.deepEqual(Object.keys(load([game], "de").T).filter(k => !used(sourcesOf(game), k)), [], game || "launcher"); assert.deepEqual(Object.keys(load(["gemeinsam"], "de").T).filter(k => !APPS.some(g => used(sourcesOf(g), k))), [], "gemeinsam");
+});
+
 /* Alle Dateien eines Spiels teilen sich ihre Namen. Zwei gleichnamige Funktionen fallen sonst erst im Spiel auf. Im Block sind sie ein Fehler, ausgeführt wird hier nichts. */
 test("Kein Name kommt in zwei Dateien eines Spiels vor", () => {
-  for (const game of ["wortgarten", "sternreise"]) {
-    const files = [...read(`${game}/index.html`).matchAll(/<script src="([^"]+)"/g)].map(m => path.join(game, m[1])).filter(f => !f.endsWith("sprache.js")); assert.ok(files.length > 9);
+  for (const game of APPS) {
+    const files = scriptsOf(game); assert.ok(files.length > 9);
     assert.doesNotThrow(() => new Function(`"use strict"; {${files.map(f => read(f)).join("\n")}\n}`), game);
   }
 });

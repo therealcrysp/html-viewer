@@ -33,14 +33,12 @@ Object.assign(T, {
   youGuest: "Ты игрок", // Du bist Spieler
   stalls: "На старте", // In den Startboxen (Überschrift über den Mitspielern)
   time: "Время", // Zeit
-  drops: "Капли", // Tropfen
   words: "Слова", // Wörter
   fresh: "Заново", // Neu starten (Knopf im Menü)
   shuffle: "Перемешать", // Neu mischen
   longest: 'Самое длинное <b id="longest-points"></b>', // Längstes Wort …
   best: 'Лучшее слово <b id="best-points"></b>', // Meiste Punkte …
   lastWords: "Последние слова", // Letzte Wörter
-  game: "Игра", // Spiel
   theme: "Время года", // Thema
   stones: "Буквы", // Steine
   colored: "Цветные", // Farbig

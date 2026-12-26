@@ -15,7 +15,6 @@ Object.assign(T, {
   title: "App-Launcher",
   and: "und",
   language: "Sprache",
-  current: "ausgewählt", // Zusatz bei der gewählten Sprache
 
   // Namen und Beschreibung der mitgelieferten Apps
   standards: {

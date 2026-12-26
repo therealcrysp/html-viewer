@@ -1,5 +1,5 @@
 "use strict";
-/* Kleine Helfer, die beide Spiele brauchen */
+/* Kleine Helfer, die alle Spiele brauchen */
 fillTexts();
 const $ = id => document.getElementById(id);
 /* Der Rahmen um das aktive Element erscheint nur bei Bedienung mit der Tastatur. Safari zeigt ihn sonst auch nach dem Tippen. */

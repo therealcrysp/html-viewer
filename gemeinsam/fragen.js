@@ -1,5 +1,5 @@
 "use strict";
-/* Rückfragen und Einstellungen, in beiden Spielen gleich */
+/* Rückfragen und Einstellungen, in allen Spielen gleich */
 {
   const d = make("dialog"), two = make("div", "two"), yes = make("button"), no = make("button", "second", T.cancel); d.id = "ask"; d.setAttribute("aria-labelledby", "ask-title"); yes.id = "ask-yes"; yes.type = no.type = "button"; no.dataset.close = "";
   const title = make("h2"), note = make("p"); title.id = "ask-title"; note.id = "ask-note"; two.append(no, yes); d.append(title, note, two); d.onclick = e => { if (e.target === d || e.target === no) shut(d); }; document.body.append(d);

@@ -305,7 +305,6 @@ Object.assign(T, {
       }),
     ),
 
-  fuel: "Treibstoff",
   fuelN: n => `${num(n)} Treibstoff`,
   tankNote: (n, back) => `Noch ${num(n)} Treibstoff. Jeder Zug kostet 1, ein Stein mit Energie bringt ${back}.`,
   goalDone: "Geschafft", // eine einzelne Aufgabe

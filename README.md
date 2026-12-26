@@ -39,13 +39,23 @@ Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat lie
 - **Freies Spiel:** Ohne Level, mit mehr Kettenreaktionen.
 - **Welten:** Fünf zur Auswahl, Töne lassen sich abschalten.
 
-### Für beide Spiele
+### Blitzbirne (`blitzbirne/`)
 
-Bis Fassung 18 und 6 hießen die Spiele Wortregen und Steinrennen. Die Speicherplätze heißen weiter so, damit niemand seinen Spielstand verliert, und die alten Adressen leiten weiter.
+Ein Partyspiel aus 30 kurzen Minispielen. Alle bekommen dieselben Aufgaben in derselben Reihenfolge, jeder auf seinem eigenen Handy. Wer zuerst alle schafft, gewinnt.
 
-Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
+- **Durchgang:** 5, 7, 10 oder 15 Minispiele, keins doppelt und nie zwei derselben Art hintereinander: zählen, suchen, merken, denken, im richtigen Moment tippen oder mit dem Finger wischen und ziehen. Jedes dauert nur ein paar Sekunden.
+- **Fehler:** Nach einer kleinen Zwangspause kommt dasselbe Minispiel mit neuer Aufgabe. Jeder weitere Fehler dauert länger.
+- **Streiche:** Wer drei Minispiele hintereinander ohne Fehler schafft, darf der Person einen Streich spielen, die gerade führt: eine Torte zum Wegwischen, eine Entenparade, Wackelpudding oder den Schrumpfstrahl. In der Lobby lassen sie sich abschalten.
+- **Allein:** Gegen die Uhr mit einer Bestzeit je Länge, oder jedes Minispiel einzeln üben.
+- **Sprachen:** Wer Deutsch und wer Russisch spielt, kann zusammen antreten.
 
-Kommt in einem Level etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Die Regeln selbst sind kurze, bebilderte Kapitel zum Aufklappen.
+### Für alle Spiele
+
+Wortgarten und Sternreise hießen bis Fassung 18 und 6 Wortregen und Steinrennen. Die Speicherplätze heißen weiter so, damit niemand seinen Spielstand verliert, und die alten Adressen leiten weiter.
+
+Alle gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
+
+Kommt in einem Level von Wortgarten oder Sternreise etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Die Regeln selbst sind kurze, bebilderte Kapitel zum Aufklappen.
 
 Quer gehalten füllt das Feld die ganze Höhe, alles andere steht rechts daneben.
 
@@ -56,31 +66,38 @@ Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Dat
 ## Aufbau
 
 - `index.html` und `launcher/`: der Launcher und seine Texte in jeder Sprache
-- `gemeinsam/`: was beide Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`), Werkzeug für gezeichnete Bilder (`zeichnen.js`) und gemeinsame Texte
+- `gemeinsam/`: was mehrere Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung (`verbindung.js`), Lobby (`lobby.js`), Siegerehrung (`ergebnis.js`) und Töne (`klang.js`), die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`), Werkzeug für gezeichnete Bilder (`zeichnen.js`) und gemeinsame Texte
 - `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Gezeichnete Level liegen in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`, die Kapitel der Regeln in `anleitung.js`, die Figuren in `figuren.js`
 - Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`) und die Symbole (`symbole.js`)
 - Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`), das Logbuch (`logbuch.js`) und die Symbole (`bilder.js`)
+- `blitzbirne/`: die Minispiele nach Art sortiert in `spiele/`, ihre Reihenfolge (`serie.js`), die Bühne, auf der sie spielen (`buehne.js`), der Durchgang (`runde.js`), das Rennen (`rennen.js`), die Streiche (`streiche.js`), das Spiel allein (`allein.js`), Tiere, Essen und Dinge als Zeichnungen (`bilder.js`), die Figuren (`figuren.js`) und die Töne (`toene.js`)
 
 ### Texte und Wörter ändern
 
-- Texte: `launcher/`, `gemeinsam/sprache/`, `wortgarten/sprache/` und `sternreise/sprache/`, jeweils `de.js` und `ru.js`. Jeder Eintrag steht in einer eigenen Zeile und in beiden Sprachen in derselben Reihenfolge. In `ru.js` steht der deutsche Text daneben. Oben in jeder Datei steht, was man ändern darf.
+- Texte: `launcher/`, `gemeinsam/sprache/` und der Ordner `sprache/` jedes Spiels, jeweils `de.js` und `ru.js`. Jeder Eintrag steht in einer eigenen Zeile und in beiden Sprachen in derselben Reihenfolge. In `ru.js` steht der deutsche Text daneben. Oben in jeder Datei steht, was man ändern darf.
 - Wörter: `wortgarten/woerter/de.js` und `ru.js` enthalten die Wörter, die im Feld versteckt werden, getrennt nach leicht, mittel und schwer. Man kann sie von Hand ergänzen oder löschen. Alle übrigen gültigen Wörter stehen gepackt in `de-alle.js` und `ru-alle.js`.
-- Danach die `version` erhöhen, wie im nächsten Absatz beschrieben. Bei Texten in `gemeinsam/` gilt das für beide Spiele, bei Texten des Launchers ist es nicht nötig.
+- Danach die `version` erhöhen, wie im nächsten Absatz beschrieben. Bei Texten in `gemeinsam/` gilt das für alle Spiele, bei Texten des Launchers ist es nicht nötig.
 
 ### Level zeichnen
 
 `wortgarten/bauplaene.js` und `sternreise/bauplaene.js` enthalten Level als Bilder aus Zeichen, eine Zeile je Reihe. Was jedes Zeichen bedeutet und wie ein neuer Plan dazukommt, steht oben in jeder Datei. Der Generator wählt für jede Stufe einen passenden Plan, spiegelt ihn und verteilt den Rest. Danach die `version` erhöhen.
 
+### Ein neues Minispiel
+
+In `blitzbirne/spiele/` steht jedes Minispiel als Eintrag in `GAMES`: `plan` würfelt die Aufgabe aus einer Startzahl, `play` stellt sie auf die Bühne und meldet mit `stage.win` oder `stage.lose`, wie es ausging. Dazu kommen Name und Aufgabe in beiden Sprachen unter `games`. Damit die Tests es mitspielen, bekommt es in `tests/blitzbirne.loesen.js` eine Lösung. Danach die `version` erhöhen.
+
 ### Neue Fassung und weitere Sprachen
 
-Der Launcher lädt eine Standardapp einmal mit allen Dateien und in allen Sprachen in den Browser und setzt sie beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, beide `sprache/`-Ordner und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, dazu ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
+Der Launcher lädt eine Standardapp einmal mit allen Dateien und in allen Sprachen in den Browser und setzt sie beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, die `sprache/`-Ordner aller Spiele und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, dazu ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
 
 ## Tests
 
-`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit beider Spiele, die Kapitel ohne Ende, die Vorführungen und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/steinrennen.browser.js` und `node tests/wortregen.browser.js` spielen beide Spiele im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich beide Spiele auf Russisch in allen Bildschirmgrößen an. Alle vier brauchen Playwright mit Chromium. Mit einem Bilderordner und danach `allein`, `extras`, `gesten`, `weg` oder `zusammen` (Wortgarten: `frei`, `gesten`, `weg`, `aufgaben` oder `zusammen`) läuft nur dieser Teil, so gehen alle auch gleichzeitig.
+`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit von Wortgarten und Sternreise, die Kapitel ohne Ende, die Vorführungen, die Aufgaben aller Minispiele von Blitzbirne und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/wortregen.browser.js`, `node tests/steinrennen.browser.js` und `node tests/blitzbirne.browser.js` spielen je ein Spiel im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich alle Spiele auf Russisch in allen Bildschirmgrößen an. Alle fünf brauchen Playwright mit Chromium.
+
+Mit einem Bilderordner und danach dem Namen eines Teils läuft nur dieser, so gehen alle auch gleichzeitig. Die Teile heißen in Wortgarten `frei`, `gesten`, `weg`, `aufgaben` und `zusammen`, in Sternreise `allein`, `extras`, `gesten`, `weg` und `zusammen`, in Blitzbirne `spiele`, `allein` und `zusammen`.
 
 ## Lizenz
 
-„App-Launcher“ mit „Wortgarten“ und „Sternreise“ von [therealcrysp](https://github.com/therealcrysp/html-viewer) ist lizenziert unter [Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Einzelheiten stehen in [LIZENZ.md](LIZENZ.md), der vollständige Text in [LICENSE](LICENSE).
+„App-Launcher“ mit „Wortgarten“, „Sternreise“ und „Blitzbirne“ von [therealcrysp](https://github.com/therealcrysp/html-viewer) ist lizenziert unter [Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Einzelheiten stehen in [LIZENZ.md](LIZENZ.md), der vollständige Text in [LICENSE](LICENSE).
 
 Ausgenommen sind die Wortlisten von Wortgarten. Sie stammen aus freien Wörterbüchern: die deutsche steht unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt), die russische unter [CC BY-SA 4.0](LICENSE-Wortliste-Russisch.txt).

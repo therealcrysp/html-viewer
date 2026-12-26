@@ -19,7 +19,9 @@ function openStage(box, {won, lost}) {
       const e = make(tap ? "button" : "div", `thing ${name}`); if (text) e.textContent = text; else e.innerHTML = art; if (tap) { e.type = "button"; stage.tap(e, tap); } if (label) e.setAttribute("aria-label", label); else if (!text) e.setAttribute("aria-hidden", "true");
       e.style.width = `${w}cqw`; if (turn) e.style.rotate = `${turn}deg`; if (z !== undefined) e.style.zIndex = z; place(e, x, y); box.append(e); return e;
     },
-    write: (text, x, y, size, more = {}) => { const e = stage.put("", x, y, more.w || 90, {...more, text, name: `words ${more.name || ""}`}); e.style.fontSize = `${size}cqw`; return e; },
+    write: (text, x, y, size, more = {}) => { const e = stage.put("", x, y, more.w || 90, {...more, text, name: `words ${more.name || ""}`}); stage.fit(e, size, more.w || 90); return e; },
+    /* Setzt die Schriftgröße: size, oder kleiner, damit der Text höchstens so breit wird wie wide */
+    fit(e, size, wide) { const {width} = e.style; e.style.fontSize = `${size}cqw`; e.style.width = "max-content"; const now = e.offsetWidth / box.clientWidth * WIDE; e.style.width = width; if (now > wide) e.style.fontSize = `${size * wide / now}cqw`; },
     /* Sofort beim Berühren, nicht erst beim Loslassen. Mit Tastatur oder Vorlesefunktion über den Klick */
     tap(e, work) { e.onpointerdown = ev => { ev.preventDefault(); if (stage.open) work(e, ev); }; e.onclick = ev => { if (!ev.detail && stage.open) work(e, ev); }; },
     /* Bewegt etwas an eine neue Stelle, mit high im Bogen. Das Versprechen löst sich bei der Ankunft ein. */

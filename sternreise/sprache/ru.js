@@ -389,7 +389,6 @@ Object.assign(T, {
       }),
     ),
 
-  fuel: "Топливо", // Treibstoff
   fuelN: n => `${num(n)} л топлива`, // … Treibstoff
 
   // Noch … Treibstoff. Jeder Zug kostet 1, ein Stein mit Energie bringt ….

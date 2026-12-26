@@ -245,9 +245,7 @@ Object.assign(T, {
   leave: "Выйти", // Verlassen
   soundOn: "Звук вкл.", // Ton an
   soundOff: "Звук выкл.", // Ton aus
-  settings: "Настройки", // Einstellungen
   rules: "Правила", // Regeln
-  help: "Подсказки", // Hilfe
   freeGame: "Свободная игра", // Freies Spiel
   restart: "Начать заново", // Jetzt neu starten
 
