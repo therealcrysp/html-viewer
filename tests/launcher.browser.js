@@ -283,8 +283,9 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       }));
     },
   };
-  let failed = 0; const only = process.argv[3];
-  await Promise.all(Object.entries(parts).filter(([n]) => !only || n.includes(only)).map(async ([name, run]) => { const t = Date.now(); try { await run(); console.log(`ok  ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { failed++; console.error(`FEHLER  ${name}\n${e.stack.slice(0, 1200)}`); } }));
+  let failed = 0; const only = process.argv[3], jobs = Object.entries(parts).filter(([n]) => !only || n.includes(only));
+  /* Jeder Teil hat sein eigenes Gerät. Acht gleichzeitig, mehr bremsen sich nur gegenseitig aus */
+  await Promise.all(Array.from({length: 8}, async () => { for (let job; (job = jobs.shift());) { const [name, run] = job, t = Date.now(); try { await run(); console.log(`ok  ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { failed++; console.error(`FEHLER  ${name}\n${e.stack.slice(0, 1200)}`); } } }));
   if (problems.length) { failed++; console.error("Fehler auf der Seite:", [...new Set(problems)]); }
   console.log(failed ? `${failed} fehlgeschlagen` : "Alles bestanden"); process.exitCode = failed ? 1 : 0;
   await browser.close(); server.close(); trap.close();
