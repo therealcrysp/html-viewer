@@ -243,8 +243,8 @@ Object.assign(T, {
   close: "Закрыть", // Schließen
   end: "Завершить", // Beenden
   leave: "Выйти", // Verlassen
-  soundOn: "Звук есть", // Ton an
-  soundOff: "Без звука", // Ton aus
+  soundOn: "Звук вкл.", // Ton an
+  soundOff: "Звук выкл.", // Ton aus
   settings: "Настройки", // Einstellungen
   rules: "Правила", // Regeln
   help: "Подсказки", // Hilfe
@@ -302,20 +302,23 @@ Object.assign(T, {
   owned: n => `У тебя есть: ${n}`, // Du hast …
 
   /* ---------- Spielregeln ---------- */
-  connect: "Подключение", // Verbinden
+  tapToSee: "Нажми на картинку, и увидишь, как это работает.", // Tippe etwas an, dann siehst du, wie es geht.
 
-  // Alle müssen im selben WLAN oder Hotspot sein, mit Internet beim Beitreten.
-  // Gäste-WLANs klappen oft nicht.
-  // Beim Hotspot schalten die anderen ihre mobilen Daten aus.
-  // Reißt die Verbindung ab, spiel einfach weiter, sie kommt von selbst zurück.
-  connectNote: paragraph`
-    Все должны быть в одной сети Wi‑Fi или в одной точке доступа, а при входе нужен интернет.
-    Гостевые сети часто не подходят.
-    Если раздаёт телефон, остальные выключают мобильный интернет.
-    Если связь прервётся, просто играй дальше, она вернётся сама.
-  `,
+  // Tippe oben auf eine Aufgabe, dann steht darunter, was zu tun ist.
+  askGoal: "Нажми на задание вверху, и под ним появится подсказка.",
 
-  // Kapitel in den Regeln
+  // Feldgröße, Schwierigkeit und Punkteziel wählst du im Menü. Dein Spielstand bleibt gespeichert.
+  saveNote: "Размер поля, сложность и цель выбираешь в меню. Игра сохраняется сама.",
+
+  // In der Lobby mit Punkten und Zeit, sonst ohne:
+  // [Wer zuerst … hat, gewinnt. Schluss ist, wenn drei im Ziel sind, spätestens nach …. |
+  // Wer zuerst im Ziel ist, gewinnt. Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.]
+  raceGoal: (points, time) =>
+    points
+      ? `Побеждает тот, кто первым наберёт ${points}. Конец, когда трое на финише, самое позднее через ${time}.`
+      : "Побеждает тот, кто первым дойдёт до финиша. Конец, когда трое на финише или вышло время.",
+
+  // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Подключение", // Verbinden
 
@@ -329,5 +332,10 @@ Object.assign(T, {
     lost: "Если связь прервётся, просто играй дальше. Она вернётся сама.",
   },
 
-  licence: "Лицензия", // Lizenz
+  privacy: {
+    title: "Данные и лицензия", // Datenschutz und Lizenz
+
+    // Spielstand, Münzen und Einstellungen bleiben auf deinem Gerät.
+    local: "Игра, монеты и настройки хранятся только на твоём устройстве.",
+  },
 });

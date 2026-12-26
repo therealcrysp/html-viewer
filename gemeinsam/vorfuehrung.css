@@ -1,4 +1,4 @@
-/* Das kleine Feld vor einem Level und der Knopf dafür in den Regeln. Farben und Steine kommen aus stil.css des Spiels. */
+/* Das kleine Feld vor einem Level und in den Regeln. Farben und Steine kommen aus stil.css des Spiels. */
 #news{max-width:440px}#news .top{gap:12px}#news-note{margin:0;color:var(--muted);font-weight:700;font-size:15px;line-height:1.2}#news-skip{flex:none;min-height:42px;padding:7px 16px;font-size:15px}#news h2{margin:12px 0 4px;text-align:center;font-size:24px;text-wrap:balance}#news-text{margin:0 0 14px;text-align:center;text-wrap:pretty}
 #demo#demo{--s:4;width:min(236px,64vw,36vh);margin:4px auto 0;touch-action:auto;cursor:default;overflow:visible;clip-path:inset(-3px -14px -28px);box-shadow:none}/* Oben fallen Steine herein, unten ist Platz für Finger und Ausgänge */
 #demo>svg{pointer-events:none}#demo>*{transition:opacity .25s}#demo.gone>*{opacity:0}#demo :is(.rim,.floor){display:none}.swept{opacity:0!important;transition:opacity .4s}
@@ -8,7 +8,6 @@
 .speck{position:absolute;z-index:3;width:7px;height:7px;margin:-3.500px;border-radius:50%;pointer-events:none}
 .demo-beam{position:absolute;z-index:2;left:0;top:0;width:25%;height:25%;pointer-events:none;transform:translate(calc(var(--c)*100%),calc(var(--r)*100%))}.demo-beam i{position:absolute;left:-300%;right:-300%;top:36%;height:28%;border-radius:99px;background:linear-gradient(#fff0,#fff 40% 60%,#fff0);box-shadow:0 0 14px #ffe27a}
 .demo-plus{position:absolute;z-index:4;left:0;top:0;width:25%;height:25%;display:flex;align-items:center;justify-content:center;gap:2px;pointer-events:none;transform:translate(calc(var(--c)*100%),calc(var(--r)*100%));color:#fff;font-size:26px;font-weight:900;text-shadow:0 0 5px #0b1424,0 0 3px #0b1424,0 2px 2px #0b1424}.demo-plus svg{flex:none;width:24px;height:24px}
-.hurdle{cursor:pointer}.hurdle>span{flex:none}.hurdle>span svg{display:block}.hurdle p{flex:1}.play{--face:var(--accent);flex:none;display:grid;place-items:center;align-self:center;width:42px;min-height:42px;height:42px;padding:0;border-radius:50%}.play svg{display:block;width:20px;height:20px;fill:currentColor}
 @media (max-height:600px){#news .top{padding-top:14px}#news h2{margin-top:8px;font-size:21px}#news-text{font-size:15px;margin-bottom:10px}}
 /* Querformat auf dem Handy: das Feld links, Text und Knopf rechts daneben */
 @media (max-height:460px) and (min-width:560px){#news{max-width:660px}#news[open]{display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center}#news .top{grid-column:1/-1}#demo#demo{width:min(210px,54vh);margin:0 0 6px;grid-row:2/4}#news h2{margin-top:0}#news .wide{align-self:start}}

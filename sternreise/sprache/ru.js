@@ -25,14 +25,13 @@ Object.assign(T, {
   raceNote: "Для 2–6 игроков в одной сети Wi‑Fi.", // Für 2 bis 6 Personen im selben WLAN.
   worlds: "Миры", // Welten
   worldsSounds: "Миры и звук", // Welten und Töne
-  worldSounds: "Мир и звук", // Welt und Töne
+  fresh: "Заново", // Neu starten (Knopf im Menü)
   guest: "Участник", // Mitspieler
   youGuest: "Ты летишь с нами", // Du fliegst mit
   stalls: "На старте", // Am Start (Überschrift über den Mitspielern)
   timeLeft: "Осталось времени", // Restzeit
-  pickWorld: "Выбрать мир", // Welt wählen
   movesLabel: "Ходы", // Züge
-  longestRow: "Самый длинный ряд", // Längste Reihe
+  longestRow: "Лучший ряд", // Längste Reihe
   record: "Рекорд", // Rekord
   bestMove: "Лучший ход", // Bester Zug
   chain: "Цепочка", // Kette
@@ -55,164 +54,127 @@ Object.assign(T, {
     krake: "Осьминог", // Krake
     robo: "Робот", // Robo
     shuttle: "Шаттл", // Shuttle
+    astro: "Космонавт", // Astro
+    wal: "Кит", // Wal
   },
 
-  /* ---------- Spielregeln ---------- */
-  swap: "Меняй камешки местами", // Steine tauschen
+  /* ---------- Spielregeln ----------
+     Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
+     n kommt aus den Spielregeln. */
+  guide: {
+    way: {
+      title: "Уровни", // Level
 
-  // Wisch über einen Stein oder tippe zwei Nachbarn nacheinander an.
-  // Der Tausch gilt, wenn dabei drei gleiche in einer Linie oder vier im Quadrat liegen.
-  // Geht nichts mehr, wird von selbst gemischt.
-  swapText: paragraph`
-    Проведи пальцем по камешку или нажми по очереди на двух соседей.
-    Обмен засчитывается, если получилось три одинаковых в ряд или четыре квадратом.
-    Когда ходов больше нет, поле перемешивается само.
-  `,
+      // Jeder Zug verbraucht 1 Treibstoff.
+      // Schaffst du alle Aufgaben, bevor der Tank leer ist, geht es weiter zum nächsten Planeten.
+      fuel: paragraph`
+        Каждый ход тратит 1 литр топлива.
+        Выполни все задания, пока бак не опустел, и полетишь к следующей планете.
+      `,
 
-  // Auf dem Weg fliegst du Level für Level nach oben.
-  // Jedes Level hat ein eigenes Feld, eigene Aufgaben und einen Tank.
-  // Schaffst du es, steigst du eine Stufe auf.
-  // Sonst versuchst du es einfach noch einmal.
-  rulePath: paragraph`
-    Ты летишь по маршруту вверх, уровень за уровнем.
-    У каждого своё поле, свои задания и свой бак.
-    Справишься — поднимешься на уровень выше.
-    Нет — просто попробуй ещё раз.
-  `,
+      // Räumst du einen Stein mit Energie ab, bekommst du … Treibstoff zurück.
+      energy: n => `Камешек с энергией возвращает ${many(n, ["литр", "литра", "литров"])} топлива.`,
 
-  // Treibstoff: Jeder Zug verbraucht 1.
-  // Räumst du einen Stein mit Energie ab, bekommst du … zurück.
-  // So bleibst du länger im Spiel.
-  ruleFuel: paragraph`
-    <b>Топливо:</b> каждый ход тратит 1 литр.
-    Камешек с энергией возвращает литров: <b data-rule="REFILL"></b>.
-    Так можно лететь дольше.
-  `,
+      // Farbfolge: Räume Gruppen in der gezeigten Reihenfolge. Andere Farben dazwischen schaden nicht.
+      code: "Порядок цветов: убирай группы так, как показано. Другие цвета между ними не мешают.",
 
-  // Farbfolge: Räume Gruppen in der gezeigten Reihenfolge der Farben.
-  // Andere Gruppen dazwischen schaden nicht.
-  ruleCode: paragraph`
-    <b>Порядок цветов:</b> убирай группы в том порядке, который показан.
-    Другие группы между ними не мешают.
-  `,
+      // Rätsel: wenige Züge, und nichts fällt nach.
+      // Sammle den ganzen Sternenstaub ein. Jeder Versuch beginnt mit demselben Feld.
+      riddle: paragraph`
+        Загадка: ходов мало, и новые камешки не падают.
+        Собери всю звёздную пыль. Каждая попытка начинается с одного и того же поля.
+      `,
 
-  // Rätsel: Ab und zu kommt ein festes Feld mit nur wenigen Zügen.
-  // Nichts fällt nach, und nur mit den richtigen Zügen verschwindet der ganze Sternenstaub.
-  // Beim nächsten Versuch liegt alles wieder genauso da.
-  ruleRiddle: paragraph`
-    <b>Загадка:</b> иногда попадается готовое поле, а ходов совсем мало.
-    Новые камешки не падают, и вся звёздная пыль исчезнет, только если ходить правильно.
-    В следующей попытке всё лежит точно так же.
-  `,
+      // Zum Schluss zünden alle Extras im Feld.
+      // Ist das Level geschafft, wird vorher jeder übrige Treibstoff zu einem weiteren.
+      finale: paragraph`
+        В конце взрываются все бонусы на поле.
+        Если уровень пройден, каждый оставшийся литр топлива сначала тоже превращается в бонус.
+      `,
 
-  // Schwere Level: Jedes fünfte ist schwer, jedes zehnte sehr schwer.
-  // Danach wird es erst einmal wieder leichter, aber jede Welle liegt höher als die vorige.
-  // Du erkennst sie an den Ringen um den Planeten.
-  ruleHard: paragraph`
-    <b>Сложные уровни:</b> каждый пятый сложный, каждый десятый очень сложный.
-    После них становится легче, но каждая волна выше предыдущей.
-    Такие уровни видно по кольцам вокруг планеты.
-  `,
+      // Jedes fünfte Level ist schwer, jedes zehnte sehr schwer. Du erkennst sie an den Ringen um den Planeten.
+      hard: "Каждый пятый уровень сложный, каждый десятый очень сложный. Их видно по кольцам вокруг планеты.",
+    },
 
-  // Freies Spiel: Hier brauchst du keinen Treibstoff, und es kracht öfter als in den Leveln.
-  // Neue Steine fallen gern in Schwärmen einer Farbe, und platzt etwas neben einem Extra, zündet es manchmal mit.
-  // Was von selbst verschwindet, zählt dafür nur halb.
-  // Erreiche dein Punkteziel mit möglichst wenigen Zügen.
-  ruleFree: paragraph`
-    <b>Свободная игра:</b> топливо здесь не нужно, и взрывается всё чаще, чем на уровнях.
-    Новые камешки любят падать стайками одного цвета, а бонус рядом со взрывом иногда срабатывает сам.
-    Зато то, что исчезло само, считается вполовину.
-    Набери нужные очки за наименьшее число ходов.
-  `,
+    things: { title: "Препятствия и особые камешки" }, // Hindernisse und besondere Steine
 
-  // Finale: Ist ein Level geschafft, wird jeder übrige Treibstoff zu einem zufälligen Extra irgendwo im Feld.
-  // Starke sind selten.
-  // Dann zünden alle.
-  // Auch sonst zünden am Schluss alle Extras, die noch liegen.
-  // Das zählt mit und kann ein Level retten.
-  ruleFinale: paragraph`
-    <b>Финал:</b> когда уровень пройден, каждый оставшийся литр топлива превращается в случайный бонус где-нибудь
-    на поле.
-    Сильные попадаются редко.
-    Потом все они взрываются.
-    В конце игры тоже срабатывают все бонусы, которые ещё лежат.
-    Их очки считаются и могут спасти уровень.
-  `,
+    stones: {
+      title: "Камешки и очки", // Steine und Punkte
 
-  // Tippe ein Extra unter dem Feld an und dann einen Stein: Dort kommt es hin.
-  // Der Stein verschwindet ohne Punkte, einen Zug kostet das nicht.
-  // Die Rakete dreht sich beim zweiten Antippen.
-  // Für den Rekord im freien Spiel zählen nur Spiele ohne gekaufte Extras, im Wettrennen gibt es sie nicht.
-  ruleShop: paragraph`
-    Нажми на бонус под полем, а потом на камешек: туда он и встанет.
-    Камешек исчезнет без очков, ход на это не тратится.
-    Второе нажатие поворачивает ракету.
-    В рекорд свободной игры идут только игры без купленных бонусов, а в гонке их нет.
-  `,
+      // Wische über einen Stein oder tippe zwei Nachbarn nacheinander an.
+      swap: "Проведи пальцем по камешку или нажми по очереди на двух соседей.",
 
-  obstacles: "Препятствия и особые камешки", // Hindernisse und besondere Steine
+      // Drei gleiche in einer Linie oder vier im Quadrat verschwinden.
+      // Geht nichts mehr, wird von selbst gemischt.
+      match: paragraph`
+        Три одинаковых в ряд или четыре квадратом исчезают.
+        Когда ходов больше нет, поле перемешивается само.
+      `,
 
-  // Alle starten mit demselben Feld.
-  // Wer zuerst … hat, gewinnt.
-  // Schluss ist, wenn drei im Ziel sind, spätestens nach ….
-  // Wer zuerst im Ziel ist, gewinnt.
-  // Schluss ist, wenn drei im Ziel sind oder die Zeit um ist.
-  // Wer mehrere vor sich hat, bekommt je Zug bis zu 5 Punkte Aufholhilfe.
-  ruleRace: paragraph`
-    Все начинают с одинаковым полем.
-    <span data-room="yes">Кто первым наберёт <b id="rule-goal"></b>, тот победит.
-    Гонка заканчивается, когда трое на финише, или через <b id="rule-minutes"></b>.</span>
-    <span data-room="no">Побеждает тот, кто первым дойдёт до финиша.
-    Гонка заканчивается, когда трое на финише или вышло время.</span>
-    Кто отстаёт от нескольких игроков, получает за ход до 5 очков помощи.
-  `,
+      // Jeder Stein zählt 1 Punkt. Bei vier auf einmal zählt jeder doppelt, ab fünf dreifach.
+      points: "Каждый камешек даёт 1 очко. Если их сразу четыре, каждый считается вдвойне, от пяти — втройне.",
 
-  // Jeder Stein zählt 1 Punkt.
-  // Bei vier auf einmal zählt jeder doppelt, ab fünf dreifach.
-  // Ein Stein mit Energie bringt … Punkte extra.
-  rulePoints: paragraph`
-    Каждый камешек даёт 1 очко.
-    Если их сразу четыре, каждый считается вдвойне, а от пяти — втройне.
-    Камешек с энергией даёт дополнительные очки: <b data-rule="HAY"></b>.
-  `,
+      // Passt danach von selbst wieder etwas, zählt es doppelt, dann dreifach, höchstens …-fach.
+      chain: n => `Если потом само совпало что-то ещё, очки удваиваются, затем утраиваются, но не больше чем ×${n}.`,
+    },
 
-  // Kette: Passt nach dem Nachrutschen wieder etwas zusammen, zählt die zweite Runde doppelt, die dritte dreifach,
-  // höchstens …-fach.
-  // Im freien Spiel gilt das nicht.
-  ruleChain: paragraph`
-    <b>Цепочка:</b> если после падения снова что-то совпало, второй раз считается вдвойне, третий — втройне, но не
-    больше чем ×<b data-rule="MAX_FACTOR"></b>.
-    В свободной игре этого нет.
-  `,
+    gifts: {
+      title: "Фигуры и бонусы", // Formen und Extras
 
-  // Längste Reihe: die meisten gleichen Steine, die auf einmal zusammen verschwunden sind.
-  ruleLongest: "<b>Самый длинный ряд:</b> больше всего одинаковых камешков, исчезнувших вместе за один раз.",
+      // Jede Form hinterlässt ein eigenes Extra. Tippe es an oder tausche es mit einem Nachbarn, dann zündet es.
+      leave: "Каждая фигура оставляет свой бонус. Нажми на него или поменяй местами с соседом, и он сработает.",
+    },
 
-  formsExtras: "Фигуры и бонусы", // Formen und Extras
+    mixes: {
+      title: "Два бонуса вместе", // Zwei Extras zusammen
+      two: "Поменяй местами два бонуса: вместе они намного сильнее.", // Tausche zwei Extras miteinander: Zusammen sind sie viel stärker.
 
-  // Jede Form hinterlässt ein eigenes Extra.
-  // Tippe es an oder tausche es mit einem Nachbarn.
-  ruleForms: "Каждая фигура оставляет свой бонус. Нажми на него или поменяй местами с соседом.",
+      // Der Pulsar macht aus einer ganzen Farbe das andere Extra. Zwei Pulsare räumen alles ab.
+      pulsar: "Пульсар превращает целый цвет во второй бонус. Два пульсара убирают всё.",
 
-  stronger: "Вместе сильнее", // Zusammen stärker
-  mixTwo: "Поменяй местами два бонуса:", // Tausche zwei Extras miteinander:
+      // Der Komet bringt das andere Extra gleich an zwei Ziele. Zwei Kometen fliegen zu dritt los.
+      comet: "Комета доставляет второй бонус сразу в два места. Из двух комет получаются три.",
 
-  // Regenbogen macht aus einer ganzen Farbe das andere Extra.
-  // Zwei Regenbogen räumen alles ab.
-  mixRainbow: "<b>Радуга</b> превращает целый цвет во второй бонус. Две радуги убирают всё.",
+      // Rakete, Bombe, Laser und Nova treffen gemeinsam einen viel größeren Bereich.
+      rest: "Ракета, бомба, лазер и вспышка вместе накрывают гораздо больше места.",
+    },
 
-  // Komet bringt das andere Extra gleich an zwei Ziele.
-  // Zwei Kometen fliegen zu dritt los.
-  mixComet: "<b>Комета</b> доставляет второй бонус сразу в два места. Из двух комет получаются три.",
+    free: {
+      // Erreiche das Punkteziel mit möglichst wenigen Zügen. Treibstoff brauchst du hier nicht.
+      goal: "Набери нужные очки как можно меньшим числом ходов. Топливо здесь не нужно.",
 
-  // Rakete, Bombe, Laser und Nova treffen gemeinsam einen viel größeren Bereich.
-  mixRest: "<b>Ракета, бомба, лазер и вспышка</b> вместе накрывают гораздо больше места.",
+      // Ein Extra neben einer Explosion zündet manchmal mit, und neue Steine fallen gern in Schwärmen.
+      boom: "Бонус рядом со взрывом иногда срабатывает сам, а новые камешки часто падают стайками.",
+    },
 
-  // Der öffentliche Server 0.peerjs.com vermittelt beim Beitreten.
+    shop: {
+      // Tippe ein Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.
+      // Einen Zug kostet das nicht.
+      use: paragraph`
+        Нажми на бонус под полем, а потом на камешек, вместо которого он встанет.
+        Ход на это не тратится.
+      `,
+
+      // Die Rakete räumt eine Spalte. Tippst du sie noch einmal an, räumt sie eine Reihe.
+      turn: "Ракета убирает столбец. Нажми на неё ещё раз, и она уберёт ряд.",
+    },
+
+    race: {
+      // Alle starten mit demselben Feld. Gekaufte Extras gibt es hier nicht.
+      start: "Все начинают с одинаковым полем. Купленных бонусов здесь нет.",
+
+      energy: n => `Камешек с энергией даёт ещё ${many(n, ["очко", "очка", "очков"])}.`, // Ein Stein mit Energie bringt … Punkte extra.
+
+      // Liegen mehrere vor dir, bekommst du je Zug bis zu 5 Punkte Aufholhilfe.
+      help: "Если впереди несколько игроков, получаешь за ход до 5 очков помощи.",
+    },
+  },
+
+  // Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
   // Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
   // Namen, Züge und Punkte gehen direkt von Gerät zu Gerät.
   serverNote: paragraph`
-    Войти в комнату помогает открытый сервер 0.peerjs.com.
+    При игре вместе войти в комнату помогает открытый сервер 0.peerjs.com.
     Он видит код комнаты и технические данные, например IP-адрес.
     Имена, ходы и очки идут прямо с устройства на устройство.
   `,
@@ -318,15 +280,18 @@ Object.assign(T, {
       `,
     ],
 
-    // Frostling: Jeder Treffer kostet ihn einen Eiszacken, dann springt er davon.
-    // Wo er saß, bleibt ein eingefrorener Stein zurück.
+    // Frostling: Räume direkt neben ihm, jeder Treffer kostet ihn einen Eiszacken.
+    // Nach jedem Zug springt er weiter, und wo er saß, friert ein Stein ein.
     imp: [
       "Ледышка",
       paragraph`
-        Каждое попадание сбивает с неё одну сосульку, и она отпрыгивает.
-        Там, где она сидела, остаётся замёрзший камешек.
+        Убирай камешки рядом с ней: каждое попадание сбивает одну сосульку.
+        После каждого хода она прыгает дальше, а там, где она сидела, замерзает камешек.
       `,
     ],
+
+    // Schwerkraft: Hier fallen die Steine nicht nach unten. Die Pfeile am Rand zeigen, wohin sie fallen.
+    pull: ["Гравитация", "Камешки падают здесь не вниз. Стрелки по краю показывают, куда."],
 
     // Rätsel: Wenige Züge, und nichts fällt nach. Sammle den ganzen Sternenstaub ein.
     riddle: ["Загадка", "Ходов мало, и новые камешки не падают. Собери всю звёздную пыль."],
@@ -334,8 +299,8 @@ Object.assign(T, {
 
   // Formen in den Regeln und was ihr Extra macht
   shapes: {
-    // Quadrat: räumt seine Nachbarn und fliegt dann irgendwohin, wo er noch einmal einschlägt.
-    "%": ["Квадрат", "убирает соседей, а потом летит куда-нибудь и взрывается ещё раз."],
+    // Quadrat: räumt seine Nachbarn, fliegt davon und schlägt woanders noch einmal ein.
+    "%": ["Квадрат", "убирает соседей, улетает и взрывается ещё раз в другом месте."],
 
     // Vierer: räumt eine ganze Reihe oder Spalte, quer zur Linie.
     "|": ["Четвёрка", "убирает целый ряд или столбец поперёк линии."],
@@ -352,19 +317,19 @@ Object.assign(T, {
   },
 
   /* ---------- Feld und Aufgaben ---------- */
-  tips: "Подсказка: камешки подпрыгивают", // Hilfe durch wackelnde Steine
+  tips: "Подсказка: камешки подпрыгивают", // Hilfe durch hüpfende Steine
   fieldLabel: n => `Игровое поле ${n} на ${n} камешков`, // Spielfeld mit … mal … Steinen
 
-  // [Sammle … Punkte. ]Tausche zwei Nachbarn, bis drei gleiche in einer Linie oder vier im Quadrat liegen.
+  // [Hol … Punkte mit möglichst wenigen Zügen. | Tausche zwei Nachbarn, bis drei gleiche in einer Linie liegen.]
   hint: goal =>
-    `${goal ? `Набери ${T.pts(goal)}. ` : ""}Меняй соседей местами, чтобы вышло три одинаковых в ряд или четыре квадратом.`,
+    goal ? `Набери ${T.pts(goal)} за как можно меньше ходов.` : "Меняй соседей местами, чтобы вышло три одинаковых в ряд.",
 
   // Namen der Extras
   names: {
     "-": "Ракета", // Rakete
     "|": "Ракета", // Rakete
     "*": "Бомба", // Bombe
-    "@": "Радуга", // Regenbogen
+    "@": "Пульсар", // Pulsar
     "%": "Комета", // Komet
     x: "Лазер", // Laser
     "$": "Вспышка", // Nova
@@ -382,7 +347,7 @@ Object.assign(T, {
     "-": ["ракету", "ракеты", "ракет"], // Rakete / Raketen
     "*": ["бомбу", "бомбы", "бомб"], // Bombe / Bomben
     x: ["лазер", "лазера", "лазеров"], // Laser / Laser
-    "@": ["радугу", "радуги", "радуг"], // Regenbogen / Regenbogen
+    "@": ["пульсар", "пульсара", "пульсаров"], // Pulsar / Pulsare
     "$": ["вспышку", "вспышки", "вспышек"], // Nova / Novas
   },
 
@@ -425,11 +390,18 @@ Object.assign(T, {
     ),
 
   fuel: "Топливо", // Treibstoff
-  fuelUnit: " л топлива", // Treibstoff (hinter der Zahl im Tank)
   fuelN: n => `${num(n)} л топлива`, // … Treibstoff
+
+  // Noch … Treibstoff. Jeder Zug kostet 1, ein Stein mit Energie bringt ….
+  tankNote: (n, back) => `Осталось ${num(n)} л топлива. Ход стоит 1 литр, а камешек с энергией даёт ${back}.`,
+
+  goalDone: "Готово", // Geschafft (eine einzelne Aufgabe)
   moves: n => many(n, ["ход", "хода", "ходов"]), // Zug / Züge
-  movesUnit: n => ` ${word(n, ["ход", "хода", "ходов"])}`, // [Zug | Züge] (hinter der Zahl der übrigen Züge in einem Rätsel)
   riddle: "Загадка", // Rätsel
+
+  // Schwerkraft eines Levels: nach unten (kein Hinweis), oben, links, rechts
+  // Hier fällt alles nach oben. / Hier fällt alles nach links. / Hier fällt alles nach rechts.
+  pulls: ["", "Здесь всё падает вверх.", "Здесь всё падает влево.", "Здесь всё падает вправо."],
 
   // Sammle mit … Zügen den ganzen Sternenstaub ein.
   riddleTask: moves => `Собери всю звёздную пыль за ${T.moves(moves)}.`,
@@ -440,7 +412,7 @@ Object.assign(T, {
 
   noMove: "Ходов больше нет", // Kein Zug mehr
   mixing: "Перемешиваем камешки", // Die Steine werden gemischt
-  onceMore: "Ещё раз", // Nochmal (nach einem verlorenen Level)
+  onceMore: "Ещё раз", // Noch einmal (nach einem verlorenen Level)
 
   /* ---------- Shop und Extras ---------- */
   // Beschreibung der Extras im Shop
@@ -467,7 +439,7 @@ Object.assign(T, {
   onlyStone: "Так можно только с камешком.", // Das geht nur auf einem Spielstein.
 
   // Zünde [sie | ihn], wann du willst: antippen oder tauschen.
-  placed: kind => `Взорви ${kind === "x" ? "его" : "её"}, когда захочешь: нажми или поменяй местами.`,
+  placed: kind => `Взорви ${/[x@]/.test(kind) ? "его" : "её"}, когда захочешь: нажми или поменяй местами.`,
 
   /* ---------- Meldungen beim Spielen ---------- */
   // Super! / Klasse! / Wahnsinn! / Unglaublich!
@@ -488,6 +460,7 @@ Object.assign(T, {
   threeComets: "Три кометы", // Drei Kometen
   fuelPlus: n => `+${n} л топлива`, // +… Treibstoff
   energy: "Энергия!", // Energie!
+  catchUp: n => `+${n} за отставание`, // +… Aufholhilfe
   podSaved: "Капсула спасена!", // Kapsel gerettet!
   shieldDown: "Поле отключено!", // Kraftfeld aus!
 
@@ -498,66 +471,133 @@ Object.assign(T, {
   saved: "Заправились, ты снова в игре.", // Nachgetankt, du bist wieder im Spiel.
 
   /* ---------- Schlussbilder und Weg ---------- */
-  soloNote: "Лети по маршруту уровень за уровнем.", // Fliege Level für Level den Weg hinauf.
-  building: "Создаём уровень…", // Level entsteht …
+  soloNote: "Лети в космосе от планеты к планете.", // Fliege von Planet zu Planet durchs All.
+  building: "Прокладываем курс…", // Der Kurs wird berechnet …
+
+  // Sektoren auf der Sternkarte, alle zehn Stufen ein neuer
+  sectors: {
+    home: "Солнечная система", // Sonnensystem
+    belt: "Пояс астероидов", // Asteroidengürtel
+    ice: "Ледяные кольца", // Eisringe
+    mist: "Туманное море", // Nebelmeer
+    comet: "Путь комет", // Kometenbahn
+    crystal: "Кристальное облако", // Kristallwolke
+    twin: "Двойное солнце", // Doppelsonne
+    yard: "Космоверфь", // Raumwerft
+    cradle: "Колыбель звёзд", // Sternenwiege
+    hole: "Чёрная дыра", // Schwarzes Loch
+  },
+
+  // Ab dem elften Sektor setzt das Spiel die Namen aus zwei Teilen zusammen: "Драконий" und "око" wird "Драконье око".
+  // Hier stehen die Anfänge in der männlichen Form, darunter die Enden. Jeder Anfang muss zu jedem Ende passen.
+  // Smaragd, Saphir, Rubin, Bernstein, Silber, Kupfer, Gold, Azur, Purpur, Opal, Perlen, Polar, Dämmer, Schatten,
+  // Geister, Drachen, Schwanen, Adler, Löwen, Titan, Kobalt, Samt, Nacht, Funken, Flammen, Frost, Spiral, Zauber,
+  // Sturm, Wirbel, Delfin, Jade
+  sectorHeads: [
+    "Изумрудный", "Сапфировый", "Рубиновый", "Янтарный", "Серебряный", "Медный", "Золотой", "Лазурный", "Пурпурный",
+    "Опаловый", "Жемчужный", "Полярный", "Сумеречный", "Теневой", "Призрачный", "Драконий", "Лебединый", "Орлиный",
+    "Львиный", "Титановый", "Кобальтовый", "Бархатный", "Ночной", "Искристый", "Огненный", "Морозный", "Спиральный",
+    "Волшебный", "Штормовой", "Вихревой", "Дельфиний", "Нефритовый",
+  ],
+
+  sectorTails: {
+    home: ["система", "круг", "гавань", "сад", "остров"], // system, kreis, hafen, garten, insel
+    belt: ["пояс", "риф", "дуга", "поле", "поток"], // gürtel, riff, bogen, feld, strom
+    ice: ["кольцо", "ледник", "корона", "тундра", "вуаль"], // ring, gletscher, krone, tundra, schleier
+    mist: ["туманность", "море", "вуаль", "глубина", "лагуна"], // nebel, meer, schleier, tiefe, lagune
+    comet: ["трасса", "шлейф", "поток", "дорога", "полёт"], // bahn, schweif, strom, straße, flug
+    crystal: ["облако", "грот", "поле", "сад", "корона"], // wolke, grotte, feld, garten, krone
+    twin: ["солнце", "танец", "пара", "сияние", "свет"], // sonne, tanz, paar, licht, schein
+    yard: ["верфь", "гавань", "док", "станция", "кузница"], // werft, hafen, dock, station, schmiede
+    cradle: ["колыбель", "гнездо", "сад", "источник", "цветок"], // wiege, nest, garten, quelle, blüte
+    hole: ["бездна", "водоворот", "портал", "око", "воронка"], // schlund, strudel, tor, auge, trichter
+  },
+
+  // Die zehn Planeten jedes Sektors, der Reihe nach
+  planets: {
+    // Mond, Venus, Mars, Jupiter, Saturn, Titan, Uranus, Neptun, Triton, Pluto
+    home: ["Луна", "Венера", "Марс", "Юпитер", "Сатурн", "Титан", "Уран", "Нептун", "Тритон", "Плутон"],
+
+    // Ceres, Vesta, Pallas, Juno, Hygiea, Eunomia, Psyche, Iris, Hebe, Eros
+    belt: ["Церера", "Веста", "Паллада", "Юнона", "Гигея", "Эвномия", "Психея", "Ирида", "Геба", "Эрос"],
+
+    // Europa, Enceladus, Ganymed, Kallisto, Rhea, Dione, Tethys, Mimas, Iapetus, Oberon
+    ice: ["Европа", "Энцелад", "Ганимед", "Каллисто", "Рея", "Диона", "Тефия", "Мимас", "Япет", "Оберон"],
+
+    // Lyra, Perseus, Carina, Pegasus, Orion, Phönix, Cygnus, Kassiopeia, Helix, Andromeda
+    mist: ["Лира", "Персей", "Карина", "Пегас", "Орион", "Феникс", "Лебедь", "Кассиопея", "Геликс", "Андромеда"],
+
+    // Halley, Encke, Borrelly, Tempel, Biela, Wild, Tschuri, Hyakutake, Neowise, Hale-Bopp
+    comet: ["Галлей", "Энке", "Боррелли", "Темпель", "Биэла", "Вильд", "Чурюмов", "Хякутакэ", "Неовайз", "Хейл-Бопп"],
+
+    // Quarz, Opal, Topas, Achat, Jade, Amethyst, Beryll, Rubin, Saphir, Diamant
+    crystal: ["Кварц", "Опал", "Топаз", "Агат", "Нефрит", "Аметист", "Берилл", "Рубин", "Сапфир", "Алмаз"],
+
+    // Vega, Castor, Pollux, Mizar, Algol, Albireo, Capella, Spica, Antares, Sirius
+    twin: ["Вега", "Кастор", "Поллукс", "Мицар", "Алголь", "Альбирео", "Капелла", "Спика", "Антарес", "Сириус"],
+
+    // Sputnik, Wostok, Gemini, Apollo, Sojus, Voyager, Galileo, Cassini, Rosetta, Hubble
+    yard: ["Спутник", "Восток", "Джемини", "Аполлон", "Союз", "Вояджер", "Галилео", "Кассини", "Розетта", "Хаббл"],
+
+    // Maia, Elektra, Taygeta, Merope, Alkione, Kelaino, Asterope, Atlas, Plejone, Aldebaran
+    cradle: ["Майя", "Электра", "Тайгета", "Меропа", "Альциона", "Келено", "Астеропа", "Атлас", "Плейона", "Альдебаран"],
+
+    // Styx, Nyx, Hydra, Kerberos, Charon, Lethe, Erebos, Orkus, Hades, Sagittarius
+    hole: ["Стикс", "Никта", "Гидра", "Кербер", "Харон", "Лета", "Эреб", "Орк", "Аид", "Стрелец"],
+  },
+
+  // Die Planeten der weiteren Sektoren heißen nach Anfang und Ende: "Вел" und "ора" wird "Велора" (Velora)
+  // Vel, Tar, Om, Kest, Zeph, Il, Mir, Ard, Cor, Drak, El, Fen, Gal, Hel, Ir, Jor, Cas, Lun, Mor, Nar, Orv, Pal,
+  // Quor, Rhun, Sol, Thal, Um, Vor, Xan, Zor
+  planetHeads: [
+    "Вел", "Тар", "Ом", "Кест", "Зеф", "Ил", "Мир", "Ард", "Лор", "Драк", "Эл", "Фен", "Гал", "Хел", "Ир", "Йор",
+    "Кас", "Лун", "Мор", "Нар", "Орв", "Пал", "Квор", "Рун", "Сол", "Тал", "Аст", "Вор", "Ксел", "Зор",
+  ],
+
+  // ara, ea, idon, ix, ora, une, ios, anth, eris, ula, ion, ameda, yra, us, oria, enta, ados, ella, ivar, aris, omir,
+  // eon
+  planetTails: [
+    "ара", "ея", "идон", "икс", "ора", "уна", "иос", "ант", "ерис", "ула", "ион", "амеда", "ира", "ус", "ория",
+    "ента", "адос", "елла", "ивар", "арис", "омир", "еон",
+  ],
+
+  earth: "Земля", // Erde
+  sectorDone: sector => `${sector}: всё изучено!`, // … erkundet!
+  sectorNext: sector => `Дальше: ${sector}`, // Als Nächstes: …
+  map: "Звёздная карта", // Sternkarte
+  book: "Бортжурнал", // Logbuch
   bookNote: "Нажми на сектор и пролети над ним ещё раз.", // Tippe auf einen Sektor und flieg noch einmal darüber.
   bookEmpty: "Сюда попадёт каждая пройденная планета.", // Jeder geschaffte Planet wird hier eingetragen.
   beenThere: "Уже изучено", // Schon besucht
   noEnd: "А дальше тебя ждут всё новые секторы.", // Dahinter warten immer neue Sektoren.
-  fields: n => many(n, ["клетка", "клетки", "клеток"]), // … Felder
+  planetsN: n => word(n, ["планета пройдена", "планеты пройдены", "планет пройдено"]), // Planeten besucht
+  visitedN: n => many(n, ["планета пройдена", "планеты пройдены", "планет пройдено"]), // … Planeten besucht
+  visitedOf: (n, all) => `пройдено ${n} из ${all}`, // … von … besucht
+  fromStage: n => `с уровня ${num(n)}`, // ab Stufe …
+  stonesN: n => word(n, ["камень собран", "камня собрано", "камней собрано"]), // Steine geräumt
+  longestChain: "Самая длинная цепочка", // Längste Kette
+  toNow: "К текущей планете", // Zum aktuellen Planeten
+  freeShort: "Свободно", // Freies Spiel
 
-  // Geschafft! … Punkte mit … Zügen. [Neuer Rekord, bisher waren es …!] [Mit gekauften Extras zählt es nicht als
+  // … Punkte mit … Zügen. [Neuer Rekord, bisher waren es …!] [Mit gekauften Extras zählt es nicht als
   // Rekord.]
   freeDone: (score, moves, old, bought) => {
     const record = old ? ` Новый рекорд, раньше было ${old}!` : "";
     const helped = bought ? " С купленными бонусами это не рекорд." : "";
-    return `Получилось! ${T.pts(score)} за ${T.moves(moves)}.${record}${helped}`;
+    return `${T.pts(score)} за ${T.moves(moves)}.${record}${helped}`;
   },
 
-  // Stufe … geschafft! / [… Treibstoff wurden zu Extras. | 1 Treibstoff wurde zu Extras.]
-  levelDone: (stage, spare) => {
-    const title = `Уровень ${num(stage)} пройден!`;
-    return spare ? `${title}\n${num(spare)} л топлива — это новые бонусы.` : title;
-  },
-
-  riddleDone: stage => `Уровень ${num(stage)} пройден!\nЗагадка решена.`, // Stufe … geschafft! / Rätsel gelöst.
-
-  // Noch nicht gelöst. / Auf … Feldern liegt noch Sternenstaub.
-  // (left: Felder, auf denen noch Sternenstaub liegt)
-  riddleLost: left => `Пока не решено.\nПыль осталась: ${many(left, ["клетка", "клетки", "клеток"])}.`,
+  logged: name => `Новое в бортжурнале: ${name}`, // Neu im Logbuch: … (Planet geschafft)
+  riddleDone: "Загадка решена!", // Rätsel gelöst!
+  tankEmpty: "Топливо закончилось", // Der Tank ist leer
 
   // Karte vor einem Level, in dem etwas zum ersten Mal vorkommt
   news: "Новое на этом уровне", // Neu in diesem Level
 
   gotIt: "Поехали", // Los geht’s
 
-  // [Der Treibstoff ist leer. | Hier geht nichts mehr.] / Es fehlt noch: ….
-  // (Was noch gefehlt hat)
-  levelLost: (goals, blocked) => {
-    const texts = {
-      color: goal =>
-        many(
-          goal.need,
-          {d: ["звезда", "звезды", "звёзд"], f: ["планета", "планеты", "планет"], g: ["капля", "капли", "капель"]}[
-            goal.what
-          ] || T.piles[goal.what],
-        ),
-      score: goal => T.pts(goal.need),
-      block: goal => many(goal.need, ["блок", "блока", "блоков"]),
-      code: goal => many(goal.need, ["группа", "группы", "групп"]),
-      energy: goal => many(goal.need, ["заряд энергии", "заряда энергии", "зарядов энергии"]),
-      form: goal =>
-        many(goal.need, [T.names[FORM_KIND[goal.what]].toLowerCase(), ...T.forms[FORM_KIND[goal.what]].slice(1)]),
-      pod: goal => many(goal.need, ["капсула", "капсулы", "капсул"]),
-      slime: () => "слизь",
-      dust: () => "звёздная пыль",
-      frost: goal => many(goal.need, ["замёрзший камешек", "замёрзших камешка", "замёрзших камешков"]),
-      core: goal => many(goal.need, ["генератор", "генератора", "генераторов"]),
-      imp: goal => `ледышки, ${many(goal.need, ["попадание", "попадания", "попаданий"])}`,
-    };
-    return `${blocked ? "Ходить больше некуда." : "Бак пуст."}\nОсталось: ${goals.map(goal => texts[goal.type](goal)).join(", ")}.`;
-  },
+  yourLongest: "Твой самый длинный ряд", // Deine längste Reihe (steht nach einem Level über den Steinen)
 
-  // … Züge[, bester: … Punkte]
-  resultLine: player => `${T.moves(player.count)}${player.top ? `, лучший: ${T.pts(player.top)}` : ""}`,
+  // … Züge[ · bester +…] (bester Zug)
+  resultLine: player => `${T.moves(player.count)}${player.top ? ` · лучший +${num(player.top)}` : ""}`,
 });

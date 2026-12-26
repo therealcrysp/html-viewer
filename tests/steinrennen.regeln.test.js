@@ -40,7 +40,7 @@ test("Vier in einer Linie werden zur Rakete quer dazu, am getauschten Feld", () 
   assert.deepEqual(R.play(down, at(4, 1), at(4, 0)).steps[0].made, [{cell: at(4, 0), kind: R.ROW}]);
 });
 
-test("Ein L wird zur Bombe, ein T zum Laser, fünf in einer Linie zum Regenbogen", () => {
+test("Ein L wird zur Bombe, ein T zum Laser, fünf in einer Linie zum Pulsar", () => {
   const l = board({[at(5, 1)]: "a", [at(5, 2)]: "a", [at(6, 0)]: "a", [at(7, 0)]: "a", [at(4, 0)]: "a"}); // Die Ecke fehlt noch
   assert.deepEqual(R.play(l, at(4, 0), at(5, 0)).steps[0].made, [{cell: at(5, 0), kind: R.BOMB}]);
   const t = board({[at(7, 1)]: "a", [at(7, 2)]: "a", [at(7, 3)]: "a", [at(6, 2)]: "a", [at(5, 2)]: "a"}).cells, shape = R.matches(t); assert.equal(shape.length, 1); assert.deepEqual([shape[0].kind, shape[0].at, shape[0].cells.length], [R.LASER, at(7, 2), 5]);
@@ -81,7 +81,7 @@ test("Der Komet räumt seine Nachbarn und schlägt woanders noch einmal ein", ()
   const carry = R.play(board({[at(3, 3)]: R.COMET, [at(3, 4)]: R.BOMB}), at(3, 3), at(3, 4)).steps[0].blasts[0]; assert.equal(carry.next[0].kind, R.BOMB); assert.equal(carry.next[0].cell, carry.targets[0]);
 });
 
-test("Der Regenbogen räumt die Farbe des getauschten Steins", () => {
+test("Der Pulsar räumt die Farbe des getauschten Steins", () => {
   const s = board({[at(3, 3)]: R.RAINBOW, [at(3, 4)]: "a", [at(0, 0)]: "a", [at(7, 7)]: "a"}), all = cleared(R.play(s, at(3, 3), at(3, 4))).sort((a, b) => a - b);
   assert.deepEqual(all, [at(0, 0), at(3, 3), at(3, 4), at(7, 7)]);
 });
@@ -282,16 +282,29 @@ test("Magma sinkt mit jedem Zug, zerstört, was darunter liegt, und lässt sich 
   const bomb = corner("dbcd", {2: "cdemcbe", 3: "bcd*dcd"}), b = shut(bomb).steps; assert.ok(b.some(x => x.blasts.some(y => y.kind === "*"))); assert.ok(!bomb.cells.includes("m") && !bomb.cells.includes("*"));
 });
 
-test("Der Frostling braucht drei Treffer, springt davon und lässt Eis zurück", () => {
+test("Der Frostling braucht drei Treffer, springt nach jedem Zug weiter und lässt Eis zurück", () => {
   const goals = [{type: "imp", need: 3}], s = corner("rbcd", {}, goals), r = shut(s); assert.deepEqual(r.steps[0].chips, [{cell: low(3), left: "q"}]); assert.equal(r.steps[0].have[0], 1); if (r.steps.length === 1) { const [l] = r.leaps; assert.equal(l.from, low(3)); assert.equal(s.cells[l.to], "q"); assert.match(s.cells[l.from], /[A-G]/); assert.ok(Math.abs((l.to / 7 | 0) - 6) + Math.abs(l.to % 7 - 3) > 2); }
   const bomb = staged(withRows({3: "bcr*dcd"}), goals); assert.equal(L.tap(bomb, 24).steps[0].cells.filter(l => l === "q").length, 1, "Auch ein Extra nimmt nur ein Leben");
   const weak = corner("pbcd", {}, [{type: "imp", need: 1}]), end = shut(weak); assert.ok(L.won(weak)); assert.deepEqual(end.leaps, []); assert.ok(!weak.cells.includes("p"));
-  let jumped = 0; const calm = corner("dbcd", {0: "dedrcbd"}); for (let i = 0; i < 6; i++) { const o = L.options(calm.cells).find(o => o.size); if (!o) break; const n = L.play(calm, o.a, o.b); jumped += n.leaps.length; assert.ok(L.valid(calm)); } assert.ok(jumped > 1, "Auch ohne Treffer springt er ab und zu");
+  let jumped = 0; const calm = corner("dbcd", {0: "dedrcbd"}); for (let i = 0; i < 6; i++) { const o = L.options(calm.cells).find(o => o.size); if (!o) break; const n = L.play(calm, o.a, o.b); jumped++; assert.equal(n.leaps.length, 1, "Auch ohne Treffer springt er nach jedem Zug"); assert.ok(L.valid(calm)); } assert.ok(jumped > 1);
   const cold = corner("rbcd", {0: "DEDBCBD", 1: "EBCdedc"}, goals), last = shut(cold); if (last.leaps.length) assert.equal(last.leaps[0].cold, false, "Mehr als zehn Eissteine kommen nicht dazu");
 });
 
+test("Schwerkraft: Alles fällt nur in eine Richtung, und der Nachschub kommt von der anderen Seite", () => {
+  for (const [pull, [dx, dy]] of Object.entries({1: [0, -1], 2: [-1, 0], 3: [1, 0]})) {
+    const turn = L.tilt(+pull); for (let c = 0; c < 49; c++) assert.equal(turn(turn(c)), c);
+    const s = L.create(+pull * 11, {plan: {stage: 20, fuel: 60, pull: +pull, cells: Array(49).fill(null).with(24, " ").with(17, "2").with(30, "o"), goals: [{type: "score", need: 1e6}]}}); assert.ok(L.valid(s)); assert.equal(s.pull, +pull); let fell = 0;
+    for (let i = 0; i < 12; i++) {
+      const o = L.options(s.cells).find(o => o.size); if (!o) break; const r = L.play(s, o.a, o.b); assert.ok(r.ok); assert.ok(L.valid(s)); assert.ok(!s.cells.includes(null) || s.cells.includes("2") || s.cells.some(l => /[A-G]/.test(l || "")));
+      for (const {from, path} of r.steps.flatMap(x => x.moves)) for (let j = 0, old = from; j < path.length; old = path[j++].cell) { const {cell} = path[j], x = cell % 7, y = cell / 7 | 0; if (old < 0) assert.ok(x - dx < 0 || x - dx > 6 || y - dy < 0 || y - dy > 6, "Neues kommt vom Rand"); else { fell++; assert.ok((x - old % 7) * dx + (y - (old / 7 | 0)) * dy > 0, "Es geht immer in Fallrichtung"); } }
+    }
+    assert.ok(fell > 20);
+  }
+  assert.ok(!L.valid({...corner("dbcd"), pull: 4})); assert.ok(!L.valid({...corner("dbcd", {}, undefined, {warps: [[14, 34]]}), pull: 1}));
+});
+
 test("Beschädigte Level werden abgelehnt", () => {
-  const s = corner("dbcd", {}, [{type: "dust", need: 1}], {dust: [3], warps: [[14, 34]], prisms: 1, prismNew: 0, magmas: 1, magmaNew: 0, hop: 1}); assert.ok(L.valid(s)); assert.ok(L.valid(JSON.parse(JSON.stringify(s))));
-  for (const more of [{dust: [3, 3]}, {dust: [49]}, {dust: "3"}, {warps: [[1]]}, {warps: [[1, 99]]}, {warps: 5}, {still: false}, {prisms: -1}, {magmas: "x"}, {hop: 1.5}, {cells: s.cells.with(0, "G")}, {cells: s.cells.with(0, "z")}, {goals: [{type: "toString", need: 1, have: 0}]}]) assert.equal(L.valid({...s, ...more}), false, JSON.stringify(more).slice(0, 60));
+  const s = corner("dbcd", {}, [{type: "dust", need: 1}], {dust: [3], warps: [[14, 34]], prisms: 1, prismNew: 0, magmas: 1, magmaNew: 0, hop: 1}); /* hop steht noch in älteren Spielständen */ assert.ok(L.valid(s)); assert.ok(L.valid(JSON.parse(JSON.stringify(s))));
+  for (const more of [{dust: [3, 3]}, {dust: [49]}, {dust: "3"}, {warps: [[1]]}, {warps: [[1, 99]]}, {warps: 5}, {still: false}, {prisms: -1}, {magmas: "x"}, {cells: s.cells.with(0, "G")}, {cells: s.cells.with(0, "z")}, {goals: [{type: "toString", need: 1, have: 0}]}]) assert.equal(L.valid({...s, ...more}), false, JSON.stringify(more).slice(0, 60));
   assert.equal(R.valid({...board({}), cells: base().with(0, "w")}), false, "Besondere Steine gibt es nur in Leveln");
 });

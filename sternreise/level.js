@@ -5,7 +5,9 @@
    Von den brauchbaren gewinnt der abwechslungsreichste. Ab und zu kommt statt eines Levels ein Rätsel, siehe unten. */
 const GOALS = {color: 1, score: 1, block: 1, code: 1, energy: 1, form: 1, pod: 1, slime: 1, dust: 1, frost: 1, core: 1, imp: 1}, INTRO = ["color", "score", "block", "code", "form", "pod", "energy", "slime", "dust", "frost", "core", "imp"], FIRST = ["color", "score", "block", "code", "form", "puzzle", "pod", "energy", "slime", "dust", "frost", "core", "imp"]; // FIRST: In dieser Reihenfolge lernt man alles kennen
 /* Ab dieser Stufe kommt etwas auch dort vor, wo es nicht die Aufgabe ist */
-const FROM = {block: 9, frost: 12, core: 14, prism: 8, magma: 9, warp: 14};
+const FROM = {block: 9, frost: 12, core: 14, prism: 8, magma: 9, warp: 14, pull: 16};
+/* Schwerkraft: In jedem Block von sechs Stufen fällt in einem Level alles in eine andere Richtung. Kapseln, Magma und Wurmlöcher gibt es dort nicht, sie brauchen ein Unten. */
+const pullOf = (base, stage) => { const block = Math.floor(stage / 6); return stage >= FROM.pull && stage % 6 === Math.floor(random(diceOf(base, 31, block)) * 6) ? 1 + ((base >>> 0) + block) % 3 : 0; };
 /* Feldformen: x und y sind die Abstände von der Mitte, m ist die halbe Breite */
 const OUTLINES = {
   quadrat: () => true, raute: (x, y, m) => Math.abs(x) + Math.abs(y) <= m + 1.5, kreis: (x, y, m) => Math.hypot(x, y) <= m + .55, kreuz: (x, y) => Math.abs(x) <= 1.5 || Math.abs(y) <= 1.5,
@@ -50,29 +52,29 @@ function invent(dice, stage) {
   return solid(size, holes) ? {size, holes, signs: Array.from({length: size * size}, (_, c) => holes.has(c) ? "_" : "."), warps: []} : null;
 }
 /* Ein Bauplan, der zur Aufgabe passt. Derselbe kommt frühestens nach vier Stufen wieder, außer es gibt zu wenige passende. */
-function suited(dice, base, stage, kind) {
-  const fits = NAMES.filter(name => (!needs[kind] || needs[kind].test(BLUEPRINTS[name])) && (stage >= FROM.warp || !/1/.test(BLUEPRINTS[name]))), some = fits.filter(name => (NAMES.indexOf(name) + (base >>> 0) + stage) % 4 === 0); if (!fits.length) return null;
+function suited(dice, base, stage, kind, warped = stage >= FROM.warp) {
+  const fits = NAMES.filter(name => (!needs[kind] || needs[kind].test(BLUEPRINTS[name])) && (warped || !/1/.test(BLUEPRINTS[name]))), some = fits.filter(name => (NAMES.indexOf(name) + (base >>> 0) + stage) % 4 === 0); if (!fits.length) return null;
   const name = pick(dice, some.length ? some : fits), mirror = random(dice) < .5; let map = laid(name, mirror, random(dice) < .35); const whole = map => { const holes = new Set(map.at("_")), warps = "1234".split("").flatMap((n, i) => map.at(n).map(a => [a, map.at("ABCD"[i])[0]])); return {name, size: map.size, holes, signs: map.signs, warps, fine: solid(map.size, holes, warps, map.signs.flatMap((l, c) => "#x=G~oF".includes(l) ? [c] : []))}; };
   let plan = whole(map); if (!plan.fine || /[&m]/.test(BLUEPRINTS[name])) plan = whole(laid(name, mirror, false)); return plan; // Manches steht nur richtig herum sinnvoll
 }
 function sketch(base, stage, round, load = 1) { // load: Umfang der Aufgaben
-  const dice = diceOf(base, stage, round), chance = p => random(dice) < p, within = (a, b) => a + Math.floor(random(dice) * (b - a + 1)), hard = hardOf(stage), kinds = [introOf(base, stage)];
-  const drawn = stage > 2 && (["core", "imp"].includes(kinds[0]) || chance(stage < 6 ? .35 : .7)), form = stage === 1 ? {size: 7, holes: new Set(), signs: Array(49).fill("."), warps: []} : drawn && suited(dice, base, stage, kinds[0]) || invent(dice, stage); if (!form) return null;
+  const dice = diceOf(base, stage, round), chance = p => random(dice) < p, within = (a, b) => a + Math.floor(random(dice) * (b - a + 1)), hard = hardOf(stage), kinds = [introOf(base, stage)], pull = kinds[0] === "pod" ? 0 : pullOf(base, stage);
+  const drawn = stage > 2 && (["core", "imp"].includes(kinds[0]) || chance(stage < 6 ? .35 : .7)), form = stage === 1 ? {size: 7, holes: new Set(), signs: Array(49).fill("."), warps: []} : drawn && suited(dice, base, stage, kinds[0], stage >= FROM.warp && !pull) || invent(dice, stage); if (!form) return null;
   const {size, holes, signs, warps} = form, m = (size - 1) / 2, level = stage > 12 && chance(.9 * rise(stage)) ? "mittel" : "leicht", R = createRules(size, level), all = Array.from({length: size * size}, (_, c) => c), row = c => c / size | 0, cells = all.map(c => holes.has(c) ? HOLE : null), field = all.filter(c => cells[c] !== HOLE);
-  const top = c => R.above(cells, c, warps) < 0, free = c => cells[c] === null && !top(c), others = INTRO.filter(k => k !== kinds[0] && !["form", "core", "imp"].includes(k) && (!form.name || !needs[k] || needs[k].test(signs.join(""))));
+  const top = c => R.above(cells, c, warps) < 0, free = c => cells[c] === null && !top(c), others = INTRO.filter(k => k !== kinds[0] && !["form", "core", "imp", pull && "pod"].includes(k) && (!form.name || !needs[k] || needs[k].test(signs.join(""))));
   if (stage > INTRO.length && others.length && (chance(.25 + .6 * rise(stage)) || hard > 1)) kinds.push(pick(dice, others)); if (stage > 30 && hard > 1 && chance(.5)) kinds.push(pick(dice, others.filter(k => !kinds.includes(k)).concat("score"))); // Zwei Aufgaben auf einmal, bei sehr schweren auch drei
   const wants = k => kinds.includes(k), layers = () => stage < 6 ? 1 : pick(dice, stage < 16 ? [1, 1, 2] : stage < 30 ? [1, 2, 2, 3] : stage < 60 ? [2, 2, 3] : [2, 3, 3]), dust = [];
   const spots = (min, max, fits = free) => { for (let i = 0; i < 12; i++) { const f = PATTERNS[pick(dice, Object.keys(PATTERNS))], list = field.filter(c => fits(c) && f(c % size - m, row(c) - m, m)); if (list.length >= min && list.length <= max) return list; } return null; };
   let magmas = 0;
   if (form.name) { // Der Bauplan sagt, was wo steht. Was noch niemand kennt, bleibt weg
-    const n = layers(), cast = {frost: wants("frost") || stage >= FROM.frost && chance(.7), block: wants("block") || stage >= FROM.block && chance(.8) || wants("dust") && stage > 3 && chance(.5), core: wants("core") || stage >= FROM.core && chance(.75), imp: wants("imp"), slime: wants("slime"), pod: wants("pod"), magma: stage >= FROM.magma && chance(.75)}, tough = stage > 24 && chance(.6);
+    const n = layers(), cast = {frost: wants("frost") || stage >= FROM.frost && chance(.7), block: wants("block") || stage >= FROM.block && chance(.8) || wants("dust") && stage > 3 && chance(.5), core: wants("core") || stage >= FROM.core && chance(.75), imp: wants("imp"), slime: wants("slime"), pod: wants("pod"), magma: stage >= FROM.magma && chance(.75) && !pull}, tough = stage > 24 && chance(.6);
     signs.forEach((l, c) => { if ((l === "*" || l === "x") && wants("dust")) dust.push(c); const what = SIGNS[l]; if (!what || !cast[what]) return; cells[c] = {block: String(n), frost: FROST, core: l === "=" ? SHIELD : CORES[tough ? 1 : 0], imp: IMPS[2], slime: SLIME, pod: POD, magma: MAGMA}[what]; if (what === "magma") magmas++; });
   } else {
     if (wants("block") || wants("pod") && stage > 6 && chance(.6) || stage >= FROM.block && chance(.3)) { const list = kinds[0] === "block" && chance(.4) ? field.filter(c => free(c) && Math.abs(row(c) - m - (size % 2 ? 1 : .5)) < .1) : spots(4, 16); if (!list?.length) return null; const n = Math.max(layers(), kinds[0] === "block" && list.length < 12 ? 2 : 1); for (const c of list) cells[c] = String(n); } // Oft eine durchgehende Steinwand
     if (wants("dust")) dust.push(...spots(6, 18, c => cells[c] !== HOLE) || []); // Staub darf auch unter Blöcken liegen
     if (wants("frost") || stage >= FROM.frost && chance(.3)) for (const c of spots(wants("frost") ? 6 : 3, 14) || []) cells[c] = FROST;
     if (wants("slime")) { const list = mingle(dice, field.filter(c => free(c) && row(c) > m)).slice(0, within(4 + Math.round(2 * trend(stage)), stage < 20 ? 6 : stage < 60 ? 8 : 10)); for (const c of list) cells[c] = SLIME; }
-    if (stage >= FROM.magma && chance(.2)) { magmas = within(1, 2); for (const c of mingle(dice, field.filter(c => top(c) && cells[c] === null)).slice(0, magmas)) cells[c] = MAGMA; }
+    if (stage >= FROM.magma && chance(.2) && !pull) { magmas = within(1, 2); for (const c of mingle(dice, field.filter(c => top(c) && cells[c] === null)).slice(0, magmas)) cells[c] = MAGMA; }
   }
   if (wants("pod") && !cells.includes(POD)) for (const c of mingle(dice, field.filter(c => top(c) && cells[c] === null && !R.lowest(cells, c, warps) && row(c) < m)).slice(0, stage < 14 ? 2 : stage < 60 ? 3 : 4)) cells[c] = POD;
   const prisms = stage >= FROM.prism && chance(.28) ? within(1, 2) : 0, count = test => cells.filter(test).length, more = 1.8 * rise(stage), half = [1, .7, .55][kinds.length - 1] * (hard ? 1.15 : 1) * load, goals = [];
@@ -88,10 +90,11 @@ function sketch(base, stage, round, load = 1) { // load: Umfang der Aufgaben
     if (type === "code") { let code = ""; for (const n = Math.round((8 + 6 * more) * half); code.length < n;) code += pick(dice, R.COLORS.filter(l => l !== code.at(-1))); goals.push({type, what: code, need: code.length}); }
   }
   const least = {slime: 4, pod: 2, dust: 5, frost: 5}; if (goals.some(g => g.need < (least[g.type] || 1))) return null;
-  return {stage, size, level, cells, goals: goals.slice(0, 4), hard, ...(form.name && {name: form.name}), ...(dust.length && {dust}), ...(warps.length && {warps}), ...(prisms && {prisms}), ...(magmas && {magmas})};
+  const turn = R.tilt(pull); // Der fertige Entwurf wird umgeklappt, so stimmt er für jede Schwerkraft
+  return {stage, size, level, cells: all.map(c => cells[turn(c)]), goals: goals.slice(0, 4), hard, ...(form.name && {name: form.name}), ...(pull && {pull}), ...(dust.length && {dust: dust.map(turn)}), ...(warps.length && {warps}), ...(prisms && {prisms}), ...(magmas && {magmas})};
 }
 /* Was in einem Level steckt, für die Hinweise beim ersten Mal und für die Bewertung */
-const partsIn = plan => { const has = test => plan.cells.some(test); return [["block", has(l => BLOCKS.includes(l))], ["slime", has(l => l === SLIME)], ["pod", has(l => l === POD)], ["dust", !!plan.dust?.length], ["frost", has(l => l === FROST || isIce(l))], ["core", has(l => CORES.includes(l))], ["warp", !!plan.warps?.length], ["prism", !!plan.prisms || has(l => l === PRISM)], ["magma", has(l => l === MAGMA)], ["imp", has(l => IMPS.includes(l))]].filter(([, on]) => on).map(([k]) => k); };
+const partsIn = plan => { const has = test => plan.cells.some(test); return [["block", has(l => BLOCKS.includes(l))], ["slime", has(l => l === SLIME)], ["pod", has(l => l === POD)], ["dust", !!plan.dust?.length], ["frost", has(l => l === FROST || isIce(l))], ["core", has(l => CORES.includes(l))], ["warp", !!plan.warps?.length], ["prism", !!plan.prisms || has(l => l === PRISM)], ["magma", has(l => l === MAGMA)], ["imp", has(l => IMPS.includes(l))], ["pull", !!plan.pull]].filter(([, on]) => on).map(([k]) => k); };
 /* Spielt ein Level zur Probe: Aus einigen zufälligen Zügen nimmt es den, der den Aufgaben am meisten hilft. Liefert {fuel, ends} oder null: den Treibstoff, der dafür am Start nötig war, und nach welchem Anteil der Züge jede Aufgabe fertig war. */
 function rehearse(plan, seed, most, look = 5) {
   const R = createRules(plan.size, plan.level), state = R.create(seed, {plan: {...plan, fuel: 999}}), dice = {seed}; let used = 0; if (!state) return null; const ends = state.goals.map(() => 0);

@@ -20,7 +20,7 @@ test("Generator: gleiche Zahlen ergeben dasselbe Level, jedes ist gültig und zu
     const s = R.create(stage, {plan}); assert.ok(R.valid(JSON.parse(JSON.stringify(s))), `Stufe ${stage}`); assert.ok(!R.won(s) && !R.over(s)); if (plan.still) continue; assert.ok(plan.fuel >= 8 && plan.fuel <= 45);
     if (stage % 3) continue; if (stage % 9 === 0) assert.deepEqual(plan, makeStage(5, stage)); let won = 0; for (let i = 0; i < 5; i++) { const n = rehearse(plan, 1000 + i, 90); won += !!n && n.fuel <= plan.fuel + 10; } assert.ok(won >= (plan.hard ? 1 : 2), `Stufe ${stage}: nur ${won} von 5`);
   }
-  assert.equal(types.size, INTRO.length, "Alle Aufgaben kommen vor"); assert.equal(parts.size, 10, [...parts].join()); assert.ok(names.size > 9, "Viele Baupläne"); assert.ok(forms.size > 20, "Viele Formen"); for (const [i, kind] of FIRST.entries()) assert.equal(planOf(i + 1).still ? "puzzle" : planOf(i + 1).goals[0].type, kind);
+  assert.equal(types.size, INTRO.length, "Alle Aufgaben kommen vor"); assert.equal(parts.size, 11, [...parts].join()); assert.ok(names.size > 9, "Viele Baupläne"); assert.ok(forms.size > 20, "Viele Formen"); for (const [i, kind] of FIRST.entries()) assert.equal(planOf(i + 1).still ? "puzzle" : planOf(i + 1).goals[0].type, kind);
 });
 
 test("Zu jeder Stufe findet sich schnell ein Entwurf mit der vorgesehenen Aufgabe", () => {
@@ -34,7 +34,7 @@ function check(R, s, before, r) {
     const next = step.cells, chips = new Map(step.chips.map(x => [x.cell, x.left])); for (const m of step.sunk || []) burnt.add(m.to);
     next.forEach((l, c) => { assert.equal(hole(l), hole(cells[c])); if (R.isWall(l) && cells[c] !== l) { assert.equal(chips.get(c), l, "Was festsitzt, bewegt sich nicht"); assert.equal(LIVES[cells[c]], LIVES[l] + 1); } if (ice(l)) assert.equal(cells[c], l, "Eis bewegt sich nicht"); });
     cells.forEach((l, c) => { if (l === "=" && next[c] !== "=") assert.ok(!next.some(x => x === "u" || x === "v"), "Kraftfelder brechen erst ohne Generator zusammen"); });
-    if (!still) next.forEach((l, c) => { if (l !== null) return; const a = R.above(next, c, warps); assert.ok(a >= 0, "Oben ist immer aufgefüllt"); assert.ok(!R.loose(next[a]), "Nichts schwebt"); }); else assert.ok(step.moves.every(m => m.from >= 0), "Im Rätsel fällt nichts nach");
+    const turn = R.tilt(s.pull), upright = next.map((_, c) => next[turn(c)]); if (!still) upright.forEach((l, c) => { if (l !== null) return; const a = R.above(upright, c, warps); assert.ok(a >= 0, "Oben ist immer aufgefüllt"); assert.ok(!R.loose(upright[a]), "Nichts schwebt"); }); else assert.ok(step.moves.every(m => m.from >= 0), "Im Rätsel fällt nichts nach");
     assert.equal(new Set(step.moves.map(m => m.to)).size, step.moves.length); assert.equal(step.moves.length, next.filter(l => l !== null && !hole(l)).length);
     const busy = {}; for (const m of step.moves) { let old = -1; for (const p of m.path) { assert.ok(p.at > p.start && p.start >= old); old = p.at; (busy[p.cell] ??= []).push(p.at); if (p.warp) assert.ok(warps.some(w => w[1] === p.cell)); } if (m.path.length) assert.equal(m.path.at(-1).cell, m.to); }
     for (const list of Object.values(busy)) assert.equal(new Set(list).size, list.length, "Zwei Steine nie gleichzeitig auf einem Feld"); cells = next;

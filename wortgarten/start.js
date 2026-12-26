@@ -31,11 +31,11 @@ $("rules").onclose = $("looks").onclose = $("shop").onclose = () => { if ((solo 
 function fitWords() {
   if ($("game").hidden) return; $("under").style.marginTop = ""; $("game").classList.remove("wordless", "low", "none");
   if (solo) {
-    const list = $("game").classList, u = $("under"), space = innerHeight - $("board").getBoundingClientRect().bottom - scrollY - parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom); list.remove("small", "line"); list.add("wordless");
+    const list = $("game").classList, u = $("under"), space = innerHeight - $("under").getBoundingClientRect().top - scrollY - parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom); list.remove("small", "line"); list.add("wordless");
     for (const name of ["low", "none"]) { if (u.offsetHeight <= space + 6) break; list.add(name); } if (list.contains("low")) return;
     const rows = Math.min(4, Math.floor((space - u.offsetHeight - 9) / 29)); if (rows > 0) { list.remove("wordless"); $("game").style.setProperty("--rows", rows); } u.style.marginTop = `${Math.max(0, Math.min(26, (space - u.offsetHeight - (rows > 0 ? 9 + 29 * rows - $("last").offsetHeight : 0)) * .4))}px`; return;
   }
-  const space = innerHeight - $("board").getBoundingClientRect().bottom - scrollY, list = $("game").classList;
+  const space = innerHeight - $("under").getBoundingClientRect().top - scrollY, list = $("game").classList;
   list.toggle("small", space >= 80 && space < 175); list.toggle("line", space < 80);
   $("game").style.setProperty("--rows", Math.max(1, Math.floor((space - 52) / 27)));
 }

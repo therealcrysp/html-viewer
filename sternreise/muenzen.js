@@ -22,7 +22,7 @@ function drip(points, cell) {
 }
 function showItems() {
   const box = $("items"); box.hidden = !state?.extras || !!state.still; $("coins").hidden = !state?.extras;
-  if (!box.children.length) for (const {kind} of GOODS) { const b = make("button"); b.type = "button"; b.dataset.kind = kind; b.innerHTML = `<span>${ICON[kind]}</span><b></b>`; b.onclick = () => take(kind); box.append(b); }
+  if (!box.children.length) for (const {kind} of GOODS) { const b = make("button"); b.type = "button"; b.dataset.kind = kind; b.innerHTML = `<span>${ICON[kind]}</span><small>${NAME[kind]}</small><b></b>`; b.onclick = () => take(kind); box.append(b); }
   for (const b of box.children) { const {kind} = b.dataset, n = stock(kind), on = armed === kind || armed === "-" && kind === "|"; b.lastChild.textContent = n || "+"; b.classList.toggle("empty", !n); b.classList.toggle("lying", armed === "-" && kind === "|"); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", n ? T.useLabel(NAME[kind], n) : T.shopFor(NAME[kind])); }
   $("board").classList.toggle("aim", !!armed);
 }
