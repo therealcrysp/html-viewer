@@ -26,13 +26,29 @@ const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useS
 const dice32 = () => crypto.getRandomValues(new Int32Array(1))[0];
 let lively = false; // Es wurde schon gespielt, seit das Feld liegt. Nur dann wird am Ende gefeiert
 function dealSolo() { lively = false; $("over").hidden = true; unveil(); purse = bag.coins; pot = bag[spare()]; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(state.still ? T.riddle : T.stageN(state.stage), "", 1150, true); } }
-function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; if (trail) drawScene(); view("game", trail && "in"); scrollTo(0, 0); dealSolo(); }
+function enterSolo(fresh) { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; if (trail) drawScene(); view("game", trail && !fresh && "in"); scrollTo(0, 0); dealSolo(); }
 /* Ein fertiges Spiel kommt nicht wieder, es sei denn, es zündet noch etwas. */
 function openSolo() {
   if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) useSize(Math.sqrt(state.cells.length), state.level); if (state && (!Rules.won(state) || Rules.due(state))) Rules.shine(lex, state); else freshSolo(); enterSolo();
 }
-function closeSolo() { if (drag) return; wrapUp(); const from = trail && Rules.won(state) ? state.stage : 0, how = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("shuffle").hidden = $("error").hidden = true; purse = bag.coins; showCoins(); step = null; showPath(from, how); scrollTo(0, 0); }
+function closeSolo() { if (drag) return; wrapUp(); const from = trail && Rules.won(state) ? state.stage : 0, how = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("shuffle").hidden = $("error").hidden = true; purse = bag.coins; showCoins(); step = null; if (daily) return leaveDaily(); showPath(from, how); scrollTo(0, 0); }
 function startSolo() { wake(); freshSolo(); return dealSolo(); }
+/* ---------- Rätsel des Tages ----------
+   Läuft wie ein Level, zählt aber weder für den Weg noch für gespeicherte Spiele. Bleibt nur der gelöste Tag. */
+let building = false, homeLand;
+async function openDaily(day, wanted) {
+  if (solo || net || !lex || building) return; building = true; let plan = null, since = performance.now();
+  for (let k = 0; !plan && wanted(); k++) { // Lässt sich aus einem Datum kein Rätsel bauen, kommt für alle dieselbe nächste Zahl dran
+    const steps = puzzleSteps(lex, daySeed(day) + k * 1e8, dayStage(day)); let r = steps.next();
+    for (; !r.done && wanted(); r = steps.next()) if (performance.now() - since > 30) { await new Promise(done => setTimeout(done)); since = performance.now(); }
+    plan = r.done ? r.value : null;
+  }
+  building = false; if (!plan || !wanted() || solo || net) return; await shut(calendar.dialog);
+  learn(["riddle", ...partsIn(plan)].filter(k => !known.has(k)), () => { if (solo || net) return; daily = {day, plan}; solo = trail = true; settings = soloSettings; homeLand = document.body.dataset.land; document.body.dataset.land = landOf(plan.stage).key; freshDaily(); enterSolo(true); });
+}
+function freshDaily() { const {day, plan} = daily; useSize(plan.size, plan.level); state = Rules.create(lex, daySeed(day), {solo: true, plan}); }
+function saveDaily() { if (Rules.won(state) && calendar.solve(daily.day)) { bag.coins += DAY_COINS; state.gold = DAY_COINS; storeBag(); } }
+function leaveDaily() { daily = null; if (homeLand) document.body.dataset.land = homeLand; else delete document.body.dataset.land; drawScene(); showHome(); scrollTo(0, 0); }
 /* Das Ende eines Spiels: erst feiern, dann das Schlussbild. Antippen überspringt die Feier. */
 async function finale() {
   const own = round, won = Rules.won(state), wide = trail && hardOf(state.stage); busy = false; frozen = true; wake(); let skip; const tapped = new Promise(done => { skip = done; }), wait = ms => Promise.race([pause(ms), tapped]); board.addEventListener("pointerdown", skip, {once: true});
@@ -45,11 +61,11 @@ async function finale() {
 function showEnd(won) {
   const list = $("finish-list"), row = (inner, kind = "") => { const li = make("li", kind); li.innerHTML = inner; list.append(li); return li; }, open = trail ? state.goals.filter(g => g.have < g.need) : [], near = open.length === 1 && open[0].have && (open[0].need - open[0].have) / open[0].need <= .25;
   list.replaceChildren(); $("finish-art").className = won ? "" : "gloomy"; $("finish-art").innerHTML = won ? trail ? badge(state.stage) : `<svg viewBox="-6 -6 52 52">${STARS[document.documentElement.dataset.season].replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>` : document.querySelector("#solo-go .cloudy").outerHTML; if (!won) $("finish-art").querySelector(".face path").setAttribute("d", "M27 25q3.500-3.500 7 0");
-  $("finish-title").textContent = !trail ? T.reached : won ? T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMore : near ? T.soClose : state.still ? T.notSolved : T.noDrops;
-  $("finish-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : won ? state.still ? T.riddleDone : T.nowBlooms(gardenOf(state.stage)).replaceAll(" ", "\u00a0").replace(":\u00a0", ": ") : T.stillOpen; // Umbrochen wird nur vor dem Namen
+  $("finish-title").textContent = !trail ? T.reached : won ? daily ? T.riddleDone : T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMore : near ? T.soClose : state.still ? T.notSolved : T.noDrops;
+  $("finish-text").textContent = !trail ? T.freeDone(Math.floor(state.score), state.count) : daily && won ? T.dailyStreak(calendar.streak()) : won ? state.still ? T.riddleDone : T.nowBlooms(gardenOf(state.stage)).replaceAll(" ", "\u00a0").replace(":\u00a0", ": ") : T.stillOpen; // Umbrochen wird nur vor dem Namen
   if (won && state.longest) { const li = row(`<small>${T.yourLongest}</small><span class="spell"></span>`, "found"); li.lastChild.append(...bricks(state.longest.word)); li.setAttribute("aria-label", `${T.yourLongest}: ${state.longest.word}`); } if (won && state.gold) { const li = row("", ""); li.innerHTML = '<span id="earned" class="coin"></span>'; countCoins(state.gold); }
   if (!won) for (const g of open) row(`${goalArt(g)}${LIST.has(g.type) ? "" : `<span>${num(g.need - g.have)}</span>`}`).setAttribute("aria-label", sentence([g]));
-  $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");
+  $("solo-again").textContent = !trail ? T.newGame : won ? daily ? T.toCalendar : T.next : T.onceMore; $("finish-back").textContent = daily ? T.toStart : T.toWay; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");
   if (!calm.matches) $("finish").animate([{transform: "translateY(115%)"}, {transform: "none"}], {duration: 420, easing: "cubic-bezier(.2,1.1,.4,1)"});
 }
 function unveil() { $("finish").hidden = true; $("game").classList.remove("ended"); }

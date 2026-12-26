@@ -11,12 +11,13 @@ const bag = {coins: 0, rest: 0, free: 0, items: {}}, stock = kind => bag.items[k
 { let b = {}; try { b = parse(localStorage.getItem(BAG)); } catch (e) {} bag.coins = whole(b.coins); bag.rest = Math.min(99, whole(b.rest)); bag.free = Math.min(199, whole(b.free)); for (const {kind} of GOODS) bag.items[kind] = whole(b.items?.[kind]); }
 const storeBag = () => { try { localStorage.setItem(BAG, JSON.stringify(bag)); } catch (e) {} };
 let purse = bag.coins, pot = bag[spare()], chosen = "", wish = null; // purse und pot: Münzen und Rest, wie man sie gerade sieht. chosen: Dieses Extra kommt auf den nächsten angetippten Stein. wish: Der Stein fällt noch, es wartet auf ihn
-function earn(points) { const box = spare(), each = perCoin(); bag[box] += points; const n = Math.floor(bag[box] / each); bag[box] -= n * each; bag.coins += n; if (n) state.gold = (state.gold || 0) + n; storeBag(); }
+function earn(points) { if (daily) return; const box = spare(), each = perCoin(); bag[box] += points; const n = Math.floor(bag[box] / each); bag[box] -= n * each; bag.coins += n; if (n) state.gold = (state.gold || 0) + n; storeBag(); }
 let clinked = 0; const clink = () => { const now = performance.now(); if (now - clinked > 60) { clinked = now; sound.coin(); } };
 const bump = e => { if (calm.matches) return; e.classList.remove("bump"); e.offsetWidth; e.classList.add("bump"); };
 function showCoins(jump) { for (const e of document.querySelectorAll("[data-coins]")) { e.textContent = num(purse); if (jump) bump(e); } $("coins").setAttribute("aria-label", T.shopLabel(purse)); }
 /* Zeigt Punkte an, die gerade verdient wurden. Sind 100 voll, fliegt eine Münze von dort in den Beutel. */
 function drip(points, cell) {
+  if (daily) return;
   pot += points; const n = Math.floor(pot / perCoin()); pot -= n * perCoin(); const own = round, land = () => { if (own !== round) return; purse = Math.min(bag.coins, purse + 1); showCoins(true); };
   for (let i = 0; i < n; i++) if (calm.matches || !solo || !$("coins").offsetWidth) land(); else {
     const f = $("field").getBoundingClientRect(), w = f.width / SIZE, b = $("coins").getBoundingClientRect(), e = make("div", "flying money"), x = f.left + (cell % SIZE + .5) * w - 14, y = f.top + ((cell / SIZE | 0) + .5) * w - 14, dx = b.left + 6 - x, dy = b.top + 6 - y; e.style.cssText = `left:${x}px;top:${y}px`; $("game").append(e);
