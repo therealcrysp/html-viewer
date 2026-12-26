@@ -20,7 +20,7 @@ function drawQr(rows, room) {
 }
 function openInvite() {
   const d = $("invite"); $("invite-note").textContent = T.inviteNote; $("qr").innerHTML = drawQr(qr(inviteLink()), Math.min(236, innerWidth - 110, innerHeight * .46)); $("invite-send").lastChild.textContent = navigator.share ? T.sendLink : T.copyLink;
-  const spot = make("i"); spot.hidden = true; $("requests").replaceWith(spot); $("qr").before($("requests")); d.onclose = () => spot.replaceWith($("requests")); d.showModal(); d.scrollTop = 0; // Wer anklopft, ist auch hier zu sehen
+  const box = $("requests"); if (!d.contains(box)) { const spot = make("i"); spot.hidden = true; box.replaceWith(spot); $("qr").before(box); d.onclose = () => spot.replaceWith(box); } d.showModal(); d.scrollTop = 0; // Wer anklopft, ist auch hier zu sehen
 }
 /* Wer schon da ist, steht unter dem QR-Code. */
 function showGuests() {
