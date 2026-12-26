@@ -39,8 +39,7 @@ const Lead = (() => {
 
   /* So lustig findet ein Kontakt das. Selbst Geschriebenes mag jeder. */
   const likes = (kind, cards) => cards.reduce((sum, c) => sum + (typeof c === "string" ? 3 : TASTES[kind]?.[CARDS[c].kind === "sound" ? "sound" : CARDS[c].group] || 0), 0) / cards.length;
-  const FITS = {thing: ["thing"], photo: ["thing"], place: ["thing"], rename: ["thing"], line: ["line"], voice: ["sound", "line"]};
-  function writes(g, p) { const fits = FITS[ASKS[g.ask].kind], score = c => likes(p.bot, [c]) + (!fits ? 0 : fits.includes(CARDS[c].kind) ? 4 : -2) + random(0, 2.2); return g.hands[p.id].map(c => [score(c), c]).sort((a, b) => b[0] - a[0]).slice(0, Rules.needOf(g.ask)).map(([, c]) => c); }
+  function writes(g, p) { const score = c => likes(p.bot, [c]) + random(0, 2.2); return Rules.handFor(g, p.id).map(c => [score(c), c]).sort((a, b) => b[0] - a[0]).slice(0, Rules.needOf(g.ask)).map(([, c]) => c); }
   function chooses(g, p) { const score = i => likes(p.bot, g.sent[g.order[i]]) + 1.3 * (g.laughs[i]?.length || 0) + random(0, 3.5); return g.order.map((_, i) => [score(i), i]).sort((a, b) => b[0] - a[0])[0][1]; }
   /* So lange bleibt eine Nachricht stehen, bis sich die nächste öffnet */
   const readTime = cards => Math.min(4.5, cards.reduce((sum, c) => sum + (CARDS[c]?.kind === "sound" ? 1.6 : .024 * cardText(c).length), 1.3));
@@ -68,7 +67,7 @@ const Lead = (() => {
   function late(t) {
     const {g} = t, {phase, round} = g; t.until = 0;
     if (phase === "ask") Rules.ask(g, g.admin, 0);
-    else if (phase === "write") for (const p of Rules.missing(g)) { t.slow.push(p.id); Rules.send(g, p.id, mix(g.hands[p.id]).slice(0, Rules.needOf(g.ask))); } // Wer nichts geschickt hat, dessen Handy schreibt in der Hosentasche selbst
+    else if (phase === "write") for (const p of Rules.missing(g)) { t.slow.push(p.id); Rules.send(g, p.id, mix(Rules.handFor(g, p.id)).slice(0, Rules.needOf(g.ask))); } // Wer nichts geschickt hat, dessen Handy schreibt in der Hosentasche selbst
     else if (phase === "open") reveal(t); else if (phase === "choose") Rules.auto(g); else if (phase === "pinned") Rules.next(g);
     return settle(t, phase, round);
   }

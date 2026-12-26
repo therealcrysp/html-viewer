@@ -4,7 +4,8 @@
    Die anderen Geräte bekommen über viewFor nur, was dort zu sehen sein darf: die eigene Hand, aber keine fremde, und Nachrichten erst, wenn sie offen sind.
 
    Karten: Jede gibt es genau einmal. Sie liegt auf dem Nachziehstapel (draw), auf dem Ablagestapel (used), auf einer Hand oder im Chat. Gezogen wird nur vom Nachziehstapel.
-   Erst wenn er leer ist, wird der Ablagestapel gemischt und zum neuen Nachziehstapel. Was zuletzt abgelegt wurde, bleibt dabei liegen, damit es nicht gleich wiederkommt.
+   Erst wenn dort nichts Passendes mehr liegt, kommt das Passende vom Ablagestapel wieder darunter. Was zuletzt abgelegt wurde, bleibt dabei liegen, damit es nicht gleich wiederkommt.
+   Eine Hand hat zwei Hälften, sieben Dinge und sieben Sätze. Zu sehen und zu spielen ist nur die Hälfte, die zur Frage passt (handFor).
 
    Eine Runde (phase): ask: Der Admin wählt eine von drei Fragen. write: Alle anderen schicken eine Nachricht, lesen kann sie noch niemand.
    open: Sind alle da, öffnen sie sich nacheinander in zufälliger Reihenfolge. choose: Der Admin pinnt die lustigste an. pinned: Jetzt sehen alle, von wem was war. over: Jemand hat genug Pins. */
@@ -23,19 +24,17 @@ const Rules = (() => {
     for (const p of cast) join(g, p);
     const at = g.cast.findIndex(p => p.id === first); g.last = at < 0 ? g.cast.length - 1 : at - 1; startRound(g); return g;
   }
-  /* Nimmt die oberste Karte vom Nachziehstapel, auf Wunsch die oberste, die zu fits passt */
+  /* Nimmt die oberste Karte vom Nachziehstapel, die zu fits passt */
   function take(pile, fits) {
-    if (!pile.draw.length) { const stay = pile.used.splice(pile.used.length - Math.min(REST, pile.used.length >> 1)); pile.draw = shuffled(pile.used); pile.used = stay; }
-    const at = fits ? pile.draw.findLastIndex(fits) : -1; return at < 0 ? pile.draw.pop() : pile.draw.splice(at, 1)[0];
+    if (!pile.draw.some(fits)) { const old = pile.used.filter(fits), back = new Set(old.slice(0, old.length - Math.min(REST, old.length >> 1))); pile.draw = shuffled([...pile.draw, ...back]); pile.used = pile.used.filter(c => !back.has(c)); }
+    const at = pile.draw.findLastIndex(fits); return at < 0 ? undefined : pile.draw.splice(at, 1)[0];
   }
-  /* Füllt eine Hand auf. Mindestens zwei Sätze und drei Dinge gehören dazu, sonst passt nichts zur Frage. */
+  /* Füllt beide Hälften einer Hand auf */
   function deal(g, id) {
-    const hand = g.hands[id] ||= [], short = (kind, n) => Math.max(0, n - hand.filter(c => CARDS[c].kind === kind).length);
-    while (hand.length < HAND) {
-      const lines = short("line", 2), things = short("thing", 3), kind = lines + things < HAND - hand.length ? "" : lines ? "line" : "thing", card = take(g.cards, kind && (c => CARDS[c].kind === kind));
-      if (card === undefined) break; hand.push(card);
-    }
+    const hand = g.hands[id] ||= [];
+    for (const half of ["thing", "line"]) { const fits = c => CARDS[c].half === half; for (let n = hand.filter(fits).length; n < HAND; n++) { const card = take(g.cards, fits); if (card === undefined) break; hand.push(card); } }
   }
+  const handFor = (g, id) => g.ask === null ? [] : g.hands[id].filter(c => CARDS[c].half === ASKS[g.ask].half); // Was von der Hand zur Frage passt
   function startRound(g) {
     g.cards.used.push(...numbers(g.sent)); g.asks.used.push(...g.offer); if (g.ask !== null) g.asks.used.push(g.ask);
     Object.assign(g, {sent: {}, order: [], shown: 0, laughs: {}, best: null, how: "", ask: null, offer: [], phase: "ask"}); g.round++;
@@ -44,7 +43,7 @@ const Rules = (() => {
     const humans = seated(g).filter(p => !p.bot), pool = humans.length > 1 ? humans : seated(g), n = g.cast.length;
     for (let i = 1; i <= n; i++) if (pool.includes(g.cast[(g.last + i) % n])) { g.last = (g.last + i) % n; break; }
     g.admin = g.cast[(g.last + n) % n].id;
-    for (let i = 0; i < OFFER; i++) { const kinds = g.offer.map(a => ASKS[a].kind), a = take(g.asks, i && (a => !kinds.includes(ASKS[a].kind))); if (a !== undefined) g.offer.push(a); }
+    for (let i = 0; i < OFFER; i++) { const kinds = g.offer.map(a => ASKS[a].kind), a = take(g.asks, a => !kinds.includes(ASKS[a].kind)); if (a !== undefined) g.offer.push(a); }
   }
   /* Der Admin stellt die n-te seiner drei Fragen, die anderen beiden werden abgelegt. */
   function ask(g, id, n) {
@@ -54,7 +53,7 @@ const Rules = (() => {
   /* cards: Nummern aus der eigenen Hand. Ein Text darin ist der Joker „Selbst schreiben“. */
   function send(g, id, cards) {
     const p = person(g, id), hand = g.hands[id]; if (g.phase !== "write" || !p || p.gone || id === g.admin || g.sent[id] || !Array.isArray(cards) || cards.length !== needOf(g.ask)) return false;
-    const own = cards.filter(c => typeof c === "string"), mine = cards.filter(c => typeof c !== "string"); if (own.length > p.jokers || own.some(t => !cleanText(t)) || new Set(mine).size !== mine.length || mine.some(c => !hand.includes(c))) return false;
+    const own = cards.filter(c => typeof c === "string"), mine = cards.filter(c => typeof c !== "string"); if (own.length > p.jokers || own.some(t => !cleanText(t)) || new Set(mine).size !== mine.length || mine.some(c => !handFor(g, id).includes(c))) return false;
     if (!Object.keys(g.sent).length) p.quick++; p.jokers -= own.length; g.hands[id] = hand.filter(c => !mine.includes(c)); g.sent[id] = cards.map(c => typeof c === "string" ? cleanText(c) : c); return true;
   }
   /* Zurückholen geht, solange noch jemand schreibt. */
@@ -62,10 +61,10 @@ const Rules = (() => {
     const cards = g.sent[id]; if (g.phase !== "write" || !cards) return false; const p = person(g, id); delete g.sent[id];
     p.jokers += cards.filter(c => typeof c === "string").length; if (!Object.keys(g.sent).length) p.quick--; g.hands[id].push(...cards.filter(Number.isInteger)); return true;
   }
-  /* Eine ganz neue Hand. Erst ziehen, dann ablegen: So kommt keine der alten Karten zurück. */
+  /* Neue Karten für die Hälfte, die gerade zu sehen ist. Erst ziehen, dann ablegen: So kommt keine der alten Karten zurück. */
   function swap(g, id) {
-    const p = person(g, id), old = g.hands[id]; if (g.phase !== "write" || !p?.swaps || p.gone || id === g.admin || g.sent[id]) return false;
-    p.swaps--; g.hands[id] = []; deal(g, id); g.cards.used.push(...old); return true;
+    const p = person(g, id), old = p ? handFor(g, id) : []; if (g.phase !== "write" || !p?.swaps || p.gone || id === g.admin || g.sent[id]) return false;
+    p.swaps--; g.hands[id] = g.hands[id].filter(c => !old.includes(c)); deal(g, id); g.cards.used.push(...old); return true;
   }
   const missing = g => g.phase === "write" ? seated(g).filter(p => p.id !== g.admin && !g.sent[p.id]) : [];
   /* Alle haben geschickt: Die Reihenfolge wird ausgelost, das Öffnen beginnt. */
@@ -123,7 +122,7 @@ const Rules = (() => {
       round: g.round, phase: g.phase, admin: g.admin, goal: g.goal, title: g.title, named: g.named, ask: g.ask, offer: id === g.admin ? g.offer : [], total: Object.keys(g.sent).length, best: g.best, how: g.how,
       cast: g.cast.map(({id, name, pet, bot, pins, laughs, quick, gone, away}) => ({id, name, pet, bot, pins, laughs, quick, gone, away, sent: writing && !!g.sent[id]})),
       list: g.order.slice(0, g.shown).map((by, i) => ({cards: g.sent[by], laughs: g.laughs[i]?.length || 0, mine: by === id, laughed: !!g.laughs[i]?.includes(id), ...(told && {by})})),
-      hand: mine && !mine.gone ? g.hands[id] : [], sent: writing ? g.sent[id] || [] : [], swaps: mine?.swaps || 0, jokers: mine?.jokers || 0, log: g.phase === "over" ? g.log.map(({list, ...e}) => ({...e, best: 0, list: [list[e.best]]})) : g.log.slice(-2) // Am Ende zählen nur noch die angepinnten
+      hand: mine && !mine.gone ? handFor(g, id) : [], sent: writing ? g.sent[id] || [] : [], swaps: mine?.swaps || 0, jokers: mine?.jokers || 0, log: g.phase === "over" ? g.log.map(({list, ...e}) => ({...e, best: 0, list: [list[e.best]]})) : g.log.slice(-2) // Am Ende zählen nur noch die angepinnten
     };
   }
   /* Liest, was der Host schickt. Übernommen wird nur, was die richtige Form hat. */
@@ -139,5 +138,5 @@ const Rules = (() => {
       log: some(v.log, KEPT).filter(e => askOf(e.ask) !== null).map(e => ({round: whole(e.round), admin: id(e.admin), ask: e.ask, best: below(e.best, MOST), how: how(e.how), list: some(e.list, MOST).map(item)}))
     };
   }
-  return Object.assign(R, {HAND, OFFER, SWAPS, JOKERS, LEAST, MOST, LONG, shuffled, create, ask, send, recall, swap, missing, gather, reveal, laugh, pin, auto, next, join, leave, valid, viewFor, readView, needOf, seated, leftovers, cleanText});
+  return Object.assign(R, {HAND, OFFER, SWAPS, JOKERS, LEAST, MOST, LONG, shuffled, create, ask, send, recall, swap, missing, handFor, gather, reveal, laugh, pin, auto, next, join, leave, valid, viewFor, readView, needOf, seated, leftovers, cleanText});
 })();

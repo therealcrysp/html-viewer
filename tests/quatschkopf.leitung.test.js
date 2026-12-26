@@ -10,7 +10,7 @@ function host(seed = 1) {
   return {...x, clock, run};
 }
 const people = n => [...Array(n).keys()].map(id => ({id, name: `Person ${id}`, pet: "toast"})), act = (x, t, id, m) => x.Lead.perform(t, id, {r: t.g.round, ...m});
-const sendsAll = (x, t) => { for (const p of x.Rules.missing(t.g)) if (!p.bot) assert.ok(act(x, t, p.id, {do: "send", cards: t.g.hands[p.id].slice(0, x.Rules.needOf(t.g.ask))})); };
+const sendsAll = (x, t) => { for (const p of x.Rules.missing(t.g)) if (!p.bot) assert.ok(act(x, t, p.id, {do: "send", cards: x.Rules.handFor(t.g, p.id).slice(0, x.Rules.needOf(t.g.ask))})); };
 
 test("Jeder Kontakt hat einen Geschmack, einen Namen und Sprüche, und sein Geschmack passt zu den Karten", () => {
   const {TASTES, CARDS} = host(), groups = new Set([...CARDS.map(c => c.group), "sound"]); assert.deepEqual(Object.keys(TASTES).sort(), Object.keys(T.bots).sort());
@@ -56,21 +56,21 @@ test("Kontakte antworten passend, haben ihren Geschmack und lachen auch mal", ()
 
 test("Doppelt Geschicktes zählt einmal, Veraltetes und Unsinn gar nicht", () => {
   const x = host(7), t = x.Lead.open({people: people(3), goal: 3, limit: 0}), {g} = t, before = JSON.stringify(g); for (const m of [null, {}, {do: "constructor", r: 1}, {do: "toString", r: 1}, {do: "ask", r: 2, n: 0}, {do: "ask", r: 1, n: "0"}, {do: "ask", n: 0}, {do: 5, r: 1}, {do: "pin", r: 1, n: 0}, {do: "next", r: 1}, {do: "send", r: 1, cards: {length: 1}}]) assert.ok(!x.Lead.perform(t, g.admin, m), JSON.stringify(m)); assert.equal(JSON.stringify(g), before);
-  assert.ok(act(x, t, g.admin, {do: "ask", n: 0})); const [a, b] = x.Rules.missing(g).map(p => p.id), hand = [...g.hands[a]]; assert.ok(act(x, t, a, {do: "swap", n: 2})); assert.ok(!act(x, t, a, {do: "swap", n: 2}), "Zweimal geschickt, einmal getauscht"); assert.ok(!g.hands[a].some(c => hand.includes(c)));
-  const cards = g.hands[a].slice(0, x.Rules.needOf(g.ask)); assert.ok(act(x, t, a, {do: "send", cards})); assert.ok(!act(x, t, a, {do: "send", cards})); assert.ok(act(x, t, a, {do: "recall"})); assert.ok(!act(x, t, a, {do: "recall"})); assert.ok(act(x, t, a, {do: "send", cards})); act(x, t, b, {do: "send", cards: g.hands[b].slice(0, x.Rules.needOf(g.ask))}); assert.equal(g.phase, "open");
+  assert.ok(act(x, t, g.admin, {do: "ask", n: 0})); const [a, b] = x.Rules.missing(g).map(p => p.id), hand = x.Rules.handFor(g, a); assert.ok(act(x, t, a, {do: "swap", n: 2})); assert.ok(!act(x, t, a, {do: "swap", n: 2}), "Zweimal geschickt, einmal getauscht"); assert.ok(!g.hands[a].some(c => hand.includes(c)));
+  const cards = x.Rules.handFor(g, a).slice(0, x.Rules.needOf(g.ask)); assert.ok(act(x, t, a, {do: "send", cards})); assert.ok(!act(x, t, a, {do: "send", cards})); assert.ok(act(x, t, a, {do: "recall"})); assert.ok(!act(x, t, a, {do: "recall"})); assert.ok(act(x, t, a, {do: "send", cards})); act(x, t, b, {do: "send", cards: x.Rules.handFor(g, b).slice(0, x.Rules.needOf(g.ask))}); assert.equal(g.phase, "open");
   assert.ok(!act(x, t, a, {do: "open", n: 0}), "Das darf nur der Admin"); assert.ok(act(x, t, g.admin, {do: "open", n: 0})); assert.ok(!act(x, t, g.admin, {do: "open", n: 0}), "Zweimal geschickt, eine geöffnet"); assert.equal(g.shown, 1);
 });
 
 test("Wer nicht erreichbar ist, hält niemanden auf und darf jederzeit zurück", () => {
-  const x = host(8), t = x.Lead.open({people: people(4), goal: 5, limit: 0}), {g} = t, gone = new Set(), online = id => !gone.has(id); act(x, t, g.admin, {do: "ask", n: 0}); const [a, b, c] = x.Rules.missing(g).map(p => p.id), send = id => act(x, t, id, {do: "send", cards: g.hands[id].slice(0, x.Rules.needOf(g.ask))}); send(a); send(b); gone.add(c);
-  const took = x.run(t, 60, () => g.phase !== "write", online); assert.ok(took > 19 && took < 22, `${took} s`); assert.equal(g.order.length, 2); gone.add(g.admin); assert.ok(x.run(t, 60, () => g.phase === "pinned", online) >= 0); gone.clear(); x.run(t, 1, undefined, online); assert.ok(g.cast.every(p => !p.away)); x.run(t, 12, () => g.phase === "ask", online); assert.equal(g.hands[c].length, 7);
+  const x = host(8), t = x.Lead.open({people: people(4), goal: 5, limit: 0}), {g} = t, gone = new Set(), online = id => !gone.has(id); act(x, t, g.admin, {do: "ask", n: 0}); const [a, b, c] = x.Rules.missing(g).map(p => p.id), send = id => act(x, t, id, {do: "send", cards: x.Rules.handFor(g, id).slice(0, x.Rules.needOf(g.ask))}); send(a); send(b); gone.add(c);
+  const took = x.run(t, 60, () => g.phase !== "write", online); assert.ok(took > 19 && took < 22, `${took} s`); assert.equal(g.order.length, 2); gone.add(g.admin); assert.ok(x.run(t, 60, () => g.phase === "pinned", online) >= 0); gone.clear(); x.run(t, 1, undefined, online); assert.ok(g.cast.every(p => !p.away)); x.run(t, 12, () => g.phase === "ask", online); assert.equal(g.hands[c].length, 14);
   gone.add(g.admin); const admin = g.admin, wait = x.run(t, 60, () => g.phase === "write", online); assert.ok(wait >= 0 && wait < 26); assert.equal(g.admin, admin);
 });
 
 test("Kommen und gehen mitten im Spiel, in jeder Phase", () => {
   for (let seed = 1; seed <= 60; seed++) {
     const x = host(seed), t = x.Lead.open({people: people(3 + seed % 3), goal: 6, limit: 30, bots: seed % 2}), {g} = t, phase = ["ask", "write", "open", "choose", "pinned"][seed % 5]; x.run(t, 200, () => g.phase === phase); assert.equal(g.phase, phase);
-    if (seed % 3) { x.Lead.leave(t, g.admin); } else x.Lead.leave(t, g.cast.find(p => p.id !== g.admin && !p.bot).id); assert.ok(x.Rules.valid(g)); assert.ok(x.Rules.seated(g).length >= 3); x.run(t, 3); x.Lead.join(t, {id: 7, name: "Neu", pet: "ente"}); assert.ok(x.Rules.valid(g)); assert.equal(g.hands[7].length, 7);
+    if (seed % 3) { x.Lead.leave(t, g.admin); } else x.Lead.leave(t, g.cast.find(p => p.id !== g.admin && !p.bot).id); assert.ok(x.Rules.valid(g)); assert.ok(x.Rules.seated(g).length >= 3); x.run(t, 3); x.Lead.join(t, {id: 7, name: "Neu", pet: "ente"}); assert.ok(x.Rules.valid(g)); assert.equal(g.hands[7].length, 14);
     for (const p of g.cast.filter(p => !p.bot && !p.gone && p.id !== 7)) { x.run(t, 2 + seed % 9); x.Lead.leave(t, p.id); assert.ok(x.Rules.valid(g)); } assert.ok(x.Rules.seated(g).length >= 3); const round = g.round; assert.ok(x.run(t, 400, () => g.round > round + 2 || g.phase === "over") >= 0, "Es geht weiter"); 
   }
 });
