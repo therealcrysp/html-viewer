@@ -51,6 +51,35 @@ Object.assign(T, {
   // Im Spiel tippst du ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.
   shopUse: "В игре нажми на бонус под полем, а потом на букву, вместо которой он встанет.",
 
+  /* ---------- Mein Garten ---------- */
+  myGarden: "Мой сад", // Mein Garten
+  nursery: "Садовая лавка", // Gärtnerei
+  nurseryNote: "Платишь своими золотыми монетами. Купленное остаётся у тебя.", // Bezahlt wird mit deinen Goldmünzen. Gekauftes bleibt dir.
+  shed: "Сарай", // Schuppen
+  putAway: "Убрать", // Wegräumen
+  gardenEmpty: "Пока всё свободно. Загляни в садовую лавку.", // Noch ist alles frei. Hol dir etwas in der Gärtnerei.
+  gardenHint: "Нажми на предмет, чтобы переставить или убрать его.", // Tippe auf etwas, um es zu versetzen oder wegzuräumen.
+  placeHint: name => `${name}: нажми на место, где это поставить.`, // …: Tippe auf den Platz, wo es hin soll.
+  moveHint: name => `${name}: нажми на новое место или убери.`, // …: Tippe auf den neuen Platz oder räume es weg.
+  bedLabel: (n, what) => `Место ${n}: ${what}`, // Platz …
+  bedFree: "свободно", // frei
+
+  // Dinge für den eigenen Garten
+  decor: {
+    flowers: "Цветы", // Blumen
+    bush: "Цветущий куст", // Blütenbusch
+    sunflowers: "Подсолнухи", // Sonnenblumen
+    mushrooms: "Грибы", // Pilze
+    tree: "Дерево", // Baum
+    lantern: "Фонарь", // Laterne
+    bench: "Скамейка", // Bank
+    hive: "Улей", // Bienenstock
+    well: "Колодец", // Brunnenhaus
+    pond: "Пруд", // Teich
+    fountain: "Фонтан", // Springbrunnen
+    arbour: "Беседка", // Laube
+  },
+
   /* ---------- Spielregeln ----------
      Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
      n kommt aus den Spielregeln. */

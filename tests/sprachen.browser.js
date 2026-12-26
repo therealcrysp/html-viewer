@@ -40,7 +40,12 @@ async function party(page, check, popup) {
     const at = async stage => { await page.evaluate(([k, stage]) => { localStorage.setItem(k, JSON.stringify({stage, base: 777, tries: 0, game: null})); }, [KEYS[game][1], stage]); await page.reload(); await page.waitForFunction(() => !document.querySelector("#solo-go").disabled); await page.click("#solo-go"); await wait(500); };
     await page.goto(`${url}${game}/`);
     if (await page.locator("#setup").count()) { await check("aussehen"); await page.click("#setup-next"); await check("steine"); await page.click("#setup-next"); await wait(400); }
-    await page.waitForFunction(() => !document.querySelector("#solo-go").disabled); await check("start"); await page.click("#multi-go"); await check("rolle"); await page.click("#be-guest"); await check("beitreten"); await page.click("#back"); await wait(400);
+    await page.waitForFunction(() => !document.querySelector("#solo-go").disabled); await check("start");
+    if (game === "wortgarten") {
+      await page.click("#garden-go"); await wait(400); await check("garten"); await popup("#garden-shop", "gaertnerei");
+      await page.click("#garden-back"); await wait(400);
+    }
+    await page.click("#multi-go"); await check("rolle"); await page.click("#be-guest"); await check("beitreten"); await page.click("#back"); await wait(400);
     await page.click("#be-host"); await wait(300); await page.fill("#name", "Екатерина"); await page.click("#create"); await page.waitForFunction(() => /^\d{4}$/.test(document.querySelector("#lobby-code").textContent.trim())); await check("lobby"); await page.evaluate(() => scrollTo(0, 1e5)); await check("lobby-unten"); await popup("#invite-open", "einladen"); await page.click("#leave-lobby"); await wait(400);
     await page.click("#multi-go"); await page.click("#be-guest"); await page.fill("#name", "Екатерина"); await page.fill("#code", "4711"); await page.click("#enter"); await wait(300); for (const key of ["noLobby", "silent", "notFound"]) { await page.evaluate(k => { room.hint = T[k]; apply(); }, key); await check(`suche-${key}`); } await page.click("#leave-lobby"); await wait(400);
     await page.evaluate(() => { location.hash = "#4711-a1b2c3"; }); await page.waitForFunction(() => typeof INVITED !== "undefined" && INVITED[1] && !document.querySelector("#create").disabled); await check("eingeladen"); await page.evaluate(() => history.replaceState(null, "", location.pathname)); await page.reload(); await page.waitForFunction(() => !document.querySelector("#solo-go").disabled);

@@ -50,6 +50,7 @@
     <div id="resume" class="card" hidden><h2>{{running}}</h2><div class="resume"><button id="resume-go" class="wide" type="button">{{playOn}}</button><button id="resume-drop" class="wide second" type="button" aria-label="{{dropRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5.500M14 11v5.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
     <button id="solo-go" class="role" type="button"><span class="art"><svg class="cloudy" viewBox="0 0 62 46" aria-hidden="true"><g class="drops"><path class="drop" d="M17 33l-3 8"/><path class="drop" d="M31 34l-3 9"/><path class="drop" d="M45 33l-3 8"/></g><g class="body"><path class="puff" d="M15 30a11 11 0 0 1-1-22 16 16 0 0 1 29-3 13 13 0 0 1 4 25z"/><path class="shine" d="M9 16a7 7 0 0 1 7-5M20 6a11 11 0 0 1 8-5"/><g class="face"><circle cx="24" cy="17" r="2.400"/><circle cx="37" cy="17" r="2.400"/><path d="M27 22.500q3.500 3.500 7 0"/></g><circle class="cheek" cx="19.500" cy="22" r="2.600"/><circle class="cheek" cx="41.500" cy="22" r="2.600"/></g></svg></span><span><b>{{alone}}</b><small id="solo-note"></small></span></button>
     <button id="multi-go" class="role guest" type="button"><span class="art"></span><span><b>{{together}}</b><small>{{togetherNote}}</small></span></button>
+    <button id="garden-go" class="wide second" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8M12 17q-5 0-6-4 5 0 6 4M12 13a5 5 0 0 1-5-5V4l2.500 2L12 3l2.500 3L17 4v4a5 5 0 0 1-5 5"/></svg>{{myGarden}}</button>
     <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button><button class="link" type="button" data-looks>{{looks}}</button></p>
   </div>
   <div id="role" hidden>
@@ -68,6 +69,16 @@
     <button id="create" class="wide" type="button">{{openRace}}</button>
     <p class="note">{{sameWifi}}<button class="link" type="button" data-help>{{connectHelp}}</button></p>
   </form>
+</div>
+<div id="garden" hidden>
+  <header><button id="garden-back" class="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{{back}}</button><span class="purse coin" role="status"><b data-coins>0</b></span></header>
+  <h1>{{myGarden}}</h1>
+  <div id="garden-plot" class="paint" data-land="farm"><div id="garden-fence"></div><div id="garden-beds"></div></div>
+  <p id="garden-hint" role="status"></p>
+  <button id="garden-stow" class="wide second" type="button" hidden>{{putAway}}</button>
+  <h2 id="shed-title" hidden>{{shed}}</h2>
+  <div id="shed"></div>
+  <button id="garden-shop" class="wide" type="button">{{nursery}}</button>
 </div>
 <div id="path" hidden>
   <div id="vista" aria-hidden="true"></div><canvas id="film" aria-hidden="true" hidden></canvas>
@@ -129,6 +140,11 @@
   <p>{{shopNote}}</p>
   <div id="goods"></div>
   <p>{{shopUse}}</p>
+</dialog>
+<dialog id="nursery" aria-labelledby="nursery-title">
+  <div class="top"><h2 id="nursery-title">{{nursery}}</h2><span class="purse coin" role="status"><b data-coins>0</b></span><button type="button" data-close>{{done}}</button></div>
+  <p>{{nurseryNote}}</p>
+  <div id="nursery-goods"></div>
 </dialog>
 <dialog id="book" aria-labelledby="book-title">
   <div class="top"><h2 id="book-title">{{book}}</h2><button type="button" data-close>{{done}}</button></div>
@@ -195,6 +211,7 @@
 <script src="ferne.js"></script>
 <script src="../gemeinsam/buch.js"></script>
 <script src="buch.js"></script>
+<script src="meingarten.js"></script>
 <script src="start.js"></script>
 </body>
 </html>

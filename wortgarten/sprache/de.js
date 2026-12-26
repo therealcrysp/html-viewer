@@ -45,6 +45,35 @@ Object.assign(T, {
 
   shopUse: "Im Spiel tippst du ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.",
 
+  /* ---------- Mein Garten ---------- */
+  myGarden: "Mein Garten",
+  nursery: "Gärtnerei",
+  nurseryNote: "Bezahlt wird mit deinen Goldmünzen. Gekauftes bleibt dir.",
+  shed: "Schuppen",
+  putAway: "Wegräumen",
+  gardenEmpty: "Noch ist alles frei. Hol dir etwas in der Gärtnerei.",
+  gardenHint: "Tippe auf etwas, um es zu versetzen oder wegzuräumen.",
+  placeHint: name => `${name}: Tippe auf den Platz, wo es hin soll.`,
+  moveHint: name => `${name}: Tippe auf den neuen Platz oder räume es weg.`,
+  bedLabel: (n, what) => `Platz ${n}: ${what}`,
+  bedFree: "frei",
+
+  // Dinge für den eigenen Garten
+  decor: {
+    flowers: "Blumen",
+    bush: "Blütenbusch",
+    sunflowers: "Sonnenblumen",
+    mushrooms: "Pilze",
+    tree: "Baum",
+    lantern: "Laterne",
+    bench: "Bank",
+    hive: "Bienenstock",
+    well: "Brunnenhaus",
+    pond: "Teich",
+    fountain: "Springbrunnen",
+    arbour: "Laube",
+  },
+
   /* ---------- Spielregeln ----------
      Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
      n kommt aus den Spielregeln. */
