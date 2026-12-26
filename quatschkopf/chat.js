@@ -84,17 +84,17 @@ function noteOf(v) {
   return v.cast.filter(p => !p.gone).map(p => isMe(p) ? T.you[0].toUpperCase() + T.you.slice(1) : nameOf(p)).join(", ");
 }
 function member() {
-  const e = button("", "mem", () => tapMember(e.who)), pic = make("span", "pic"), pins = make("span", "pins"), name = make("small"), tick = make("span", "tick"), n = make("b"); let now = {}; tick.innerHTML = TICKART; pins.innerHTML = PINART; pins.append(n); e.append(pic, tick, pins, name);
+  const e = button("", "mem", () => tapMember(e.who)), pic = make("span", "pic"), pins = make("span", "pins"), name = make("small"), tick = make("span", "tick"), crown = make("span", "crown"), busy = make("span", "busy"), n = make("b"); let now = {}; tick.innerHTML = TICKART; crown.innerHTML = CROWNART; pins.innerHTML = PINART; pins.append(n); busy.append(make("i"), make("i"), make("i")); e.append(pic, crown, tick, busy, pins, name);
   e.set = m => {
-    e.who = m.p.id; if (JSON.stringify(m.p) !== JSON.stringify(now.p)) { pic.replaceChildren(faceOf(m.p)); name.textContent = m.me ? T.you : nameOf(m.p); e.classList.add(`p${m.p.id % 8}`); } n.textContent = m.pins; for (const k of ["admin", "sent", "away", "late"]) e.classList.toggle(k, m[k]);
+    e.who = m.p.id; if (JSON.stringify(m.p) !== JSON.stringify(now.p)) { pic.replaceChildren(faceOf(m.p)); name.textContent = m.me ? T.you : nameOf(m.p); e.classList.add(`p${m.p.id % 8}`); } n.textContent = m.pins; pins.classList.toggle("none", !m.pins); for (const k of ["admin", "sent", "away", "late", "busy"]) e.classList.toggle(k, m[k]);
     e.setAttribute("aria-label", `${m.late ? T.nudge(nameOf(m.p)) : nameOf(m.p)}, ${T.pins(m.pins)}${m.admin ? ", Admin" : ""}${m.sent ? `, ${T.sentIt}` : ""}`); if (now.p && m.pins > now.pins && !calm.matches) pins.animate([{transform: "none"}, {transform: "scale(1.9) rotate(-8deg)", offset: .35}, {transform: "none"}], {duration: 620, delay: 500, easing: "cubic-bezier(.3,1.5,.5,1)"}); now = m;
   };
   return e;
 }
 /* late: Auf diese Person warten alle, ein Tipp stupst sie an. */
 function drawMembers(v) {
-  const mine = personOf(v, myId()), done = isMe({id: v.admin}) || mine?.sent || v.sent.length > 0, open = v.phase === "write" ? done ? waitsOn(v).map(p => p.id) : [] : v.phase === "ask" || v.phase === "choose" ? [v.admin] : [];
-  sync($("members"), v.cast.filter(p => !p.gone).map(p => [`${p.id}`, {p: brief(p), pins: p.pins, me: isMe(p), admin: p.id === v.admin, sent: v.phase === "write" && (p.sent || isMe(p) && v.sent.length > 0), away: p.away, late: !p.bot && !isMe(p) && open.includes(p.id)}, member]));
+  const mine = personOf(v, myId()), done = isMe({id: v.admin}) || mine?.sent || v.sent.length > 0, waits = waitsOn(v), open = v.phase === "write" ? done ? waits.map(p => p.id) : [] : v.phase === "ask" || v.phase === "choose" ? [v.admin] : [];
+  sync($("members"), v.cast.filter(p => !p.gone).map(p => [`${p.id}`, {p: brief(p), pins: p.pins, me: isMe(p), admin: p.id === v.admin, sent: v.phase === "write" && (p.sent || isMe(p) && v.sent.length > 0), busy: waits.includes(p), away: p.away, late: !p.bot && !isMe(p) && open.includes(p.id)}, member]));
 }
 function drawHead(v) { redraw("group-name", titleOf(v), () => [titleOf(v)]); redraw("group-note", noteOf(v), () => [noteOf(v)]); }
 
