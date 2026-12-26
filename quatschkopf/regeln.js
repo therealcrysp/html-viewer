@@ -48,7 +48,7 @@ const Rules = (() => {
   }
   /* Der Admin stellt die n-te seiner drei Fragen, die anderen beiden werden abgelegt. */
   function ask(g, id, n) {
-    if (g.phase !== "ask" || id !== g.admin || g.offer[n] === undefined) return false;
+    if (g.phase !== "ask" || id !== g.admin || !Number.isInteger(n) || g.offer[n] === undefined) return false;
     g.ask = g.offer[n]; g.asks.used.push(...g.offer.filter((_, i) => i !== n)); g.offer = []; g.phase = "write"; return true;
   }
   /* cards: Nummern aus der eigenen Hand. Ein Text darin ist der Joker „Selbst schreiben“. */
@@ -74,14 +74,14 @@ const Rules = (() => {
     g.order = shuffled(Object.keys(g.sent).map(Number)); g.shown = 0; g.phase = "open"; return true;
   }
   function reveal(g) { if (g.phase !== "open") return false; if (++g.shown >= g.order.length) g.phase = "choose"; return true; }
-  /* Lachen über die n-te Nachricht, beim zweiten Mal nimmt man es zurück. Der Admin lacht mit dem Pin, und über die eigene Nachricht lacht man nicht. */
-  function laugh(g, id, n) {
-    if (!["open", "choose", "pinned"].includes(g.phase) || !person(g, id) || id === g.admin || !(n >= 0 && n < g.shown) || g.order[n] === id) return false;
-    const who = g.laughs[n] ||= [], at = who.indexOf(id); if (at < 0) who.push(id); else who.splice(at, 1); return true;
+  /* Lachen über die n-te Nachricht oder das Lachen zurücknehmen (on: false). Der Admin lacht mit dem Pin, und über die eigene Nachricht lacht man nicht. */
+  function laugh(g, id, n, on) {
+    if (!["open", "choose", "pinned"].includes(g.phase) || !person(g, id) || id === g.admin || !(Number.isInteger(n) && n >= 0 && n < g.shown) || g.order[n] === id) return false;
+    const who = g.laughs[n] ||= [], at = who.indexOf(id); if (at < 0 === !on) return false; if (on) who.push(id); else who.splice(at, 1); return true;
   }
   /* id: der Admin. Ohne id entscheidet die Gruppe, how sagt dann, wie. */
   function pin(g, id, n, how = "") {
-    if (g.phase !== "choose" || id !== null && id !== g.admin || !(n >= 0 && n < g.order.length)) return false;
+    if (g.phase !== "choose" || id !== null && id !== g.admin || !(Number.isInteger(n) && n >= 0 && n < g.order.length)) return false;
     g.best = n; g.how = how; g.phase = "pinned"; person(g, g.order[n]).pins++; if (ASKS[g.ask].kind === "rename") g.named = g.sent[g.order[n]][0]; return true;
   }
   /* Was die Gruppe am lustigsten fand. Hat niemand gelacht oder steht es gleich, entscheidet das Los. */
@@ -123,7 +123,7 @@ const Rules = (() => {
       round: g.round, phase: g.phase, admin: g.admin, goal: g.goal, title: g.title, named: g.named, ask: g.ask, offer: id === g.admin ? g.offer : [], total: Object.keys(g.sent).length, best: g.best, how: g.how,
       cast: g.cast.map(({id, name, pet, bot, pins, laughs, quick, gone, away}) => ({id, name, pet, bot, pins, laughs, quick, gone, away, sent: writing && !!g.sent[id]})),
       list: g.order.slice(0, g.shown).map((by, i) => ({cards: g.sent[by], laughs: g.laughs[i]?.length || 0, mine: by === id, laughed: !!g.laughs[i]?.includes(id), ...(told && {by})})),
-      hand: mine && !mine.gone ? g.hands[id] : [], sent: writing ? g.sent[id] || [] : [], swaps: mine?.swaps || 0, jokers: mine?.jokers || 0, log: g.phase === "over" ? g.log : g.log.slice(-2)
+      hand: mine && !mine.gone ? g.hands[id] : [], sent: writing ? g.sent[id] || [] : [], swaps: mine?.swaps || 0, jokers: mine?.jokers || 0, log: g.phase === "over" ? g.log.map(({list, ...e}) => ({...e, best: 0, list: [list[e.best]]})) : g.log.slice(-2) // Am Ende zählen nur noch die angepinnten
     };
   }
   /* Liest, was der Host schickt. Übernommen wird nur, was die richtige Form hat. */
@@ -139,5 +139,5 @@ const Rules = (() => {
       log: some(v.log, KEPT).filter(e => askOf(e.ask) !== null).map(e => ({round: whole(e.round), admin: id(e.admin), ask: e.ask, best: below(e.best, MOST), how: how(e.how), list: some(e.list, MOST).map(item)}))
     };
   }
-  return Object.assign(R, {HAND, OFFER, SWAPS, JOKERS, LEAST, MOST, LONG, create, ask, send, recall, swap, missing, gather, reveal, laugh, pin, auto, next, join, leave, valid, viewFor, readView, needOf, seated, leftovers, cleanText});
+  return Object.assign(R, {HAND, OFFER, SWAPS, JOKERS, LEAST, MOST, LONG, shuffled, create, ask, send, recall, swap, missing, gather, reveal, laugh, pin, auto, next, join, leave, valid, viewFor, readView, needOf, seated, leftovers, cleanText});
 })();

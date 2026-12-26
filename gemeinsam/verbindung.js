@@ -182,10 +182,10 @@ function openLobby(name, saved) {
       room.players.push(player); room.players.sort((a, b) => a.id - b.id); seated(peer, player);
     },
     refuse(peer) { dismiss(peer, "refused"); apply(); },
-    remove(player) { const peer = [...peers].find(p => p.player === player); room.players = room.players.filter(p => p !== player); if (peer) dismiss(peer, "removed"); room.pass = newPass(); change(); }, // Die alte Einladung öffnet dann nicht mehr von selbst
+    remove(player) { const peer = [...peers].find(p => p.player === player); room.players = room.players.filter(p => p !== player); if (room.phase === "race") GAME.left?.(player); if (peer) dismiss(peer, "removed"); room.pass = newPass(); change(); }, // Die alte Einladung öffnet dann nicht mehr von selbst
     start() {
       if (unready().length || room.players.length < 2) return;
-      for (const p of [...asking]) dismiss(p, "running");
+      if (!GAME.late) for (const p of [...asking]) dismiss(p, "running");
       room.players = room.players.filter(p => !p.gone); room.players.forEach(p => Object.assign(p, {score: 0, count: 0, ...GAME.extra(), finish: 0, ready: false}));
       room.game = {id: randomId(), seed: crypto.getRandomValues(new Int32Array(1))[0], ...GAME.deal?.()}; room.winners = [];
       room.startsAt = Date.now() + (GAME.countdown ?? COUNTDOWN); room.endsAt = room.startsAt + room.options.minutes * 60000; room.phase = "race"; change();

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Allein gespielt bleibt alles auf dem Gerät. Nur beim Spielen mit anderen vermittelt der eine erlaubte Server die Verbindung. Namen, Karten und Nachrichten gehen verschlüsselt von Gerät zu Gerät. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src wss://0.peerjs.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff7a4d">
+<title>Quatschkopf</title>
+<link rel="icon" href="symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="symbol.png">
+<!-- So sieht ein verschickter Link aus. Die Vorschau entsteht ohne Skripte, deshalb steht ihr Text hier. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quatschkopf">
+<meta property="og:description" content="Das Kartenspiel als Gruppenchat: Wer schickt die lustigste Nachricht? Für 2 bis 8 Personen">
+<meta property="og:image" content="https://therealcrysp.github.io/html-viewer/quatschkopf/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Quatschkopf, Copyright (c) 2026 therealcrysp, https://github.com/therealcrysp/html-viewer
+     Lizenziert unter CC BY-NC-SA 4.0 (Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen),
+     ohne Garantie: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+     Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md -->
+<link rel="stylesheet" href="../gemeinsam/bedienung.css">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="chat.css">
+<script src="../gemeinsam/sprache.js" data-sprachen="de" data-pakete="../gemeinsam/sprache/*.js sprache/*.js karten/*.js"></script>
+</head>
+<body>
+<div id="paper" aria-hidden="true"></div>
+<main>
+<div id="home">
+  <button id="back" class="back" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{{back}}</button>
+  <h1 class="logo" aria-label="{{title}}"></h1>
+  <p id="error" class="alert" role="alert" hidden></p>
+  <div id="mode">
+    <div id="resume" class="card" hidden><h2>{{running}}</h2><div class="resume"><button id="resume-go" type="button">{{playOn}}</button><button id="resume-drop" class="second" type="button" aria-label="{{dropRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.500 7V4.500h5V7M6 7l1 13h10l1-13M10 11v5.500M14 11v5.500"/></svg></button></div></div>
+    <button id="multi-go" class="role together" type="button"><span class="art"></span><span><b>{{race}}</b><small>{{raceNote}}</small></span></button>
+    <button id="solo-go" class="role" type="button"><span class="art"></span><span><b>{{solo}}</b><small id="solo-note"></small></span></button>
+    <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button><button id="wall-open" class="link" type="button">{{wall}}</button><button class="link" type="button" data-mute aria-label="{{sounds}}"><span></span></button></p>
+    <div id="sample"><div id="sample-chat" aria-live="polite"></div><button id="sample-more" type="button">{{moreNonsense}}</button></div>
+  </div>
+  <div id="role" hidden>
+    <h2 class="ask">{{whoAreYou}}</h2>
+    <button id="be-host" class="role together" type="button"><span class="art"></span><span><b>{{host}}</b><small>{{hostNote}}</small></span></button>
+    <button id="be-guest" class="role" type="button"><span class="art"></span><span><b>{{guest}}</b><small>{{guestNote}}</small></span></button>
+    <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button></p>
+  </div>
+  <form id="join" class="card" novalidate hidden>
+    <h2 id="step-title" tabindex="-1"></h2>
+    <label class="field">{{yourName}}<input id="name" type="text" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
+    <fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset>
+    <div id="code-step"><label class="field" for="code">{{hostCode}}</label>
+      <div class="code"><i></i><i></i><i></i><i></i><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="go"></div>
+      <button id="enter" class="wide" type="submit">{{join}}</button></div>
+    <button id="create" class="wide" type="button">{{openRace}}</button>
+    <p class="note">{{sameWifi}}<button class="link" type="button" data-help>{{connectHelp}}</button></p>
+  </form>
+</div>
+<div id="path" hidden>
+  <div class="bar"><button id="path-back" class="icon" type="button" aria-label="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>{{solo}}</h1><button class="icon" type="button" data-rules aria-label="{{rules}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg></button></div>
+  <section id="open-chat" class="card" hidden><h2 id="open-name"></h2><p id="open-note"></p><button id="solo-resume" class="wide" type="button">{{goOn}}</button></section>
+  <section class="card"><h2>{{whoIsIn}}</h2><p>{{whoNote}}</p><div id="contacts"></div><div id="solo-options"></div><button id="solo-start" class="wide" type="button">{{newChat}}</button></section>
+</div>
+<div id="lobby" hidden>
+  <h1 id="lobby-title" role="status"></h1>
+  <div id="wait" aria-hidden="true"></div>
+  <div id="code-card"><p id="lobby-code" class="tiles"></p><p id="lobby-note"></p></div>
+  <div id="requests" aria-live="polite"></div>
+  <div id="people-card" class="card"><h2>{{stalls}}</h2><div id="people"></div></div>
+  <div id="pet-card" class="card"><fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset></div>
+  <div id="options-card" class="card"><h2>{{theRace}}</h2><div id="options"></div><p id="summary"></p></div>
+  <button id="start-race" type="button">{{startRace}}</button>
+  <button id="ready" type="button" aria-pressed="false" hidden></button>
+  <p class="center"><button class="link" type="button" data-rules>{{rulesLink}}</button><button id="leave-lobby" class="link" type="button">{{leaveLobby}}</button></p>
+</div>
+<div id="game" hidden>
+<header>
+  <button id="menu" class="icon for-solo" type="button" aria-label="{{toMenu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="leave-game" class="icon for-multi" type="button" aria-label="{{leaveRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>
+  <button id="group" type="button"><span id="group-art"></span><span><b id="group-name"></b><small id="group-note" role="status"></small></span></button>
+  <button id="settings-open" class="icon" type="button" aria-label="{{menu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+</header>
+<div id="members" role="group" aria-label="{{members}}"></div>
+<div id="talk">
+  <div id="chat" tabindex="-1" aria-label="{{chat}}"><div id="log" role="log" aria-live="polite"></div></div>
+  <div id="net" role="status" hidden>{{netLost}}</div>
+  <div id="poke" role="alert" hidden></div>
+  <button id="down" class="icon" type="button" aria-label="{{jumpDown}}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+</div>
+<div id="under"><div id="clock" hidden><i></i><b></b></div><div id="line"><div id="draft" role="status"></div><button id="go" type="button"></button></div><div id="hand"></div></div>
+</div>
+</main>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="top"><h2 id="settings-title">{{menu}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div class="tray"><button id="fresh" class="for-solo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg>{{restartChat}}</button><button type="button" data-rules><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg>{{rules}}</button><button type="button" data-mute aria-label="{{sounds}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="loud" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="hush" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span></span></button></div>
+  <div id="more-settings" class="sheet"></div>
+</dialog>
+<dialog id="info" aria-labelledby="info-title">
+  <div class="top"><h2 id="info-title"></h2><button type="button" data-close>{{done}}</button></div>
+  <div id="roster"></div>
+  <p id="info-note" class="note"></p>
+  <button id="info-invite" class="second wide for-multi" type="button">{{invite}}</button>
+</dialog>
+<dialog id="own" aria-labelledby="own-title">
+  <form id="own-form" novalidate><h2 id="own-title">{{writeOwn}}</h2><p>{{ownNote}}</p>
+    <label class="field"><span>{{ownLabel}}</span><input id="own-text" type="text" maxlength="70" autocomplete="off" enterkeyhint="done"></label>
+    <div class="two"><button class="second" type="button" data-close>{{cancel}}</button><button id="own-use" type="submit">{{useIt}}</button></div></form>
+</dialog>
+<dialog id="wall" aria-labelledby="wall-title">
+  <div class="top"><h2 id="wall-title">{{wall}}</h2><button type="button" data-close>{{done}}</button></div>
+  <p id="wall-note"></p><div id="wall-list"></div>
+  <button id="wall-clear" class="second wide" type="button">{{clearWall}}</button>
+</dialog>
+<dialog id="result" aria-labelledby="result-title">
+  <div id="podium" aria-hidden="true"></div>
+  <h2 id="result-title" tabindex="-1" autofocus></h2><p id="result-why"></p>
+  <div id="ranking"></div>
+  <p id="result-wait">{{hostStarts}}</p>
+  <button id="again" class="wide" type="button"></button>
+  <button id="leave-result" class="second wide" type="button"></button>
+  <section id="best-of"><h3>{{bestOf}}</h3><div id="best-list"></div><button id="share-all" class="second wide" type="button">{{share}}</button></section>
+</dialog>
+<dialog id="rules" aria-labelledby="rules-title">
+  <div class="top"><h2 id="rules-title">{{rules}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div id="basics"></div>
+  <div id="guide" class="sheet"></div>
+</dialog>
+<script src="../gemeinsam/helfer.js"></script>
+<script src="../gemeinsam/fragen.js"></script>
+<script src="angaben.js"></script>
+<script src="../gemeinsam/qr.js"></script>
+<script src="../gemeinsam/einladen.js"></script>
+<script src="../gemeinsam/fenster.js"></script>
+<script src="../gemeinsam/ansichten.js"></script>
+<script src="../gemeinsam/verbindung.js"></script>
+<script src="../gemeinsam/klang.js"></script>
+<script src="toene.js"></script>
+<script src="geraeusche.js"></script>
+<script src="../gemeinsam/zeichnen.js"></script>
+<script src="koepfe.js"></script>
+<script src="bilder.js"></script>
+<script src="karten.js"></script>
+<script src="regeln.js"></script>
+<script src="leitung.js"></script>
+<script src="chat.js"></script>
+<script src="hand.js"></script>
+<script src="pinnwand.js"></script>
+<script src="schluss.js"></script>
+<script src="gruppe.js"></script>
+<script src="../gemeinsam/lobby.js"></script>
+<script src="allein.js"></script>
+<script src="../gemeinsam/kapitel.js"></script>
+<script src="anleitung.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
