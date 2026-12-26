@@ -72,4 +72,6 @@ const THING = {
 /* Energie: der Blitz, der den Tank füllt */
 const ENERGY = sym(`<circle cx="12" cy="12" r="10.900" ${fillOf("oglass")} stroke="#fff" stroke-width="1.700"/><path d="M13.700 3.700L6.300 13.200h4.300L8.900 20.300l8.600-10.200h-4.700z" fill="#9ff8ff" stroke="#0a3a78" stroke-width=".8" stroke-linejoin="round"/>`, 24);
 /* Bilder zu Aufgaben, Regeln und Hinweisen */
-const PICTURE = {block: THING["2"], slime: THING.s, pod: THING["&"], dust: THING.dust, frost: `<span class="iced b">${gemArt("b")}${ICE}</span>`, core: THING.v, warp: THING.warp, prism: THING.w, magma: THING.m, imp: THING.r, riddle: THING.riddle, score: THING.score};
+const inset = (l, x, y, size) => `<g class="${l}">${gemArt(l).replace("<svg ", `<svg x="${x}" y="${y}" width="${size}" height="${size}" `)}</g>`; // Ein Stein als Teil eines größeren Bildes
+const PULLED = sym(`${inset("b", 1, 8, 24)}${nib("M30 13.500l-6 6.500 6 6.500M37.500 13.500l-6 6.500 6 6.500", "#5ff5ff", 3.200)}`), arrowOf = pull => `<svg class="pull" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${[0, 180, 90, -90][pull]} 12 12)" d="M12 4v15M5.500 12.500L12 19l6.500-6.500"/></svg>`;
+const PICTURE = {block: THING["2"], slime: THING.s, pod: THING["&"], dust: THING.dust, frost: `<span class="iced b">${gemArt("b")}${ICE}</span>`, core: THING.v, warp: THING.warp, prism: THING.w, magma: THING.m, imp: THING.r, pull: PULLED, riddle: THING.riddle, score: THING.score};

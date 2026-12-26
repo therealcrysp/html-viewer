@@ -14,7 +14,9 @@ const pick = (state, list) => list[Math.floor(random(state) * list.length)];
    MAGMA sinkt nach jedem Zug ein Feld tiefer und zerstört, was dort liegt. Man darf ihn immer zur Seite tauschen und so lenken. IMPS ist der Frostling mit einem bis drei Leben. Er springt umher und lässt einen eingefrorenen Stein zurück.
    Ein Großbuchstabe ist ein eingefrorener Stein: Er steckt fest, passt aber zu seiner Farbe. Beim ersten Treffer schmilzt nur das Eis.
    Dazu gehören zwei Listen im Spielstand: dust sind Felder mit Sternenstaub, man sammelt ihn ein, indem man genau dort etwas abräumt. warps sind Wurmlöcher [Eingang, Ausgang]: Was am Eingang nach unten fällt, kommt am Ausgang heraus.
-   Ein Rätsel (still) hat ein festes Feld und nur wenige Züge. Nichts fällt nach, und gemischt wird auch nicht. */
+   Ein Rätsel (still) hat ein festes Feld und nur wenige Züge. Nichts fällt nach, und gemischt wird auch nicht.
+   pull ist die Schwerkraft eines ganzen Levels: 0 oder nichts nach unten, 1 nach oben, 2 nach links, 3 nach rechts. PULL sind die Richtungen dazu als [Spalten, Reihen]. */
+const PULL = [[0, 1], [0, -1], [-1, 0], [1, 0]];
 const HOLE = " ", BLOCKS = ["1", "2", "3"], SLIME = "s", POD = "&", SHIELD = "=", CORES = ["u", "v"], PRISM = "w", MAGMA = "m", IMPS = ["p", "q", "r"];
 const FROST = "o", EMPTY = "."; // Nur im Bauplan: Welche Farbe bei FROST einfriert, wird beim Austeilen ausgelost. EMPTY bleibt in einem Rätsel frei
 const isIce = l => l >= "A" && l <= "G", melt = l => isIce(l) ? l.toLowerCase() : l;
@@ -107,7 +109,7 @@ const createRules = (SIZE, level) => {
   /* Ziel eines Kometen: irgendein Block, Schleim, Stein oder Extra. Es wird ausgelost und richtet sich bewusst nicht nach den Aufgaben. */
   function aim(state, gone) { const free = ALL_CELLS.filter(c => !gone.has(c) && state.cells[c] !== null && ![HOLE, POD, SHIELD].includes(state.cells[c])); return free.length ? pick(state, free) : -1; }
   /* Zündet Extras. Getroffene Extras zünden mit. Jedes ist ein Baum: {kind, cell, cells, next}, next enthält die Extras, die es ausgelöst hat.
-     turn: Der Regenbogen macht aus allen Steinen der Farbe erst dieses Extra. count: so viele Kometen fliegen los, carry: dieses Extra zündet an ihrem Ziel. */
+     turn: Der Pulsar macht aus allen Steinen der Farbe erst dieses Extra. count: so viele Kometen fliegen los, carry: dieses Extra zündet an ihrem Ziel. */
   function ignite(state, roots, gone, struck) { // struck: getroffene Frostlinge, sie verlieren nur ein Leben
     const {cells} = state, queue = [...roots]; for (const b of roots) { gone.add(b.cell); if (b.partner >= 0) gone.add(b.partner); }
     for (const b of queue) {
@@ -154,7 +156,14 @@ const createRules = (SIZE, level) => {
     if (state.magmas && ++state.magmaNew >= MAGMA_EVERY && state.cells.filter(l => l === MAGMA).length < state.magmas) { state.magmaNew = 0; return MAGMA; }
     return pick(state, COLORS);
   }
+  /* Klappt das Feld so um, dass unten ist, wohin alles fällt. Zweimal angewandt ist alles wieder, wie es war. */
+  const tilt = pull => c => [c, (SIZE - 1 - row(c)) * SIZE + col(c), (SIZE - 1 - col(c)) * SIZE + SIZE - 1 - row(c), col(c) * SIZE + row(c)][pull || 0];
   function flow(state, gone) {
+    if (state.pull) { // Umklappen, fallen lassen, zurückklappen
+      const turn = tilt(state.pull), s = {...state, pull: 0, cells: ALL_CELLS.map(c => state.cells[turn(c)])}, moves = flow(s, new Set([...gone].map(turn)));
+      for (const c of ALL_CELLS) state.cells[turn(c)] = s.cells[c]; for (const k of ["seed", "prismNew"]) if (k in s) state[k] = s[k];
+      return moves.map(m => ({from: m.from < 0 ? -1 : turn(m.from), to: turn(m.to), path: m.path.map(p => ({...p, cell: turn(p.cell)}))}));
+    }
     const {cells, warps} = state, items = new Map(), free = Array(CELLS).fill(0), walls = [];
     for (const c of ALL_CELLS) { if (gone.has(c)) cells[c] = null; else if (loose(cells[c])) items.set(c, {from: c, at: 0, path: []}); else if (stays(cells[c])) walls.push({from: c, to: c, path: []}); }
     const go = (item, to, rows, warp) => { const start = Math.max(item.at, free[to]); item.at = start + rows; item.path.push({cell: to, start, at: item.at, ...(warp && {warp})}); items.set(to, item); return start; };
@@ -259,12 +268,12 @@ const createRules = (SIZE, level) => {
     const moves = flow(state, gone), at = new Map(moves.map(m => [m.from, m.to])); state.hay = state.hay.filter(c => !eaten.includes(c)).map(c => at.get(c)); for (const r of roots) r.cell = at.get(r.cell);
     return [{factor: 1, groups: [], made: [], blasts: [], lit: 0, eaten, points, moves, sunk, chips, home: [], thaws: [], swept, slimed: [...gone].some(c => old[c] === SLIME), cells: [...cells], hay: [...state.hay], have: state.goals.map(g => g.have)}, ...resolve(state, roots)];
   }
-  /* Der Frostling springt nach jedem Treffer und sonst jeden zweiten Zug. Er tauscht mit einem Stein, und der friert ein. Dabei darf nichts von selbst zusammenpassen. */
+  /* Der Frostling springt nach jedem Zug. Er tauscht mit einem Stein, und der friert ein. Dabei darf nichts von selbst zusammenpassen. */
   const FREEZE = 10; // Liegen schon so viele im Eis, kommt keiner mehr dazu
-  function leap(state, steps) {
-    const {cells} = state, leaps = [], here = ALL_CELLS.filter(c => IMPS.includes(cells[c])); if (!here.length || won(state)) return leaps; const hit = new Set(steps.flatMap(s => s.chips).map(x => x.cell)); state.hop = (state.hop || 0) + 1;
+  function leap(state) {
+    const {cells} = state, leaps = [], here = ALL_CELLS.filter(c => IMPS.includes(cells[c])); if (!here.length || won(state)) return leaps;
     for (const c of here) {
-      if (!hit.has(c) && state.hop % 2) continue; const l = cells[c], cold = cells.filter(isIce).length < FREEZE;
+      const l = cells[c], cold = cells.filter(isIce).length < FREEZE;
       for (const to of mingle(state, ALL_CELLS.filter(x => isStone(cells[x]) && !state.hay.includes(x) && Math.abs(row(x) - row(c)) + Math.abs(col(x) - col(c)) > 2))) {
         const stone = cells[to]; cells[to] = l; cells[c] = cold ? stone.toUpperCase() : stone; if (!matches(cells).length) { leaps.push({from: c, to, cold}); break; } cells[to] = stone; cells[c] = l;
       }
@@ -280,7 +289,7 @@ const createRules = (SIZE, level) => {
     state.score += points; state.count++; state.chain = Math.max(state.chain, chain); state.top = Math.max(state.top, points); for (const m of steps.flatMap(s => s.made)) state.forms[FORMS.findIndex(f => f.includes(m.kind))]++; measure(state, steps);
     if (state.goals) state.fuel += refill(steps) - 1;
     grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0));
-    return {ok: true, steps, points, help: extra, chain, leaps: state.goals ? leap(state, steps) : [], spread: creep(state, steps)};
+    return {ok: true, steps, points, help: extra, chain, leaps: state.goals ? leap(state) : [], spread: creep(state, steps)};
   }
   const exists = c => Number.isInteger(c) && c >= 0 && c < CELLS;
   /* Zwei Extras getauscht: Sie wirken zusammen und stärker. */
@@ -304,7 +313,7 @@ const createRules = (SIZE, level) => {
     state.hay = state.hay.map(c => c === a ? b : c === b ? a : c);
     return finish(state, resolve(state, roots, [b, a]), help);
   }
-  /* Zündet ein Extra an Ort und Stelle. Der Regenbogen nimmt die häufigste Farbe. */
+  /* Zündet ein Extra an Ort und Stelle. Der Pulsar nimmt die häufigste Farbe. */
   function tap(state, cell, help) {
     if (over(state) || !exists(cell) || !isExtra(state.cells[cell])) return no;
     return finish(state, resolve(state, [{kind: state.cells[cell], cell, cells: [], next: []}]), help);
@@ -345,7 +354,7 @@ const createRules = (SIZE, level) => {
   /* plan: ein Level aus makeStage. Es gibt Form, Blöcke, Aufgaben und Treibstoff vor, die Steine kommen aus seed. Passen keine drei Züge hinein, kommt null. plan.gifts: so viele Extras liegen schon bereit. */
   function create(seed, {goal = 500, extras = true, wild = false, plan} = {}) {
     const still = !!plan?.still, state = {level: LEVEL, goal, extras, ...(wild && {wild}), ...(still && {still}), seed: (still ? plan.seed : seed) | 0, cells: Array(CELLS).fill(null), score: 0, count: 0, chain: 0, top: 0, hay: [], hayNew: 0, forms: FORMS.map(() => 0)}, {cells} = state; let tries = 0;
-    if (plan) Object.assign(state, {stage: plan.stage, fuel: plan.fuel, tank: plan.fuel, goals: plan.goals.map(g => ({...g, have: 0})), ...(plan.dust?.length && {dust: [...plan.dust]}), ...(plan.warps?.length && {warps: plan.warps}), ...(plan.prisms && {prisms: plan.prisms, prismNew: 0}), ...(plan.magmas && {magmas: plan.magmas, magmaNew: 0})});
+    if (plan) Object.assign(state, {stage: plan.stage, fuel: plan.fuel, tank: plan.fuel, goals: plan.goals.map(g => ({...g, have: 0})), ...(plan.dust?.length && {dust: [...plan.dust]}), ...(plan.warps?.length && {warps: plan.warps}), ...(plan.pull && {pull: plan.pull}), ...(plan.prisms && {prisms: plan.prisms, prismNew: 0}), ...(plan.magmas && {magmas: plan.magmas, magmaNew: 0})});
     do for (const c of ALL_CELLS) { // Beim Austeilen liegt noch nichts zusammen
       if (plan && plan.cells[c] !== null && plan.cells[c] !== FROST) { cells[c] = plan.cells[c] === EMPTY ? null : plan.cells[c]; continue; } const hue = c => cells[c] && melt(cells[c]);
       const taken = [[1, 2, col(c) > 1], [SIZE, 2 * SIZE, row(c) > 1]].filter(([p, q, on]) => on && hue(c - p) === hue(c - q)).map(([p]) => hue(c - p));
@@ -363,6 +372,6 @@ const createRules = (SIZE, level) => {
   const staged = s => count(s.fuel) && count(s.tank) && count(s.stage) && s.goals.length > 0 && s.goals.every(g => Object.hasOwn(GOALS, g?.type) && count(g.need) && count(g.have) && g.have <= g.need && (!what[g.type] || what[g.type](g.what, g.need)));
   /* former: Stände der früheren Fassung ohne Formen, dort darf auch schon ein Quadrat liegen. Danach muss gemischt werden. */
   const valid = (s, former) => !!s && typeof s === "object" && (!s.goals || Array.isArray(s.goals)) && s.level === LEVEL && s.goal > 0 && typeof s.extras === "boolean" && Number.isInteger(s.seed) && [s.score, s.count, s.chain, s.top, s.hayNew].every(count)
-    && Array.isArray(s.hay) && s.hay.length <= supply(s)[0] && new Set(s.hay).size === s.hay.length && s.hay.every(exists) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => isStone(l) || isExtra(l) || !!s.goals && (l === null || l === HOLE || l === POD || l === PRISM || l === MAGMA || isWall(l) || isIce(l) && COLORS.includes(melt(l)))) && (!s.goals || staged(s)) && Array.isArray(s.forms) && s.forms.length === FORMS.length && s.forms.every(count) && [s.long, s.bought, s.gold, s.spare].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.dust === undefined || Array.isArray(s.dust) && new Set(s.dust).size === s.dust.length && s.dust.every(exists)) && (s.warps === undefined || Array.isArray(s.warps) && s.warps.every(w => Array.isArray(w) && w.length === 2 && w.every(exists))) && (s.still === undefined || s.still === true) && [s.prisms, s.prismNew, s.magmas, s.magmaNew, s.hop].every(n => n === undefined || count(n)) && (former || !matches(s.cells).length);
-  return {SIZE, LEVEL, COLORS, CELLS, REFILL, refill, ROW, COL, BOMB, RAINBOW, CROSS, WIDE, BLAST, LASERS, GIANT, ALL, COMET, LASER, NOVA, FORMS, HAY, HAY_MAX, HAY_EVERY, MAX_FACTOR, near, isExtra, isStone, isWall, loose, stays, above, below, matches, worth, options, stuck, won, over, blocked, lowest, play, tap, put, salute, finale, shuffle, create, valid};
+    && Array.isArray(s.hay) && s.hay.length <= supply(s)[0] && new Set(s.hay).size === s.hay.length && s.hay.every(exists) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => isStone(l) || isExtra(l) || !!s.goals && (l === null || l === HOLE || l === POD || l === PRISM || l === MAGMA || isWall(l) || isIce(l) && COLORS.includes(melt(l)))) && (!s.goals || staged(s)) && Array.isArray(s.forms) && s.forms.length === FORMS.length && s.forms.every(count) && [s.long, s.bought, s.gold, s.spare].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.dust === undefined || Array.isArray(s.dust) && new Set(s.dust).size === s.dust.length && s.dust.every(exists)) && (s.warps === undefined || Array.isArray(s.warps) && s.warps.every(w => Array.isArray(w) && w.length === 2 && w.every(exists))) && (s.still === undefined || s.still === true) && (s.pull === undefined || [1, 2, 3].includes(s.pull) && !s.warps && !s.magmas) && [s.prisms, s.prismNew, s.magmas, s.magmaNew].every(n => n === undefined || count(n)) && (former || !matches(s.cells).length);
+  return {SIZE, LEVEL, COLORS, CELLS, REFILL, refill, ROW, COL, BOMB, RAINBOW, CROSS, WIDE, BLAST, LASERS, GIANT, ALL, COMET, LASER, NOVA, FORMS, HAY, HAY_MAX, HAY_EVERY, MAX_FACTOR, near, isExtra, isStone, isWall, loose, stays, above, below, matches, worth, options, stuck, won, over, blocked, lowest, tilt, play, tap, put, salute, finale, shuffle, create, valid};
 };

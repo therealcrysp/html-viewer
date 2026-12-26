@@ -282,15 +282,18 @@ Object.assign(T, {
       `,
     ],
 
-    // Frostling: Jeder Treffer kostet ihn einen Eiszacken, dann springt er davon.
-    // Wo er saß, bleibt ein eingefrorener Stein zurück.
+    // Frostling: Räume direkt neben ihm, jeder Treffer kostet ihn einen Eiszacken.
+    // Nach jedem Zug springt er weiter, und wo er saß, friert ein Stein ein.
     imp: [
       "Ледышка",
       paragraph`
-        Каждое попадание сбивает с неё одну сосульку, и она отпрыгивает.
-        Там, где она сидела, остаётся замёрзший камешек.
+        Убирай камешки рядом с ней: каждое попадание сбивает одну сосульку.
+        После каждого хода она прыгает дальше, а там, где она сидела, замерзает камешек.
       `,
     ],
+
+    // Schwerkraft: Hier fallen die Steine nicht nach unten. Die Pfeile am Rand zeigen, wohin sie fallen.
+    pull: ["Гравитация", "Камешки падают здесь не вниз. Стрелки по краю показывают, куда."],
 
     // Rätsel: Wenige Züge, und nichts fällt nach. Sammle den ganzen Sternenstaub ein.
     riddle: ["Загадка", "Ходов мало, и новые камешки не падают. Собери всю звёздную пыль."],
@@ -397,6 +400,10 @@ Object.assign(T, {
   goalDone: "Готово", // Geschafft (eine einzelne Aufgabe)
   moves: n => many(n, ["ход", "хода", "ходов"]), // Zug / Züge
   riddle: "Загадка", // Rätsel
+
+  // Schwerkraft eines Levels: nach unten (kein Hinweis), oben, links, rechts
+  // Hier fällt alles nach oben. / Hier fällt alles nach links. / Hier fällt alles nach rechts.
+  pulls: ["", "Здесь всё падает вверх.", "Здесь всё падает влево.", "Здесь всё падает вправо."],
 
   // Sammle mit … Zügen den ganzen Sternenstaub ein.
   riddleTask: moves => `Собери всю звёздную пыль за ${T.moves(moves)}.`,

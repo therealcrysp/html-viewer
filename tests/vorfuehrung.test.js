@@ -23,6 +23,7 @@ test("Sternreise: Jede Szene zeigt genau, was sie soll", () => {
   { const [a] = once("prism"); assert.equal(new Set(a.steps[0].groups.map(g => g.color)).size, 2); }
   { const [a, b] = run("magma"); seen.push("magma"); assert.deepEqual([a.cells.indexOf("m"), b.cells.indexOf("m")], [10, 14]); assert.deepEqual(b.steps.at(-1).chips, [{cell: 14, left: ""}]); assert.deepEqual([a.steps.length, b.steps.length], [1, 2]); }
   { const [a, b] = once("imp"); assert.equal(a.leaps.length, 1); assert.ok(a.leaps[0].cold); assert.equal(b.steps[0].chips[0].left, ""); assert.ok(!b.cells.some(l => "pqr".includes(l))); }
+  { const [a, b] = once("pull"); for (const {moves} of [...a.steps, ...b.steps]) assert.ok(moves.every(m => m.path.every(p => p.cell >> 2 === m.to >> 2)), "Alles bleibt in seiner Reihe"); assert.deepEqual([a, b].map(r => r.steps[0].moves.filter(m => m.from < 0).map(m => m.to).sort((x, y) => x - y)), [[7, 11, 15], [9, 10, 11]], "Nachschub kommt von rechts"); }
   { const [a, b] = once("riddle", true); assert.equal(a.steps[0].made.length, 1); assert.deepEqual(b.dust, []); assert.ok(b.cells.includes(null)); }
   assert.deepEqual(seen, Object.keys(SCENES));
 });

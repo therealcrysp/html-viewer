@@ -16,7 +16,7 @@ function bit(kind, x, y, color, more = {}) {
   bits[kind === "ray" ? "unshift" : "push"]({kind, x, y, color: paint(color), vx: 0, vy: 0, g: 0, drag: 0, size: .1, life: 500, wait: 0, turn: 0, spin: 0, ...more}); if (!frame) { drawnAt = performance.now(); frame = requestAnimationFrame(tick); }
 }
 /* Lichtstrahl von einem Feld aus: turn in Bogenmaß, far und thick in Feldern. Alle Strahlen liegen auf der einen Zeichenfläche, unter den Teilchen.
-   Als eigene Elemente belegten sie bei Regenbogen mit Nova fast 1 GB, und iPhones beendeten das Spiel. */
+   Als eigene Elemente belegten sie bei Pulsar mit Nova fast 1 GB, und iPhones beendeten das Spiel. */
 function ray(cell, turn, far, color, thick = .06) {
   const crowd = bits.filter(b => b.kind === "ray").length > 16; // Im Gedränge feiner, sonst sieht man das Feld nicht mehr
   bit("ray", cell % SIZE + .5, (cell / SIZE | 0) + .5, color, {turn, far, size: thick * (crowd ? .5 : 1), glow: crowd ? .15 : .28, life: 480 * pace()});
@@ -144,8 +144,8 @@ async function launch(b) {
     if (b.kind !== COL && row + d >= 0 && row + d <= last) ways.push([90, last - col, b.cell + d * SIZE], [270, col, b.cell + d * SIZE]);
   }
   await Promise.all([beat(260), ...hits(b, c => 60 + speed * reachOf(b)(c)), ...ways.filter(([, far]) => far).map(async ([turn, far, from]) => {
-    const a = (turn - 90) * Math.PI / 180, span = (60 + speed * far) * pace(), x = from % SIZE + .5, y = (from / SIZE | 0) + .5; // Regenbogenschweif, passend zum Tempo der Rakete
-    for (let d = 0; d <= far + .3; d += .2) { const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, wait = span * (d / (far + .6)) ** .6, c = PARTY[Math.round(d * 2.5) % 8]; bit("glow", px, py, c, {size: .62, life: 460, wait}); bit(any(["dot", "twinkle", "strip"]), px, py, any(PARTY), {vx: around(-1.8, 1.8), vy: around(-2.4, 1), g: 6, size: around(.06, .13), life: around(420, 780), wait}); }
+    const a = (turn - 90) * Math.PI / 180, span = (60 + speed * far) * pace(), x = from % SIZE + .5, y = (from / SIZE | 0) + .5; // Feuerschweif, passend zum Tempo der Rakete
+    for (let d = 0; d <= far + .3; d += .2) { const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, wait = span * (d / (far + .6)) ** .6; bit("glow", px, py, any(["#ffd23c", "#ffd23c", "#ff8b2b", "#ff4757"]), {size: .62, life: 460, wait}); bit(any(["dot", "twinkle", "strip"]), px, py, any(PARTY), {vx: around(-1.8, 1.8), vy: around(-2.4, 1), g: 6, size: around(.06, .13), life: around(420, 780), wait}); }
     const rocket = effect("rocket", from), at = y => ({transform: `rotate(${turn}deg) translateY(${y}%) scale(1.1)`}); rocket.innerHTML = ROCKET;
     await rocket.animate([at(0), at(-far * 100 - 60)], {duration: (60 + speed * far) * pace(), easing: "ease-in", fill: "forwards"}).finished; rocket.remove();
   })]);
@@ -170,22 +170,20 @@ async function flyOff(b) {
   for (const t of b.targets) {
     const e = effect("comet", b.cell), dx = t % SIZE - x, dy = (t / SIZE | 0) - y, bend = dx < 0 ? 1 : -1, at = p => [dx * p - dy * .32 * bend * Math.sin(p * Math.PI) * .8, dy * p - 1.1 * Math.sin(p * Math.PI)]; e.innerHTML = ICON["%"];
     e.animate(Array.from({length: 9}, (_, i) => { const [px, py] = at(i / 8); return {transform: `translate(${px * 100}%,${py * 100}%) scale(${1 + .7 * Math.sin(i / 8 * Math.PI)}) rotate(${i * 45 * -bend}deg)`}; }), {duration: span * pace(), fill: "forwards"}).onfinish = () => { e.remove(); sparks(t); };
-    for (let i = 0; i < 26; i++) { const [px, py] = at(i / 26), wait = span * pace() * i / 26; bit("glow", x + px + .5, y + py + .5, PARTY[i % 8], {size: .55, life: 380, wait}); bit(any(["dot", "twinkle"]), x + px + .5, y + py + .5, any(PARTY), {vx: around(-1.5, 1.5), vy: around(-1, 2), g: 4, size: around(.06, .12), life: 600, wait}); }
+    for (let i = 0; i < 26; i++) { const [px, py] = at(i / 26), wait = span * pace() * i / 26; bit("glow", x + px + .5, y + py + .5, any(["#2ee0d0", "#2e8fff", "#ff6bd0"]), {size: .55, life: 380, wait}); bit(any(["dot", "twinkle"]), x + px + .5, y + py + .5, any(PARTY), {vx: around(-1.5, 1.5), vy: around(-1, 2), g: 4, size: around(.06, .12), life: 600, wait}); }
   }
   await Promise.all([beat(span + 60), ...hits(b, c => own(c) ? 0 : span)]);
 }
-/* Der Regenbogen schickt Strahlen zu allen Steinen seiner Farbe. Mit einer Rakete oder Bombe getauscht, verwandelt er sie erst. */
+/* Pulsar: Eine ruhige Welle läuft über das Feld, in der Farbe der Steine, die sie holt. Wen sie erreicht, der verschwindet oder wird zum anderen Extra. */
 async function shineOut(b) {
-  sound.rainbow();
-  const center = effect("bomb", b.cell), targets = [...b.cells, ...b.next.map(n => n.cell)], x = b.cell % SIZE, y = b.cell / SIZE | 0; center.innerHTML = ICON["@"];
-  sparks(b.cell); const spin = center.animate([{transform: "scale(1)"}, {transform: "scale(1.5) rotate(360deg)"}], {duration: 460 * pace(), easing: "ease-in-out", fill: "forwards"});
-  for (const [i, c] of targets.entries()) {
-    const wait = 200 * pace(), dx = c % SIZE - x, dy = (c / SIZE | 0) - y; ray(b.cell, Math.atan2(dy, dx), Math.hypot(dx, dy), PARTY[i % PARTY.length]);
-    bit("glow", c % SIZE + .5, (c / SIZE | 0) + .5, PARTY[i % PARTY.length], {size: 1, life: 420, wait}); bit("ring", c % SIZE + .5, (c / SIZE | 0) + .5, PARTY[i % PARTY.length], {size: .9, life: 420, wait});
-  }
-  await beat(260);
-  if (b.turn) for (const n of b.next) { const old = n.tile; n.tile = makeTile(n.kind, n.cell); n.tile.style.zIndex = 1; old.remove(); n.tile.firstChild.animate([{transform: "scale(.2)"}, {transform: "scale(1.2)", offset: .7}, {transform: "none"}], 260 * pace()); }
-  if (b.turn) await beat(320);
-  spin.finished.then(() => center.remove(), () => center.remove());
-  await Promise.all([beat(260), ...hits(b, c => b.turn ? 70 * (targets.indexOf(c) % 6) : 0)]);
+  sound.pulsar(); const x = b.cell % SIZE, y = b.cell / SIZE | 0, far = c => Math.hypot(c % SIZE - x, (c / SIZE | 0) - y), size = 1 + Math.max(1, ...[...b.cells, ...b.next.map(n => n.cell)].map(far)), life = 900, hue = TINT[b.color] || "#fff";
+  const due = c => 130 + life * (1 - Math.cbrt(1 - far(c) / size)), core = effect("bomb", b.cell); core.innerHTML = ICON["@"]; // due: Dann ist die Welle auf diesem Feld, sie wird nach außen langsamer
+  core.animate([{transform: "none"}, {transform: "scale(.86)", offset: .25}, {transform: "scale(1.4)", opacity: 1, offset: .55}, {transform: "scale(1.7)", opacity: 0}], {duration: 600 * pace(), easing: "ease-in-out", fill: "forwards"}).onfinish = () => core.remove();
+  bit("glow", x + .5, y + .5, hue, {size: 1.8, life: 600 * pace()}); [hue, "#fff"].forEach((c, i) => bit("ring", x + .5, y + .5, c, {size, life: life * pace(), wait: (130 + 110 * i) * pace()}));
+  if (!b.turn) return Promise.all([beat(420), ...hits(b, due)]);
+  await Promise.all(b.next.map(async n => {
+    await beat(due(n.cell)); const old = n.tile; if (!old?.isConnected) return; n.tile = makeTile(n.kind, n.cell); n.tile.style.zIndex = 1; old.remove(); bit("glow", n.cell % SIZE + .5, (n.cell / SIZE | 0) + .5, hue, {size: 1, life: 380});
+    n.tile.firstChild.animate([{transform: "scale(.2)"}, {transform: "scale(1.2)", offset: .7}, {transform: "none"}], 260 * pace());
+  }));
+  await beat(300); const order = b.next.map(n => n.cell); await Promise.all([beat(260), ...hits(b, c => 70 * (order.indexOf(c) % 6))]);
 }

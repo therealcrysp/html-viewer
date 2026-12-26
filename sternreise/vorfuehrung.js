@@ -16,16 +16,17 @@ const SCENES = {
   prism: {rows: "cacd/edba/aacw/cebb", moves: [[11, 10]], seed: 256},
   magma: {rows: "bcae/bmca/aece/bb3c", moves: [[5, 6], [8, 12]], seed: 698}, // Zur Seite lenken, dann sinkt es auf den Block
   imp: {rows: "eeaa/decd/cqed/daeb", moves: [[5, 6], [4, 5]], seed: 653},
+  pull: {rows: "abbe/ebca/bcac/bdde", moves: [[4, 5], [5, 9]], seed: 829, pull: 2},
   riddle: {rows: "..e./.dca/ccac/acea", moves: [[6, 10], [10]], seed: 922, dust: [2, 6, 9, 10, 14], still: true}
 };
 const TINY = createRules(SMALL, "leicht"), HUE = l => TINT[melt(l)] || DUST[l]?.[0] || "#fff";
 let small = null, stones = [];
 function layOut(key) {
-  const {rows, seed, dust, warps, hay = [], still} = SCENES[key], cells = [...rows.replaceAll("/", "")];
-  const s = TINY.create(seed, {plan: {stage: 1, fuel: 99, cells, goals: [{type: "score", need: 1e6}], still: true, seed, dust, warps}}); if (!still) delete s.still; s.hay = [...hay]; return s; // Wie ein Rätsel, damit genau diese Steine liegen
+  const {rows, seed, dust, warps, pull, hay = [], still} = SCENES[key], cells = [...rows.replaceAll("/", "")];
+  const s = TINY.create(seed, {plan: {stage: 1, fuel: 99, cells, goals: [{type: "score", need: 1e6}], still: true, seed, dust, warps, pull}}); if (!still) delete s.still; s.hay = [...hay]; return s; // Wie ein Rätsel, damit genau diese Steine liegen
 }
 function stageUp(key) {
-  const {moves, dust, warps, exits} = SCENES[key]; small = layOut(key); [$("demo-ground").innerHTML, $("demo-gates").innerHTML] = groundArt(SMALL, small.cells, {dust, warps, exits});
+  const {moves, dust, warps, exits, pull} = SCENES[key]; small = layOut(key); [$("demo-ground").innerHTML, $("demo-gates").innerHTML] = groundArt(SMALL, small.cells, {dust, warps, exits, pull});
   $("demo-field").replaceChildren(); stones = small.cells.map((l, c) => l && stoneAt(l, c)); for (const c of small.hay) { const e = make("span", "bale"); e.innerHTML = ENERGY; stones[c].firstChild.append(e); } return moves;
 }
 function stoneAt(kind, cell) { const t = make("div"); dress(t, kind); putAt(t, cell); $("demo-field").append(t); return t; }
@@ -47,5 +48,5 @@ async function unfold({sunk = [], blasts, chips, thaws, home, swept, eaten, made
   for (const c of swept) for (const id of ["demo-ground", "demo-gates"]) $(id).querySelector(`[data-c="${c}"]`)?.classList.add("swept");
   stones.forEach((t, c) => { if (t && (!stay.has(c) || fresh.has(c))) { if (home.includes(c)) { putAt(t, c + SMALL, 400); if (calm.matches) t.remove(); else t.animate([{opacity: 1}, {opacity: 1, offset: .4}, {opacity: 0}], 400).onfinish = () => t.remove(); } else vanish(t, HUE(t.kind), blasts.length ? far(c) : 0); } });
   await linger(home.length ? 420 : 300); for (const {cell, kind} of made) stones[cell] = appear(stoneAt(kind, cell)); if (made.length) await linger(320);
-  const next = []; let end = 0; for (const {from, to, path} of moves) { const t = next[to] = from < 0 ? stoneAt(cells[to], to) : stones[from]; if (!path.length) continue; putAt(t, to); if (!calm.matches) { travel(t, from, path, SMALL, 95); end = Math.max(end, path.at(-1).at); } } stones = next; await linger(end * 95 + 150);
+  const next = []; let end = 0; for (const {from, to, path} of moves) { const t = next[to] = from < 0 ? stoneAt(cells[to], to) : stones[from]; if (!path.length) continue; putAt(t, to); if (!calm.matches) { travel(t, from, path, SMALL, 95, small.pull); end = Math.max(end, path.at(-1).at); } } stones = next; await linger(end * 95 + 150);
 }

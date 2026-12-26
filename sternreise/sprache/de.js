@@ -220,11 +220,12 @@ Object.assign(T, {
     imp: [
       "Frostling",
       paragraph`
-        Jeder Treffer kostet ihn einen Eiszacken, dann springt er davon.
-        Wo er saß, bleibt ein eingefrorener Stein zurück.
+        Räume direkt neben ihm, jeder Treffer kostet ihn einen Eiszacken.
+        Nach jedem Zug springt er weiter, und wo er saß, friert ein Stein ein.
       `,
     ],
 
+    pull: ["Schwerkraft", "Hier fallen die Steine nicht nach unten. Die Pfeile am Rand zeigen, wohin sie fallen."],
     riddle: ["Rätsel", "Wenige Züge, und nichts fällt nach. Sammle den ganzen Sternenstaub ein."],
   },
 
@@ -312,6 +313,9 @@ Object.assign(T, {
   goalDone: "Geschafft", // eine einzelne Aufgabe
   moves: n => many(n, ["Zug", "Züge"]),
   riddle: "Rätsel",
+  // Schwerkraft eines Levels: nach unten (kein Hinweis), oben, links, rechts
+  pulls: ["", "Hier fällt alles nach oben.", "Hier fällt alles nach links.", "Hier fällt alles nach rechts."],
+
   riddleTask: moves => `Sammle mit ${many(moves, ["Zug", "Zügen"])} den ganzen Sternenstaub ein.`,
   longestLabel: n => (n ? `Längste Reihe: ${n} Steine` : "Längste Reihe: noch keine"),
   noMove: "Kein Zug mehr",
