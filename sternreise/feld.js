@@ -3,7 +3,7 @@
 /* Der Spielstand ist nach einem Zug sofort fertig, die Anzeige zieht Schritt für Schritt nach. busy gilt, bis alles liegt.
    Ein Zug, der währenddessen kommt, wartet in queued und beschleunigt den Rest. round zählt die Felder, damit alte Animationen nicht in ein neues greifen. */
 let SIZE, Rules, state, settings, tiles = [], drag = null, chosen = -1, busy = true, queued = null, round = 0, shown = 0, sayTimer, idleTimer, hops = [];
-let solo = false, trail = false; // solo: Das Einzelspiel liegt auf dem Feld. trail: Es ist ein Level des Wegs
+let solo = false, trail = false, daily = null; // solo: Das Einzelspiel liegt auf dem Feld. trail: Es ist ein Level des Wegs. daily: {day, plan}, dann ist es das Rätsel des Tages
 const pace = () => (queued ? .5 : 1) * (state?.wild && heat > 3 ? .75 : 1), beat = ms => pause(ms * pace());
 
 /* Der Host stellt sie vor dem Rennen ein, sie gelten für alle. */
@@ -68,7 +68,7 @@ const goalArt = (g, from = g.have || 0) => g.type === "code" ? `<span class="pic
 const sentence = goals => { const t = T.tasks(goals); return t[0].toUpperCase() + t.slice(1); }, goalText = g => T.tasks([g]);
 let have = [], gauge = 0; // So weit sind Aufgaben und Treibstoff in der Anzeige
 function showGoals() {
-  $("stage").textContent = num(state.stage); $("where").textContent = nameOf(state.stage); have = state.goals.map(g => g.have); gauge = state.fuel;
+  $("stage").parentNode.firstChild.data = daily ? "" : `${T.stage} `; $("stage").textContent = daily ? T.dailyShort : num(state.stage); $("where").textContent = daily ? dayDate(daily.day).toLocaleDateString(LOCALE, {day: "numeric", month: "long"}) : nameOf(state.stage); have = state.goals.map(g => g.have); gauge = state.fuel;
   $("goals").replaceChildren(...state.goals.map(g => {
     const li = make("li"); li.innerHTML = `${goalArt(g)}<b></b>`; // Antippen sagt in einem Satz, was hier noch fehlt
     li.onclick = () => { if (drag) return; clearTimeout(sayTimer); say("", g.have < g.need ? `${sentence([{...g, need: g.need - g.have}])}.` : T.goalDone); sayTimer = setTimeout(hint, 4000); }; return li;
@@ -178,6 +178,7 @@ function wake() { clearTimeout(idleTimer); hops.forEach(h => h.cancel()); hops =
 function idle() { wake(); if (settings.tips && playing() && !busy && !armed) idleTimer = setTimeout(nudge, settings.wait * 1000); }
 /* Im Rätsel hüpft erst nach einigen Versuchen etwas, und zwar der nächste Zug der Lösung, solange man auf ihrem Weg ist. */
 function clue() {
+  if (daily) return null;
   const plan = planNow(), dry = way.tries > 1 && plan.way && Rules.create(0, {plan}); if (!dry || !plan.way[state.count]) return null;
   for (const [a, b] of plan.way.slice(0, state.count)) if (b === undefined) Rules.tap(dry, a); else Rules.play(dry, a, b); const [a, b = a] = plan.way[state.count]; return dry.cells.every((l, c) => l === state.cells[c]) ? {a, b, cells: [a, b], size: 1} : null;
 }

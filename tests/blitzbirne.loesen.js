@@ -79,7 +79,9 @@ async function wipe(page) { for (let i = 0; i < 12 && await page.evaluate(() => 
 async function playNext(page, {wrong, skip = true, slow = 0} = {}) {
   await page.waitForFunction(() => run?.on && (!document.getElementById("card").hidden && !document.getElementById("card").classList.contains("gone") || stage?.open || run.score >= run.goal), null, {timeout: 30000, polling: 40}); const before = await now(page); if (!before.plan) return null;
   if (skip) { await wait(310); await page.evaluate(() => document.getElementById("card").click()); } await page.waitForFunction(() => stage?.open || run.score >= run.goal, null, {timeout: 6000, polling: 20}); await wait(slow);
-  await wipe(page); const {key, plan, score, count} = before; await (wrong && SPOIL[key] || SOLVE[key])(page, plan); await page.waitForFunction(([s, c]) => run && (run.score > s || run.count > c), [score, count], {timeout: 15000, polling: 30}).catch(() => { throw new Error(`${key} endet nicht`); });
+  await wipe(page); const {key, plan, score, count} = before, shown = await page.evaluate(() => document.getElementById("card").dataset.key);
+  if (shown !== key) throw new Error(`${key} sollte kommen, auf der Bühne ist ${shown}`); // Hat ein Test den Stand verstellt, fände der Löser seine Knöpfe nicht und liefe endlos
+  await (wrong && SPOIL[key] || SOLVE[key])(page, plan); await page.waitForFunction(([s, c]) => run && (run.score > s || run.count > c), [score, count], {timeout: 15000, polling: 30}).catch(() => { throw new Error(`${key} endet nicht`); });
   const after = await now(page); return {key, solved: after.score > score, plan};
 }
 module.exports = {playNext, now, SOLVE, SPOIL, wait, mazeWay, pay, frogWay, wipe, CARS, BREWS};

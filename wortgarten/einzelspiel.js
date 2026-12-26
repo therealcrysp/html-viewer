@@ -37,12 +37,7 @@ function startSolo() { wake(); freshSolo(); return dealSolo(); }
    Läuft wie ein Level, zählt aber weder für den Weg noch für gespeicherte Spiele. Bleibt nur der gelöste Tag. */
 let building = false, homeLand;
 async function openDaily(day, wanted) {
-  if (solo || net || !lex || building) return; building = true; let plan = null, since = performance.now();
-  for (let k = 0; !plan && wanted(); k++) { // Lässt sich aus einem Datum kein Rätsel bauen, kommt für alle dieselbe nächste Zahl dran
-    const steps = puzzleSteps(lex, daySeed(day) + k * 1e8, dayStage(day)); let r = steps.next();
-    for (; !r.done && wanted(); r = steps.next()) if (performance.now() - since > 30) { await new Promise(done => setTimeout(done)); since = performance.now(); }
-    plan = r.done ? r.value : null;
-  }
+  if (solo || net || !lex || building) return; building = true; const plan = await dayPlan(day, wanted, (base, stage) => puzzleSteps(lex, base, stage));
   building = false; if (!plan || !wanted() || solo || net) return; await shut(calendar.dialog);
   learn(["riddle", ...partsIn(plan)].filter(k => !known.has(k)), () => { if (solo || net) return; daily = {day, plan}; solo = trail = true; settings = soloSettings; homeLand = document.body.dataset.land; document.body.dataset.land = landOf(plan.stage).key; freshDaily(); enterSolo(true); });
 }

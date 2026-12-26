@@ -9,6 +9,7 @@ for (const [key, o] of Object.entries(SOLO)) {
 $("solo-go").onclick = () => { showPath(); scrollTo(0, 0); }; $("free-go").onclick = openSolo; $("menu").onclick = closeSolo;
 $("new").onclick = $("solo-again").onclick = async () => {
   if (drag || !solo) return; const open = $("settings"), sure = async text => { if (!await confirmed(text, T.startOver)) return false; if (open.open) open.close(); return solo; };
+  if (daily) { if (open.open) open.close(); if (!Rules.won(state)) { wake(); freshDaily(); return dealSolo(); } closeSolo(); return calendar.open(); }
   if (trail) {
     if (Rules.won(state)) return closeSolo(); if (!state.still && (state.count || state.bought) && !Rules.over(state) && !await sure(T.restartLevel(state.bought))) return;
     if (!Rules.over(state) && state.count * 2 >= state.tank) way.tries++; // Wer nach der Hälfte aufgibt, hat den Versuch auch verloren
@@ -51,5 +52,6 @@ $("sound-option").append(setting("sounds", {label: T.sounds, values: YES_NO}, "s
   const g = make("span", "gems"); g.append(...[..."dbce"].map(gem)); document.querySelector("#solo-go .art").append(g); }
 $("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.REFILL)); sayTimer = setTimeout(hint, 4000); };
 
+const calendar = createCalendar({store: "steinrennen-kalender", play: openDaily});
 useSize(8);
 showPet(); showHome(); followInvite();
