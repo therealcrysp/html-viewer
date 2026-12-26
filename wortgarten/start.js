@@ -17,11 +17,9 @@ $("new").onclick = $("solo-again").onclick = async () => {
   if ((state.count || state.bought) && !Rules.won(state) && !await sure(T.restartGame)) return; if (open.open) open.close(); startSolo();
 };
 $("settings-open").onclick = () => { if (drag) return; wake(); if (solo) refreshSolo(); $("settings").showModal(); $("settings").scrollTop = 0; };
-$("settings").onclick = e => { if (e.target === $("settings") || e.target.closest("[data-close]")) shut($("settings")); };
 $("settings").onclose = () => { if (busy || !solo) return; if (!trail && changedSolo() && untouched()) startSolo(); else idle(); };
 $("restart").onclick = () => { shut($("settings")); startSolo(); };
 
-for (const id of ["rules", "looks", "shop"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
 $("rules").onclose = $("looks").onclose = $("shop").onclose = () => { if ((solo || race?.dealt) && !busy) idle(); };
 /* Wie viel Platz unter dem Feld bleibt, bestimmt die Größe der Wörteranzeige. Allein weichen erst die Wörter, dann das längste Wort. Die Extras bleiben bis zuletzt. */
 function fitWords() {

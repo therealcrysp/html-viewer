@@ -1,6 +1,5 @@
 "use strict";
 /* Knöpfe, Menüs und der Start */
-for (const id of ["rules", "settings"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
 for (const b of document.querySelectorAll("[data-rules],[data-help]")) b.onclick = openRules;
 $("settings-open").onclick = () => { $("settings").showModal(); $("settings").scrollTop = 0; };
 $("fresh").onclick = async () => { if (!solo || run?.score && !run.only && $("finish").hidden && !await confirmed(T.giveUp, T.startOver)) return; if ($("settings").open) $("settings").close(); startSolo(run?.only ? {only: run.only, goal: Infinity} : {}); };

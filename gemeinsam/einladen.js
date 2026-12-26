@@ -5,11 +5,11 @@
 const GUEST = "M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zM2.500 19.500c.4-4 3-6 6.500-6s6.100 2 6.500 6M18.500 7.500v6M15.500 10.500h6", INVITED = /^#(\d{4})-([\da-f]{6})/.exec(location.hash) || [];
 const inviteLink = () => `${packs.ort || location.origin + location.pathname}#${room.code}-${room.pass}${GAME.lang ? `-${GAME.lang}` : ""}`;
 {
-  const d = make("dialog"), top = make("div", "top"), title = make("h2", "", T.invite), close = button(T.done, "", () => shut(d)), note = make("p"), code = make("div"), guests = make("p"), send = button("", "wide", sendInvite), open = button("", "", openInvite);
+  const d = make("dialog"), top = make("div", "top"), title = make("h2", "", T.invite), close = button(T.done), note = make("p"), code = make("div"), guests = make("p"), send = button("", "wide", sendInvite), open = button("", "", openInvite);
   const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
   d.id = "invite"; title.id = "invite-title"; note.id = "invite-note"; code.id = "qr"; guests.id = "guests"; send.id = "invite-send"; open.id = "invite-open"; close.dataset.close = "";
   d.setAttribute("aria-labelledby", title.id); code.setAttribute("role", "img"); code.setAttribute("aria-label", T.qrLabel); guests.setAttribute("role", "status");
-  send.innerHTML = icon("M12 14.500V3.500M7.500 8L12 3.500 16.500 8M6 12.500v6.500a1.500 1.500 0 0 0 1.500 1.500h9a1.500 1.500 0 0 0 1.500-1.500v-6.500"); send.append(make("span")); open.innerHTML = icon(GUEST); open.append(T.invite); top.append(title, close); d.append(top, note, code, send, guests); d.onclick = e => { if (e.target === d) shut(d); };
+  send.innerHTML = icon("M12 14.500V3.500M7.500 8L12 3.500 16.500 8M6 12.500v6.500a1.500 1.500 0 0 0 1.500 1.500h9a1.500 1.500 0 0 0 1.500-1.500v-6.500"); send.append(make("span")); open.innerHTML = icon(GUEST); open.append(T.invite); top.append(title, close); d.append(top, note, code, send, guests);
   d.onclose = () => $("code-card").after($("requests")); document.body.append(d); $("code-card").append(open);
 }
 /* Das Muster in ganzen Bildpunkten, damit die Kamera es gut lesen kann. Die drei Ecken sind abgerundet. */

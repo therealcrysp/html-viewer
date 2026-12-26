@@ -29,6 +29,7 @@ Object.assign(T, {
   playOn: "Weiterspielen",
   dropRace: "Rennen verwerfen",
   rulesLink: "Spielregeln",
+  allGames: "Alle Spiele", // Führt von der eigenen Seite eines Spiels zum App-Launcher
   whoAreYou: "Wer bist du?",
   host: "Spielleiter",
   hostNote: "Du eröffnest das Rennen und spielst mit.",

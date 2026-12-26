@@ -18,4 +18,3 @@ function drawBook() {
 /* Eine Zahl mit ihrer Beschriftung */
 const fact = (value, text, kind = "") => { const e = make("div", kind); e.append(value, make("span", "", text)); return e; };
 $("book-open").onclick = () => { drawBook(); $("book").showModal(); $("book").scrollTop = 0; };
-$("book").onclick = e => { if (e.target === $("book") || e.target.closest("[data-close]")) shut($("book")); };

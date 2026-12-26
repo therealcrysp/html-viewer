@@ -20,8 +20,9 @@ function showStep(next) {
   const old = step; if (gliding.includes($("home"))) return setStep(next);
   slide(panel(old), panel(next), depth(next) < depth(old), () => setStep(next));
 }
+/* Wer die eigene Seite des Spiels geöffnet hat, etwa über eine Einladung, findet oben links die anderen Spiele. Im Launcher führt der Griff zu ihnen. */
 function setStep(next) {
-  step = next; $("mode").hidden = !!step; $("back").hidden = !step; $("role").hidden = step !== "multi"; $("join").hidden = step !== "host" && step !== "guest"; if (!step) GAME.home();
+  step = next; $("mode").hidden = !!step; $("back").hidden = !step && !!packs.sprache; $("back").lastChild.data = step ? T.back : T.allGames; $("role").hidden = step !== "multi"; $("join").hidden = step !== "host" && step !== "guest"; if (!step) GAME.home();
   $("home").className = step || ""; drawCode(); if ($("join").hidden) return; // So bleibt der Kasten ganz, während er hinausfliegt
   const own = step === "host"; $("step-title").textContent = own ? T.youHost : T.youGuest; $("code-step").className = ""; $("code-step").hidden = own; $("create").hidden = !own;
 }
@@ -85,7 +86,7 @@ $("join").onsubmit = e => {
   $("code").blur(); awake(); enterLobby(code, myName(), undefined, code === INVITED[1] ? INVITED[2] : undefined);
 };
 $("code").oninput = () => { const v = $("code").value.replace(/\D/g, "").slice(0, 4); if (v !== $("code").value) $("code").value = v; drawCode(); };
-$("be-host").onclick = () => choose("host"); $("be-guest").onclick = () => choose("guest"); $("back").onclick = () => choose(step === "multi" ? null : "multi"); $("multi-go").onclick = () => choose("multi");
+$("be-host").onclick = () => choose("host"); $("be-guest").onclick = () => choose("guest"); $("back").onclick = () => { if (step) choose(step === "multi" ? null : "multi"); else location.href = new URL("../", location.href).href; }; $("multi-go").onclick = () => choose("multi");
 $("resume-drop").onclick = async () => { if (!await confirmed(recall()?.role === "host" ? T.dropHost : T.dropGuest, T.drop)) return; remember(null); GAME.forget(); showHome(); };
 $("resume-go").onclick = () => { const s = recall(); if (!s || !usable()) return showHome(); awake(); if (s.role === "host" && s.room) openLobby("", s); else enterLobby(s.code, s.name, s.token); };
 $("start-race").onclick = () => { awake(); net.start(); };

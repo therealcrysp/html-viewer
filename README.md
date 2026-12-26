@@ -1,7 +1,9 @@
 # App-Launcher
 
-Macht aus lokalen HTML-Dateien (`.html`, `.htm`, `.htmltoapp`) Apps auf einer eigenen Startseite, auch in Safari auf dem iPhone und in Chrome auf Android:
+Drei Spiele auf einer Startseite, dazu jede eigene HTML-Datei (`.html`, `.htm`, `.htmltoapp`) als App. Läuft im Browser, auch in Safari auf dem iPhone und in Chrome auf Android:
 https://therealcrysp.github.io/html-viewer/
+
+Ein Tipp auf ein Spiel lädt es einmal und startet es gleich. Danach steht es oben auf der Startseite, darunter das, was noch fehlt. Eigene Dateien kommen über das Plus dazu. Wer den Launcher zum Startbildschirm des Handys hinzufügt, startet ihn wie jede andere App im Vollbild. Wie das geht, zeigt ein Hinweis auf der Startseite.
 
 Bis Dezember 2026 hieß die Seite HTML-Öffner. Adresse und Speicherplätze heißen weiter so, damit nichts verloren geht.
 
@@ -9,7 +11,7 @@ Die Seite lädt ausgewählte Dateien nicht hoch. Eine geöffnete App füllt den 
 
 Oben rechts zeigt eine Flagge die Sprache. Dahinter lassen sich Deutsch und Russisch wählen, für den Launcher und die mitgelieferten Apps. Die Wahl bleibt im Browser gespeichert, beim ersten Besuch gilt die Sprache des Geräts.
 
-## Mitgelieferte Apps
+## Mitgelieferte Spiele
 
 ### Wortgarten (`wortgarten/`)
 
@@ -59,14 +61,15 @@ Kommt in einem Level von Wortgarten oder Sternreise etwas zum ersten Mal vor, ze
 
 Quer gehalten füllt das Feld die ganze Höhe, alles andere steht rechts daneben.
 
-Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet, das Spielen mit anderen braucht es nur zum Verbinden.
+Einmal geladen, laufen die Spiele allein ohne Internet, das Spielen mit anderen braucht es nur zum Verbinden. Wer über eine Einladung kommt, spielt auf der eigenen Seite des Spiels und findet dort oben links den Weg zu allen Spielen. Fügt man das Spiel danach im Launcher hinzu, kommen Figur, Münzen und Fortschritt mit.
 
-Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse. Finden sich die Geräte nicht direkt, helfen Server von Cloudflare (STUN) und PeerJS (TURN), die ebenfalls die IP-Adresse sehen. Namen, Spielzüge und Punkte gehen verschlüsselt von Gerät zu Gerät. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
+Die mitgelieferten Spiele dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse. Finden sich die Geräte nicht direkt, helfen Server von Cloudflare (STUN) und PeerJS (TURN), die ebenfalls die IP-Adresse sehen. Namen, Spielzüge und Punkte gehen verschlüsselt von Gerät zu Gerät. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
 
 ## Aufbau
 
-- `index.html` und `launcher/`: der Launcher und seine Texte in jeder Sprache
-- `gemeinsam/`: was mehrere Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung (`verbindung.js`), Lobby (`lobby.js`), Einladung (`einladen.js`, `qr.js`), Siegerehrung (`ergebnis.js`) und Töne (`klang.js`), die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`), Werkzeug für gezeichnete Bilder (`zeichnen.js`) und gemeinsame Texte
+- `index.html` und `launcher/`: der Launcher, in jeder Sprache seine Texte (`de.js`) und seine Beschreibung für den Startbildschirm (`de.webmanifest`), dazu das Symbol: gezeichnet in `symbol.svg`, daraus die Bilder in allen Größen und `icon.png` für das iPhone
+- In `launcher/` und im Ordner jedes Spiels: `vorschau.jpg`, das Bild neben einem verschickten Link. Titel und Text dazu stehen oben in der `index.html`
+- `gemeinsam/`: was mehrere Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung (`verbindung.js`), Lobby (`lobby.js`), Einladung (`einladen.js`, `qr.js`), Siegerehrung (`ergebnis.js`) und Töne (`klang.js`), Fenster, die sich wegwischen lassen (`fenster.js`, auch im Launcher), die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`), Werkzeug für gezeichnete Bilder (`zeichnen.js`) und gemeinsame Texte
 - `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Gezeichnete Level liegen in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`, die Kapitel der Regeln in `anleitung.js`, die Figuren in `figuren.js`
 - Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`) und die Symbole (`symbole.js`)
 - Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`), das Logbuch (`logbuch.js`) und die Symbole (`bilder.js`)
@@ -88,7 +91,7 @@ In `blitzbirne/spiele/` steht jedes Minispiel als Eintrag in `GAMES`: `plan` wü
 
 ### Neue Fassung und weitere Sprachen
 
-Der Launcher lädt eine Standardapp einmal mit allen Dateien und in allen Sprachen in den Browser und setzt sie beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, die `sprache/`-Ordner aller Spiele und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, dazu ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
+Der Launcher lädt ein mitgeliefertes Spiel einmal mit allen Dateien und in allen Sprachen in den Browser und setzt es beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, die `sprache/`-Ordner aller Spiele und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, in `launcher/` dazu die Beschreibung (Kürzel`.webmanifest`), außerdem ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
 
 ## Tests
 

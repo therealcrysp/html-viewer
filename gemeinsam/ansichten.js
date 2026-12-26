@@ -22,39 +22,16 @@ function slide(from, to, back, change, fade) {
     moves.push(from.animate({transform: [`translateX(${ahead}px)`, out]}, how), to.animate({transform: [start, "none"]}, how)); moves[1].onfinish = end;
   });
 }
-/* fade: true blendet über, "in" zoomt vom Weg ins Level, "out" zurück */
+/* Jede Ansicht beginnt oben. fade: true blendet über, "in" zoomt vom Weg ins Level, "out" zurück */
 const VIEWS = ["setup", "home", "path", "lobby", "game"].filter($);
 function view(name, fade) {
   const old = VIEWS.find(id => !$(id).hidden);
-  slide($(old), $(name), VIEWS.indexOf(name) < VIEWS.indexOf(old), () => { for (const id of VIEWS) $(id).hidden = id !== name; document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); GAME.shows(name); }, fade);
+  slide($(old), $(name), VIEWS.indexOf(name) < VIEWS.indexOf(old), () => { for (const id of VIEWS) $(id).hidden = id !== name; if (old !== name) scrollTo(0, 0); document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); GAME.shows(name); }, fade);
 }
-/* Schließt ein Menü: Es fährt nach unten hinaus. */
-async function shut(d) {
-  if (!d.open || d.classList.contains("shut")) return;
-  d.classList.remove("drag"); d.classList.add("shut"); d.style.transform = "translateY(100%)"; await pause(220);
-  if (d.open) d.close(); d.classList.remove("shut"); d.style.transform = "";
-}
-/* Tempo des Fingers in Pixeln je Millisekunde, gemessen über den letzten Moment. Hält er vor dem Loslassen an, ist es 0. */
-function trace() { let list = []; return {add: (at, v) => { list = [...list.filter(p => at - p.at < 100), {at, v}]; }, speed: at => { const now = list.filter(p => at - p.at < 100); return now.length < 2 ? 0 : (now.at(-1).v - now[0].v) / Math.max(1, now.at(-1).at - now[0].at); }}; }
-/* Wischen nach unten schließt jedes Menü außer dem Ergebnis: am Kopf immer, im Inhalt nur, wenn ganz nach oben gescrollt ist. Ein kurzer Schwung genügt: Entscheidend ist, wie weit die Bewegung noch auslaufen würde. Am unteren Bildschirmrand geht es nicht weiter, da reicht weniger. */
-for (const d of document.querySelectorAll("dialog:not(#result)")) {
-  let from = null, y = 0, edge = false, way;
-  d.addEventListener("touchstart", e => { const t = e.touches[0]; from = e.touches.length === 1 && !d.classList.contains("shut") ? {x: t.clientX, y: t.clientY, free: d.scrollTop <= 0 || !!e.target.closest(".top"), on: false} : from?.on ? from : null; if (!from?.on) { y = 0; way = trace(); way.add(e.timeStamp, 0); } }, {passive: true});
-  d.addEventListener("touchmove", e => {
-    if (!from) return;
-    const t = e.touches[0], dy = t.clientY - from.y;
-    if (!from.on) { if (!from.free || !e.cancelable || dy <= 0 || dy < Math.abs(t.clientX - from.x)) { if (dy || t.clientX !== from.x) from = null; return; } from.on = true; d.classList.add("drag"); }
-    if (e.cancelable) e.preventDefault(); y = Math.max(0, dy); edge = t.clientY > innerHeight - 24; way.add(e.timeStamp, y); d.style.transform = `translateY(${y}px)`; d.style.setProperty("--fade", Math.max(.15, 1 - y / d.clientHeight));
-  }, {passive: false});
-  d.ontouchend = d.ontouchcancel = e => {
-    if (!from?.on) return; from = null; d.classList.remove("drag"); d.style.removeProperty("--fade");
-    if (e.type === "touchend" && (y > 14 && (edge && y > 40 || y + 250 * way.speed(e.timeStamp) > Math.min(110, d.clientHeight * .3)))) shut(d); else d.style.transform = "";
-  };
-  d.oncancel = e => { e.preventDefault(); shut(d); };
-}
+for (const d of document.querySelectorAll("dialog:not(#result)")) sheet(d);
 /* Wischen nach rechts geht eine Ansicht zurück, wie der Pfeil oben links. Nicht auf dem Spielfeld, dort gehört jede Bewegung den Steinen, und nicht in Lobby und Rennen, sonst ist man aus Versehen draußen. */
 {
-  const exit = () => !$("path").hidden ? ["path", "path-back"] : !$("game").hidden ? solo && ["game", "menu"] : !$("home").hidden && !$("back").hidden && ["home", "back"]; let from = null, way;
+  const exit = () => !$("path").hidden ? ["path", "path-back"] : !$("game").hidden ? solo && ["game", "menu"] : !$("home").hidden && $("mode").hidden && ["home", "back"]; let from = null, way;
   addEventListener("touchstart", e => { const t = e.touches[0], out = e.touches.length === 1 && !gliding.length && !document.querySelector("dialog[open]") && !e.target.closest?.("#board,input") && exit(); if (from?.on) return; from = out ? {x: t.clientX, y: t.clientY, view: $(out[0]), button: $(out[1]), on: false} : null; way = trace(); way.add(e.timeStamp, 0); }, {passive: true});
   addEventListener("touchmove", e => {
     if (!from) return; const t = e.touches[0], dx = t.clientX - from.x, dy = t.clientY - from.y;

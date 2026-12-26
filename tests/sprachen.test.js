@@ -90,5 +90,20 @@ for (const lang of LANGS) test(`Wortgarten auf ${lang}: Buchstaben, Wörter und 
 
 test("Launcher: Wer offline ist, findet alle Dateien im Speicher des Browsers", () => {
   const sw = read("sw.js"), kept = JSON.parse(sw.match(/addAll\((\[[^\]]*\])\)/)[1]); for (const f of kept) assert.ok(fs.existsSync(path.join(root, f)), f);
-  const page = read("index.html"); for (const f of [page.match(/<script src="([^"]+)"/)[1], ...LANGS.map(l => page.match(/data-pakete="([^"]+)"/)[1].replace("*", l))]) assert.ok(kept.includes(f), f);
+  const page = read("index.html"); for (const f of [...[...page.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), ...LANGS.map(l => page.match(/data-pakete="([^"]+)"/)[1].replace("*", l))]) assert.ok(kept.includes(f), f);
+});
+
+test("Verschickte Links zeigen Titel, Text und Bild, und jede Seite hat ein Symbol", () => {
+  for (const name of ["launcher", ...APPS]) {
+    const page = read(name === "launcher" ? "index.html" : `${name}/index.html`), tag = k => page.match(new RegExp(`<meta property="og:${k}" content="([^"]+)">`))?.[1], own = packs.launcher.de, short = name === "launcher" ? JSON.parse(read("launcher/de.webmanifest")).description : own.standards[name].text;
+    assert.equal(tag("title"), name === "launcher" ? own.title : own.standards[name].title); assert.ok(tag("description").startsWith(short), `${name}: ${tag("description")}`); assert.equal(tag("image"), `https://therealcrysp.github.io/html-viewer/${name}/vorschau.jpg`);
+    const jpg = fs.readFileSync(path.join(root, name, "vorschau.jpg")), at = jpg.findIndex((b, i) => b === 0xff && [0xc0, 0xc2].includes(jpg[i + 1]) && jpg.readUInt16BE(i + 5) === 630); assert.ok(at > 0 && jpg.readUInt16BE(at + 7) === 1200, `${name}: 1200 × 630`); assert.ok(jpg.length < 3e5, `${name}: ${jpg.length} Bytes`);
+    const [icon] = page.match(/(?<=<link rel="apple-touch-icon" href=")[^"]+/), png = fs.readFileSync(path.join(root, name === "launcher" ? "" : name, icon)); assert.deepEqual([png.toString("latin1", 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)], ["PNG", 180, 180], `${name}: iPhones brauchen ein Bild aus Punkten`);
+  }
+});
+
+test("Launcher: lässt sich in jeder Sprache installieren und bleibt dabei dieselbe App", () => {
+  const list = LANGS.map(l => JSON.parse(read(`launcher/${l}.webmanifest`))), plain = m => ({...m, name: "", short_name: "", description: "", lang: ""}); assert.deepEqual(plain(list[1]), plain(list[0]));
+  for (const [i, m] of list.entries()) { assert.equal(m.lang, LANGS[i]); assert.equal(m.name, packs.launcher[LANGS[i]].title); assert.ok(m.description); assert.equal(m.display, "standalone"); for (const k of ["start_url", "scope"]) assert.equal(new URL(m[k], "https://x/html-viewer/launcher/de.webmanifest").href, "https://x/html-viewer/"); }
+  for (const {src, sizes} of list[0].icons) { const b = fs.readFileSync(path.join(root, "launcher", src)); assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, sizes, src); } assert.deepEqual(list[0].icons.map(i => `${i.sizes} ${i.purpose || ""}`.trim()), ["192x192", "512x512", "512x512 maskable"]);
 });
