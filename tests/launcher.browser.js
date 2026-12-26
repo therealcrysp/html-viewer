@@ -1,7 +1,7 @@
 /* App-Launcher im echten Browser prüfen: node tests/launcher.browser.js [Ordner für Bilder] [Teil des Namens einer Prüfung]
    Braucht Playwright mit Chromium. Alle Teile laufen gleichzeitig, jeder mit eigenem Speicher.
    Fremde Server gibt es nur scheinbar: Jeder Name unter evil.test führt zu einem Lauscher auf diesem Rechner. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), dgram = require("node:dgram"), fs = require("node:fs"), net = require("node:net"), path = require("node:path"), {serve, broker} = require("./laden.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), dgram = require("node:dgram"), fs = require("node:fs"), net = require("node:net"), path = require("node:path"), {serve, broker, grip} = require("./laden.js");
 const shots = process.argv[2];
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function until(test, what, ms = 12000) { for (const end = Date.now() + ms; Date.now() < end; await wait(50)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
@@ -53,7 +53,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
   const appOf = page => page.frameLocator("#frame iframe").frameLocator("iframe");
   const pick = (page, name, html) => page.setInputFiles("#file", {name, mimeType: "text/html", buffer: Buffer.from(html)});
   const load = async (page, html, name = "probe.html") => { await pick(page, name, html); await page.locator("#frame.ready").waitFor(); return appOf(page); };
-  const home = async page => { await page.click("#handle"); await page.click("#menu-home"); await page.locator("#home").waitFor(); };
+  const home = async page => { await grip(page); await page.click("#menu-home"); await page.locator("#home").waitFor(); };
   const yes = async page => { await wait(550); await page.locator("#ask-yes:visible,#ask-go:visible").click(); };
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
   const GERMAN = /[äöüßÄÖÜ„]|(?<![A-Za-z])(?:der|die|das|und|ist|mit|von|für|dein|deine|Spiel|Spieler|Regeln|Allein|Zusammen|Level|Punkte|Abbrechen|Weiter|Neu)(?![A-Za-z])/;
@@ -82,11 +82,12 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await until(async () => !await page.locator(".edge").count(), "Streifen verschwindet");
       await until(async () => !await page.locator("#handle.awake").count(), "Griff wird schmal"); await wait(350); await shot(page, "griff");
       const bar = await page.locator("#handle i").boundingBox(); assert.ok(bar.width <= 6 && bar.x > 380, "schmaler Strich am Rand");
-      await page.click("#handle"); assert.match(await page.textContent("#menu"), /Probe.*Kein Zugriff aufs Internet/s); await wait(250); await shot(page, "menue");
+      assert.ok(await page.evaluate(() => { const h = document.querySelector("#handle"), r = () => { const b = h.getBoundingClientRect(); return document.elementFromPoint(b.right - 40, b.top + 38)?.closest("#handle"); }; h.classList.add("awake"); const wide = !!r(); h.classList.remove("awake"); return wide && !!r(); }), "Solange der Griff noch breit aussieht, trifft ihn auch der Finger"); await wait(350);
+      await grip(page); assert.match(await page.textContent("#menu"), /Probe.*Kein Zugriff aufs Internet/s); await wait(250); await shot(page, "menue");
       await page.mouse.click(40, 600); assert.equal(await page.locator("#menu[open]").count(), 0, "Tippen daneben schließt das Menü");
       const b = await page.locator("#handle").boundingBox(); await page.mouse.move(b.x + 12, b.y + 38); await page.mouse.down(); await page.mouse.move(200, 400, {steps: 4}); await page.mouse.move(30, 560, {steps: 4}); await page.mouse.up();
       assert.equal(await page.locator("#menu[open]").count(), 0, "Ziehen öffnet kein Menü"); const c = await page.locator("#handle").boundingBox(); assert.ok(c.x < 5 && Math.abs(c.y + 38 - 560) < 4, "Griff links unten");
-      await page.click("#handle"); await wait(250); await shot(page, "menue-links"); await page.click("#menu-home"); assert.ok(await page.locator("#home").isVisible());
+      await grip(page); await wait(250); await shot(page, "menue-links"); await page.click("#menu-home"); assert.ok(await page.locator("#home").isVisible());
       assert.equal(await page.locator('meta[name="theme-color"]').first().getAttribute("content"), "#f2f2f7"); assert.equal((await top())[1], "rgb(242, 242, 247)"); await page.reload(); await page.locator(".app", {hasText: "Probe"}).click(); await until(async () => (await page.locator("#handle").boundingBox())?.x < 1, "Griff bleibt links");
       await page.goBack(); await page.locator("#home").waitFor();
     },
@@ -99,7 +100,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
     },
     async "Speicher: bleibt erhalten, gilt je App, hat eine Grenze und übersteht das Neuladen der App"() {
       const page = await device(), html = doc(`<p id="o"></p><button id="n">Neu</button><script>localStorage.setItem("n",+(localStorage.n||0)+1);o.textContent="Start "+localStorage.n;n.onclick=()=>location.reload()</script>`);
-      let app = await load(page, html); await app.getByText("Start 1").waitFor(); await app.locator("#n").click(); await app.getByText("Start 2").waitFor(); await page.click("#handle"); await page.click("#menu-reload"); await app.getByText("Start 3").waitFor();
+      let app = await load(page, html); await app.getByText("Start 1").waitFor(); await app.locator("#n").click(); await app.getByText("Start 2").waitFor(); await grip(page); await page.click("#menu-reload"); await app.getByText("Start 3").waitFor();
       await home(page); await page.reload(); await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("Start 4").waitFor(); await home(page);
       app = await load(page, doc(`<p id="o"></p><script>let t="";try{for(let i=0;i<30;i++)localStorage.setItem("k"+i,"x".repeat(1e6))}catch(e){t=e.name}
         for(let i=0;i<300;i++)localStorage.setItem("z",String(i)); parent.parent.postMessage({viewer:"data",key:"y",value:"y".repeat(9e6)},"*"); o.textContent=t+" "+localStorage.length+" "+(localStorage.n||"leer")</script>`), "zwei.html");
@@ -130,9 +131,9 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       const html = doc(`<p id="o">…</p><script>const g=h=>fetch("https://"+h+"/w").then(r=>r.text(),()=>"gesperrt");Promise.all([g("api.example.test"),g("api.example.test")]).then(async a=>{o.textContent=a[0]+" / "+(a[0]==="Sonne"?await g("anders.example.test"):"-")})</script>`), app = await load(page, html);
       await app.getByText("gesperrt / -").waitFor(); await page.locator("#ask[open]").waitFor(); assert.deepEqual(await page.locator("#ask-list li").allTextContents(), ["api.example.test"]); await wait(300); await shot(page, "frage"); await page.click("#ask-no");
       await wait(200); await home(page); await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); await wait(900); assert.equal(await page.locator("#ask[open]").count(), 0, "keine zweite Frage"); assert.deepEqual(calls, []);
-      await page.click("#handle"); assert.ok(await page.evaluate(async () => { const d = document.querySelector("#ask"); document.querySelector("#menu-net").click(); while (!d.open) await new Promise(requestAnimationFrame); document.querySelector("#ask-yes").click(); return d.open; }), "zu frühes Tippen zählt nicht"); await yes(page);
+      await grip(page); assert.ok(await page.evaluate(async () => { const d = document.querySelector("#ask"); document.querySelector("#menu-net").click(); while (!d.open) await new Promise(requestAnimationFrame); document.querySelector("#ask-yes").click(); return d.open; }), "zu frühes Tippen zählt nicht"); await yes(page);
       await app.getByText("Sonne / gesperrt").waitFor(); assert.deepEqual([...new Set(calls)], ["api.example.test"]); await page.locator("#ask[open]").waitFor(); assert.deepEqual(await page.locator("#ask-list li").allTextContents(), ["anders.example.test"]); await page.click("#ask-no");
-      await wait(200); await page.click("#handle"); assert.match(await page.textContent("#menu-info"), /^Internet: api\.example\.test$/); await page.click("#menu-home"); await page.click("#edit"); await page.locator(".app", {hasText: "Probe"}).click(); await wait(350); await shot(page, "details"); await page.click("#app-net"); await until(async () => await page.textContent("#app-web") === "Kein Zugriff aufs Internet", "Freigabe weg"); await page.click("#app-cancel"); await page.click("#edit");
+      await wait(200); await grip(page); assert.match(await page.textContent("#menu-info"), /^Internet: api\.example\.test$/); await page.click("#menu-home"); await page.click("#edit"); await page.locator(".app", {hasText: "Probe"}).click(); await wait(350); await shot(page, "details"); await page.click("#app-net"); await until(async () => await page.textContent("#app-web") === "Kein Zugriff aufs Internet", "Freigabe weg"); await page.click("#app-cancel"); await page.click("#edit");
       calls.length = 0; await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); assert.deepEqual(calls, []);
     },
     async "Links, Dateien, Standort und Zwischenablage gehen nur über die Rückfrage"() {
@@ -148,7 +149,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
     },
     async "Eigene Datei an der Stelle einer Standardapp bekommt deren Rechte nicht"() {
       const page = await device(); await page.click("#first-standard"); await page.locator(".standard", {hasText: "Sternreise"}).click(); await page.locator(".app", {hasText: "Sternreise"}).click(); const app = appOf(page); await app.locator("#solo-go").waitFor();
-      assert.equal(await app.locator("body").evaluate(() => typeof RTCPeerConnection), "function"); await page.click("#handle"); assert.match(await page.textContent("#menu-info"), /nur zum Spielen mit anderen/); await page.click("#menu-home");
+      assert.equal(await app.locator("body").evaluate(() => typeof RTCPeerConnection), "function"); await grip(page); assert.match(await page.textContent("#menu-info"), /nur zum Spielen mit anderen/); await page.click("#menu-home");
       await pick(page, "Steinrennen.html", doc(`<p id="o"></p><script>try{new RTCPeerConnection;o.textContent="offen"}catch(e){o.textContent=e.name}</script>`)); await page.locator("#same-dialog[open]").waitFor(); await page.getByText("Bestehende App ersetzen").click(); await app.getByText("NotAllowedError").waitFor(); await page.locator("#ask[open]").waitFor(); assert.match(await page.textContent("#ask-list"), /Andere Geräte/);
     },
     async "App aus mehreren Dateien: Stil, Bild, Skript und Unterseite"() {
@@ -205,7 +206,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       const page = await device(), app = appOf(page), marked = () => page.evaluate(() => window.marke === 1), later = () => page.evaluate(() => { const now = Date.now; Date.now = () => now() + 7e5; }), back = () => page.evaluate(() => { document.dispatchEvent(new Event("visibilitychange")); }); await add(page, "Sternreise"); await page.evaluate(() => { window.marke = 1; });
       await back(); await wait(300); assert.ok(await marked(), "Gleich danach nicht"); await later(); await back(); await wait(500); assert.ok(await marked(), "Dieselbe Fassung: nichts zu tun");
       await page.route(u => u.href === url, async r => { const a = await r.fetch(); r.fulfill({response: a, body: (await a.text()).replace(/version: (\d+)\}/, (_, n) => `version: ${+n + 1}}`)}); }); await page.locator(".app", {hasText: "Sternreise"}).click(); await app.locator("#solo-go").waitFor(); await later(); await back(); await wait(500); assert.ok(await marked(), "Nie mitten im Spiel");
-      await page.click("#handle"); await page.click("#menu-home"); await until(async () => !await marked().catch(() => true), "neu geladen"); await page.locator(".app", {hasText: "Sternreise"}).waitFor();
+      await grip(page); await page.click("#menu-home"); await until(async () => !await marked().catch(() => true), "neu geladen"); await page.locator(".app", {hasText: "Sternreise"}).waitFor();
     },
     async "Kein Name in den Spielen verdeckt etwas, das der Browser selbst so nennt"() { // Safari führt ein Skript sonst gar nicht erst aus
       const page = await device(), own = await page.context().newPage().then(p => p.evaluate(() => Object.getOwnPropertyNames(window))); for (const game of ["wortgarten", "sternreise", "blitzbirne"]) {
@@ -223,7 +224,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
     },
     async "Passt auch dunkel, quer und auf großen Bildschirmen"() {
       await Promise.all([["dunkel", {colorScheme: "dark"}], ["quer", {viewport: {width: 740, height: 340}}], ["gross", {viewport: {width: 1280, height: 800}, hasTouch: false}]].map(async ([name, more]) => {
-        const page = await device(more), app = await load(page, doc(`<p>Text</p><script>window.open("https://seite.example.test/")</script>`)); await app.getByText("Text").waitFor(); await page.locator("#ask[open]").waitFor(); await wait(400); await shot(page, `frage-${name}`); await page.click("#ask-no"); await wait(150); await page.click("#handle"); await wait(250); await shot(page, `menue-${name}`);
+        const page = await device(more), app = await load(page, doc(`<p>Text</p><script>window.open("https://seite.example.test/")</script>`)); await app.getByText("Text").waitFor(); await page.locator("#ask[open]").waitFor(); await wait(400); await shot(page, `frage-${name}`); await page.click("#ask-no"); await wait(150); await grip(page); await wait(250); await shot(page, `menue-${name}`);
         const [m, v] = [await page.locator("#menu").boundingBox(), page.viewportSize()]; assert.ok(m.x >= 0 && m.y >= 0 && m.x + m.width <= v.width && m.y + m.height <= v.height, `Menü passt ins Bild: ${name}`);
       }));
     },

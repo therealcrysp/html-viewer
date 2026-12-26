@@ -1,7 +1,7 @@
 /* Blitzbirne im echten Browser prüfen: node tests/blitzbirne.browser.js [Ordner für Bilder] [spiele|allein|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, versionOf, serve, read: source, broker} = require("./laden.js"), {playNext, now, SPOIL, wait, wipe} = require("./blitzbirne.loesen.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, versionOf, serve, read: source, broker, grip} = require("./laden.js"), {playNext, now, SPOIL, wait, wipe} = require("./blitzbirne.loesen.js");
 const shots = process.argv[2], part = process.argv[3], {T} = packOf(["gemeinsam/sprache/*.js", "blitzbirne/sprache/*.js"], "de"), {T: RU} = packOf(["gemeinsam/sprache/*.js", "blitzbirne/sprache/*.js"], "ru");
 async function until(test, what, ms = 15000) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
 
@@ -65,7 +65,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       await step("Als Standardapp im App-Launcher", async () => {
         const p = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, locale: "de-DE"}).then(c => c.newPage()); p.on("pageerror", e => problems.push(`Launcher ${e.message}`)); await p.goto(url); await p.click("#first-standard"); await wait(400); await shot(p, "launcher"); await p.locator(".standard", {hasText: "Blitzbirne"}).click(); await p.locator(".app", {hasText: "Blitzbirne"}).click();
         const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#gallery [data-key='legs']").click(); await app.locator("#card").click({timeout: 15000}); await app.locator("#scene .option").first().waitFor(); await wait(500); await shot(p, "launcher-spiel");
-        await app.locator("#menu").click(); await app.locator("#lengths input[value='10']").evaluate(e => e.click()); await wait(400); await p.click("#handle"); await p.click("#menu-home"); await p.locator(".app", {hasText: "Blitzbirne"}).click(); await app.locator("#solo-go").click(); assert.equal(await app.locator("#lengths input:checked").getAttribute("value"), "10", "Gemerkt über das Schließen hinaus");
+        await app.locator("#menu").click(); await app.locator("#lengths input[value='10']").evaluate(e => e.click()); await wait(400); await grip(p); await p.click("#menu-home"); await p.locator(".app", {hasText: "Blitzbirne"}).click(); await app.locator("#solo-go").click(); assert.equal(await app.locator("#lengths input:checked").getAttribute("value"), "10", "Gemerkt über das Schließen hinaus");
         assert.equal(+source("index.html").match(/file: "Blitzbirne\.html".*?version: (\d+)/)[1], game, "Fassung in beiden Dateien gleich"); await p.context().close();
       });
       await page.context().close();

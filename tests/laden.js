@@ -53,4 +53,8 @@ function broker() {
   }
   return self;
 }
-module.exports = {root, read, packOf, rulesOf, wordsOf, beginner, versionOf, serve, broker, LANGS};
+/* Tippt den Griff des App-Launchers an. Er ist breiter, solange er wach ist, deshalb trifft der Tipp den Rand, der immer dazugehört. */
+async function grip(page) {
+  await page.locator("#handle").waitFor(); const r = await page.locator("#handle").boundingBox(); await page.mouse.click(r.x < 99 ? r.x + 8 : r.x + r.width - 8, r.y + r.height / 2); await page.locator("#menu[open]").waitFor();
+}
+module.exports = {root, read, packOf, rulesOf, wordsOf, beginner, versionOf, serve, broker, grip, LANGS};

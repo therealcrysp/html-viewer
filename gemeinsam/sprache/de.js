@@ -100,9 +100,8 @@ Object.assign(T, {
   silent: "Das andere Handy antwortet nicht. Dort muss das Spiel offen und der Bildschirm an sein.",
 
   notFound: paragraph`
-    Die Lobby ist da, aber eure Handys finden keinen Weg zueinander.
-    Am besten geht ihr ins selbe WLAN, nur Gäste-WLANs sperren das oft.
-    Ein Hotspot klappt auch, die anderen schalten dann ihre mobilen Daten aus.
+    Die Lobby ist da, aber eure Handys finden nicht zueinander.
+    Geht am besten ins selbe WLAN oder in den Hotspot eines Handys.
   `,
 
   hostBroke: "Die Verbindung zum Spielleiter ist abgebrochen.",
@@ -267,8 +266,9 @@ Object.assign(T, {
   // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Verbinden",
-    wifi: "Am besten seid ihr alle im selben WLAN. Aus verschiedenen Netzen klappt es oft auch. Beim Beitreten braucht ihr Internet.",
+    wifi: "Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.",
     hotspot: "Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.",
+    far: "Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft auch, aber nicht immer.",
     lost: "Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.",
   },
 

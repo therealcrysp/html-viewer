@@ -120,13 +120,11 @@ Object.assign(T, {
   // Das andere Handy antwortet nicht. Dort muss das Spiel offen und der Bildschirm an sein.
   silent: "Другой телефон не отвечает. Там должна быть открыта игра и включён экран.",
 
-  // Die Lobby ist da, aber eure Handys finden keinen Weg zueinander.
-  // Am besten geht ihr ins selbe WLAN, nur Gäste-WLANs sperren das oft.
-  // Ein Hotspot klappt auch, die anderen schalten dann ihre mobilen Daten aus.
+  // Die Lobby ist da, aber eure Handys finden nicht zueinander.
+  // Geht am besten ins selbe WLAN oder in den Hotspot eines Handys.
   notFound: paragraph`
     Комната есть, но телефоны не могут найти друг друга.
-    Лучше всего подключиться к одной сети Wi‑Fi, только гостевые сети часто это блокируют.
-    Подойдёт и точка доступа с телефона, остальные тогда выключают мобильный интернет.
+    Лучше подключиться к одной сети Wi‑Fi или к точке доступа на одном из телефонов.
   `,
 
   hostBroke: "Связь с ведущим прервалась.", // Die Verbindung zum Spielleiter ist abgebrochen.
@@ -327,12 +325,14 @@ Object.assign(T, {
   connection: {
     title: "Подключение", // Verbinden
 
-    // Am besten seid ihr alle im selben WLAN. Aus verschiedenen Netzen klappt es oft auch.
-    // Beim Beitreten braucht ihr Internet.
-    wifi: "Лучше всем быть в одной сети Wi‑Fi. Из разных сетей часто тоже получается. Для входа нужен интернет.",
+    // Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.
+    wifi: "Лучше всего быть в одной сети Wi‑Fi. Для входа всем нужен интернет.",
 
     // Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.
     hotspot: "Без Wi‑Fi выручит точка доступа с телефона. Остальные тогда выключают мобильный интернет.",
+
+    // Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft auch, aber nicht immer.
+    far: "Из разных сетей или из гостевой часто тоже получается, но не всегда.",
 
     // Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.
     lost: "Если связь прервётся, просто играй дальше. Она вернётся сама.",

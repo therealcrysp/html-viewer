@@ -1,7 +1,7 @@
 /* Sternreise im echten Browser prüfen: node tests/steinrennen.browser.js [Ordner für Bilder] [allein|extras|gesten|weg|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {packOf, rulesOf, versionOf, serve, read: source, broker} = require("./laden.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {packOf, rulesOf, versionOf, serve, read: source, broker, grip} = require("./laden.js");
 const shots = process.argv[2], part = process.argv[3];
 const {createRules, makeStage, softer, partsIn, isPuzzle, pullOf} = rulesOf("sternreise", "createRules, makeStage, softer, partsIn, isPuzzle, pullOf"), KNOWN = {list: ["swap", "energy", "gift", "block", "slime", "pod", "dust", "frost", "core", "warp", "prism", "magma", "imp", "riddle", "pull"]};
 const {T} = packOf(["gemeinsam/sprache/*.js", "sternreise/sprache/*.js"], "de"), wait = ms => new Promise(done => setTimeout(done, ms));
@@ -330,7 +330,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
 
     await step("Als Standardapp im App-Launcher", async () => {
       const p = await device({}, "Launcher"); await p.goto(url); await p.click("#first-standard"); await shot(p, "launcher"); await p.locator(".standard", {hasText: "Sternreise"}).click(); await p.locator(".app", {hasText: "Sternreise"}).click(); const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await until(() => app.locator("#field .tile").count().then(n => n === 64), "Feld im Launcher"); await wait(1500); await shot(p, "launcher-spiel");
-      await p.click("#handle"); await p.click("#menu-home"); await p.locator(".app", {hasText: "Sternreise"}).click(); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await wait(600); assert.equal(await app.locator("#field .tile").count(), 64);
+      await grip(p); await p.click("#menu-home"); await p.locator(".app", {hasText: "Sternreise"}).click(); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await wait(600); assert.equal(await app.locator("#field .tile").count(), 64);
       assert.equal(+source("index.html").match(/file: "Steinrennen\.html".*?version: (\d+)/)[1], versionOf("sternreise"), "Fassung in beiden Dateien gleich");
     });
     }
