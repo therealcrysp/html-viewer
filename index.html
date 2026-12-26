@@ -669,20 +669,20 @@ const isStandard = app => app.standard !== undefined, standardOf = app => isStan
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
 /* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */
 const own = (list, s) => list.find(a => !isStandard(a) && mainName(a) === s.file && s.former.includes(look(a).auto));
-/* Holt die Startseite und alles, was sie nennt. Sprachpakete kommen in allen Sprachen mit, damit man auch ohne Internet wechseln kann. */
-const parse = text => new DOMParser().parseFromString(text, "text/html"), pathOf = (s, ref) => new URL(ref, `https://app/${s.id}/`).pathname.slice(1), packsOf = (doc, langs) => { const {pakete, spaeter = ""} = doc.querySelector("script[data-pakete]").dataset; return langs.flatMap(l => [pakete, spaeter].map(p => p.replaceAll("*", l).split(" ").filter(Boolean))); };
+/* Holt die Startseite und alles, was sie nennt. Sprachpakete kommen in allen Sprachen mit, damit man auch ohne Internet wechseln kann. tongues: die Sprachen einer App, nicht jede gibt es in allen. */
+const parse = text => new DOMParser().parseFromString(text, "text/html"), pathOf = (s, ref) => new URL(ref, `https://app/${s.id}/`).pathname.slice(1), tongues = doc => doc.querySelector("script[data-pakete]").dataset.sprachen?.split(" ") || LANGS, packsOf = (doc, langs) => { const {pakete, spaeter = ""} = doc.querySelector("script[data-pakete]").dataset; return langs.flatMap(l => [pakete, spaeter].map(p => p.replaceAll("*", l).split(" ").filter(Boolean))); };
 async function fetchFiles(s, step) {
   let count = 0, total = 50; const load = async (path, name = path) => { const r = await fetch(`${path}?v=${s.version}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const buffer = await r.arrayBuffer(); step?.(++count / total); return {name, type: "", buffer}; };
   const main = await load(`${s.id}/index.html`, s.file), doc = parse(decode(main.buffer));
-  const refs = [...[...doc.querySelectorAll('script[src],link[href]:not([rel="apple-touch-icon"])')].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, LANGS).flat()];
+  const refs = [...[...doc.querySelectorAll('script[src],link[href]:not([rel="apple-touch-icon"])')].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, tongues(doc)).flat()];
   const paths = [...new Set(refs.map(ref => pathOf(s, ref)))]; total = paths.length + 1; return [main, ...await Promise.all(paths.map(path => load(path)))];
 }
 /* Setzt eine Standardapp in der gewählten Sprache zu einer Seite zusammen. */
 function weave(app, s) {
-  const doc = parse(decode(app.files.find(f => f.name === s.file).buffer)), text = ref => decode(app.files.find(f => f.name === pathOf(s, ref)).buffer), [first, late] = packsOf(doc, [LANG]);
+  const doc = parse(decode(app.files.find(f => f.name === s.file).buffer)), text = ref => decode(app.files.find(f => f.name === pathOf(s, ref)).buffer), lang = tongues(doc).includes(LANG) ? LANG : "de", [first, late] = packsOf(doc, [lang]);
   const script = ref => Object.assign(doc.createElement("script"), {textContent: text(ref)}), scripts = [...doc.querySelectorAll("script[src]")];
   for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) l.replaceWith(Object.assign(doc.createElement("style"), {textContent: text(l.getAttribute("href"))}));
-  for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = LANG; n.dataset.ort = new URL(`${s.id}/`, location.href).href; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
+  for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = lang; n.dataset.ort = new URL(`${s.id}/`, location.href).href; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
   for (const l of doc.querySelectorAll("link")) l.remove();
   const rule = doc.querySelector('meta[http-equiv="Content-Security-Policy"]'); rule.content = rule.content.replace("script-src 'self'", "script-src 'unsafe-inline'").replace("style-src 'self'", "style-src");
   return `<!doctype html>${doc.documentElement.outerHTML}`;
