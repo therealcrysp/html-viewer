@@ -23,7 +23,7 @@ function slide(from, to, back, change, fade) {
   });
 }
 /* Jede Ansicht beginnt oben. fade: true blendet über, "in" zoomt vom Weg ins Level, "out" zurück */
-const VIEWS = ["setup", "home", "path", "lobby", "game"].filter($);
+const VIEWS = ["setup", "home", "garden", "path", "lobby", "game"].filter($);
 function view(name, fade) {
   const old = VIEWS.find(id => !$(id).hidden);
   slide($(old), $(name), VIEWS.indexOf(name) < VIEWS.indexOf(old), () => { for (const id of VIEWS) $(id).hidden = id !== name; if (old !== name) scrollTo(0, 0); document.body.classList.toggle("racing", name === "game"); document.body.classList.toggle("solo", solo); GAME.shows(name); }, fade);
@@ -31,7 +31,7 @@ function view(name, fade) {
 for (const d of document.querySelectorAll("dialog:not(#result)")) sheet(d);
 /* Wischen nach rechts geht eine Ansicht zurück, wie der Pfeil oben links. Nicht auf dem Spielfeld, dort gehört jede Bewegung den Steinen, und nicht in Lobby und Rennen, sonst ist man aus Versehen draußen. */
 {
-  const exit = () => !$("path").hidden ? ["path", "path-back"] : !$("game").hidden ? solo && ["game", "menu"] : !$("home").hidden && $("mode").hidden && ["home", "back"]; let from = null, way;
+  const exit = () => $("garden") && !$("garden").hidden ? ["garden", "garden-back"] : !$("path").hidden ? ["path", "path-back"] : !$("game").hidden ? solo && ["game", "menu"] : !$("home").hidden && $("mode").hidden && ["home", "back"]; let from = null, way;
   addEventListener("touchstart", e => { const t = e.touches[0], out = e.touches.length === 1 && !gliding.length && !document.querySelector("dialog[open]") && !e.target.closest?.("#board,input") && exit(); if (from?.on) return; from = out ? {x: t.clientX, y: t.clientY, view: $(out[0]), button: $(out[1]), on: false} : null; way = trace(); way.add(e.timeStamp, 0); }, {passive: true});
   addEventListener("touchmove", e => {
     if (!from) return; const t = e.touches[0], dx = t.clientX - from.x, dy = t.clientY - from.y;
