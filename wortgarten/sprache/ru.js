@@ -64,6 +64,27 @@ Object.assign(T, {
   bedLabel: (n, what) => `Место ${n}: ${what}`, // Platz …
   bedFree: "свободно", // frei
 
+  guestbook: "Книга гостей", // Gästebuch
+  wasHere: "Уже в гостях бывали", // War schon zu Besuch
+  neverSeen: "Пока не заглядывали", // War noch nicht da
+  likes: what => `Манит: ${what}`, // Kommt gern: …
+  // Gäste: Frosch, Ente, Schmetterling, Bienen, Vogel, Eichhörnchen, Katze, Eule, Igel
+  visitors: {
+    frog: "Лягушка", duck: "Утка", butterfly: "Бабочка", bee: "Пчёлы", bird: "Птичка", squirrel: "Белка",
+    cat: "Кошка", owl: "Сова", hedgehog: "Ёжик",
+  },
+  visitorSays: {
+    frog: "Ква! У воды так хорошо сидеть.", // Quak! Am Wasser sitzt es sich herrlich.
+    duck: "Утка делает круг и довольно кивает.", // Die Ente dreht eine Runde und nickt zufrieden.
+    butterfly: "Бабочка лакомится твоими цветами.", // Der Schmetterling nascht an deinen Blüten.
+    bee: "Жу-жу! Пчёлам здесь вкусно.", // Summ, summ! Hier schmeckt es den Bienen.
+    bird: "Птичка поёт тебе песенку.", // Der Vogel zwitschert dir ein kleines Lied.
+    squirrel: "Белка спрятала здесь орешек.", // Das Eichhörnchen hat hier eine Nuss versteckt.
+    cat: "Кошка мурчит и устраивается поудобнее.", // Die Katze schnurrt und macht es sich gemütlich.
+    owl: "Уху! Сове нравится твой тёплый свет.", // Schuhu! Die Eule mag dein warmes Licht.
+    hedgehog: "Ёжик принюхивается: ему тут уютно.", // Der Igel schnuppert und fühlt sich hier wohl.
+  },
+
   // Dinge für den eigenen Garten
   decor: {
     flowers: "Цветы", // Blumen

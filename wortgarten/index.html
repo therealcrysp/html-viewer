@@ -73,12 +73,13 @@
 <div id="garden" hidden>
   <header><button id="garden-back" class="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{{back}}</button><span class="purse coin" role="status"><b data-coins>0</b></span></header>
   <h1>{{myGarden}}</h1>
-  <div id="garden-plot" class="paint" data-land="farm"><div id="garden-fence"></div><div id="garden-beds"></div></div>
+  <div id="garden-plot" class="paint" data-land="farm"><div id="garden-fence"></div><div id="garden-lawn"><div id="garden-beds"></div><div id="garden-guests"></div></div></div>
   <p id="garden-hint" role="status"></p>
   <button id="garden-stow" class="wide second" type="button" hidden>{{putAway}}</button>
   <h2 id="shed-title" hidden>{{shed}}</h2>
   <div id="shed"></div>
   <button id="garden-shop" class="wide" type="button">{{nursery}}</button>
+  <button id="garden-book" class="wide second" type="button">{{guestbook}}</button>
 </div>
 <div id="path" hidden>
   <div id="vista" aria-hidden="true"></div><canvas id="film" aria-hidden="true" hidden></canvas>
@@ -145,6 +146,10 @@
   <div class="top"><h2 id="nursery-title">{{nursery}}</h2><span class="purse coin" role="status"><b data-coins>0</b></span><button type="button" data-close>{{done}}</button></div>
   <p>{{nurseryNote}}</p>
   <div id="nursery-goods"></div>
+</dialog>
+<dialog id="guestbook" aria-labelledby="guestbook-title">
+  <div class="top"><h2 id="guestbook-title">{{guestbook}}</h2><button type="button" data-close>{{done}}</button></div>
+  <div id="guestbook-list"></div>
 </dialog>
 <dialog id="book" aria-labelledby="book-title">
   <div class="top"><h2 id="book-title">{{book}}</h2><button type="button" data-close>{{done}}</button></div>

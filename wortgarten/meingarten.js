@@ -33,12 +33,51 @@ const DECOR = {
 };
 const decorArt = kind => `<svg class="paint bloom still" data-land="farm" viewBox="-40 -66 80 74" aria-hidden="true">${DECOR[kind].art()}</svg>`;
 
+/* ---------- Besuch ----------
+   Wer wozu kommt, die Reihenfolge ist die im Gästebuch. Neue Figuren stehen mit dem Fuß auf der Null. */
+const creature = inner => `<svg viewBox="-22 -38 44 42" aria-hidden="true">${inner}</svg>`;
+const racer = kind => `<svg class="horse" viewBox="0 0 120 90" aria-hidden="true">${PETS[kind].body}</svg>`;
+const eyes = (xs, y, r = 2) => xs.map(x => `<circle cx="${x}" cy="${y}" r="${r}" fill="#2a1a14"/>`).join("");
+const GUESTS = {
+  frog: {likes: ["pond", "well"], art: () => creature('<ellipse cx="-12" cy="-3" rx="8" ry="4" fill="#3f8f3a"/><ellipse cx="12" cy="-3" rx="8" ry="4" fill="#3f8f3a"/>'
+    + '<ellipse cy="-11" rx="14" ry="11" fill="#5fb84a"/><ellipse cy="-8" rx="9" ry="7" fill="#d6f0a8"/><circle cx="-7" cy="-22" r="6" fill="#5fb84a"/>'
+    + '<circle cx="7" cy="-22" r="6" fill="#5fb84a"/><circle cx="-7" cy="-23" r="3.600" fill="#fff"/><circle cx="7" cy="-23" r="3.600" fill="#fff"/>' + eyes([-7, 7], -23)
+    + '<path d="M-7-13q7 6 14 0" fill="none" stroke="#2a5a22" stroke-width="1.600" stroke-linecap="round"/>')},
+  duck: {likes: ["pond"], art: () => `<svg viewBox="-16 -23 32 30" aria-hidden="true">${duckBody("#ffd75e")}</svg>`},
+  butterfly: {likes: ["flowers", "bush", "sunflowers"], art: () => creature('<g fill="#c79bff" stroke="#7a4fc0" stroke-width="1.400"><ellipse cx="-10" cy="-27" rx="10" ry="9"/>'
+    + '<ellipse cx="10" cy="-27" rx="10" ry="9"/><ellipse cx="-8" cy="-13" rx="7" ry="7"/><ellipse cx="8" cy="-13" rx="7" ry="7"/></g>'
+    + '<circle cx="-11" cy="-28" r="3" fill="#fff"/><circle cx="11" cy="-28" r="3" fill="#fff"/><rect x="-2.500" y="-30" width="5" height="24" rx="2.500" fill="#4a2c1c"/>'
+    + '<path d="M-1-30q-2-6-6-7M1-30q2-6 6-7" fill="none" stroke="#4a2c1c" stroke-width="1.400" stroke-linecap="round"/>')},
+  bee: {likes: ["hive"], art: () => THING.bee},
+  bird: {likes: ["tree", "fountain", "arbour"], art: () => creature('<path d="M-4-6v6M4-6v6" stroke="#8a5a2c" stroke-width="2"/><path d="M-9-15l-12-7 3 13z" fill="#2f6fc0"/>'
+    + '<ellipse cy="-14" rx="13" ry="10" fill="#4f9be6"/><ellipse cx="3" cy="-11" rx="8" ry="6" fill="#ffd9a0"/><circle cx="7" cy="-23" r="8" fill="#4f9be6"/>'
+    + '<path d="M14-24l7 2-7 3z" fill="#ff9a3d"/><path d="M-8-17q8-4 10 4-8 3-10-4z" fill="#2f6fc0"/>' + eyes([9], -25))},
+  squirrel: {likes: ["tree"], art: () => creature('<path d="M-5-3C-22 0-24-22-14-32c7-7 16-2 11 4-3-3-8 1-7 7 1 7 9 9 8 16z" fill="#c4622a"/>'
+    + '<ellipse cx="3" cy="-10" rx="9" ry="11" fill="#d9773a"/><ellipse cx="6" cy="-8" rx="5" ry="7" fill="#ffe2c0"/><circle cx="7" cy="-25" r="8" fill="#d9773a"/>'
+    + '<path d="M1-30l1-8 5 6zM9-32l5-6v9z" fill="#c4622a"/><ellipse cx="7" cy="-1" rx="8" ry="2.500" fill="#c4622a"/><circle cx="14" cy="-13" r="4" fill="#8a5a2c"/>'
+    + eyes([9], -26) + eyes([15], -23, 1.5))},
+  cat: {likes: ["bench"], art: () => racer("katze")},
+  owl: {likes: ["lantern"], art: () => creature('<path d="M-13-28l-1-10 9 5h10l9-5-1 10z" fill="#8a6240"/><ellipse cy="-16" rx="14" ry="16" fill="#8a6240"/>'
+    + '<ellipse cy="-10" rx="9" ry="9" fill="#e8cfa4"/><circle cx="-6" cy="-24" r="6.500" fill="#fff6e8"/><circle cx="6" cy="-24" r="6.500" fill="#fff6e8"/>'
+    + eyes([-6, 6], -24, 2.8) + '<path d="M-3-19h6l-3 5z" fill="#ff9a3d"/><path d="M-6-1v2M-3-1v2M3-1v2M6-1v2" stroke="#ff9a3d" stroke-width="2"/>')},
+  hedgehog: {likes: ["mushrooms"], art: () => racer("igel")}
+};
+/* Höchstens zwei bis drei auf einmal, bei jedem Besuch reihum andere. Wer schon da war, steht im Gästebuch. */
+function guestsNow() {
+  const {beds, guests, visits} = myGarden, here = Object.keys(GUESTS).filter(k => GUESTS[k].likes.some(d => beds.includes(d)));
+  const now = Array.from({length: Math.min(here.length, 2 + visits % 2)}, (_, i) => here[(visits + i) % here.length]);
+  const first = now.filter(k => !guests.includes(k)); if (first.length) { guests.push(...first); storeGarden(); }
+  return now;
+}
+const visitGarden = () => { myGarden.visits = whole(myGarden.visits + 1); storeGarden(); };
+
 /* beds: was auf jedem Platz steht, "" ist frei. shed: wie viele Stücke je Sorte im Schuppen liegen. */
-const myGarden = {beds: [], shed: {}};
+const myGarden = {beds: [], shed: {}, guests: [], visits: 0};
 {
   let g = {}; try { g = parse(localStorage.getItem(MY_GARDEN)); } catch (e) {}
   for (let i = 0; i < BEDS; i++) myGarden.beds[i] = Object.hasOwn(DECOR, g.beds?.[i]) ? g.beds[i] : "";
   for (const kind in DECOR) myGarden.shed[kind] = whole(g.shed?.[kind]);
+  myGarden.guests = Object.keys(GUESTS).filter(k => Array.isArray(g.guests) && g.guests.includes(k)); myGarden.visits = whole(g.visits);
 }
 const storeGarden = () => { try { localStorage.setItem(MY_GARDEN, JSON.stringify(myGarden)); return true; } catch (e) { return false; } };
 /* Bezahlt wird erst, wenn der Kauf gespeichert ist */
@@ -79,6 +118,30 @@ function drawGarden() {
   $("garden-hint").textContent = held?.kind ? T.placeHint(T.decor[held.kind]) : held ? T.moveHint(T.decor[beds[held.bed]])
     : beds.some(Boolean) || stored.length ? T.gardenHint : T.gardenEmpty;
   $("garden-stow").hidden = held?.bed === undefined;
+  drawGuests();
+}
+/* Jeder Gast sitzt vorn an dem Platz, der ihn angelockt hat, ein zweiter dort links. Beim Setzen lassen sie die Plätze frei. */
+let seated = "";
+function drawGuests() {
+  const {beds} = myGarden, taken = [], seats = guestsNow().map(kind => {
+    const near = beds.flatMap((d, i) => GUESTS[kind].likes.includes(d) ? [i] : []), bed = near.find(i => !taken.includes(i)) ?? near[0];
+    const left = taken.includes(bed); taken.push(bed); return {kind, bed, left};
+  }), sign = JSON.stringify(seats);
+  $("garden-guests").classList.toggle("aside", !!held);
+  if (sign === seated) return; seated = sign; // Sonst hüpfen sie bei jedem Tippen neu herein
+  $("garden-guests").replaceChildren(...seats.map(({kind, bed, left}) => {
+    const b = button("", "", () => { $("garden-hint").textContent = T.visitorSays[kind]; });
+    b.innerHTML = GUESTS[kind].art(); b.setAttribute("aria-label", T.visitors[kind]);
+    b.style.cssText = `grid-area:${Math.floor(bed / 3) + 1}/${bed % 3 + 1};justify-self:${left ? "start" : "end"}`; return b;
+  }));
+}
+function openGuestbook() {
+  wake(); $("guestbook-list").replaceChildren(...Object.entries(GUESTS).map(([kind, {likes, art}]) => {
+    const seen = myGarden.guests.includes(kind), row = make("div", seen ? "good-row" : "good-row unseen"), p = make("p");
+    row.innerHTML = art(); p.append(make("b", "", T.visitors[kind]), make("small", "", seen ? T.wasHere : T.neverSeen),
+      make("span", "", T.likes(likes.map(d => T.decor[d]).join(", ")))); row.append(p); return row;
+  }));
+  $("guestbook").showModal(); $("guestbook").scrollTop = 0;
 }
 function tapBed(i) {
   if (held?.bed === i) held = null; else if (held) { putDecor(held, i); held = null; sound.put(); } else if (myGarden.beds[i]) held = {bed: i};
@@ -96,7 +159,8 @@ function drawNursery() {
   }));
 }
 function openNursery() { wake(); drawNursery(); $("nursery").showModal(); $("nursery").scrollTop = 0; }
-$("garden-go").onclick = () => { held = null; drawGarden(); showCoins(); view("garden"); };
+$("garden-go").onclick = () => { held = null; seated = ""; visitGarden(); drawGarden(); showCoins(); view("garden"); };
 $("garden-back").onclick = () => { showHome(); scrollTo(0, 0); };
 $("garden-shop").onclick = openNursery;
+$("garden-book").onclick = openGuestbook;
 $("garden-stow").onclick = () => { stowDecor(held.bed); held = null; sound.put(); drawGarden(); };
