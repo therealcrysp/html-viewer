@@ -7,15 +7,15 @@ let solo = false, trail = false; // solo: Das Einzelspiel liegt auf dem Feld. tr
 const pace = () => (queued ? .5 : 1) * (state?.wild && heat > 3 ? .75 : 1), beat = ms => pause(ms * pace());
 
 /* Der Host stellt sie vor dem Rennen ein, sie gelten für alle. */
-const YES_NO = [[true, T.yes], [false, T.no]], SETTINGS = "steinrennen-einstellungen";
+const YES_NO = [[true, T.yes], [false, T.no]];
 const OPTIONS = {
   minutes: {label: T.minutesLabel, values: [[1, "1"], [3, "3"], [5, "5"], [10, "10"]], start: 5},
   goal: {label: T.goalLabel, values: [300, 500, 1000, 2000].map(n => [n, num(n)]), start: 1000},
   level: {label: T.levelLabel, values: Object.entries(T.levels), start: "mittel"},
-  size: {label: T.sizeLabel, values: [[6, "6 × 6"], [7, "7 × 7"], [8, "8 × 8"]], start: 8},
-  extras: {label: T.extras, values: YES_NO, start: true},
-  tips: {label: T.tips, values: YES_NO, start: true},
-  wait: {label: T.waitLabel, values: [5, 10, 20].map(n => [n, T.seconds(n)]), start: 10}
+  size: {label: T.sizeLabel, values: [[6, "6 × 6"], [7, "7 × 7"], [8, "8 × 8"]], start: 8, more: true},
+  extras: {label: T.extras, values: YES_NO, start: true, more: true},
+  tips: {label: T.tips, values: YES_NO, start: true, more: true},
+  wait: {label: T.waitLabel, values: [5, 10, 20].map(n => [n, T.seconds(n)]), start: 10, more: true, only: "tips"}
 };
 function useSize(size, level) {
   SIZE = size; Rules = createRules(size, level); $("board").style.setProperty("--s", size);

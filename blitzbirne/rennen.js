@@ -12,13 +12,13 @@ Object.assign(GAME, {
   home: () => noteSolo(), forget() { try { localStorage.removeItem(KEPT); } catch (e) {} },
   /* Das Rennen öffnet sich. Wer die Seite neu geladen hat, macht dort weiter, wo er war. */
   enter() {
-    for (const d of document.querySelectorAll("dialog[open]:not(#result)")) d.close(); stopRun(); solo = false; const {id, seed} = room.game, {goal} = room.options; race = {id, seen: Object.fromEntries(room.players.map(p => [p.id, p.throws]))}; let kept = {}; try { kept = parse(localStorage.getItem(KEPT)); } catch (e) {}
+    stopRun(); solo = false; const {id, seed} = room.game, {goal} = room.options; race = {id, seen: Object.fromEntries(room.players.map(p => [p.id, p.throws]))}; let kept = {}; try { kept = parse(localStorage.getItem(KEPT)); } catch (e) {}
     const old = kept.id === id ? kept : {}, mine = room.players.find(p => p.id === me); run = newRun({id, seed, goal, list: seriesOf(seed, goal), began: room.startsAt}); for (const k of ["score", "count", "tries", "streak", "time", "throws", "aim", "prank"]) run[k] = whole(old[k]);
     if (mine && mine.score > run.score) { run.score = mine.score; run.count = mine.count; run.tries = 0; } view("game"); $("say").textContent = T.firstOf(goal); drawRun(); awake(); scrollTo(0, 0); saveRun();
   },
   leave: stopRun,
   render() { if (!run || !room.options) return; drawTrack(); drawUnder(); checkPranks(); $("net").hidden = !net?.lost; if (run.on && run.score >= run.goal && room.phase === "race") atHome(); },
-  result() { if (run?.on) { nextStep(); clearMess(); } showResult({why: room.why === "goal" ? T.whyGoal(room.options.goal) : room.why === "alone" ? T.whyAlone : T.whyTime, detail: p => T.resultLine({...p, goal: room.options.goal}), value: p => p.score}); },
+  result() { if (run?.on) { nextStep(); clearMess(); } showResult({detail: p => T.resultLine({...p, goal: room.options.goal}), value: p => p.score}); },
   applause(mine) { sound.home(); if (mine) sound.applause(); }
 });
 function runner(id, kind) { const e = racer(id, kind); e.classList.add("run"); return e; }

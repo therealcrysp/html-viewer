@@ -1,10 +1,11 @@
 "use strict";
 /* ---------- Siegerehrung ----------
-   Treppchen, Rangliste und Konfetti nach einem Rennen. why: warum es vorbei ist, detail(p): klein unter dem Namen, value(p): rechts in der Zeile. GAME.applause spielt den Tusch. */
+   Treppchen, Rangliste und Konfetti nach einem Rennen. detail(p): klein unter dem Namen, value(p): rechts in der Zeile, gold: verdiente Münzen, wenn es welche gibt. GAME.applause spielt den Tusch. */
 let party = null;
-function showResult({why, detail, value}) {
+function showResult({detail, value, gold}) {
   const {players, winners} = room, names = winners.map(id => players.find(p => p.id === id)?.name).filter(Boolean), d = $("result"), mine = winners.includes(me);
-  $("result-title").textContent = winners.length > 1 ? T.draw(names) : mine ? T.won : T.hasWon(names[0]); $("result-why").textContent = why; if (!d.open) GAME.applause(mine);
+  $("result-title").textContent = winners.length > 1 ? T.draw(names) : mine ? T.won : T.hasWon(names[0]); $("result-why").textContent = room.why === "goal" ? T.whyGoal(room.options.goal) : room.why === "alone" ? T.whyAlone : T.whyTime; if (!d.open) GAME.applause(mine);
+  if (gold) $("result-coins").textContent = T.forShop(gold); if (gold || gold === 0 && !d.open) $("result-coins").hidden = !gold;
   const order = [...players].sort((a, b) => (a.finish || 9) - (b.finish || 9) || winners.includes(b.id) - winners.includes(a.id) || a.gone - b.gone || b.score - a.score);
   const place = p => p.finish ? p.finish : winners.includes(p.id) ? 1 : 1 + order.filter(q => q.finish || winners.includes(q.id) || !p.gone && !q.gone && q.score > p.score || p.gone && (!q.gone || q.score > p.score)).length;
   redraw("podium", [room.game?.id, order.map(p => [p.id, place(p), petOf(p)])], () => [1, 0, 2].filter(i => order[i]).map(i => {

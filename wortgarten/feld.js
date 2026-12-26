@@ -8,16 +8,16 @@ const armed = new Set(); // Angetippte Extras, die noch auf fallende Steine wart
 let solo = false, trail = false; // solo: das Einzelspiel liegt auf dem Feld, trail: davon ein Level auf dem Weg
 
 /* Der Host stellt sie vor dem Rennen ein, sie gelten für alle. */
-const YES_NO = [[true, T.yes], [false, T.no]], SETTINGS = "wortrennen-einstellungen";
+const YES_NO = [[true, T.yes], [false, T.no]];
 const OPTIONS = {
   minutes: {label: T.minutesLabel, values: [[1, "1"], [3, "3"], [5, "5"]], start: 5},
   goal: {label: T.goalLabel, values: [200, 300, 500, 1000].map(n => [n, num(n)]), start: 300},
   level: {label: T.levelLabel, values: Object.entries(T.levels), start: "mittel"},
-  size: {label: T.sizeLabel, values: [[6, "6 × 6"], [7, "7 × 7"], [8, "8 × 8"]], start: 8},
-  extras: {label: T.extras, values: YES_NO, start: true},
-  tips: {label: T.tips, values: YES_NO, start: true},
-  wait: {label: T.waitLabel, values: [15, 30, 60].map(n => [n, T.seconds(n)]), start: 15},
-  blue: {label: T.blue, values: YES_NO, start: true}
+  size: {label: T.sizeLabel, values: [[6, "6 × 6"], [7, "7 × 7"], [8, "8 × 8"]], start: 8, more: true},
+  extras: {label: T.extras, values: YES_NO, start: true, more: true},
+  tips: {label: T.tips, values: YES_NO, start: true, more: true},
+  wait: {label: T.waitLabel, values: [15, 30, 60].map(n => [n, T.seconds(n)]), start: 15, more: true, only: "tips"},
+  blue: {label: T.blue, values: YES_NO, start: true, more: true}
 };
 
 /* Alle gültigen Wörter. mine: die lesbaren Listen, ein dort ergänztes Wort gilt auch, wenn es in der großen fehlt. */
