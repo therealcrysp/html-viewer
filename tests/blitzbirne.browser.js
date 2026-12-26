@@ -26,6 +26,9 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
         await Promise.all(pages.map(async (page, i) => { for (const key of keys.filter((_, k) => k % 3 === i)) { await page.evaluate(([key, seed]) => startSolo({only: key, goal: Infinity, seed}), [key, 11 + i]); const r = await playNext(page).catch(e => ({why: e.message.split("\n")[0]})); if (!r.solved) { failed.push(`${key}: ${r.why || "falsch"}`); await shot(page, `daneben-${key}`); } } }));
         assert.deepEqual(failed, []); await Promise.all(pages.map(p => p.context().close()));
       });
+      await step("Wer beim Zuschauen den Zuruf verpasst, ist trotzdem noch dran", async () => {
+        await Promise.all(["cups", "choir"].map(async key => { const p = await device(key); await p.evaluate(key => startSolo({only: key, goal: Infinity, seed: 5}), key); const r = await playNext(p, {slow: 6500}); assert.ok(r.solved, key); await p.context().close(); }));
+      });
       await step("Falsche Antwort: Zwangspause, dann dasselbe Minispiel mit neuer Aufgabe, jeder weitere Fehler dauert länger", async () => {
         const page = await device("Fehler"), waits = []; await page.evaluate(() => startSolo({only: "legs", goal: Infinity, seed: 4}));
         for (let i = 0; i < 2; i++) { const r = await playNext(page, {wrong: true}), t = Date.now(); assert.equal(r.solved, false); await page.locator("#fine").waitFor(); if (!i) await shot(page, "zwangspause"); await page.locator("#card").waitFor(); waits.push(Date.now() - t); const n = await now(page); assert.deepEqual([n.score, n.count, n.tries], [0, i + 1, i + 1]); assert.notDeepEqual(n.plan, r.plan); assert.equal(await text(page, "slips"), String(i + 1)); }
