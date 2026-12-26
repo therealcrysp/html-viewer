@@ -1,7 +1,7 @@
 /* Hilfen für alle Tests: Quelltexte lesen und die Seiten wie GitHub Pages ausliefern */
 const fs = require("fs"), path = require("path"), http = require("http"), zlib = require("zlib"), root = path.join(__dirname, "..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8"), LANGS = ["de", "ru"];
-const TYPES = {html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", webmanifest: "application/manifest+json"};
+const TYPES = {html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webmanifest: "application/manifest+json"};
 /* Lädt Sprachpakete zusammen mit den Helfern aus gemeinsam/sprache.js. files: ihre Pfade, der Stern steht für die Sprache */
 const packOf = (files, lang) => new Function("document", "localStorage", "navigator", `${read("gemeinsam/sprache.js")}; ${files.map(f => read(f.replace("*", lang)).replace('"use strict";', "")).join(";")}; return {T, many, listed, paragraph}`)({currentScript: {dataset: {sprache: lang}}, documentElement: {}}, {}, {language: lang});
 /* Die Regeln eines Spiels ohne Anzeige. lang: Sprache, aus deren Paket Wortgarten seine Buchstaben nimmt */

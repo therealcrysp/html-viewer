@@ -17,6 +17,14 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png" sizes="180x180">
 <link rel="icon" href="launcher/symbol.svg" type="image/svg+xml">
+<!-- So sieht ein verschickter Link aus. Die Vorschau entsteht ohne Skripte, deshalb steht ihr Text hier und nur auf Deutsch. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="App-Launcher">
+<meta property="og:description" content="Drei Spiele für zwischendurch, allein oder zusammen mit anderen">
+<meta property="og:image" content="https://therealcrysp.github.io/html-viewer/launcher/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script src="gemeinsam/sprache.js" data-pakete="launcher/*.js"></script>
 <script src="gemeinsam/fenster.js"></script>
 <style>
@@ -65,7 +73,9 @@ details{margin-top:auto;padding-top:36px}details a{color:var(--accent)}summary{m
 .edge{position:fixed;z-index:4;top:0;left:0;right:0;height:16px}
 @keyframes up{from{transform:translateY(100%)}}@keyframes dim{from{opacity:0}}@keyframes pop{from{transform:scale(.8);opacity:0}}
 #frame{position:absolute;inset:0}#viewer.inset #frame{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#frame iframe{width:100%;height:100%;border:0;display:block;background:#fff;opacity:0;transform:scale(.9);transform-origin:var(--from,50% 50%);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}#frame.ready iframe{opacity:1;transform:none}
+#frame iframe{width:100%;height:100%;border:0;display:block;background:#fff;opacity:0;transform:scale(.9);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}#frame.ready iframe{opacity:1;transform:none}
+/* Bis die App steht, wartet ihr Symbol in der Mitte */
+#splash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .25s .15s}#splash .icon{width:104px;height:104px;border-radius:25px;font-size:50px}#frame.ready+#splash{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 /* Der Griff am Rand: beim Öffnen kurz als Knopf zu sehen, danach nur noch ein schmaler Strich */
 #handle{position:fixed;z-index:3;top:clamp(env(safe-area-inset-top) + 44px,var(--y,76%),100% - env(safe-area-inset-bottom) - 44px);right:env(safe-area-inset-right);width:18px;height:76px;min-height:0;margin-top:-38px;padding:0;border-radius:0;background:none;display:flex;align-items:center;justify-content:flex-end;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:width 0s .3s}
 #handle.left{right:auto;left:env(safe-area-inset-left);justify-content:flex-start}#handle:active{opacity:1}
@@ -115,7 +125,7 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <p class="small">{{privacy5}}</p>
   <p class="small">{{privacy6}}</p></details>
 </main>
-<div id="viewer" hidden><div id="frame"></div><button id="handle" type="button" aria-haspopup="dialog" aria-label="{{handle}}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></i></button></div>
+<div id="viewer" hidden><div id="frame"></div><div id="splash" aria-hidden="true"></div><button id="handle" type="button" aria-haspopup="dialog" aria-label="{{handle}}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></i></button></div>
 <dialog id="menu" aria-labelledby="menu-title">
   <div class="who"><div id="menu-icon"></div><div><h2 id="menu-title" tabindex="-1" autofocus></h2><p id="menu-info" class="small"></p></div></div>
   <div class="stack"><button id="menu-home" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>{{allApps}}</button>
@@ -260,8 +270,7 @@ async function build(file) {
   if (!s) for (const el of doc.querySelectorAll("style")) { const s = await css(el.textContent, missing); if (s !== el.textContent) { el.textContent = s; changed = true; } }
   if (!s) for (const el of doc.querySelectorAll("[style*='url(' i]")) { const s = await css(el.getAttribute("style"), missing); if (s !== el.getAttribute("style")) { el.setAttribute("style", s); changed = true; } }
   const html = changed ? (doc.doctype ? "<!doctype html>" : "") + doc.documentElement.outerHTML : text;
-  const color = [...doc.querySelectorAll('meta[name="theme-color" i]')].find(m => matchMedia(m.getAttribute("media") || "all").matches)?.content || "";
-  return {html, missing: [...missing], color, cover: /viewport-fit\s*=\s*cover/i.test(doc.querySelector('meta[name="viewport" i]')?.content)};
+  return {html, missing: [...missing], cover: /viewport-fit\s*=\s*cover/i.test(doc.querySelector('meta[name="viewport" i]')?.content)};
 }
 
 /* ---------- Rahmen der Apps ---------- */
@@ -498,17 +507,25 @@ function tint(color) {
 /* Nur Safari auf iPhone und iPad sagt auch dem inneren Rahmen, wo Aussparungen liegen. Sonst hält der Launcher den Abstand ein. */
 const KNOWS_INSETS = CSS.supports("-webkit-touch-callout", "none");
 async function show(file, quiet) {
-  const mine = run, {html, missing, color, cover} = await build(file);
+  const mine = run, {html, missing, cover} = await build(file);
   if (run !== mine) return;
   page = file.name; document.title = page === mainName(current) ? title : page; mine.shown = Date.now();
   const f = document.createElement("iframe");
   f.title = title; f.setAttribute("sandbox", SANDBOX); f.setAttribute("allow", ALLOW); f.setAttribute("credentialless", "");
   f.srcdoc = shell(html);
-  tint(color); $("viewer").classList.toggle("inset", !(cover && KNOWS_INSETS));
-  frame = f; $("frame").classList.remove("ready"); $("frame").replaceChildren(f);
-  setTimeout(() => { if (frame === f) showApp(); }, 1500);
-  $("viewer").hidden = false; $("home").hidden = true; f.getBoundingClientRect();
+  $("viewer").classList.toggle("inset", !(cover && KNOWS_INSETS)); frame = f; $("frame").classList.remove("ready"); $("frame").replaceChildren(f);
+  setTimeout(() => { if (frame === f) showApp(); }, 1500); f.getBoundingClientRect();
   if (missing.length && !quiet) toast(T.notPicked(missing));
+}
+/* Das Symbol fliegt von dort, wo man es angetippt hat, in die Mitte. Dahinter ist schon die Farbe der App zu sehen: Mit welcher sie sich zuletzt gemeldet hat, merkt sich der Launcher, vorher gilt „theme-color“. */
+const CALM = matchMedia("(prefers-reduced-motion: reduce)"), DARK = matchMedia("(prefers-color-scheme: dark)"), shade = () => DARK.matches ? "dark" : "light";
+function splash(app, l, tile) {
+  const r = tile?.isConnected && tile.querySelector(".icon").getBoundingClientRect(), e = icon(app, l); $("splash").replaceChildren(e); $("frame").replaceChildren(); $("frame").classList.remove("ready"); tint(app.tones?.[shade()] || l.color); $("viewer").hidden = false; $("home").hidden = true;
+  if (r && !CALM.matches) e.animate([{transform: `translate(${r.left + r.width / 2 - innerWidth / 2}px,${r.top + r.height / 2 - innerHeight / 2}px) scale(${r.width / e.offsetWidth})`}, {transform: "none"}], {duration: 340, easing: "cubic-bezier(.2,.8,.2,1)"});
+}
+function keepTone(color) {
+  const app = current, k = shade(); if (run.toned || color.length > 80 || !CSS.supports("color", color)) return; run.toned = true;
+  if (app.tones?.[k] !== color) { app.tones = {...app.tones, [k]: color}; put("files", app.name, app).catch(() => {}); }
 }
 /* Erst sichtbar, wenn die App steht. Tasten gehen dann gleich an sie, etwa bei einem Spiel. */
 function showApp() {
@@ -535,18 +552,19 @@ async function open(entry, tile) {
   }
   const main = entry.files.find(f => f.name === mainName(entry));
   try { data = await get("data", entry.name) || {}; } catch (e) { data = {}; }
-  current = entry; title = look(entry).title; run = {refused: {}, wanted: new Set(), quick: 0, shown: 0, queue: 0, geo: null};
+  const l = look(entry), started = run = {refused: {}, wanted: new Set(), quick: 0, shown: 0, queue: 0, geo: null}; current = entry; title = l.title;
   size = 0; for (const k of Object.keys(data)) size += k.length + data[k].length;
-  const r = tile?.isConnected && tile.getBoundingClientRect(); $("viewer").style.setProperty("--from", r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : "50% 50%");
   if (!history.state?.viewer) history.pushState({viewer: true}, "");
-  await show(main); greet();
+  splash(entry, l, tile); try { await show(main); } catch (e) { if (run === started) close(); throw e; }
+  if (run === started) greet();
   entry.time = Date.now(); entry.added ||= entry.time; delete entry.fresh;
   try { await put("files", entry.name, entry); }
   catch (e) { toast(T.openNotSaved); }
   if (!current) renderApps(); // Schon vor dem Speichern geschlossen: Kachel nachholen.
 }
 function close() {
-  current = frame = run = null; data = {}; $("menu").close(); $("ask").close(); $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false; tint(""); toast("");
+  current = frame = run = null; data = {}; $("menu").close(); $("ask").close(); $("frame").replaceChildren(); $("splash").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false; tint(""); toast("");
+  if (!CALM.matches) $("home").animate([{opacity: 0, transform: "scale(.96)"}, {opacity: 1, transform: "none"}], {duration: 220, easing: "ease-out"});
   document.title = T.title; history.replaceState(null, ""); setEdit(false); renderApps(); checkVersions();
 }
 
@@ -616,10 +634,10 @@ const COLORS = [["#4f9df7", "#1457c0"], ["#ff8f5a", "#c93a12"], ["#3fc58a", "#0f
 function base64(buffer) { const b = new Uint8Array(buffer); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }
 /* Name und Symbol stehen in der Datei selbst; eigene Angaben haben Vorrang. */
 function look(app) {
-  let image = null, name = ""; const s = standardOf(app);
+  let image = null, name = "", color = ""; const s = standardOf(app);
   try { // Eine unlesbare Datei darf nicht die ganze Startseite leeren.
     const main = app.files.find(f => f.name === mainName(app)), doc = parse(decode(main.buffer));
-    name = s ? T.standards[s.id].title : doc.title.replace(/\s+/g, " ").trim().slice(0, 60);
+    name = s ? T.standards[s.id].title : doc.title.replace(/\s+/g, " ").trim().slice(0, 60); color = [...doc.querySelectorAll('meta[name="theme-color" i]')].find(m => matchMedia(m.getAttribute("media") || "all").matches)?.content || "";
     const icons = [...doc.querySelectorAll('link[rel~="apple-touch-icon" i],link[rel~="icon" i]')].sort((a, b) => /apple/i.test(b.rel) - /apple/i.test(a.rel)).map(l => l.getAttribute("href") || "");
     for (const ref of icons) {
       const f = isLocal(ref) && (s ? app.files.find(f => f.name === pathOf(s, ref)) : find(ref, app.files));
@@ -628,7 +646,7 @@ function look(app) {
     }
   } catch (e) { toast(T.cannotRead(mainName(app), e.message)); }
   const auto = name || mainName(app).replace(IS_HTML, "").replace(/[_-]+/g, " ").trim() || "App";
-  return {title: app.title || auto, auto, emoji: app.emoji || "", image};
+  return {title: app.title || auto, auto, emoji: app.emoji || "", image, color};
 }
 function icon(app, l = look(app)) {
   const e = document.createElement("div"); e.className = "icon"; e.setAttribute("aria-hidden", "true");
@@ -656,7 +674,7 @@ const parse = text => new DOMParser().parseFromString(text, "text/html"), pathOf
 async function fetchFiles(s, step) {
   let count = 0, total = 50; const load = async (path, name = path) => { const r = await fetch(`${path}?v=${s.version}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const buffer = await r.arrayBuffer(); step?.(++count / total); return {name, type: "", buffer}; };
   const main = await load(`${s.id}/index.html`, s.file), doc = parse(decode(main.buffer));
-  const refs = [...[...doc.querySelectorAll("script[src],link[href]")].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, LANGS).flat()];
+  const refs = [...[...doc.querySelectorAll('script[src],link[href]:not([rel="apple-touch-icon"])')].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, LANGS).flat()];
   const paths = [...new Set(refs.map(ref => pathOf(s, ref)))]; total = paths.length + 1; return [main, ...await Promise.all(paths.map(path => load(path)))];
 }
 /* Setzt eine Standardapp in der gewählten Sprache zu einer Seite zusammen. */
@@ -825,7 +843,7 @@ addEventListener("message", e => {
     if (more > 0 && size + more > LIMIT) return;
     size += more; applyChange(data, change);
     saveChange(current.name, change).catch(() => toast(T.dataNotSaved));
-  } else if (m.viewer === "color") { if (typeof m.color === "string") tint(m.color); showApp(); }
+  } else if (m.viewer === "color") { if (typeof m.color === "string") { tint(m.color); keepTone(m.color); } showApp(); }
   else if (m.viewer === "geo") shareLocation(e.source, m);
   else if (m.viewer === "paste") sharePaste(e.source, m.id);
   else if (m.viewer === "link") askLink(m.url);
