@@ -31,8 +31,8 @@ $("rules").onclose = $("looks").onclose = $("shop").onclose = () => { if ((solo 
 /* Unter dem Feld steht nur, was dort ganz hinpasst. Als Erstes weichen Bestmarken, dann die längste Reihe, die Extras bleiben bis zuletzt. */
 function fitUnder() {
   if ($("game").hidden) return;
-  const space = innerHeight - $("board").getBoundingClientRect().bottom - scrollY - parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom), list = $("game").classList; list.remove("tight", "low", "none");
-  $("under").style.marginTop = ""; for (const name of ["tight", "low", "none"]) { if ($("under").offsetHeight <= space + 6) break; list.add(name); }
+  $("under").style.marginTop = ""; const list = $("game").classList; list.remove("tight", "low", "none"); const space = innerHeight - $("under").getBoundingClientRect().top - scrollY - parseFloat(getComputedStyle(document.querySelector("main")).paddingBottom);
+  for (const name of ["tight", "low", "none"]) { if ($("under").offsetHeight <= space + 6) break; list.add(name); }
   $("under").style.marginTop = `${Math.max(0, Math.min(44, (space - $("under").offsetHeight) * .3))}px`; // Ist Platz übrig, sitzt alles etwas tiefer
 }
 addEventListener("resize", () => {

@@ -47,6 +47,8 @@ Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN od
 
 Kommt in einem Level etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Die Regeln selbst sind kurze, bebilderte Kapitel zum Aufklappen.
 
+Quer gehalten füllt das Feld die ganze Höhe, alles andere steht rechts daneben.
+
 Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet, das Spielen mit anderen braucht es nur zum Verbinden.
 
 Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse, aber keine Namen, Spielzüge oder Punkte. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
