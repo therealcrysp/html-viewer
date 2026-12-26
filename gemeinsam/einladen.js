@@ -38,5 +38,3 @@ function followInvite() { if (!INVITED[1] || recall()?.code === INVITED[1]) retu
 /* Wer drin ist, braucht die Einladung nicht mehr. Die Adresse der Seite führt dann wieder zum Start, auch als Lesezeichen. */
 function usedInvite() { if (INVITED[1]) history.replaceState(null, "", location.pathname); }
 addEventListener("hashchange", () => location.reload()); // Eine neue Einladung in derselben Seite
-/* Wer die eigene Seite des Spiels geöffnet hat, etwa über eine Einladung, findet von hier aus die anderen. Im Launcher führt der Griff zu ihnen. */
-if (!packs.sprache) $("mode").querySelector(".center").append(button(T.allGames, "link", () => { location.href = new URL("../", location.href).href; }));

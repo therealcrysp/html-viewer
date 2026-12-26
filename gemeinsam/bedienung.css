@@ -22,6 +22,13 @@
 @media (orientation: landscape) and (max-height: 520px) { #invite[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 24px; } #invite > * { grid-column: 2; } #invite > #qr { grid-area: 1 / 1 / span 5; margin: 14px 0 0; } }
 .invited :is(label, .code) { display: none; } /* Wer eingeladen ist, braucht keinen Code */
 
+/* Startseite: Auf flachen Bildschirmen ist das Spielfeld schmaler als die Knöpfe, sie bleiben trotzdem in der Mitte. Quer gehalten stehen die beiden großen nebeneinander. */
+main:has(> :is(#home, #lobby):not([hidden])) { width: auto; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #home:not(.host, .guest) { width: min(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right), 720px); padding-top: 12px; }
+  :is(#mode, #role):not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } #mode > :is(#resume, .center), #role > :is(.ask, .center) { grid-column: 1 / -1; }
+}
+
 /* Große Knöpfe mit Bild oben im Menü */
 .tray { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 4px 0 14px; padding-bottom: 4px; }
 .tray button { --face: var(--panel); display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 76px; padding: 8px 2px; border-radius: 20px; background: var(--face); color: var(--text); font-size: 14px; font-weight: 800; line-height: 1.15; }

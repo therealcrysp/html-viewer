@@ -107,3 +107,4 @@ dialog{border:0;padding:0 20px calc(env(safe-area-inset-bottom) + 24px);width:10
 /* Russisch: längere Wörter */
 :lang(ru) .logo{font-size:min(13.400vw,62px,9vh)}
 :lang(ru) .pets b{font-size:12.500px;letter-spacing:-.02em}
+:lang(ru) .free{font-size:min(1em,3.900vw)}
