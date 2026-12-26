@@ -639,7 +639,7 @@ function weave(app, s) {
   const doc = parse(decode(app.files.find(f => f.name === s.file).buffer)), text = ref => decode(app.files.find(f => f.name === pathOf(s, ref)).buffer), [first, late] = packsOf(doc, [LANG]);
   const script = ref => Object.assign(doc.createElement("script"), {textContent: text(ref)}), scripts = [...doc.querySelectorAll("script[src]")];
   for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) l.replaceWith(Object.assign(doc.createElement("style"), {textContent: text(l.getAttribute("href"))}));
-  for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = LANG; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
+  for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = LANG; n.dataset.ort = new URL(`${s.id}/`, location.href).href; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
   for (const l of doc.querySelectorAll("link")) l.remove();
   const rule = doc.querySelector('meta[http-equiv="Content-Security-Policy"]'); rule.content = rule.content.replace("script-src 'self'", "script-src 'unsafe-inline'").replace("style-src 'self'", "style-src");
   return `<!doctype html>${doc.documentElement.outerHTML}`;

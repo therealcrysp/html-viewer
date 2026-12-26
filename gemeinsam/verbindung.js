@@ -14,6 +14,7 @@ const SEARCH = 30, RETRY = 2500; // So viele Sekunden sucht ein Gast die Lobby, 
 /* STUN nennt einem Gerät seine Adresse im Internet, TURN reicht die verschlüsselten Daten weiter, wenn es gar keinen direkten Weg gibt. Die Zugangsdaten sind die öffentlichen der PeerJS-Bibliothek. */
 const DETOURS = [{urls: "stun:stun.cloudflare.com:3478"}, {urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp"}];
 const randomId = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+const newPass = () => randomId().slice(0, 6); // Losung der Einladung
 const newCode = () => String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, "0");
 const cleanName = n => String(n ?? "").replace(/\s+/g, " ").trim().slice(0, 12);
 const cleanPet = p => typeof p === "string" && Object.hasOwn(PETS, p) ? p : GAME.pet;
@@ -78,7 +79,7 @@ function openLobby(name, saved) {
   const token = saved?.token || randomId(), peers = new Set(); let link, timer, opened = !!saved, tries = 0, asking = [];
   me = 0;
   room = saved?.room || {phase: "lobby", options: cleanOptions(settings), players: [{id: 0, token, name: name || T.player(1), pet, score: 0, count: 0, ...GAME.extra()}], game: null, winners: []};
-  room.code = saved?.code || newCode(); room.players.forEach(p => { p.online = p.id === 0; }); room.players[0].pet = pet;
+  room.code = saved?.code || newCode(); room.pass ??= newPass(); room.players.forEach(p => { p.online = p.id === 0; }); room.players[0].pet = pet;
   const seat = () => [...Array(SEATS).keys()].find(id => !room.players.some(p => p.id === id));
   const snapshot = you => ({type: "state", you, phase: room.phase, options: room.options, game: room.game, winners: room.winners, why: room.why,
     now: Date.now(), startsAt: room.startsAt, endsAt: room.endsAt, players: room.players.map(({token, ...p}) => p)});
@@ -117,7 +118,8 @@ function openLobby(name, saved) {
       if (room.phase === "race") return dismiss(peer, "running");
       if (seat() === undefined) return dismiss(peer, "full");
       for (const old of asking) if (old.token === peer.token) drop(old); // Wer noch wartet und neu anruft, fragt nicht zweimal
-      asking.push(peer); post(peer.dc, {type: "ask"}); apply();
+      asking.push(peer); peer.invited = m.pass === room.pass; if (peer.invited && room.phase === "lobby") return self.admit(peer);
+      post(peer.dc, {type: "ask"}); apply();
     } else if (m.type === "clock") post(peer.dc, {type: "clock", t: m.t, now: Date.now()});
     else if (m.type === "me" && peer.player) { peer.player.online = true; progress(peer.player, m); }
     else if (m.type === "ready") { if (peer.player && room.phase === "lobby" && peer.player.ready !== !!m.ready) { peer.player.ready = !!m.ready; change(); } }
@@ -177,7 +179,7 @@ function openLobby(name, saved) {
       room.players.push(player); room.players.sort((a, b) => a.id - b.id); seated(peer, player);
     },
     refuse(peer) { dismiss(peer, "refused"); apply(); },
-    remove(player) { const peer = [...peers].find(p => p.player === player); room.players = room.players.filter(p => p !== player); if (peer) dismiss(peer, "removed"); change(); },
+    remove(player) { const peer = [...peers].find(p => p.player === player); room.players = room.players.filter(p => p !== player); if (peer) dismiss(peer, "removed"); room.pass = newPass(); change(); }, // Die alte Einladung öffnet dann nicht mehr von selbst
     start() {
       if (unready().length || room.players.length < 2) return;
       for (const p of [...asking]) dismiss(p, "running");
@@ -185,7 +187,7 @@ function openLobby(name, saved) {
       room.game = {id: randomId(), seed: crypto.getRandomValues(new Int32Array(1))[0]}; room.winners = [];
       room.startsAt = Date.now() + COUNTDOWN; room.endsAt = room.startsAt + room.options.minutes * 60000; room.phase = "race"; change();
     },
-    lobby() { room.players = room.players.filter(p => !p.gone); for (const p of room.players) p.ready = false; room.phase = "lobby"; change(); },
+    lobby() { room.players = room.players.filter(p => !p.gone); for (const p of room.players) p.ready = false; room.phase = "lobby"; for (const p of [...asking]) if (p.invited) self.admit(p); change(); },
     pet() { room.players[0].pet = pet; change(); },
     report: m => progress(room.players[0], m),
     close() { stop(); clearInterval(referee); clearTimeout(timer); link.close(); for (const p of peers) post(p.dc, {type: "bye"}); setTimeout(() => peers.forEach(p => p.wire.close()), 400); }
@@ -193,7 +195,8 @@ function openLobby(name, saved) {
   listen(); apply();
 }
 
-function enterLobby(code, name, token = randomId()) {
+/* pass: die Losung aus einer Einladung */
+function enterLobby(code, name, token = randomId(), pass) {
   const dst = PREFIX + code, lines = new Map(); let link, dc, first, missed = 0, known = false, admitted = false, timer, since = Date.now(), attempt = 0, clock = null;
   let opened = false, waited = 0, sign = "", register = null; // Stand der Suche. sign: was der Vermittler gemeldet hat, "none" oder "answered"
   room = {phase: "connect", code, players: [], options: cleanOptions(), winners: []}; me = -1;
@@ -213,7 +216,7 @@ function enterLobby(code, name, token = randomId()) {
         const ready = () => {
           if (!current() || dc) { if (dc !== channel) w.close(); return; }
           dc = channel; for (const [k, o] of lines) if (o !== w) { o.close(); lines.delete(k); }
-          missed = 0; post(dc, {type: "hello", name, pet, token, version: VERSION, lang: GAME.lang});
+          missed = 0; post(dc, {type: "hello", name, pet, token, pass, version: VERSION, lang: GAME.lang});
         };
         channel.onopen = ready; channel.onmessage = e => { if (current() && dc === channel) heard(parse(e.data)); };
         channel.onclose = () => { if (current() && dc === channel) failed(T.hostBroke); }; if (channel.readyState === "open") ready();
@@ -251,7 +254,7 @@ function enterLobby(code, name, token = randomId()) {
     missed = 0; since = Date.now();
     if (m.type === "clock") return setClock(m);
     if (m.type === "ask") { known = true; self.lost = false; room.phase = "ask"; room.hint = ""; apply(); }
-    else if (m.type === "no") quit(T.reasons[m.reason === "version" ? m.version > VERSION ? "old" : "oldHost" : m.reason] || T.noEntry);
+    else if (m.type === "no") quit(T.reasons[m.reason === "version" ? m.version > VERSION ? packs.sprache ? "old" : "oldPage" : "oldHost" : m.reason] || T.noEntry);
     else if (m.type === "bye") quit(T.hostClosed);
     else if (m.type === "state" && Array.isArray(m.players) && ["lobby", "race", "done"].includes(m.phase)) {
       const now = Date.now(), fixed = room.startsAt && room.game?.id === m.game?.id, own = t => t - (clock ? clock.offset : m.now - now); // Einmal umgerechnet bleibt der Zeitpunkt fest

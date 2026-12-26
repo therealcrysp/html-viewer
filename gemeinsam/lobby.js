@@ -47,7 +47,7 @@ function renderLobby() {
   const {phase} = room, inside = phase === "lobby", ready = !net.host || net.ready;
   $("lobby-title").textContent = net.lost ? T.lost : phase === "connect" ? T.searching : phase === "ask" ? T.asked : net.host ? ready ? T.yourRace : T.opening : T.youreIn;
   $("code-card").hidden = !ready; redraw("lobby-code", room.code, () => bricks(room.code)); $("lobby-code").setAttribute("aria-label", T.code([...room.code].join(" ")));
-  $("wait").hidden = inside && ready && !net.lost;
+  $("wait").hidden = inside && ready && !net.lost; $("invite-open").hidden = !net.host; if (net.host) showGuests();
   const mine = room.players.find(p => p.id === me); $("lobby-note").textContent = net.host ? T.codeNote : !inside ? room.hint || "" : mine?.ready ? T.hostWillStart : T.readyNote;
   $("people-card").hidden = $("options-card").hidden = $("pet-card").hidden = !inside;
   const asking = net.host && inside ? net.asking() : [];
@@ -82,7 +82,7 @@ $("create").onclick = () => { if (!usable()) return; awake(); let kept = {}; try
 $("join").onsubmit = e => {
   e.preventDefault(); if ($("create").disabled) return; if (step === "host") return $("create").click(); if (!usable()) return; const code = $("code").value.trim();
   if (!/^\d{4}$/.test(code)) { $("error").textContent = T.badCode; $("error").hidden = false; return; }
-  $("code").blur(); awake(); enterLobby(code, myName());
+  $("code").blur(); awake(); enterLobby(code, myName(), undefined, code === INVITED[1] ? INVITED[2] : undefined);
 };
 $("code").oninput = () => { const v = $("code").value.replace(/\D/g, "").slice(0, 4); if (v !== $("code").value) $("code").value = v; drawCode(); };
 $("be-host").onclick = () => choose("host"); $("be-guest").onclick = () => choose("guest"); $("back").onclick = () => choose(step === "multi" ? null : "multi"); $("multi-go").onclick = () => choose("multi");

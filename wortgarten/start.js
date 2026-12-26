@@ -94,7 +94,7 @@ for (const id of ["tank", "rover"]) $(id).prepend(document.querySelector("#solo-
 $("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.RAINBOW_AT)); sayTimer = setTimeout(hint, 4000); };
 
 for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = true;
-showPet(); drawScene(); if (isFresh()) openSetup(); else showHome();
+showPet(); drawScene(); if (isFresh() && !INVITED[1]) openSetup(); else showHome(); followInvite();
 delete document.documentElement.dataset.fresh;
 (async () => {
   try { await later(); const mine = ["common", "hard", "easy"].map(k => readWords(WORDS[k])); list = await loadWords(mine.flat()); lex = Rules.lexicon(list, ...mine); WORDS = null; }

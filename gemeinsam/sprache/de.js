@@ -55,6 +55,15 @@ Object.assign(T, {
   youreIn: "Du bist dabei!",
   code: code => `Code ${code}`,
   codeNote: "Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.",
+  invite: "Einladen", // Knopf in der Lobby und Überschrift des Fensters mit dem QR-Code
+  inviteNote: "Einfach mit der Kamera scannen. Das Spiel öffnet sich im Browser, der Code ist schon eingetragen.",
+  qrLabel: "QR-Code zum Mitspielen",
+  sendLink: "Link verschicken",
+  copyLink: "Link kopieren",
+  linkCopied: "Link kopiert",
+  inviteText: "Spiel mit! Tippe auf den Link, dann bist du gleich dabei.", // steht in der Nachricht vor dem Link
+  joined: names => `Dabei: ${listed(names)}`,
+  nobodyYet: "Noch ist niemand dabei.",
   readyNote: "Tippe auf „Bereit“, wenn es für dich losgehen kann.",
   hostWillStart: "Der Spielleiter startet das Rennen.",
   wantsIn: name => `${name || "Jemand"} möchte mitspielen`, // in der Lobby
@@ -127,6 +136,11 @@ Object.assign(T, {
         Deine Version von ${T.title} ist veraltet.
         Schließ den App-Launcher ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.
       `;
+    },
+
+    // Dasselbe, wenn das Spiel ohne App-Launcher im Browser läuft
+    get oldPage() {
+      return paragraph`Deine Version von ${T.title} ist veraltet. Lade die Seite neu, dann passt sie.`;
     },
 
     get oldHost() {

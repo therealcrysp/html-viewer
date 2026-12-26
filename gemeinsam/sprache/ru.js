@@ -65,6 +65,19 @@ Object.assign(T, {
   // Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.
   codeNote: "Этот код вводят остальные. Не закрывай игру, пока все не войдут.",
 
+  invite: "Пригласить", // Einladen
+
+  // Einfach mit der Kamera scannen. Das Spiel öffnet sich im Browser, der Code ist schon eingetragen.
+  inviteNote: "Просто наведи камеру. Игра откроется в браузере, код уже введён.",
+
+  qrLabel: "QR-код для входа в игру", // QR-Code zum Mitspielen
+  sendLink: "Отправить ссылку", // Link verschicken
+  copyLink: "Скопировать ссылку", // Link kopieren
+  linkCopied: "Ссылка скопирована", // Link kopiert
+  inviteText: "Сыграем? Нажми на ссылку, и ты в игре.", // Spiel mit! Tippe auf den Link, dann bist du gleich dabei.
+  joined: names => `В игре: ${listed(names)}`, // Dabei: …
+  nobodyYet: "Пока никто не вошёл.", // Noch ist niemand dabei.
+
   readyNote: "Нажми «Готово», когда можно начинать.", // Tippe auf „Bereit“, wenn es für dich losgehen kann.
   hostWillStart: "Гонку начнёт ведущий.", // Der Spielleiter startet das Rennen.
   wantsIn: name => `${name || "Кто-то"} хочет играть`, // … möchte mitspielen (in der Lobby)
@@ -159,6 +172,11 @@ Object.assign(T, {
         У тебя старая версия игры «${T.title}».
         Полностью закрой лаунчер и снова открой его с интернетом, тогда игра обновится.
       `;
+    },
+
+    // Deine Version von … ist veraltet. Lade die Seite neu, dann passt sie.
+    get oldPage() {
+      return paragraph`У тебя старая версия игры «${T.title}». Обнови страницу, и всё подойдёт.`;
     },
 
     // Der Spielleiter hat eine veraltete Version von ….

@@ -54,4 +54,4 @@ $("sound-option").append(setting("sounds", {label: T.sounds, values: YES_NO}, "s
 $("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.REFILL)); sayTimer = setTimeout(hint, 4000); };
 
 useSize(8);
-showPet(); showHome();
+showPet(); showHome(); followInvite();
