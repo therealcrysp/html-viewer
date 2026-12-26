@@ -19,3 +19,4 @@ Die Hauptinstanz leitet an, Helfer arbeiten. Gewählt wird nach der Schwierigkei
 - Nichts Funktionierendes ohne Grund umschreiben, keine unbeteiligten Dateien ändern.
 - Wenig Token und Zeit, aber Qualität, Stabilität, Leistung und Wartbarkeit gehen vor.
 - Bei unklaren Anforderungen erst analysieren und nachfragen.
+- Helfer dürfen Helfer einer zweiten Generation starten, wenn das Nutzen bringt; diese starten keine mehr.
