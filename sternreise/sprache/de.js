@@ -135,8 +135,8 @@ Object.assign(T, {
   serverNote: paragraph`
     Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
     Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
-    Finden sich eure Geräte nicht direkt, helfen öffentliche Server von Cloudflare und PeerJS, die ebenfalls die
-    IP-Adresse sehen.
+    Finden sich eure Geräte nicht gleich, hilft ein Server von Cloudflare, der nur die IP-Adresse sieht.
+    Nur wenn ihr „Über Server verbinden“ einschaltet, läuft das Spiel über Server von HiveMQ oder EMQX.
     Namen, Züge und Punkte gehen verschlüsselt von Gerät zu Gerät.
   `,
 

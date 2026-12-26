@@ -277,7 +277,7 @@ async function build(file) {
 const SANDBOX = "allow-scripts allow-forms allow-modals";
 const ALLOW = "clipboard-write *; web-share *; fullscreen *; autoplay *; screen-wake-lock *";
 const LIMIT = 10e6; // Zeichen, die eine App höchstens speichern darf
-const PEER = "peer", STANDARD_NET = ["0.peerjs.com", PEER];
+const PEER = "peer", STANDARD_NET = ["0.peerjs.com", "broker.hivemq.com:8884", "broker.emqx.io:8084", "192.168.255.253", "172.31.255.253", "10.255.255.253", PEER];
 const allowed = app => isStandard(app) ? STANDARD_NET : app.net?.allow || [];
 const denied = app => app.net?.deny || [];
 function hostOf(url) {
@@ -661,10 +661,10 @@ const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
    id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. keys: So beginnt alles, was sie speichert. */
 const STANDARD = [
-  {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 33},
-  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 17},
-  {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 4},
-  {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 2},
+  {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 34},
+  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 18},
+  {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 5},
+  {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 3},
 ];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);

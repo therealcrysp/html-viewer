@@ -23,7 +23,7 @@ function showStep(next) {
 /* Wer die eigene Seite des Spiels geöffnet hat, etwa über eine Einladung, findet oben links die anderen Spiele. Im Launcher führt der Griff zu ihnen. */
 function setStep(next) {
   step = next; $("mode").hidden = !!step; $("back").hidden = !step && !!packs.sprache; $("back").lastChild.data = step ? T.back : T.allGames; $("role").hidden = step !== "multi"; $("join").hidden = step !== "host" && step !== "guest"; if (!step) GAME.home();
-  $("home").className = step || ""; drawCode(); if ($("join").hidden) return; // So bleibt der Kasten ganz, während er hinausfliegt
+  $("home").className = step || ""; drawCode(); showServer(); if ($("join").hidden) return; // So bleibt der Kasten ganz, während er hinausfliegt
   const own = step === "host"; $("step-title").textContent = own ? T.youHost : T.youGuest; $("code-step").className = ""; $("code-step").hidden = own; $("create").hidden = !own;
 }
 function choose(next) { $("error").hidden = true; showStep(next); scrollTo(0, 0); if (!next || next === "multi") return; if (next === "guest" && $("name").value) $("code").focus(); else if (!$("name").value) $("name").focus(); else $("step-title").focus(); }
@@ -34,7 +34,7 @@ function drawCode() {
 /* race: das laufende Rennen auf diesem Gerät. id gehört zum Rennen, der Rest ist Sache des Spiels. */
 let race = null;
 function apply() {
-  if (!net || !room) return;
+  if (!net || !room) return; showServer();
   if (room.phase === "race" && race?.id !== room.game.id) { for (const d of document.querySelectorAll("dialog[open]:not(#result)")) d.close(); GAME.enter(); }
   if (room.phase === "done" && race?.id !== room.game?.id) race = {id: room.game?.id};
   if (room.phase === "race" || room.phase === "done") { view("game"); GAME.render(); }
@@ -49,11 +49,34 @@ const showRequests = asking => redraw("requests", asking.map(a => a.token), () =
   const card = make("div", "card"), two = make("div", "two");
   card.append(make("h2", "", T.wantsIn(a.name))); two.append(button(T.refuse, "second", () => net.refuse(a)), button(T.admit, "", () => net.admit(a))); card.append(two); return card;
 }));
+/* Der Schalter „Über Server verbinden“ steht überall, wo man ihn braucht: beim Beitreten und Eröffnen, in der Lobby, bei der Einladung und im Menü. Er gilt sofort und bleibt auf diesem Gerät.
+   Darunter steht, wer ihn umstellen muss, damit es klappt. Wie er beim Spielleiter steht, verrät dem Gast die Einladung und beim Suchen der Vermittler, dem Spielleiter umgekehrt der Anruf des Gastes. */
+function serverNeed() {
+  const pick = ([unknown, on, off], far) => far === undefined ? unknown : far ? on : off, mine = +viaServer;
+  if (net ? net.host : step === "host") return pick(T.serverHost[mine], net?.stuck());
+  if (net ? room.phase === "connect" : step === "guest") return pick(T.serverGuest[mine], net?.hostSwitch() ?? (INVITED[3] ? true : undefined));
+  return T.serverBoth;
+}
+function showServer() {
+  const text = serverNeed(), stuck = !!net?.host && net.stuck() !== undefined; for (const p of document.querySelectorAll(".server .need")) if (p.textContent !== text) p.textContent = text;
+  for (const [id, up, down] of [["server-card", "code-card", "people-card"], ["server-invite", "invite-note", "guests"]]) { // Kommt gerade jemand nicht herein, rückt der Schalter nach oben
+    const box = $(id); if (box.classList.contains("stuck") === stuck) continue; box.classList.toggle("stuck", stuck); $(stuck ? up : down).after(box);
+  }
+}
+function serverSwitch(className) {
+  const box = make("div", `${className} server`); box.append(setting("server", {label: T.viaServer, values: [[false], [true]]}, "server", on => {
+    viaServer = on; try { on ? localStorage.setItem(VIA, "an") : localStorage.removeItem(VIA); } catch (e) {} showSetting("server", on); net?.switched(); if ($("invite").open) showQr(); showServer();
+  }), make("p", "need"), make("p", "", T.viaServerNote)); return box;
+}
+$("settings").append(serverSwitch("sheet")); $("create").after(serverSwitch("sheet")); for (const [id, className, spot] of [["server-card", "card", "people-card"], ["server-invite", "sheet", "guests"]]) { const box = serverSwitch(className); box.id = id; $(spot).after(box); } showSetting("server", viaServer);
+/* Auf welchem Weg die Geräte verbunden sind */
+const wayNote = make("p", "note"); $("people-card").append(wayNote);
 function renderLobby() {
   const {phase} = room, inside = phase === "lobby", ready = !net.host || net.ready;
   $("lobby-title").textContent = net.lost ? T.lost : phase === "connect" ? T.searching : phase === "ask" ? T.asked : net.host ? ready ? T.yourRace : T.opening : T.youreIn;
   $("code-card").hidden = !ready; redraw("lobby-code", room.code, () => bricks(room.code)); $("lobby-code").setAttribute("aria-label", T.code([...room.code].join(" ")));
   $("wait").hidden = inside && ready && !net.lost; $("invite-open").hidden = !net.host; if (net.host) showGuests();
+  wayNote.textContent = !net.host ? T.ways([T.way(net.relay)]) : net.ways().length ? T.ways(net.ways().map(([p, relay]) => `${p.name} ${T.way(relay)}`)) : "";
   const mine = room.players.find(p => p.id === me); $("lobby-note").textContent = net.host ? T.codeNote : !inside ? room.hint || "" : mine?.ready ? T.hostWillStart : T.readyNote;
   $("people-card").hidden = $("options-card").hidden = $("pet-card").hidden = !inside;
   showRequests(net.host && inside ? net.asking() : []);

@@ -63,6 +63,7 @@ Object.assign(T, {
   sendLink: "Link verschicken",
   copyLink: "Link kopieren",
   linkCopied: "Link kopiert",
+  inviteServer: "Klappt es nicht, schalte dort vorher „Über Server verbinden“ ein.", // Zusatz, wenn das beim Spielleiter an ist
   inviteText: "Spiel mit! Tippe auf den Link, dann bist du gleich dabei.", // steht in der Nachricht vor dem Link
   joined: names => `Dabei: ${listed(names)}`,
   nobodyYet: "Noch ist niemand dabei.",
@@ -99,7 +100,11 @@ Object.assign(T, {
   player: n => `Spieler ${n}`,
 
   /* ---------- Verbindung und Fehler ---------- */
-  noServer: "Keine Verbindung zum Vermittlungsserver. Hast du gerade Internet?",
+  noServer: paragraph`
+    Dieses Handy erreicht den Vermittlungsserver nicht. Hast du gerade Internet?
+    Auch ein Werbeblocker, ein VPN oder „Privates DNS“ kann 0.peerjs.com sperren.
+  `,
+
   hostGone: "Der Spielleiter ist nicht mehr erreichbar.",
 
   // Was der Suche nach einer Lobby im Weg steht
@@ -111,9 +116,57 @@ Object.assign(T, {
   silent: "Das andere Handy antwortet nicht. Dort muss das Spiel offen und der Bildschirm an sein.",
 
   notFound: paragraph`
-    Die Lobby ist da, aber eure Handys finden nicht zueinander.
-    Geht am besten ins selbe WLAN oder in den Hotspot eines Handys.
+    Die Lobby ist da, aber eure Handys finden nicht direkt zueinander.
+    Android: Erlaube Chrome in den Einstellungen des Handys „Geräte in der Nähe“.
   `,
+
+  // Hinter der Meldung, wenn es nicht klappt: was ging und was nicht. mine und theirs: gefundene Wege von hier und von dort
+  steps: s => paragraph`
+    (${s.device}: Vermittler ${s.server ? "ja" : "nein"},
+    Antwort ${s.host ? "ja" : "nein"},
+    direkt nein ${s.mine}/${s.theirs},
+    über Server ${{off: "aus", hostOff: "dort aus", silent: "keine Antwort", no: "nein"}[s.relay]})
+  `,
+
+  viaServer: "Über Server verbinden",
+
+  viaServerNote: "Das Spiel läuft dann verschlüsselt über einen fremden Server im Internet, aber nur, wenn es direkt nicht klappt.",
+
+  // Steht unter dem Schalter: wer ihn umstellen muss
+  serverBoth: "Kommt jemand nicht herein? Das hilft nur, wenn es der Spielleiter und der Mitspieler vorher beide einschalten.",
+
+  // Beim Spielleiter, erst wenn der Schalter bei ihm aus ist, dann, wenn er an ist.
+  // Jeweils: niemand hängt, jemand kommt nicht herein und hat den Schalter an, jemand kommt nicht herein und hat ihn aus
+  serverHost: [
+    [
+      "Kommt jemand nicht herein? Dann schaltet das vorher beide ein: du hier und der Mitspieler beim Beitreten.",
+      "Gerade kommt jemand nicht herein. Bei ihm ist „Über Server verbinden“ an. Schalte es hier auch ein.",
+      "Gerade kommt jemand nicht herein. Schaltet „Über Server verbinden“ beide ein: du hier und er auf seinem Handy.",
+    ],
+    [
+      "Bei dir ist es an. Wer nicht hereinkommt, muss es beim Beitreten auch einschalten.",
+      "Gerade verbindet sich jemand über den Server. Bei euch beiden ist alles eingeschaltet.",
+      "Gerade kommt jemand nicht herein. Er muss „Über Server verbinden“ auf seinem Handy auch einschalten.",
+    ],
+  ],
+
+  // Beim Beitreten, erst wenn der Schalter hier aus ist, dann, wenn er an ist.
+  // Jeweils: Stand beim Spielleiter unbekannt, dort an, dort aus
+  serverGuest: [
+    [
+      "Klappt es nicht? Dann schaltet „Über Server verbinden“ vorher beide ein: du hier und der Spielleiter in seiner Lobby.",
+      "Beim Spielleiter ist „Über Server verbinden“ schon an. Klappt es nicht, schalte es bei dir auch ein.",
+      "„Über Server verbinden“ ist bei euch beiden aus. Schaltet es beide ein: du hier und der Spielleiter in seiner Lobby.",
+    ],
+    [
+      "Bei dir ist „Über Server verbinden“ an. Der Spielleiter muss es in seiner Lobby auch einschalten.",
+      "„Über Server verbinden“ ist bei dir und beim Spielleiter an. Mehr müsst ihr nicht umstellen.",
+      "Bei dir ist „Über Server verbinden“ an, beim Spielleiter aus. Er muss es in seiner Lobby einschalten.",
+    ],
+  ],
+
+  way: relay => (relay ? "über Server" : "direkt"),
+  ways: list => `Verbindung: ${list.join(", ")}`, // in der Lobby
 
   hostBroke: "Die Verbindung zum Spielleiter ist abgebrochen.",
   failed: "Die Verbindung ist fehlgeschlagen.",
@@ -285,7 +338,8 @@ Object.assign(T, {
     join: "Der Spielleiter tippt in der Lobby auf „Einladen“. Die anderen scannen den QR-Code oder geben den Code ein.",
     wifi: "Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.",
     hotspot: "Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.",
-    far: "Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft auch, aber nicht immer.",
+    far: "Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft nur, wenn alle „Über Server verbinden“ einschalten.",
+    android: "Android: Fragt Chrome nach Geräten in der Nähe, tippe auf „Zulassen“. Sonst findet es die anderen nicht.",
     lost: "Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.",
   },
 

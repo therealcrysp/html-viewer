@@ -87,9 +87,10 @@ Object.assign(T, {
   privacy4: paragraph`
     Die mitgelieferten Spiele kommen von dieser Seite.
     Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
-    Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du mit anderen zusammen, sieht der öffentliche
+    Eine Ausnahme betrifft nur das Verbinden: Spielst du mit anderen zusammen, sieht der öffentliche
     Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
-    Finden sich eure Geräte nicht direkt, helfen Server von Cloudflare und PeerJS, die ebenfalls die IP-Adresse sehen.
+    Finden sich eure Geräte nicht gleich, hilft ein Server von Cloudflare, der nur die IP-Adresse sieht.
+    Nur wenn du im Spiel „Über Server verbinden“ einschaltest, läuft es über Server von HiveMQ oder EMQX.
     Namen, Spielzüge und Punkte gehen verschlüsselt an die Geräte deiner Mitspieler.
   `,
 

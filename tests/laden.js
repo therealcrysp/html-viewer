@@ -33,12 +33,26 @@ async function serve() {
 }
 /* Nachbau des öffentlichen PeerJS-Servers für alle Browsertests. Wie das Vorbild reicht er Nachrichten weiter, hebt sie kurz auf, solange das Ziel fehlt,
    lässt einen Platz nur mit demselben Schlüssel umziehen und trennt jeden, dessen Nachricht nicht die richtige Form hat.
-   reachable: false schaltet ihn ab. hold: so lange hebt er auf. asleep: Plätze, deren Gerät schläft, Nachrichten an sie gehen verloren. refused: was die falsche Form hatte */
+   reachable: false schaltet ihn ab. hold: so lange hebt er auf. asleep: Plätze, deren Gerät schläft, Nachrichten an sie gehen verloren. refused: was die falsche Form hatte
+   Dazu die beiden MQTT-Server für den Umweg. relays: welche davon erreichbar sind, mail: alles, was sie zu sehen bekamen, cut() trennt alle Geräte von ihnen */
 function broker() {
-  const seats = new Map(), waiting = [], self = {reachable: true, hold: 200, asleep: new Set(), refused: [], seats, attach};
+  const seats = new Map(), waiting = [], self = {reachable: true, hold: 200, asleep: new Set(), refused: [], seats, attach, relays: {hivemq: true, emqx: true}, mail: [], cut() { for (const c of [...clients]) c.close(); }}, clients = new Set();
   const proper = ({type, dst, payload: p}) => typeof dst === "string" && p?.type === "data" && typeof p.connectionId === "string" &&
     (type === "CANDIDATE" ? typeof p.candidate?.candidate === "string" : /^(OFFER|ANSWER)$/.test(type) && /^v=0/.test(p.sdp?.sdp) && (type === "ANSWER" || !!p.label && p.reliable === true && !!p.serialization));
-  function attach(context) {
+  async function attach(context) {
+    await context.routeWebSocket(/hivemq|emqx/, ws => {
+      const name = ws.url().match(/hivemq|emqx/)[0], rooms = new Set(), send = (...bytes) => ws.send(Buffer.from(bytes)), client = {name, rooms, ws, close() { clients.delete(client); ws.close(); }}, text = (b, at) => b.toString("utf8", at + 2, at + 2 + b.readUInt16BE(at));
+      if (!self.relays[name]) return ws.close(); ws.onClose(() => clients.delete(client));
+      ws.onMessage(b => {
+        let i = 1, size = 0, shift = 0; do { size |= (b[i] & 127) << shift; shift += 7; } while (b[i++] > 127); const body = b.subarray(i); if (body.length !== size) return self.refused.push(`Länge ${size} statt ${body.length}`);
+        if (b[0] === 0x10) { if (text(body, 0) !== "MQTT" || body[7] !== 2) self.refused.push("CONNECT"); clients.add(client); send(0x20, 2, 0, 0); }
+        else if (!clients.has(client)) self.refused.push("vor CONNECT");
+        else if (b[0] === 0x82) { rooms.add(text(body, 2)); send(0x90, 3, body[0], body[1], 0); }
+        else if (b[0] === 0xa2) { rooms.delete(text(body, 2)); send(0xb0, 2, body[0], body[1]); }
+        else if (b[0] === 0x30) { const room = text(body, 0); self.mail.push({name, room, data: body.toString("latin1")}); for (const c of clients) if (c.name === name && c.rooms.has(room)) c.ws.send(b); }
+        else if (b[0] === 0xc0) send(0xd0, 0); else self.refused.push(`Art ${b[0]}`); // Mit Aufheben (retain) oder Quittung wäre es eine andere Zahl
+      });
+    });
     return context.routeWebSocket(/peerjs/, ws => {
       const q = new URL(ws.url()).searchParams, id = q.get("id"), token = q.get("token"), send = m => ws.send(JSON.stringify(m)), old = seats.get(id), leave = () => { if (seats.get(id) === seat) seats.delete(id); }, seat = {token, send, close() { leave(); ws.close(); }};
       if (!self.reachable) return ws.close(); if (old && old.token !== token) { send({type: "ID-TAKEN"}); return ws.close(); }

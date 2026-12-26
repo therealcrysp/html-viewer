@@ -111,16 +111,18 @@ Object.assign(T, {
 
   // Die mitgelieferten Spiele kommen von dieser Seite.
   // Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
-  // Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du mit anderen zusammen, sieht der öffentliche
+  // Eine Ausnahme betrifft nur das Verbinden: Spielst du mit anderen zusammen, sieht der öffentliche
   // Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
-  // Finden sich eure Geräte nicht direkt, helfen Server von Cloudflare und PeerJS, die ebenfalls die IP-Adresse sehen.
+  // Finden sich eure Geräte nicht gleich, hilft ein Server von Cloudflare, der nur die IP-Adresse sieht.
+  // Nur wenn du im Spiel „Über Server verbinden“ einschaltest, läuft es über Server von HiveMQ oder EMQX.
   // Namen, Spielzüge und Punkte gehen verschlüsselt an die Geräte deiner Mitspieler.
   privacy4: paragraph`
     Игры, которые уже есть в лаунчере, загружаются с этой страницы.
     Они ничего не отправляют о тебе, игры и настройки остаются в этом браузере.
     Есть одно исключение, и только для соединения: если играть с другими, открытый сервер 0.peerjs.com
     видит код комнаты и технические данные, например твой IP-адрес.
-    Если устройства не находят друг друга напрямую, помогают серверы Cloudflare и PeerJS, они тоже видят IP-адрес.
+    Если устройства не сразу находят друг друга, помогает сервер Cloudflare, он видит только IP-адрес.
+    Только если включить в игре «Соединяться через сервер», она идёт через серверы HiveMQ или EMQX.
     Имена, ходы и очки идут на устройства других игроков в зашифрованном виде.
   `,
 

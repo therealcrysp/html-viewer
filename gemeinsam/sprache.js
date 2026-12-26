@@ -3,7 +3,7 @@
    Der App-Launcher setzt die gewählte Sprache samt Paketen schon ein (data-sprache). Direkt geöffnet gilt die Sprache der Einladung, auch nach dem Neuladen, dann, was dort zuletzt gewählt wurde, sonst die Sprache des Geräts.
    data-pakete: vor dem Aufbau der Seite, data-spaeter: erst auf Abruf mit later(). Der Stern steht für die Sprache. data-sprachen: die Sprachen eines Spiels, das es nicht in allen gibt. */
 const packs = document.currentScript.dataset, LANGS = packs.sprachen?.split(" ") || ["de", "ru"], T = {};
-const LANG = packs.sprache || (() => { const key = "html-viewer-sprache"; let l = /^#\d{4}-[\da-f]{6}-(\w+)$/.exec(location.hash)?.[1]; try { if (l) sessionStorage.setItem(key, l); l = sessionStorage.getItem(key) || localStorage.getItem(key); } catch (e) {} return LANGS.includes(l) ? l : LANGS.includes("ru") && /^ru\b/i.test(navigator.language) ? "ru" : "de"; })();
+const LANG = packs.sprache || (() => { const key = "html-viewer-sprache"; let l = /^#\d{4}-[\da-f]{6}-(\w\w)\b/.exec(location.hash)?.[1]; try { if (l) sessionStorage.setItem(key, l); l = sessionStorage.getItem(key) || localStorage.getItem(key); } catch (e) {} return LANGS.includes(l) ? l : LANGS.includes("ru") && /^ru\b/i.test(navigator.language) ? "ru" : "de"; })();
 document.documentElement.lang = LANG;
 if (!packs.sprache) { document.documentElement.classList.add("wait"); for (const p of packs.pakete.split(" ")) document.write(`<script src="${p.replace("*", LANG)}"><\/script>`); }
 /* async = false: Sie laden gleichzeitig, laufen aber der Reihe nach */
