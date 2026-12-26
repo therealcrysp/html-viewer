@@ -42,16 +42,16 @@ function openStage(box, {won, lost}) {
     drag(e, {down = () => {}, move = () => {}, up = () => {}}) {
       let id = null; const end = ev => { if (ev.pointerId !== id) return; id = null; if (stage.open) up(stage.at(ev), ev); };
       e.onpointerdown = ev => { if (id !== null || !stage.open) return; ev.preventDefault(); if (down(stage.at(ev), ev) === false) return; id = ev.pointerId; try { e.setPointerCapture(id); } catch (x) {} };
-      e.onpointermove = ev => { if (ev.pointerId === id && stage.open) for (const step of ev.getCoalescedEvents?.() || [ev]) move(stage.at(step.clientX || step.clientY ? step : ev), ev); }; e.onpointerup = e.onpointercancel = end;
+      e.onpointermove = ev => { if (ev.pointerId !== id || !stage.open) return; const all = ev.getCoalescedEvents?.(); for (const step of all?.length ? all : [ev]) move(stage.at(step.clientX || step.clientY ? step : ev), ev); }; e.onpointerup = e.onpointercancel = end;
     },
     /* Bunte Schnipsel fliegen auseinander */
     burst(x, y, colors = ["#ff5c9a", "#ffd21f", "#2fd1c0", "#fffaf0"], n = 9, far = 16) {
       if (calm.matches) return; const turn = Math.random() * 6;
       for (let i = 0; i < n; i++) { const e = make("i", "bit"), a = turn + i * 2 * Math.PI / n, d = far * (.6 + Math.random() * .6); e.style.background = colors[i % colors.length]; box.append(e); e.animate([{translate: spotted(x, y), scale: 1.2}, {translate: spotted(x + Math.cos(a) * d, y + Math.sin(a) * d - 3), scale: 1, offset: .55}, {translate: spotted(x + Math.cos(a) * d * 1.25, y + Math.sin(a) * d * 1.25 + 6), scale: 0}], {duration: 520 + Math.random() * 200, easing: "cubic-bezier(.1,.7,.4,1)"}).onfinish = () => e.remove(); }
     },
-    /* Antworten zum Antippen in einer Reihe unten. face macht aus einem Wert das Bild oder den Text */
-    choose(values, right, {face, y = 105, w = Math.min(21, 94 / values.length - 3), name = ""} = {}) {
-      return values.map((v, i) => { const e = stage.put(face ? face(v) : "", 50 + (i - (values.length - 1) / 2) * (w + 2.6), y, w, {name: `option ${name}`, label: face ? T.option(i + 1) : undefined, text: face ? undefined : String(v), tap: () => { e.classList.add(v === right ? "yes" : "no"); if (v === right) stage.win(e); else stage.lose(e); }}); stage.show(e, i * 45); return e; });
+    /* Antworten zum Antippen in einer Reihe unten. face macht aus einem Wert das Bild oder den Text, hit läuft bei der richtigen */
+    choose(values, right, {face, y = 105, w = Math.min(21, 94 / values.length - 3), name = "", hit = () => {}} = {}) {
+      return values.map((v, i) => { const e = stage.put(face ? face(v) : "", 50 + (i - (values.length - 1) / 2) * (w + 2.6), y, w, {name: `option ${name}`, label: face ? T.option(i + 1) : undefined, text: face ? undefined : String(v), tap: () => { e.classList.add(v === right ? "yes" : "no"); if (v !== right) return stage.lose(e); hit(e); stage.win(e); }}); stage.show(e, i * 45); return e; });
     },
     win(e) { if (!stage.open) return; open = false; if (e) { stage.burst(e.at.x, e.at.y); stage.hop(e); } won(); },
     lose(e) { if (!stage.open) return; open = false; if (e) stage.shake(e); lost(); },

@@ -1,23 +1,23 @@
 "use strict";
 /* ---------- Allein ----------
    Eine Runde gegen die Uhr mit Bestzeit je Länge oder ein einzelnes Minispiel zum Üben. */
-const TIMES = `${GAME.id}-bestzeiten`, LENGTHS = OPTIONS.goal.values.map(([n]) => n); let bests = {}, length = OPTIONS.goal.start;
-try { const kept = parse(localStorage.getItem(TIMES)); for (const n of LENGTHS) if (whole(kept[n])) bests[n] = kept[n]; if (LENGTHS.includes(kept.length)) length = kept.length; } catch (e) {}
-const keepTimes = () => { try { localStorage.setItem(TIMES, JSON.stringify({...bests, length})); } catch (e) {} };
-function noteSolo() { $("solo-note").textContent = bests[length] ? T.soloBest(T.clockTime(bests[length]), length) : T.soloNote; }
+const TIMES = `${GAME.id}-bestzeiten`, LENGTHS = OPTIONS.goal.values.map(([n]) => n); let bests = {}, chosen = OPTIONS.goal.start;
+try { const kept = parse(localStorage.getItem(TIMES)); for (const n of LENGTHS) if (whole(kept[n])) bests[n] = kept[n]; if (LENGTHS.includes(kept.chosen)) chosen = kept.chosen; } catch (e) {}
+const keepTimes = () => { try { localStorage.setItem(TIMES, JSON.stringify({...bests, chosen})); } catch (e) {} };
+function noteSolo() { $("solo-note").textContent = bests[chosen] ? T.soloBest(T.clockTime(bests[chosen]), chosen) : T.soloNote; }
 
 function showSolo() {
   stopRun(); solo = true; noteTimes(); view("path"); solo = false; scrollTo(0, 0);
 }
-function noteTimes() { for (const e of document.querySelectorAll("#lengths label")) { const n = +e.dataset.n; e.querySelector("input").checked = n === length; e.querySelector("small").textContent = bests[n] ? T.clockTime(bests[n]) : T.noTime; } }
+function noteTimes() { for (const e of document.querySelectorAll("#lengths input")) e.checked = +e.value === chosen; $("best-note").textContent = T.bestFor(chosen, bests[chosen] && T.clockTime(bests[chosen])); }
 for (const n of LENGTHS) {
-  const label = make("label"), input = make("input"), box = make("span"); label.dataset.n = n; input.type = "radio"; input.name = "length"; input.value = n; input.onchange = () => { length = n; keepTimes(); }; box.append(make("b", "", n), make("small")); label.append(input, box); $("lengths").append(label);
+  const label = make("label"), input = make("input"); input.type = "radio"; input.name = "length"; input.value = n; input.onchange = () => { chosen = n; keepTimes(); noteTimes(); }; label.append(input, make("span", "", n)); $("lengths").append(label);
 }
 /* Alle Minispiele zum Üben */
 $("gallery").append(...Object.entries(GAMES).map(([key, g]) => { const b = button("", "", () => startSolo({only: key, goal: Infinity})), art = make("span", "pic"); art.innerHTML = g.icon(); b.dataset.key = key; b.append(art, make("b", "", T.games[key][0].replace("|", "\u00ad"))); return b; }));
 
 function startSolo(more = {}) {
-  awake(); stopRun(); solo = true; const seed = crypto.getRandomValues(new Int32Array(1))[0], goal = more.goal || length; $("finish").hidden = true; $("say").textContent = "";
+  awake(); stopRun(); solo = true; const seed = crypto.getRandomValues(new Int32Array(1))[0], goal = more.goal || chosen; $("finish").hidden = true; $("say").textContent = more.only ? "" : T.againstClock(goal);
   run = newRun({seed, goal, list: more.only ? [] : seriesOf(seed, goal), began: Date.now() + (more.only ? 0 : 1800), ...more}); view("game"); document.body.classList.toggle("practice", !!run.only); drawRun(); scrollTo(0, 0);
 }
 /* Die Runde ist geschafft: Zeit, Fehler und vielleicht eine neue Bestzeit */

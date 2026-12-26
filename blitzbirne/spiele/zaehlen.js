@@ -3,7 +3,7 @@
 {
   const full = (color, d = "M0 0h100v120H0z") => flat(d, color), star = (x, y, r = 1) => flat(`M${x} ${y - 2 * r}q${.3 * r} ${1.7 * r} ${2 * r} ${2 * r}-${1.7 * r} ${.3 * r}-${2 * r} ${2 * r}-${.3 * r}-${1.7 * r}-${2 * r}-${2 * r} ${1.7 * r}-${.3 * r} ${2 * r}-${2 * r}z`, "#fff6c4");
   const NIGHT = full("#3a2d8f") + dot(80, 22, 11, "#ffe98a") + dot(84.500, 19, 9.500, "#3a2d8f") + star(14, 16, 1.4) + star(36, 30) + star(58, 14, 1.3) + star(24, 46) + star(66, 42, .9) + star(90, 50, 1.2) + full("#2c7d74", "M0 70Q26 54 52 66t48-6v60H0z") + full("#3fa85c", "M0 88q50-9 100 0v32H0z");
-  const plank = x => `<path d="M${x} 58v36" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/><path d="M${x} 58v36" stroke="#f3c078" stroke-width="3.4" stroke-linecap="round"/>`, FENCE = `<path d="M34 68h32M34 81h32" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M34 68h32M34 81h32" stroke="#e0a566" stroke-width="3.2" stroke-linecap="round"/>${plank(39)}${plank(50)}${plank(61)}`;
+  const plank = x => `<path d="M${x} 65v29" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/><path d="M${x} 65v29" stroke="#f3c078" stroke-width="3.4" stroke-linecap="round"/>`, FENCE = `<path d="M37 73h26M37 84h26" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M37 73h26M37 84h26" stroke="#e0a566" stroke-width="3.2" stroke-linecap="round"/>${plank(42)}${plank(50)}${plank(58)}`;
 
   /* Schafe springen über den Zaun, dazwischen mogeln sich andere Tiere mit */
   GAMES.sheep = {
@@ -12,7 +12,7 @@
     async play(stage, {flock, right, offers}) {
       stage.paint(NIGHT); stage.paint(FENCE, "scenery front");
       for (const [i, kind] of flock.entries()) {
-        const e = stage.put(beastArt(kind), -15, 82, 27, {name: "beast"}), n = 26, step = t => { const x = -15 + 130 * t, over = Math.max(0, 1 - ((x - 50) / 25) ** 2), trot = over ? 0 : Math.abs(Math.sin(t * 26)) * 2.4; return {translate: spotted(x, 82 - 35 * over - trot), rotate: `${over ? (x - 50) * .8 : Math.sin(t * 26) * 5}deg`}; };
+        const e = stage.put(beastArt(kind), -15, 82, 27, {name: "beast"}), n = 26, step = t => { const x = -15 + 130 * t, over = Math.max(0, 1 - ((x - 50) / 33) ** 2), trot = over ? 0 : Math.abs(Math.sin(t * 26)) * 2.4; return {translate: spotted(x, 82 - 38 * over - trot), rotate: `${over ? (x - 50) * .7 : Math.sin(t * 26) * 5}deg`}; };
         e.animate(range(n + 1).map(k => step(k / n)), {duration: 1750, easing: "linear", fill: "forwards"}).onfinish = () => e.remove(); stage.wait(640).then(() => sound.hop(i)); await stage.wait(i < 2 ? 640 : 450);
       }
       await stage.wait(1250); stage.write(T.howMany, 50, 34, 9.500, {name: "shout"}); stage.choose(offers, right);

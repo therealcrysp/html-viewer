@@ -41,9 +41,13 @@ Object.assign(T, {
 
   /* ---------- Allein ---------- */
   lengthAsk: "Сколько мини-игр?", // Wie viele Minispiele?
-  noTime: "пока нет", // noch keine (statt einer Bestzeit)
+
+  // Deine Bestzeit für … Minispiele: … / Für … Minispiele hast du noch keine Bestzeit.
+  bestFor: (n, time) => (time ? `Твоё лучшее время за ${n} мини-игр: ${time}` : `За ${n} мини-игр рекорда пока нет.`),
+
   gamesN: n => many(n, ["мини-игра", "мини-игры", "мини-игр"]), // … Minispiele
   startRound: "Начать раунд", // Runde starten
+  againstClock: n => `${T.gamesN(n)} на время!`, // … Minispiele gegen die Uhr! (vor dem Start)
   practise: "Тренировка", // Einzeln üben
   practiseNote: "Выбери мини-игру и играй сколько хочешь.", // Tippe ein Minispiel an und spiel es, so oft du willst.
 
