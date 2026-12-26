@@ -86,4 +86,30 @@
       const wide = n > 4 ? Math.ceil(n / 2) : n; pile.forEach((l, i) => { const row = i < wide ? 0 : 1, many = row ? n - wide : wide, e = stage.put("", 50 + ((row ? i - wide : i) - (many - 1) / 2) * 20, n > 4 ? 84 + row * 21 : 93, 17, {name: "letter", text: l, tap: () => { if (e.used) return; if (l !== word[at]) return stage.lose(e); e.used = true; const s = slots[at++]; e.style.zIndex = 3; e.style.pointerEvents = "none"; e.style.fontSize = ""; stage.glide(e, s.at.x, s.at.y, 190); e.style.width = `${w}cqw`; e.style.setProperty("--letter", `${w * .66}cqw`); sound.good(at); if (at === n) { stage.hop(pic); stage.win(e); } }}); stage.show(e, 80 + i * 40); });
     }
   };
+
+  /* Der rechte Flügel soll das Spiegelbild des linken werden */
+  const SPOTS = [[17, 36], [34, 41], [21, 54], [35, 74], [24, 87]], MARKS = [disc(50, 50, 40, "#3f8cff"), blob(zigzag(10, 50, 54, 50, 24), "#ffd21f"), blob("M50 90C14 64 8 42 15 28 24 12 42 16 50 33 58 16 76 12 85 28 92 42 86 64 50 90z", "#ff4f6d")];
+  const WINGS = both(blob("M49 40C40 6 6 2 4 30c-2 20 12 30 26 28C12 62 12 92 28 94c14 2 20-20 21-34z", "#c9a4ff") + flat("M44 40C36 14 12 12 10 30c0 14 12 22 34 18z", "#e2ceff")) + inked("M46 24Q42 10 34 8M54 24q4-14 12-16", 3) + disc(50, 50, 6, "#5b5676", 28);
+  GAMES.butterfly = {
+    kind: "think", icon: () => sym(WINGS, 100),
+    plan(dice) { const left = SPOTS.map(() => dice(3)), wrong = some(dice, range(5), 4); return {left, start: left.map((m, i) => wrong.includes(i) ? (m + 1 + dice(2)) % 3 : m)}; },
+    play(stage, {left, start}) {
+      stage.paint(full("#a5e8a0") + full("#8bd98a", "M0 96q50-10 100 0v24H0z") + [[12, 110], [82, 112], [50, 115]].map(([x, y]) => turnsOf(5, a => `<g transform="rotate(${a} ${x} ${y})">${dot(x, y - 3, 2, "#fff")}</g>`) + dot(x, y, 1.700, "#ffd21f")).join("")); stage.put(`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${WINGS}</svg>`, 50, 60, 98); const now = [...start];
+      SPOTS.forEach(([x, y], i) => { stage.put(sym(MARKS[left[i]], 100), x, y, 14); const e = stage.put(sym(MARKS[now[i]], 100), 100 - x, y, 14, {name: "spot", label: T.option(i + 1), tap: () => { now[i] = (now[i] + 1) % 3; e.innerHTML = sym(MARKS[now[i]], 100); sound.good(now[i]); stage.show(e); if (now.every((m, k) => m === left[k])) stage.win(e); }}); });
+    }
+  };
+
+  /* Wischen, wohin der Pfeil zeigt. Pinke Pfeile sind durcheinander und meinen das Gegenteil. */
+  const TURNS = [[0, -1], [1, 0], [0, 1], [-1, 0]], arrow = (way, dizzy) => sym(`<g transform="rotate(${way * 90} 50 50)">${blob("M50 2l44 44H72v50H28V46H6z", dizzy ? "#ff7fb2" : "#4fb3ff")}</g>` + (dizzy ? inked("M34 38l10 10M44 38L34 48M56 38l10 10M66 38L56 48", 4) + mouth(58, 7, true) : eye(40, 44, 7) + eye(60, 44, 7) + inked("M41 60q9 8 18 0")), 100);
+  GAMES.arrows = {
+    kind: "think", icon: () => arrow(1, true),
+    plan(dice) { const list = []; while (list.length < 7) { const way = dice(4), dizzy = list.length > 1 && !!dice(2); if (list.at(-1)?.way !== way) list.push({way, dizzy}); } if (!list.some(a => a.dizzy)) list[4].dizzy = true; return {list}; },
+    play(stage, {list}) {
+      stage.paint(full("#fff1c2") + full("#ffe49a", "M50 0l50 60-50 60L0 60z")); let at = 0, from = null; const marks = list.map((_, i) => stage.put("", 50 + (i - 3) * 8, 8, 5, {name: "mark"})), bring = () => { const e = stage.put(arrow(list[at].way, list[at].dizzy), 50, 62, 50, {name: "arrow"}); stage.show(e); return e; }; let e = bring();
+      const pad = stage.put("", 50, 60, 100, {name: "pad-all", z: 4}); stage.drag(pad, {down: p => { from = p; }, move: p => {
+        if (!from || Math.hypot(p.x - from.x, p.y - from.y) < 12) return; const x = p.x - from.x, y = p.y - from.y, went = Math.abs(x) > Math.abs(y) ? x > 0 ? 1 : 3 : y > 0 ? 2 : 0, {way, dizzy} = list[at], old = e; from = null; if (went !== (dizzy ? (way + 2) % 4 : way)) return stage.lose(e);
+        marks[at].classList.add("on"); sound.whoosh(); if (++at === list.length) return stage.win(e); const [dx, dy] = TURNS[went]; stage.glide(old, 50 + dx * 90, 62 + dy * 100, 200, {ease: "ease-in"}).then(() => old.remove()); e = bring();
+      }});
+    }
+  };
 }

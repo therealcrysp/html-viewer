@@ -74,4 +74,15 @@
       stage.drag(dark, {down: look, move: look});
     }
   };
+
+  /* Aus dem Bild fehlt ein Viertel. Zur Wahl stehen alle vier, die Spiegelbilder sehen sich ähnlich. */
+  const PART = 30, corner = n => [20 + n % 2 * PART, 24 + (n >> 1) * PART], piece = (kind, n) => `<svg viewBox="${corner(n).join(" ")} ${PART} ${PART}" aria-hidden="true">${HEADS[kind]({})}</svg>`;
+  GAMES.puzzle = {
+    kind: "look", icon: () => sym(blob("M14 14h72v72H14z", "#7ed0ff") + blob("M50 14h36v36H72q4 12-6 12t-6-12H50V38q-12 4-12-6t12-6z", "#ffd21f"), 100),
+    plan: dice => ({kind: oneOf(dice, KINDS), hole: dice(4), offers: mixed(dice, range(4))}),
+    play(stage, {kind, hole, offers}) {
+      stage.paint(full("#7be0c3") + full("#97ebd3", "M0 0h50v44H0zM50 44h50v44H50z") + full("#c98a50", "M0 88h100v32H0z") + full("#a8672f", "M0 88h100v3H0z")); stage.put("", 50, 44, 78, {name: "canvas"}); const W = 72, u = W / 100, [x, y] = corner(hole), spot = [50 - W / 2 + (x + PART / 2) * u, 45 - W / 2 + (y + PART / 2) * u], pic = stage.put(headArt(kind), 50, 45, W); stage.show(pic); const gap = stage.put("", ...spot, PART * u, {name: "gap", text: "?"}); stage.show(gap, 80);
+      stage.choose(offers, hole, {face: n => piece(kind, n), w: 21, name: "piece", hit(e) { gap.textContent = ""; const e2 = stage.put(piece(kind, hole), e.at.x, e.at.y, PART * u, {name: "piece", z: 5}); stage.glide(e2, ...spot, 260); }});
+    }
+  };
 }

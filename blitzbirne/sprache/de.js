@@ -44,8 +44,26 @@ Object.assign(T, {
   gamesN: n => many(n, ["Minispiel", "Minispiele"]),
   startRound: "Runde starten",
   againstClock: n => `${n} Minispiele gegen die Uhr!`, // vor dem Start
+  endless: "Ausdauer",
+  endlessNote: "Drei Leben, jeder Fehler kostet eins. Wie weit kommst du?",
+  bestFar: n => `Dein Bestwert: ${T.gamesN(n)}`,
+  noFar: "Du hast noch keinen Bestwert.",
+  endlessGo: "Loslegen",
+  endlessSay: "Drei Leben, so weit du kommst!", // vor dem Start
+  livesN: n => `${n} Leben`, // unter den Herzen
   practise: "Einzeln üben",
   practiseNote: "Tippe ein Minispiel an und spiel es, so oft du willst.",
+
+  /* ---------- Runde des Tages ----------
+     Diese Texte ersetzen die gleichnamigen aus gemeinsam/sprache. */
+  dailyTitle: "Runde des Tages",
+  dailyShort: "Tagesrunde", // auf dem Kalenderblatt
+  dailyReward: () => "Fünf Minispiele, heute für alle dieselben.",
+  dailyNoStreak: "Schaff die Runde und beginne eine Serie.",
+  dailyStamp: day => `${day}., geschafft`, // für die Vorlesefunktion
+  dailyBest: time => `Deine Bestzeit heute: ${time}`,
+  building: "Gleich geht es los …",
+  onceMore: "Noch einmal",
 
   /* ---------- Lobby ---------- */
   lengthLabel: "Minispiele",
@@ -78,9 +96,11 @@ Object.assign(T, {
   roundDone: "Geschafft!",
   newBest: "Neue Bestzeit!",
   bestWas: time => `Deine Bestzeit: ${time}`,
-  again: "Noch einmal",
   freshRound: "Neu starten",
   toOverview: "Zurück zur Übersicht",
+  livesGone: "Das war’s!", // Ausdauer, kein neuer Bestwert
+  newFar: "Neuer Bestwert!",
+  giveUpFar: "Aufhören? Dein Bestwert bleibt gespeichert.",
   giveUp: "Runde beenden? Deine Zeit zählt dann nicht.",
   stop: "Aufhören",
 
@@ -96,6 +116,9 @@ Object.assign(T, {
     ducks: name => `${name} schickt dir die Enten!`,
     jelly: name => `Wackelpudding von ${name}!`,
     tiny: name => `${name} schrumpft dich!`,
+    flip: name => `${name} stellt dich auf den Kopf!`,
+    mirror: name => `${name} hält dir den Spiegel vor!`,
+    bubbles: name => `${name} pustet Seifenblasen!`,
   },
 
   wipeIt: "Wisch die Sahne weg!",
@@ -132,6 +155,14 @@ Object.assign(T, {
     pipes: ["Wasser marsch!", "Dreh die Rohre, bis die Wanne vollläuft!"],
     cables: ["Kabel|salat", "Welcher Stecker gehört zur Lampe?"],
     hungry: ["Futterzeit", "Nur Essbares ins Maul, der Rest in die Tonne!"],
+    bus: ["Nächster Halt", "Wie viele sitzen am Ende im Bus?"],
+    where: ["Zugedeckt", "Merk dir, was wo liegt!"],
+    puzzle: ["Puzzle|teil", "Welches Teil passt in die Lücke?"],
+    bridge: ["Brücken|bau", "Halte gedrückt, bis die Brücke genau passt!"],
+    pancakes: ["Pfannkuchen|turm", "Tippe im richtigen Moment und stapel 5!"],
+    butterfly: ["Schmetter|ling", "Tippe, bis beide Flügel gleich sind!"],
+    arrows: ["Pfeil|chaos", "Wisch dem Pfeil nach! Pinke meinen das Gegenteil."],
+    sling: ["Karotten|post", "Zieh zurück und schieß dem Hasen Karotten zu!"],
     tickle: ["Kitzel|monster", "Kitzel es, bis es umfällt!"],
   },
 
@@ -190,6 +221,7 @@ Object.assign(T, {
   shutter: "Auslöser",
   pumpIt: "Pumpen",
   hop: "Springen",
+  dropIt: "Fallen lassen",
   binIt: "In die Tonne",
   eatIt: "Ins Maul",
 
@@ -206,6 +238,8 @@ Object.assign(T, {
 
     solo: {
       best: "Allein spielst du gegen die Uhr. Für 5, 7, 10 und 15 Minispiele gibt es je eine Bestzeit.",
+      daily: "Jeden Tag gibt es eine Runde aus fünf Minispielen, für alle dieselbe. Der Kalender zählt deine Serie.",
+      endless: "Bei der Ausdauer kommen die Minispiele ohne Ende. Nach drei Fehlern ist Schluss.",
       practise: "Unter „Einzeln üben“ kannst du jedes Minispiel ausprobieren.",
     },
 
@@ -214,7 +248,7 @@ Object.assign(T, {
       earn: "Drei Minispiele hintereinander ohne Fehler, und du darfst jemandem einen Streich spielen.",
       aim: "Er trifft immer den, der gerade am weitesten ist.",
       cake: "Torte: Wisch die Sahne weg, sonst siehst du nichts.",
-      rest: "Enten, Wackelpudding und Schrumpfstrahl gehen nach ein paar Sekunden von selbst vorbei.",
+      rest: "Enten, Pudding, Seifenblasen, Spiegel, Kopfstand und Schrumpfstrahl gehen nach ein paar Sekunden von selbst vorbei.",
     },
   },
 

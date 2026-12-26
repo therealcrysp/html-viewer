@@ -60,6 +60,7 @@
 <div id="path" hidden>
   <div class="bar"><button id="path-back" class="icon" type="button" aria-label="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>{{solo}}</h1><button class="icon" type="button" data-rules aria-label="{{rules}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg></button></div>
   <section class="card"><fieldset><legend>{{lengthAsk}}</legend><div id="lengths" class="choice"></div></fieldset><p id="best-note" role="status"></p><button id="solo-start" class="wide" type="button">{{startRound}}</button></section>
+  <section class="card"><h2>{{endless}}</h2><p>{{endlessNote}}</p><p id="far-note" role="status"></p><button id="endless-start" class="wide" type="button">{{endlessGo}}</button></section>
   <section class="card"><h2>{{practise}}</h2><p>{{practiseNote}}</p><div id="gallery"></div></section>
 </div>
 <div id="lobby" hidden>
@@ -78,7 +79,7 @@
 <header>
   <button id="menu" class="icon for-solo" type="button" aria-label="{{toMenu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="leave-game" class="icon for-multi" type="button" aria-label="{{leaveRace}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>
-  <div id="plate"><div><b id="place"></b><small id="place-note"></small></div><div class="for-time"><b id="time" role="timer">0:00</b><small>{{time}}</small></div><div><b id="slips">0</b><small>{{slipsLabel}}</small></div></div>
+  <div id="plate"><div><b id="place"></b><small id="place-note"></small></div><div class="for-time"><b id="time" role="timer">0:00</b><small>{{time}}</small></div><div><b id="slips">0</b><small id="slips-note"></small></div></div>
   <button id="settings-open" class="icon" type="button" aria-label="{{menu}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
 </header>
 <div id="course"><div id="track" aria-label="{{track}}"></div><div id="net" role="status" hidden>{{netLost}}</div></div>
@@ -93,7 +94,7 @@
   <div id="over" hidden><div id="over-art" aria-hidden="true"></div><b id="over-text"></b><p id="over-note"></p></div>
 </div>
 <div id="under" hidden><div id="streak"></div><button id="throw" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.500L4.500 13.500H11L9.500 21.500 19 10h-6.500z"/></svg><span><b>{{throwIt}}</b><small id="throw-at"></small></span></button></div>
-<section id="finish" aria-live="polite" hidden><div id="finish-art" aria-hidden="true"></div><h2 id="finish-title"></h2><p id="finish-time"></p><p id="finish-note"></p><button id="solo-again" type="button">{{again}}</button><button id="finish-back" class="second" type="button">{{toOverview}}</button></section>
+<section id="finish" aria-live="polite" hidden><div id="finish-art" aria-hidden="true"></div><h2 id="finish-title"></h2><p id="finish-time"></p><p id="finish-note"></p><button id="solo-again" type="button">{{onceMore}}</button><button id="finish-back" class="second" type="button">{{toOverview}}</button></section>
 </div>
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
@@ -140,6 +141,7 @@
 <script src="rennen.js"></script>
 <script src="../gemeinsam/lobby.js"></script>
 <script src="../gemeinsam/ergebnis.js"></script>
+<script src="../gemeinsam/kalender.js"></script>
 <script src="allein.js"></script>
 <script src="../gemeinsam/kapitel.js"></script>
 <script src="anleitung.js"></script>

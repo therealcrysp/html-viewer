@@ -25,6 +25,15 @@ function frogWay(lanes, seen, row = 0, margin = 5.5, rest = 5) {
   return go(row, 0, rest);
 }
 
+/* Wie weit zurückziehen, damit die Karotte beim Hasen ankommt? Ergibt den Zug, der ihm am nächsten kommt, und den Abstand dabei. */
+function slingAim([hx, hy]) {
+  let best = {far: 99}; for (let a = 0; a < 90; a += 2) for (let r = 12; r <= 24; r++) { const dx = r * Math.cos(a * Math.PI / 180), dy = -r * Math.sin(a * Math.PI / 180); for (let t = 0; t < 2; t += .016) { const far = Math.hypot(22 + dx * 5.4 * t - hx, 86 + dy * 5.4 * t + 55 * t * t - hy); if (far < best.far) best = {far, pull: [dx, dy]}; } } return best;
+}
+/* Die nächste Karotte liegt bereit und der Hase sitzt an seinem Platz */
+const loaded = (p, hare) => p.waitForFunction(([x, y]) => { const at = s => document.querySelector(`#scene ${s}`)?.at || {}; return !stage?.open || at(".shot").x === 22 && at(".shot").y === 86 && at(".hare").x === x && at(".hare").y === y && !stage.box.getAnimations({subtree: true}).length; }, hare, {timeout: 8000});
+/* Drückt im richtigen Moment: test läuft in jedem Bild, bis es wahr ist, dann kommt type auf die Fläche */
+const press = (p, type, test, value) => p.evaluate(([type, test, value]) => new Promise(done => { const ok = new Function("v", `return ${test}`), look = () => { if (!stage?.open) return done(); if (!ok(value)) return requestAnimationFrame(look); document.querySelector("#scene .pad-all").dispatchEvent(new PointerEvent(type, {bubbles: true, cancelable: true, pointerId: 7})); done(); }; look(); }), [type, test, value]);
+
 const SOLVE = {
   async sheep(p, {offers, right}) { await ready(p, ".option"); await wait(320); await tap(p, ".option", offers.indexOf(right)); },
   async legs(p, {offers, right}) { await wait(330); await tap(p, ".option", offers.indexOf(right)); },
@@ -66,11 +75,22 @@ const SOLVE = {
   async pipes(p, {base, turns, need}) { const spin = (m, n) => (m << n | m >> 4 - n) & 15, PIECES = {line: 5, bend: 3, cross: 7}; for (const [c, m] of need.entries()) { if (!m) continue; for (let t = turns[c]; spin(PIECES[base[c]], t % 4) !== m; t++) { if (!(await now(p)).playing) return; await tap(p, ".pipe", c); await wait(30); } } },
   async cables(p, {right}) { await wait(400); await tap(p, ".plug", right); },
   async hungry(p, {list}) { for (const {kind} of list) { await wait(260); await tap(p, ".side", FOOD.includes(kind) ? 1 : 0); } },
+  async bus(p, {offers, right}) { await ready(p, ".option"); await wait(320); await tap(p, ".option", offers.indexOf(right)); },
+  async where(p, {asked}) { for (const i of asked) { await ready(p, ".wish"); await wait(200); await tap(p, ".flap", i); await wait(420); } },
+  async puzzle(p, {offers, hole}) { await wait(330); await tap(p, ".option", offers.indexOf(hole)); },
+  /* Hält, bis das Brett lang genug ist. Es steht als Linie in der Bühne. */
+  async bridge(p, {gaps}) { for (const {far, wide} of gaps) { await wait(60); const long = "-(document.querySelector('#scene .wood path')?.getAttribute('d').match(/l\\S+ (\\S+)/)[1] || 0)"; await press(p, "pointerdown", `${long} === 0`); await press(p, "pointerup", `${long} >= v`, far + wide / 2 - 1); await p.waitForFunction(() => !stage?.open || !document.querySelector("#scene .wood path"), null, {timeout: 6000}); } },
+  async pancakes(p, {swings}) { for (let i = 0; i < swings.length; i++) { await press(p, "pointerdown", "(l => l.length === v + 1 && Math.abs(l[v].at.x - 50) < 4)(document.querySelectorAll('#scene .pancake'))", i); await wait(40); } },
+  async butterfly(p, {left, start}) { await wait(80); for (const [i, m] of left.entries()) for (let n = start[i]; n !== m; n = (n + 1) % 3) { await tap(p, ".spot", i); await wait(40); } },
+  async arrows(p, {list}) { for (const {way, dizzy} of list) { const [dx, dy] = WAYS[dizzy ? (way + 2) % 4 : way]; await wait(120); await drag(p, [[50, 60], [50 + dx * 24, 60 + dy * 24]], 4); } },
+  async sling(p, {spots: hares}) { for (const h of hares) { await loaded(p, h); const [x, y] = slingAim(h).pull; await drag(p, [[60, 60], [60 - x, 60 - y]], 5); await wait(60); } },
   async tickle(p) { const way = []; for (let i = 0; i < 26; i++) way.push([i % 2 ? 76 : 24, 50 + i % 5 * 6]); await drag(p, way, 5); }
 };
 /* Absichtlich falsch */
 const SPOIL = {
   async sheep(p, {offers, right}) { await ready(p, ".option"); await wait(320); await tap(p, ".option", offers.indexOf(right) ? 0 : 1); }, async legs(p, {offers, right}) { await wait(330); await tap(p, ".option", offers.indexOf(right) ? 0 : 1); }, async socks(p, {pair}) { await wait(450); await tap(p, ".sock", pair[0]); await tap(p, ".sock", [0, 1, 2].find(i => !pair.includes(i))); },
+  async arrows(p, {list: [{way}]}) { const [dx, dy] = WAYS[(way + 1) % 4]; await wait(120); await drag(p, [[50, 60], [50 + dx * 24, 60 + dy * 24]], 4); }, async where(p, {asked}) { await ready(p, ".wish"); await wait(200); await tap(p, ".flap", asked[0] ? 0 : 1); }, async puzzle(p, {offers, hole}) { await wait(330); await tap(p, ".option", offers.indexOf(hole) ? 0 : 1); },
+  async bridge(p) { await press(p, "pointerdown", "true"); await wait(2600); }, async pancakes(p) { await press(p, "pointerdown", "Math.abs(document.querySelector('#scene .pancake').at.x - 50) > 15"); }, async sling(p, {spots: [h]}) { for (let i = 0; i < 5; i++) { await loaded(p, h); await drag(p, [[40, 40], [40, 60]], 4); await wait(60); } },
   async wanted(p, {who}) { await wait(500); await tap(p, "button.thing", who ? 0 : 1); }, async odd(p, {odd}) { await tap(p, ".duckling", odd ? 0 : 1); }, async ink(p, {rounds, order}) { await wait(320); await tap(p, ".tint", order.indexOf(rounds[0].word)); }, async cables(p, {right}) { await wait(400); await tap(p, ".plug", right ? 0 : 1); }
 };
 /* Sahne von der Bühne wischen */
@@ -84,4 +104,4 @@ async function playNext(page, {wrong, skip = true, slow = 0} = {}) {
   await (wrong && SPOIL[key] || SOLVE[key])(page, plan); await page.waitForFunction(([s, c]) => run && (run.score > s || run.count > c), [score, count], {timeout: 15000, polling: 30}).catch(() => { throw new Error(`${key} endet nicht`); });
   const after = await now(page); return {key, solved: after.score > score, plan};
 }
-module.exports = {playNext, now, SOLVE, SPOIL, wait, mazeWay, pay, frogWay, wipe, CARS, BREWS};
+module.exports = {playNext, now, SOLVE, SPOIL, wait, mazeWay, pay, frogWay, slingAim, wipe, CARS, BREWS};

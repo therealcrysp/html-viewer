@@ -42,4 +42,16 @@
       const marks = song.map((_, i) => stage.put("", 50 + (i - (song.length - 1) / 2) * 8, 112, 5, {name: "mark"})); await stage.wait(350); for (const i of song) { sing(list[i], i); await stage.wait(520); } await stage.wait(60); ready = true; stage.cue(T.yourTurn); list.forEach((e, i) => stage.beat(e, [{transform: "none"}, {transform: "scale(1.05)"}, {transform: "none"}], 240, {delay: i * 30}));
     }
   };
+
+  /* Sechs Karten ansehen, dann liegen sie verdeckt. Wo war der Käse? */
+  GAMES.where = {
+    kind: "memory", icon: () => sym(blob("M8 26l38-10 14 52-38 10z", "#ff5c9a") + blob("M44 22h42v56H44z", "#fffaf0") + `<g transform="translate(47 32) scale(.36)">${FOOD.cheese}</g>`, 100),
+    plan(dice) { const things = some(dice, [...Object.keys(FOOD), ...Object.keys(STUFF)], 6); return {things, asked: some(dice, range(6), 2)}; },
+    async play(stage, {things, asked}) {
+      stage.paint(full("#6a8dff") + full("#7f9eff", "M0 0h100v42H0z") + full("#4f70dd", "M0 41h100v2H0z")); let at = 0, ready = false, wish = null; const cards = things.map((kind, i) => stage.put(thingArt(kind), 19 + i % 3 * 31, i < 3 ? 61 : 95, 27, {name: "option flap", label: T.option(i + 1), tap: async e => {
+        if (!ready || e.found) return; e.found = true; e.classList.remove("back"); if (i !== asked[at]) { cards[asked[at]].classList.remove("back"); return stage.lose(e); } wish.remove(); if (++at === asked.length) return stage.win(e); ready = false; sound.good(2); stage.hop(e); await stage.wait(380); ask();
+      }})), ask = () => { wish = stage.put(thingArt(things[asked[at]]), 50, 22, 30, {name: "wish"}); stage.show(wish); ready = true; }; cards.forEach((e, i) => stage.show(e, i * 50));
+      await stage.wait(3300); sound.whoosh(); for (const e of cards) { e.classList.add("back"); stage.beat(e, [{transform: "scaleX(0)"}, {transform: "none"}], 200); } await stage.wait(260); ask();
+    }
+  };
 }

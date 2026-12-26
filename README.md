@@ -43,12 +43,13 @@ Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat lie
 
 ### Blitzbirne (`blitzbirne/`)
 
-Ein Partyspiel aus 30 kurzen Minispielen. Alle bekommen dieselben Aufgaben in derselben Reihenfolge, jeder auf seinem eigenen Handy. Wer zuerst alle schafft, gewinnt.
+Ein Partyspiel aus 38 kurzen Minispielen. Alle bekommen dieselben Aufgaben in derselben Reihenfolge, jeder auf seinem eigenen Handy. Wer zuerst alle schafft, gewinnt.
 
 - **Durchgang:** 5, 7, 10 oder 15 Minispiele, keins doppelt und nie zwei derselben Art hintereinander: zählen, suchen, merken, denken, im richtigen Moment tippen oder mit dem Finger wischen und ziehen. Jedes dauert nur ein paar Sekunden.
 - **Fehler:** Nach einer kleinen Zwangspause kommt dasselbe Minispiel mit neuer Aufgabe. Jeder weitere Fehler dauert länger.
-- **Streiche:** Wer drei Minispiele hintereinander ohne Fehler schafft, darf der Person einen Streich spielen, die gerade führt: eine Torte zum Wegwischen, eine Entenparade, Wackelpudding oder den Schrumpfstrahl. In der Lobby lassen sie sich abschalten.
-- **Allein:** Gegen die Uhr mit einer Bestzeit je Länge, oder jedes Minispiel einzeln üben.
+- **Streiche:** Wer drei Minispiele hintereinander ohne Fehler schafft, darf der Person einen Streich spielen, die gerade führt: eine Torte zum Wegwischen, eine Entenparade, Wackelpudding, Seifenblasen, Spiegel, Kopfstand oder den Schrumpfstrahl. In der Lobby lassen sie sich abschalten.
+- **Allein:** Gegen die Uhr mit einer Bestzeit je Länge, als Ausdauer mit drei Leben, oder jedes Minispiel einzeln üben.
+- **Runde des Tages:** Jeden Tag fünf Minispiele, für alle dieselben. Der Kalender zählt die Tage in Folge und zeigt die Bestzeit von heute.
 - **Sprachen:** Wer Deutsch und wer Russisch spielt, kann zusammen antreten.
 
 ### Quatschkopf (`quatschkopf/`)

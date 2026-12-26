@@ -18,7 +18,7 @@ function guesses(dice, right, {step = 1, least = 0, count = 4} = {}) {
 /* Kein Minispiel kommt doppelt vor, und nie folgen zwei derselben Art aufeinander, solange es anders geht. */
 function seriesOf(seed, n) {
   const left = mixed(diceOf(seed), Object.keys(GAMES)), list = [];
-  while (list.length < n) { const last = GAMES[list.at(-1)]?.kind, i = left.findIndex(key => GAMES[key].kind !== last); list.push(...left.splice(Math.max(0, i), 1)); }
+  while (left.length && list.length < n) { const last = GAMES[list.at(-1)]?.kind, i = left.findIndex(key => GAMES[key].kind !== last); list.push(...left.splice(Math.max(0, i), 1)); }
   return list;
 }
 /* Die Aufgabe an einer Stelle der Serie. Nach jedem Fehler kommt eine neue, für alle dieselbe. */
