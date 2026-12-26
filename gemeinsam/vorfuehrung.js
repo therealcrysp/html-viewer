@@ -48,3 +48,7 @@ function explain(keys, after) {
   $("news-skip").hidden = !after; next.onclick = () => ++page < keys.length ? turn() : shut(box); box.onclose = () => { showing++; $("demo-field").replaceChildren(); after?.(); }; turn(); box.showModal();
 }
 $("news").onclick = e => { if (e.target === $("news") || e.target.closest("[data-close]")) shut($("news")); };
+/* Karte in den Regeln: Ein Tipp zeigt die Vorführung dazu */
+function showcase(key, art) {
+  const [title] = T.basics[key] || T.hurdles[key], b = button("", "showcase", () => explain([key])); b.append(emblem(art), make("b", "", title)); b.setAttribute("aria-label", T.showMe(title)); return b;
+}

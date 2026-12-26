@@ -31,6 +31,8 @@ function openStage(box, {won, lost}) {
     /* Ein kurzes Hüpfen, Wackeln oder Erscheinen */
     hop: e => stage.beat(e, [{transform: "none"}, {transform: "scale(1.12, .9)", offset: .2}, {transform: "translateY(-26%) scale(.94, 1.08)", offset: .5}, {transform: "scale(1.08, .94)", offset: .85}, {transform: "none"}], 420),
     shake: e => stage.beat(e, [0, -9, 8, -6, 4, 0].map(x => ({transform: `translateX(${x}%)`})), 320), show: (e, wait = 0) => stage.beat(e, [{transform: "scale(0)"}, {transform: "scale(1.18)", offset: .7}, {transform: "none"}], 300, {delay: wait, fill: "backwards"}),
+    /* Ein kurzer Zuruf, zum Beispiel wenn man nach dem Zuschauen selbst dran ist */
+    cue(text) { const e = stage.write(text, 50, 52, 11, {name: "shout cue"}); e.animate([{transform: "scale(0) rotate(-8deg)"}, {transform: "scale(1.15) rotate(-4deg)", offset: .18}, {transform: "scale(1) rotate(-4deg)", offset: .28}, {transform: "scale(1) rotate(-4deg)", opacity: 1, offset: .8}, {transform: "scale(.8) rotate(-4deg)", opacity: 0}], {duration: 900, easing: "ease-out"}).onfinish = () => e.remove(); },
     /* Wo ein Finger auf der Bühne liegt, auch wenn ein Streich sie dreht oder schrumpft */
     at(ev) {
       const b = box.parentNode.getBoundingClientRect(), p = new DOMMatrix(getComputedStyle(box).transform).inverse().transformPoint(new DOMPoint(ev.clientX - b.left - b.width / 2, ev.clientY - b.top - b.height / 2));

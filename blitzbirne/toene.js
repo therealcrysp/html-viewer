@@ -1,0 +1,23 @@
+"use strict";
+/* ---------- Töne ----------
+   Kurz und albern: Für jedes Minispiel ein paar Geräusche, dazu Jubel, Patzer und Streiche. */
+const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319], up = i => NOTES[Math.min(NOTES.length - 1, i % NOTES.length)];
+const sound = {
+  /* Ablauf */
+  card: () => { rush(500, 2600, {long: .16, volume: .12}); tone(392, {at: .05, long: .1, volume: .12, type: "triangle"}); tone(587, {at: .13, long: .14, volume: .14, type: "triangle"}); },
+  win: (n = 0) => { const base = up(n % 4); [1, 1.25, 1.5, 2].forEach((m, i) => tone(base * m, {at: i * .06, long: .2, volume: .15, type: "triangle"})); rush(3000, 7000, {at: .14, long: .22, volume: .05}); },
+  lose: () => { tone(330, {to: 150, long: .42, volume: .16, type: "sawtooth"}); tone(247, {at: .1, to: 98, long: .45, volume: .12, type: "square"}); },
+  count: go => tone(go ? 1047 : 523, {long: go ? .5 : .16, volume: .2, type: "triangle"}),
+  home: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { tone(f, {at: i * .1, long: .24, volume: .16, type: "triangle"}); tone(f / 2, {at: i * .1, long: .2, volume: .07, type: "square"}); }),
+  applause: () => { for (let i = 0; i < 16; i++) rush(1200 + Math.random() * 1400, 2600, {at: i * .07 + Math.random() * .05, long: .07, volume: .1}); },
+  /* Minispiele */
+  hop: (i = 0) => tone(300 + i % 6 * 34, {to: 620 + i % 6 * 60, long: .15, volume: .13}), coin: () => { tone(988, {long: .07, volume: .12, type: "square"}); tone(1319, {at: .07, long: .2, volume: .1, type: "square"}); }, tick: (n = 0) => tone(700 + n * 90, {long: .05, volume: .1, type: "triangle"}),
+  good: (n = 0) => tone(up(n), {long: .16, volume: .16, type: "triangle"}), meow: () => { tone(620, {to: 980, long: .16, volume: .13, type: "sawtooth"}); tone(980, {at: .15, to: 520, long: .28, volume: .12, type: "sawtooth"}); }, whoosh: () => rush(400, 2400, {long: .2, volume: .14}), tock: () => tone(190, {to: 120, long: .09, volume: .24, type: "triangle"}),
+  sing: i => { const f = [262, 330, 392, 523][i]; tone(f, {long: .36, volume: .2, type: "sawtooth"}); tone(f * 1.005, {long: .36, volume: .1, type: "square"}); }, clap: () => { rush(1800, 900, {long: .07, volume: .4}); tone(160, {to: 80, long: .08, volume: .2}); }, click: () => { rush(4000, 5000, {long: .03, volume: .3}); rush(2500, 3500, {at: .07, long: .05, volume: .22}); },
+  puff: size => { rush(500 + size * 25, 900 + size * 30, {long: .1, volume: .14}); tone(120 + size * 7, {to: 150 + size * 9, long: .1, volume: .1, type: "triangle"}); }, bang: () => { rush(3000, 200, {long: .22, volume: .5, type: "lowpass"}); tone(220, {to: 60, long: .14, volume: .25, type: "square"}); }, honk: () => { for (const at of [0, .17]) { tone(392, {at, long: .13, volume: .13, type: "square"}); tone(494, {at, long: .13, volume: .1, type: "square"}); } },
+  clang: () => { for (const f of [820, 1230, 1890]) tone(f, {long: .3, volume: .08, type: "square"}); }, catch: (n = 0) => { tone(up(n), {long: .1, volume: .14, type: "triangle"}); rush(900, 300, {long: .08, volume: .2}); }, pour: () => { for (let i = 0; i < 5; i++) tone(300 + i * 70, {at: i * .05, to: 420 + i * 80, long: .07, volume: .09}); }, creak: () => tone(140, {to: 230, long: .1, volume: .12, type: "sawtooth"}), splash: () => { rush(800, 3000, {long: .4, volume: .3}); for (let i = 0; i < 4; i++) tone(500 + i * 130, {at: .08 + i * .06, to: 900, long: .07, volume: .07}); },
+  zap: bad => { tone(bad ? 90 : 880, {to: bad ? 60 : 1760, long: .2, volume: .13, type: "sawtooth"}); rush(5000, 2000, {long: .14, volume: .18}); }, munch: () => { for (const at of [0, .09, .18]) rush(1500, 500, {at, long: .06, volume: .3}); }, giggle: (n = 0) => { for (let i = 0; i < 3; i++) tone(500 + n * 420 + i % 2 * 90, {at: i * .07, to: 640 + n * 480, long: .06, volume: .12, type: "triangle"}); }, wipe: () => tone(900, {to: 1300, long: .11, volume: .05, type: "sawtooth"}),
+  /* Streiche */
+  ready: () => [659, 880, 1175].forEach((f, i) => tone(f, {at: i * .07, long: .16, volume: .13, type: "square"})), toss: () => { rush(500, 3200, {long: .3, volume: .22}); tone(330, {to: 990, long: .28, volume: .12}); }, splat: () => { rush(1400, 180, {long: .2, volume: .55, type: "lowpass"}); tone(130, {to: 55, long: .16, volume: .25}); }, quack: (at = 0) => { tone(420, {at, to: 300, long: .13, volume: .15, type: "sawtooth"}); tone(840, {at, to: 560, long: .11, volume: .06, type: "square"}); },
+  boing: () => { tone(140, {to: 420, long: .16, volume: .2, type: "triangle"}); tone(420, {at: .15, to: 170, long: .3, volume: .16, type: "triangle"}); }, shrink: () => tone(1200, {to: 180, long: .6, volume: .16, type: "square"})
+};
