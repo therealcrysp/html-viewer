@@ -88,7 +88,6 @@ Object.assign(T, {
 
   /* ---------- Allein ---------- */
   goOn: "Weiterspielen",
-  openChat: "Dieser Chat ist noch offen",
   standing: (mine, best, goal) => `Du hast ${mine} von ${goal} Pins, vorne liegt jemand mit ${best}.`,
   leading: (mine, goal) => `Du liegst vorne, mit ${mine} von ${goal} Pins.`,
   whoIsIn: "Wen lädst du ein?",
@@ -135,8 +134,6 @@ Object.assign(T, {
   slowMe: "Du warst zu langsam. Dein Handy hat in der Hosentasche selbst geschrieben.",
   allThere: "Alle haben geschrieben!",
   renamed: name => `Die Gruppe heißt jetzt „${name}“.`,
-  cameIn: name => `${name} ist jetzt in der Gruppe.`,
-  wentOut: name => `${name} hat die Gruppe verlassen.`,
 
   // Besondere Fragen
   photo: "Foto",
@@ -188,6 +185,19 @@ Object.assign(T, {
   byYou: "von dir",
 
   /* ---------- Spielregeln ---------- */
+  serverNote: paragraph`
+    Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
+    Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
+    Finden sich eure Geräte nicht direkt, helfen öffentliche Server von Cloudflare und PeerJS, die ebenfalls die
+    IP-Adresse sehen.
+    Namen, Karten und Nachrichten gehen verschlüsselt von Gerät zu Gerät.
+  `,
+  licenceNote: paragraph`
+    Von therealcrysp, github.com/therealcrysp/html-viewer, lizenziert unter Creative Commons Namensnennung - Nicht
+    kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0),
+    creativecommons.org/licenses/by-nc-sa/4.0/deed.de.
+    Ohne Garantie.
+  `,
   guide: {
     how: {
       title: "So geht’s",

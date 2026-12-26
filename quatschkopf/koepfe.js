@@ -37,7 +37,8 @@ const BOTS = {
 /* Solange niemand weiß, von wem eine Nachricht ist */
 const STRANGER = ["#b3a4b4", oval(50, 41, 18, "#fff", 20) + flat("M14 100q2-30 36-30t36 30z", "#fff")];
 const portrait = ([paint, art]) => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${paint}"/>${art}</svg>`;
-const petOf = p => cleanPet(p.pet);
+/* Wer nichts gewählt hat, bekommt ein Ding, das noch niemand hat. Die Reihenfolge der Plätze entscheidet, so sieht es auf jedem Handy gleich aus. */
+const petOf = p => { const own = cleanPet(p.pet); if (own) return own; const all = seen?.cast || room?.players || [], free = Object.keys(PETS).filter(k => !all.some(q => q.pet === k)); return free[all.filter(q => !q.bot && !cleanPet(q.pet) && q.id < p.id).length % free.length]; };
 /* Das Profilbild von Platz id. kind ist ein Ding aus PETS oder ein Kontakt aus BOTS. */
 function face(id, kind = pet) { const e = make("span", `face p${id % 8}`); e.innerHTML = portrait(Object.hasOwn(BOTS, kind) ? BOTS[kind] : Object.hasOwn(PETS, kind) ? PETS[kind] : STRANGER); return e; }
 

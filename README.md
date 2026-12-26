@@ -1,6 +1,6 @@
 # App-Launcher
 
-Drei Spiele auf einer Startseite, dazu jede eigene HTML-Datei (`.html`, `.htm`, `.htmltoapp`) als App. Läuft im Browser, auch in Safari auf dem iPhone und in Chrome auf Android:
+Vier Spiele auf einer Startseite, dazu jede eigene HTML-Datei (`.html`, `.htm`, `.htmltoapp`) als App. Läuft im Browser, auch in Safari auf dem iPhone und in Chrome auf Android:
 https://therealcrysp.github.io/html-viewer/
 
 Ein Tipp auf ein Spiel lädt es einmal und startet es gleich. Danach steht es oben auf der Startseite, darunter das, was noch fehlt. Eigene Dateien kommen über das Plus dazu. Wer den Launcher zum Startbildschirm des Handys hinzufügt, startet ihn wie jede andere App im Vollbild. Wie das geht, zeigt ein Hinweis auf der Startseite.
@@ -9,7 +9,7 @@ Bis Dezember 2026 hieß die Seite HTML-Öffner. Adresse und Speicherplätze hei�
 
 Die Seite lädt ausgewählte Dateien nicht hoch. Eine geöffnete App füllt den ganzen Bildschirm. Ein schmaler, verschiebbarer Griff am Rand führt zurück zu allen Apps und lädt neu.
 
-Oben rechts zeigt eine Flagge die Sprache. Dahinter lassen sich Deutsch und Russisch wählen, für den Launcher und die mitgelieferten Apps. Die Wahl bleibt im Browser gespeichert, beim ersten Besuch gilt die Sprache des Geräts.
+Oben rechts zeigt eine Flagge die Sprache. Dahinter lassen sich Deutsch und Russisch wählen, für den Launcher und die mitgelieferten Apps. Quatschkopf gibt es nur auf Deutsch. Die Wahl bleibt im Browser gespeichert, beim ersten Besuch gilt die Sprache des Geräts.
 
 ## Mitgelieferte Spiele
 
@@ -51,11 +51,20 @@ Ein Partyspiel aus 30 kurzen Minispielen. Alle bekommen dieselben Aufgaben in de
 - **Allein:** Gegen die Uhr mit einer Bestzeit je Länge, oder jedes Minispiel einzeln üben.
 - **Sprachen:** Wer Deutsch und wer Russisch spielt, kann zusammen antreten.
 
+### Quatschkopf (`quatschkopf/`)
+
+Ein Kartenspiel als Gruppenchat für 2 bis 8 Personen, nur auf Deutsch. Reihum ist jemand Admin und stellt eine Frage, alle anderen schicken eine ihrer sieben Antwortkarten ab. Dann öffnen sich die Nachrichten nacheinander, ohne Namen, und der Admin pinnt die lustigste an. Wer zuerst genug Pins hat, ist der Quatschkopf.
+
+- **Karten:** Zweimal pro Spiel lassen sich alle sieben tauschen, einmal schreibt man eine Antwort selbst. Manche Fragen brauchen zwei Antworten, manche Karten sind Geräusche. Freche Karten kommen nur auf Wunsch dazu.
+- **Lachen:** Alle können zeigen, worüber sie lachen. Wer die meisten Lacher hat, ist der Publikumsliebling. Wer trödelt, lässt sich anstupsen.
+- **Allein:** Im Gruppenchat mit zwei bis sieben automatischen Kontakten wie Oma Erna, Kevin und dem Chef, von denen jeder über etwas anderes lacht.
+- **Pinnwand:** Angepinnte Nachrichten bleiben dort hängen.
+
 ### Für alle Spiele
 
 Wortgarten und Sternreise hießen bis Fassung 18 und 6 Wortregen und Steinrennen. Die Speicherplätze heißen weiter so, damit niemand seinen Spielstand verliert, und die alten Adressen leiten weiter.
 
-Alle gibt es allein oder als Wettrennen für 2 bis 6 Personen, am besten im selben WLAN oder Hotspot. Die Handys suchen sich zuerst im eigenen Netz und nehmen erst dann Umwege über das Internet. Der Spielleiter lädt in der Lobby mit einem QR-Code oder einem Link ein: Wer ihn öffnet, spielt gleich im Browser mit, ohne den Launcher und ohne einen Code einzugeben. Mit dem vierstelligen Code geht es weiterhin auch. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
+Alle gibt es allein oder zusammen, als Wettrennen für 2 bis 6 Personen und bei Quatschkopf als Gruppenchat für bis zu 8, am besten im selben WLAN oder Hotspot. Die Handys suchen sich zuerst im eigenen Netz und nehmen erst dann Umwege über das Internet. Der Spielleiter lädt in der Lobby mit einem QR-Code oder einem Link ein: Wer ihn öffnet, spielt gleich im Browser mit, ohne den Launcher und ohne einen Code einzugeben. Mit dem vierstelligen Code geht es weiterhin auch. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
 
 Kommt in einem Level von Wortgarten oder Sternreise etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Die Regeln selbst sind kurze, bebilderte Kapitel zum Aufklappen.
 
@@ -74,10 +83,11 @@ Die mitgelieferten Spiele dürfen keine Nutzerdaten hochladen und keine personen
 - Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`) und die Symbole (`symbole.js`)
 - Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`), das Logbuch (`logbuch.js`) und die Symbole (`bilder.js`)
 - `blitzbirne/`: die Minispiele nach Art sortiert in `spiele/`, ihre Reihenfolge (`serie.js`), die Bühne, auf der sie spielen (`buehne.js`), der Durchgang (`runde.js`), das Rennen (`rennen.js`), die Streiche (`streiche.js`), das Spiel allein (`allein.js`), Tiere, Essen und Dinge als Zeichnungen (`bilder.js`), die Figuren (`figuren.js`) und die Töne (`toene.js`)
+- `quatschkopf/`: die Fragen und Antworten (`karten/de.js`), die Regeln des Spiels (`regeln.js`), der Spielleiter (`leitung.js`), der Chat (`chat.js`), die Karten in der Hand (`hand.js`), die Pinnwand (`pinnwand.js`), das Ende (`schluss.js`), das Spiel zusammen (`gruppe.js`) und allein (`allein.js`), Köpfe und Bilder (`koepfe.js`, `bilder.js`) sowie Töne und Geräusche (`toene.js`, `geraeusche.js`)
 
 ### Texte und Wörter ändern
 
-- Texte: `launcher/`, `gemeinsam/sprache/` und der Ordner `sprache/` jedes Spiels, jeweils `de.js` und `ru.js`. Jeder Eintrag steht in einer eigenen Zeile und in beiden Sprachen in derselben Reihenfolge. In `ru.js` steht der deutsche Text daneben. Oben in jeder Datei steht, was man ändern darf.
+- Texte: `launcher/`, `gemeinsam/sprache/` und der Ordner `sprache/` jedes Spiels, jeweils `de.js` und `ru.js`, bei Quatschkopf nur `de.js`. Jeder Eintrag steht in einer eigenen Zeile und in beiden Sprachen in derselben Reihenfolge. In `ru.js` steht der deutsche Text daneben. Oben in jeder Datei steht, was man ändern darf.
 - Wörter: `wortgarten/woerter/de.js` und `ru.js` enthalten die Wörter, die im Feld versteckt werden, getrennt nach leicht, mittel und schwer. Man kann sie von Hand ergänzen oder löschen. Alle übrigen gültigen Wörter stehen gepackt in `de-alle.js` und `ru-alle.js`.
 - Danach die `version` erhöhen, wie im nächsten Absatz beschrieben. Bei Texten in `gemeinsam/` gilt das für alle Spiele, bei Texten des Launchers ist es nicht nötig.
 
@@ -91,16 +101,16 @@ In `blitzbirne/spiele/` steht jedes Minispiel als Eintrag in `GAMES`: `plan` wü
 
 ### Neue Fassung und weitere Sprachen
 
-Der Launcher lädt ein mitgeliefertes Spiel einmal mit allen Dateien und in allen Sprachen in den Browser und setzt es beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, die `sprache/`-Ordner aller Spiele und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, in `launcher/` dazu die Beschreibung (Kürzel`.webmanifest`), außerdem ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
+Der Launcher lädt ein mitgeliefertes Spiel einmal mit allen Dateien und in allen Sprachen in den Browser und setzt es beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, die `sprache/`-Ordner der Spiele (Quatschkopf bleibt deutsch) und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, in `launcher/` dazu die Beschreibung (Kürzel`.webmanifest`), außerdem ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
 
 ## Tests
 
-`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit von Wortgarten und Sternreise, die Kapitel ohne Ende, die Vorführungen, die Aufgaben aller Minispiele von Blitzbirne, den QR-Code der Einladung und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/verbindung.browser.js` prüft, dass sich zwei Geräte auch dann finden, wenn eines zwischendurch schläft, der Code zu früh kommt oder der Browser nur in einer Richtung einen Weg findet, dazu die Einladung mit QR-Code und Link. `node tests/wortregen.browser.js`, `node tests/steinrennen.browser.js` und `node tests/blitzbirne.browser.js` spielen je ein Spiel im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich alle Spiele auf Russisch in allen Bildschirmgrößen an. Alle fünf brauchen Playwright mit Chromium.
+`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit von Wortgarten und Sternreise, die Kapitel ohne Ende, die Vorführungen, die Aufgaben aller Minispiele von Blitzbirne, Regeln, Karten und Spielleiter von Quatschkopf, den QR-Code der Einladung und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/verbindung.browser.js` prüft, dass sich zwei Geräte auch dann finden, wenn eines zwischendurch schläft, der Code zu früh kommt oder der Browser nur in einer Richtung einen Weg findet, dazu die Einladung mit QR-Code und Link. `node tests/wortregen.browser.js`, `node tests/steinrennen.browser.js` und `node tests/blitzbirne.browser.js` spielen je ein Spiel im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich Wortgarten, Sternreise und Blitzbirne auf Russisch in allen Bildschirmgrößen an. Alle fünf brauchen Playwright mit Chromium.
 
 Mit einem Bilderordner und danach dem Namen eines Teils läuft nur dieser, so gehen alle auch gleichzeitig. Die Teile heißen in Wortgarten `frei`, `gesten`, `weg`, `aufgaben` und `zusammen`, in Sternreise `allein`, `extras`, `gesten`, `weg` und `zusammen`, in Blitzbirne `spiele`, `allein` und `zusammen`.
 
 ## Lizenz
 
-„App-Launcher“ mit „Wortgarten“, „Sternreise“ und „Blitzbirne“ von [therealcrysp](https://github.com/therealcrysp/html-viewer) ist lizenziert unter [Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Einzelheiten stehen in [LIZENZ.md](LIZENZ.md), der vollständige Text in [LICENSE](LICENSE).
+„App-Launcher“ mit „Wortgarten“, „Sternreise“, „Blitzbirne“ und „Quatschkopf“ von [therealcrysp](https://github.com/therealcrysp/html-viewer) ist lizenziert unter [Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Einzelheiten stehen in [LIZENZ.md](LIZENZ.md), der vollständige Text in [LICENSE](LICENSE).
 
 Ausgenommen sind die Wortlisten von Wortgarten. Sie stammen aus freien Wörterbüchern: die deutsche steht unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt), die russische unter [CC BY-SA 4.0](LICENSE-Wortliste-Russisch.txt).

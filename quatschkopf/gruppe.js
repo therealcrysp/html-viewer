@@ -42,7 +42,7 @@ Object.assign(GAME, {
 function openInfo() {
   const v = seen; if (!v) return; $("info-title").textContent = titleOf(v);
   $("roster").replaceChildren(...v.cast.filter(p => !p.gone).map(p => {
-    const row = make("div", `row p${p.id % 8}`), text = make("span", "name", nameOf(p) + (isMe(p) ? T.youTag : "")), pins = make("b", "count"), laughs = make("b", "count"); if (p.bot) text.append(make("small", "", T.bots[p.bot].likes)); else if (p.away) text.append(make("small", "", T.offline));
+    const row = make("div", `row p${p.id % 8}`), text = make("span", "name", rowName(p)), pins = make("b", "count"), laughs = make("b", "count"); if (p.bot) text.append(make("small", "", T.bots[p.bot].likes)); else if (p.away) text.append(make("small", "", T.offline));
     laughs.innerHTML = LAUGHART; laughs.append(p.laughs); laughs.setAttribute("aria-label", T.laughs(p.laughs)); pins.innerHTML = PINART; pins.append(p.pins); pins.setAttribute("aria-label", T.pins(p.pins)); row.append(faceOf(p), text, laughs, pins);
     if (!solo && net?.host && !p.bot && !isMe(p)) { const b = button("", "out", async () => { if (!await confirmed(T.kickAsk(nameOf(p)), T.kickIt)) return; const r = room?.players.find(x => x.id === p.id); if (r) net.remove(r); shut($("info")); }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>'; b.setAttribute("aria-label", T.kick(nameOf(p))); row.append(b); }
     return row;

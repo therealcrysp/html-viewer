@@ -32,6 +32,11 @@ Object.assign(T, {
       title: "Blitzbirne",
       text: "Das Partyspiel: verrückte Minispiele um die Wette",
     },
+
+    quatschkopf: {
+      title: "Quatschkopf",
+      text: "Das Kartenspiel als Gruppenchat",
+    },
   },
 
   /* ---------- Startseite ---------- */
@@ -130,7 +135,7 @@ Object.assign(T, {
 
   /* ---------- Wofür ist diese App ---------- */
   aboutText: paragraph`
-    Hier findest du drei Spiele für zwischendurch, allein oder zusammen mit anderen.
+    Hier findest du vier Spiele für zwischendurch, allein oder zusammen mit anderen.
     Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
     Sie liegen dann wie Apps auf dieser Seite.
   `,

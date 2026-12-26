@@ -8,7 +8,7 @@ function showEnd(v, key) {
   $("result-title").textContent = isMe(first) ? T.youCrowned : T.crowned(nameOf(first)); $("result-why").textContent = v.phase === "over" ? T.whyPins(v.goal) : T.whyEnded;
   redraw("podium", [key, brief(first)], () => { const e = make("div", `champ p${first.id % 8}`), crown = make("span", "crown"); crown.innerHTML = mascot("wow"); e.append(faceOf(first), crown); return [e]; });
   redraw("ranking", [key, order.map(p => [brief(p), p.pins, p.laughs]), crowd, quick], () => order.map(p => {
-    const row = make("div", `row p${p.id % 8}`), text = make("span", "name", nameOf(p) + (isMe(p) ? T.youTag : "")), prizes = [p.id === crowd && T.crowdPrize, p.id === quick && T.quickPrize].filter(Boolean), pins = make("b", "count"), laughs = make("b", "count"); if (prizes.length) text.append(make("small", "", prizes.join(" · ")));
+    const row = make("div", `row p${p.id % 8}`), text = make("span", "name", rowName(p)), prizes = [p.id === crowd && T.crowdPrize, p.id === quick && T.quickPrize].filter(Boolean), pins = make("b", "count"), laughs = make("b", "count"); if (prizes.length) text.append(make("small", "", prizes.join(" · ")));
     pins.innerHTML = PINART; pins.append(p.pins); pins.setAttribute("aria-label", T.pins(p.pins)); laughs.innerHTML = LAUGHART; laughs.append(p.laughs); laughs.setAttribute("aria-label", T.laughs(p.laughs)); row.append(faceOf(p), text, laughs, pins); return row;
   }));
   $("best-of").hidden = !best.length; redraw("best-list", [key, best], () => best.map(note)); $("share-all").onclick = () => shareText([`${T.title}: ${titleOf(v)}`, ...best.map(b => `${b.ask}\n➜ ${b.cards.join(" / ")} (${b.by})`)].join("\n\n"), $("share-all"));

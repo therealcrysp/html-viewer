@@ -4,6 +4,8 @@
    sync vergleicht jede Liste mit dem, was schon dasteht: Nur Neues wird gebaut, Unverändertes bleibt stehen. So springt nichts unter dem Finger weg. */
 let seen = null, before = null, until = 0; // seen: was zu sehen ist, before: was davor zu sehen war, until: Ende der Frist auf der Uhr dieses Geräts
 const myId = () => solo ? 0 : me, isMe = p => p?.id === myId(), personOf = (v, id) => v.cast.find(p => p.id === id), nameOf = p => !p ? "?" : p.bot ? T.bots[p.bot].name : p.name, faceOf = p => face(p.id, p.bot || petOf(p));
+/* Name in Listen mit Hinweis auf sich selbst. Wer allein keinen Namen eingegeben hat, heißt schon „du“ und steht dort als „Du“. */
+const rowName = p => !isMe(p) ? nameOf(p) : p.name === T.you ? T.you[0].toUpperCase() + T.you.slice(1) : nameOf(p) + T.youTag;
 const brief = p => p && {id: p.id, name: p.name, pet: p.pet, bot: p.bot}, titleOf = v => v.named === null ? T.groups[v.title] || T.groups[0] : cardText(v.named), waitsOn = v => v.phase === "write" ? v.cast.filter(p => !p.gone && !p.away && p.id !== v.admin && !p.sent) : [];
 
 /* list: [Schlüssel, Stand, bauen]. Ein Element mit set übernimmt einen neuen Stand selbst, die anderen werden dann neu gebaut. */

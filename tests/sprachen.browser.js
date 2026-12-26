@@ -1,4 +1,5 @@
 /* Alle Spiele auf Russisch in allen Ansichten und Bildschirmgrößen: node tests/sprachen.browser.js [Ordner für Bilder] [wortgarten, sternreise oder blitzbirne]
+   Quatschkopf fehlt hier, es ist nur deutsch.
    Geprüft wird, ob jeder Text ins Bild und in sein Feld passt und nirgends Deutsch übrig ist. */
 const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, serve} = require("./laden.js");
 const shots = process.argv[2], only = process.argv[3], wait = ms => new Promise(done => setTimeout(done, ms));
