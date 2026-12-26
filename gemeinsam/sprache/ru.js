@@ -65,10 +65,11 @@ Object.assign(T, {
   // Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.
   codeNote: "Этот код вводят остальные. Не закрывай игру, пока все не войдут.",
 
+  invited: "Тебя пригласили!", // Du bist eingeladen!
   invite: "Пригласить", // Einladen
 
-  // Einfach mit der Kamera scannen. Das Spiel öffnet sich im Browser, der Code ist schon eingetragen.
-  inviteNote: "Просто наведи камеру. Игра откроется в браузере, код уже введён.",
+  // Mit der Kamera scannen und im Browser mitspielen, ganz ohne Code.
+  inviteNote: "Наведи камеру и играй прямо в браузере, код вводить не нужно.",
 
   qrLabel: "QR-код для входа в игру", // QR-Code zum Mitspielen
   sendLink: "Отправить ссылку", // Link verschicken
@@ -342,6 +343,9 @@ Object.assign(T, {
   // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Подключение", // Verbinden
+
+    // Der Spielleiter tippt in der Lobby auf „Einladen“. Die anderen scannen den QR-Code oder geben den Code ein.
+    join: "Ведущий нажимает в комнате «Пригласить». Остальные сканируют QR-код или вводят код комнаты.",
 
     // Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.
     wifi: "Лучше всего быть в одной сети Wi‑Fi. Для входа всем нужен интернет.",

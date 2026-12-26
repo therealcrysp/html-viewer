@@ -55,8 +55,9 @@ Object.assign(T, {
   youreIn: "Du bist dabei!",
   code: code => `Code ${code}`,
   codeNote: "Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.",
+  invited: "Du bist eingeladen!", // Überschrift beim Beitreten, wenn man den QR-Code gescannt oder den Link angetippt hat
   invite: "Einladen", // Knopf in der Lobby und Überschrift des Fensters mit dem QR-Code
-  inviteNote: "Einfach mit der Kamera scannen. Das Spiel öffnet sich im Browser, der Code ist schon eingetragen.",
+  inviteNote: "Mit der Kamera scannen und im Browser mitspielen, ganz ohne Code.",
   qrLabel: "QR-Code zum Mitspielen",
   sendLink: "Link verschicken",
   copyLink: "Link kopieren",
@@ -280,6 +281,7 @@ Object.assign(T, {
   // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Verbinden",
+    join: "Der Spielleiter tippt in der Lobby auf „Einladen“. Die anderen scannen den QR-Code oder geben den Code ein.",
     wifi: "Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.",
     hotspot: "Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.",
     far: "Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft auch, aber nicht immer.",

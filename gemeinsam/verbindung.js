@@ -258,7 +258,7 @@ function enterLobby(code, name, token = randomId(), pass) {
     else if (m.type === "bye") quit(T.hostClosed);
     else if (m.type === "state" && Array.isArray(m.players) && ["lobby", "race", "done"].includes(m.phase)) {
       const now = Date.now(), fixed = room.startsAt && room.game?.id === m.game?.id, own = t => t - (clock ? clock.offset : m.now - now); // Einmal umgerechnet bleibt der Zeitpunkt fest
-      if (!admitted) { known = admitted = true; remember({role: "guest", code, token, name}); for (let i = 0; i < 6; i++) setTimeout(askClock, i * 150); }
+      if (!admitted) { known = admitted = true; remember({role: "guest", code, token, name}); usedInvite(); for (let i = 0; i < 6; i++) setTimeout(askClock, i * 150); }
       link?.close(); link = null; // Der Vermittler wird erst wieder gebraucht, wenn die Leitung reißt
       self.lost = false; me = m.you;
       room = {code, phase: m.phase, options: cleanOptions(m.options), game: m.game, winners: m.winners || [], why: m.why, startsAt: fixed ? room.startsAt : own(m.startsAt), endsAt: fixed ? room.endsAt : own(m.endsAt),

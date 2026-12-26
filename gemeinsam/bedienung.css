@@ -17,9 +17,10 @@
 
 /* Einladen: der Knopf unter dem Code und das Fenster mit dem QR-Code. Er ist immer dunkel auf Weiß, sonst liest ihn nicht jede Kamera. */
 :is(#invite-open, #invite-send) { display: flex; align-items: center; justify-content: center; gap: 10px; } #invite-open { margin: 0 auto 24px; } #invite-open[hidden] { display: none; } :is(#invite-open, #invite-send) svg { flex: none; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-#invite { text-align: center; } #invite > p { max-width: 340px; margin: 0 auto 16px; overflow-wrap: anywhere; text-wrap: balance; -webkit-user-select: text; user-select: text; } #invite > #guests { margin: 16px auto 0; color: var(--muted); }
+#invite { text-align: center; } #invite > p { max-width: 340px; margin: 0 auto 16px; overflow-wrap: anywhere; text-wrap: balance; -webkit-user-select: text; user-select: text; } #invite > #guests { margin: 16px auto 0; color: var(--muted); } #invite > .some { color: var(--text); font-weight: 800; }
 #qr { width: fit-content; margin: 0 auto 20px; padding: 18px; border-radius: 28px; background: #fff; color: #14233a; } #qr svg { display: block; fill: currentColor; } #invite #requests { text-align: left; }
-@media (orientation: landscape) and (max-height: 520px) { #invite[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 24px; } #invite > :is(.top, #requests) { grid-column: 1 / -1; } #invite > #qr { grid-area: 3 / 1 / span 3; margin: 0; } #invite > :is(p, button) { grid-column: 2; } }
+@media (orientation: landscape) and (max-height: 520px) { #invite[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 24px; } #invite > * { grid-column: 2; } #invite > #qr { grid-area: 1 / 1 / span 5; margin: 14px 0 0; } }
+.invited :is(label, .code) { display: none; } /* Wer eingeladen ist, braucht keinen Code */
 
 /* Große Knöpfe mit Bild oben im Menü */
 .tray { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 4px 0 14px; padding-bottom: 4px; }

@@ -22,8 +22,8 @@ function showStep(next) {
 }
 function setStep(next) {
   step = next; $("mode").hidden = !!step; $("back").hidden = !step; $("role").hidden = step !== "multi"; $("join").hidden = step !== "host" && step !== "guest"; if (!step) GAME.home();
-  $("home").className = step || ""; $("step-title").textContent = step === "host" ? T.youHost : T.youGuest;
-  $("code-step").hidden = step !== "guest"; $("create").hidden = step !== "host"; drawCode();
+  $("home").className = step || ""; drawCode(); if ($("join").hidden) return; // So bleibt der Kasten ganz, während er hinausfliegt
+  const own = step === "host"; $("step-title").textContent = own ? T.youHost : T.youGuest; $("code-step").className = ""; $("code-step").hidden = own; $("create").hidden = !own;
 }
 function choose(next) { $("error").hidden = true; showStep(next); scrollTo(0, 0); if (!next || next === "multi") return; if (next === "guest" && $("name").value) $("code").focus(); else if (!$("name").value) $("name").focus(); else $("step-title").focus(); }
 function drawCode() {
