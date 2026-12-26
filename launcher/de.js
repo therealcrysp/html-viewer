@@ -20,17 +20,17 @@ Object.assign(T, {
   standards: {
     wortgarten: {
       title: "Wortgarten",
-      text: "Allein oder zusammen Wörter verbinden",
+      text: "Verbinde Buchstaben und lass Gärten blühen",
     },
 
     sternreise: {
       title: "Sternreise",
-      text: "Level für Level oder im Wettrennen Steine tauschen",
+      text: "Tausche Steine und reise von Planet zu Planet",
     },
 
     blitzbirne: {
       title: "Blitzbirne",
-      text: "Partyspiel: verrückte Minispiele um die Wette",
+      text: "Das Partyspiel: verrückte Minispiele um die Wette",
     },
   },
 
@@ -41,10 +41,25 @@ Object.assign(T, {
   done: "Fertig",
   add: "Hinzufügen",
   pickHtml: "HTML-Datei auswählen",
-  emptyTitle: "Öffne deine erste App",
-  emptyText: "Wähle eine HTML-Datei aus. Sie erscheint danach hier als App.",
-  pickFile: "Datei auswählen",
-  addStandard: "Standardapp hinzufügen",
+  emptyTitle: "Worauf hast du Lust?",
+  emptyText: "Tippe auf ein Spiel, dann geht es los. Allein oder zusammen mit anderen.",
+  moreGames: "Weitere Spiele",
+  hide: "Ausblenden",
+  isNew: "Neu oder aktualisiert", // Vorgelesen, wenn vor dem Namen ein blauer Punkt steht
+
+  // Hinweis zum Installieren. Der eine steht auf dem iPhone, der andere auf Android und am Computer
+  tipTitle: "Hol dir das Symbol auf den Startbildschirm",
+
+  tipShare: icon => paragraph`
+    Tippe auf ${icon} <b>Teilen</b> (siehst du es nicht, erst auf <b>•••</b>) und dann auf
+    <b>Zum Home-Bildschirm</b>.
+    Mach es am besten vor dem ersten Spiel, denn Spielstände aus dem Browser kommen nicht mit.
+  `,
+
+  tipInstall: "Dann startet der App-Launcher im Vollbild, wie jede andere App.",
+  install: "Installieren",
+
+  /* ---------- Datenschutz und Hinweise ---------- */
   privacy: "Datenschutz und Hinweise",
 
   privacy1: paragraph`
@@ -65,7 +80,7 @@ Object.assign(T, {
   privacy3: "Öffne nur Dateien, denen du vertraust, und gib in fremden Apps nichts Persönliches ein.",
 
   privacy4: paragraph`
-    Standardapps kommen von dieser Seite.
+    Die mitgelieferten Spiele kommen von dieser Seite.
     Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
     Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du mit anderen zusammen, sieht der öffentliche
     Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
@@ -77,7 +92,7 @@ Object.assign(T, {
 
   privacy6: paragraph`
     <a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">App-Launcher</a> und
-    Standardapps von therealcrysp sind lizenziert unter <a
+    Spiele von therealcrysp sind lizenziert unter <a
     href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener">Creative
     Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International</a>, ohne
     Garantie.
@@ -109,16 +124,18 @@ Object.assign(T, {
   removeApp: "App entfernen",
   deleteAll: "Mit allen App-Daten löschen?",
   removeAll: "Mit allen App-Daten entfernen?",
-  standardApp: "Standardapp",
+  standardApp: version => `Version ${version}`,
   openedAt: date => `zuletzt geöffnet am ${date}`,
   neverOpened: "noch nicht geöffnet",
 
   /* ---------- Wofür ist diese App ---------- */
   aboutText: paragraph`
-    Hier startest du kleine eigene HTML-Programme, die du mit einer KI entwickelt hast, zum Beispiel Spiele,
-    Listen oder Rechner.
-    Sie liegen wie Apps auf dieser Seite.
+    Hier findest du drei Spiele für zwischendurch, allein oder zusammen mit anderen.
+    Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
+    Sie liegen dann wie Apps auf dieser Seite.
   `,
+
+  ownTitle: "So baust du eine eigene App",
 
   step1: "Kopiere den Text unten in deine KI und ergänze am Ende deine Idee.",
   step2: "Speichere die fertige HTML-Datei auf deinem Gerät.",
@@ -143,9 +160,8 @@ Object.assign(T, {
 
   /* ---------- Hinzufügen ---------- */
   addApp: "App hinzufügen",
-  ownFile: "Eigene Datei auswählen",
-  standardApps: "Standardapps",
-  alreadyAdded: "Schon hinzugefügt",
+  ownFile: "Eigene HTML-Datei öffnen",
+  ownHow: "Eigene App bauen, so geht’s",
   takesOver: "Aktualisiert deine vorhandene App, ihre Daten bleiben",
   loading: "Wird geladen …",
   updating: name => `„${name}“ wird aktualisiert …`,

@@ -30,6 +30,7 @@ Object.assign(T, {
   playOn: "Продолжить", // Weiterspielen
   dropRace: "Бросить гонку", // Rennen verwerfen
   rulesLink: "Правила", // Spielregeln
+  allGames: "Все игры", // Alle Spiele
   whoAreYou: "Кто ты?", // Wer bist du?
   host: "Ведущий", // Spielleiter
   hostNote: "Ты открываешь гонку и тоже играешь.", // Du eröffnest das Rennen und spielst mit.

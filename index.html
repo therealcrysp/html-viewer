@@ -15,8 +15,10 @@
 <meta name="apple-mobile-web-app-title" content="App-Launcher">
 <title>App-Launcher</title>
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon.png" sizes="180x180">
+<link rel="icon" href="launcher/symbol.svg" type="image/svg+xml">
 <script src="gemeinsam/sprache.js" data-pakete="launcher/*.js"></script>
+<script src="gemeinsam/fenster.js"></script>
 <style>
 .wait body{visibility:hidden}
 :root{color-scheme:light dark;--bg:#f2f2f7;--panel:#fff;--fill:#7676801f;--line:#3c3c4329;--muted:#62626a;--text:#111114;--accent:#1267c4;--on:#fff;--danger:#c4231a}
@@ -25,38 +27,43 @@
 html{-webkit-text-size-adjust:100%}html:has(dialog[open]){overflow:hidden}html:has(#viewer:not([hidden])){overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;overflow-wrap:anywhere}
 main{max-width:640px;min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px)}
-h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0}h2{font-size:22px;letter-spacing:-.01em;margin:0 0 6px}p{margin:0 0 14px}.muted{color:var(--muted)}.small{color:var(--muted);font-size:14px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0;white-space:nowrap}h2{font-size:22px;letter-spacing:-.01em;margin:0 0 6px}p{margin:0 0 14px}.muted{color:var(--muted)}.small{color:var(--muted);font-size:14px}
 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button,.pick{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:50px;padding:10px 18px;background:var(--fill);color:var(--text);cursor:pointer;touch-action:manipulation}
 button:active,.pick:active{opacity:.65}
-.main{background:var(--accent);color:var(--on)}.danger{color:var(--danger)}.plain{background:none;color:var(--accent);min-height:44px;padding:8px 0}
+.main{background:var(--accent);color:var(--on)}.wide{width:100%}.danger{color:var(--danger)}.plain{background:none;color:var(--accent);min-height:44px;padding:8px 0}
 .pick{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 :focus{outline:none}[data-keys] :focus-visible,[data-keys] #home:has(#file:focus-visible) .pick{outline:3px solid var(--accent);outline-offset:3px}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:24px}
-#empty{text-align:center;margin:auto;padding:24px 8px 40px;max-width:380px}#empty svg{width:44px;height:44px;color:var(--accent);margin-bottom:12px}
-#apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:24px 10px;margin-bottom:auto}
+.head{display:flex;align-items:center;justify-content:space-between;gap:clamp(4px,2vw,12px);min-height:44px;margin-bottom:24px}
+#apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:24px 10px}
 .app{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:0;padding:0;border-radius:16px;background:none;color:var(--text);font-size:12.5px;font-weight:500;line-height:1.2;text-align:center;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer;transition:transform .15s}
 .app:active{transform:scale(.93);opacity:1}
 .app .name{width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.app.fresh .name::before{content:"";display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:var(--accent)}.app.new{animation:pop .35s cubic-bezier(.2,.9,.3,1.3) backwards}
 .icon{width:66px;height:66px;border-radius:16px;display:grid;place-items:center;overflow:hidden;flex:none;color:#fff;font-size:32px;font-weight:700;line-height:1;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 1px 2px #0002,0 6px 16px #0000001f}
 .icon img{width:100%;height:100%;object-fit:cover;display:block}
 .add .icon{background:var(--fill);color:var(--accent);box-shadow:none}.add .icon svg{width:28px;height:28px}
 .edit .app:not(.add)::after{content:"•••";position:absolute;top:-7px;left:calc(50% + 17px);width:28px;height:22px;border-radius:11px;background:var(--text);color:var(--bg);font-size:9px;letter-spacing:1px;display:grid;place-items:center}
 .edit .add{visibility:hidden}
-.drag{outline:4px dashed var(--accent);outline-offset:-10px}
-h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}#standards{display:grid;gap:8px;margin:12px 0 18px}
-.standard{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;text-align:left}.standard .icon{width:48px;height:48px;border-radius:12px;font-size:22px;flex:none}.standard span span,.standard b{display:block}.standard:disabled{opacity:.6}
+body.drag{outline:4px dashed var(--accent);outline-offset:-10px}
+h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}
+/* Karten der mitgelieferten Spiele. Beim Laden wird das Zeichen rechts zum Ring, --done sagt, wie weit es ist */
+#more{margin-top:36px}#apps[hidden]+#more{margin-top:0}#more .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}#more h2{margin:0}#offers,#standards{display:grid;gap:12px;margin:12px 0}
+.standard{--art:var(--fill);--ink:var(--text);display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:24px;background:var(--art);color:var(--ink);font-weight:500;text-align:left}.standard:active{opacity:1;transform:scale(.98)}.standard .icon{width:64px;height:64px}.standard>span{flex:1;min-width:0}.standard b,.standard span span{display:block}.standard b{font-size:19px;line-height:1.25}.standard span span{margin-top:1px;font-size:14px;line-height:1.3;text-wrap:balance}
+.standard i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#1a2a52}.standard .play{fill:currentColor}.standard.busy i{background:conic-gradient(var(--ink) calc(var(--done)*1turn),color-mix(in srgb,var(--ink) 24%,transparent) 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px))}
+.wortgarten{--art:linear-gradient(115deg,#bfe3ff,#d3f2b4);--ink:#15304a}.sternreise{--art:linear-gradient(115deg,#241058,#6a32b8);--ink:#fff}.blitzbirne{--art:linear-gradient(115deg,#ffd64a,#ffa6c6);--ink:#2a1745}
+#tip{margin-top:20px;padding:12px 14px 14px;border-radius:24px;background:var(--panel)}#tip div{display:flex;align-items:center;gap:12px;min-height:44px}#tip img{flex:none;width:44px;height:44px;border-radius:10px}#tip b{flex:1;min-width:0;line-height:1.25}#tip p{margin:8px 0 0;line-height:1.35}#tip p b{color:var(--text)}#tip p svg{width:18px;height:18px;margin:0 1px;color:var(--accent);vertical-align:-3px}#tip-go{min-height:44px;margin-top:12px}#tip .x{margin:-10px -10px auto 0;background:none}
 #about{display:grid;place-items:center;width:44px;padding:0;margin:0 auto 0 4px}#about svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* Sprache: Flagge oben rechts, dahinter die Auswahl */
 .flag{display:block;width:30px;height:21px;border-radius:5px;stroke:none;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 1px 3px #0002}#flag{display:grid;place-items:center;width:44px;padding:0;margin-right:-7px}
-#languages{margin:14px 0 8px}#languages button{display:flex;align-items:center;gap:14px;text-align:left}#languages .flag{width:36px;height:25px}#languages .check{margin-left:auto;color:var(--accent)}
-.head button{white-space:nowrap;flex:none}:lang(ru) .head{gap:4px}:lang(ru) h1{font-size:clamp(20px,6.500vw,27px);overflow-wrap:normal}:lang(ru) #edit{font-size:16px}
+#languages{margin:4px 0 8px}#languages button{display:flex;align-items:center;gap:14px;text-align:left}#languages .flag{width:36px;height:25px}#languages .check{margin-left:auto;color:var(--accent)}
+.head button{white-space:nowrap;flex:none}:lang(ru) .head{gap:4px}:lang(ru) h1{font-size:clamp(20px,6.500vw,27px)}:lang(ru) #edit{font-size:16px}
 ol{margin:0 0 14px;padding-left:22px}li{margin-bottom:4px}#prompt{background:var(--fill);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;-webkit-user-select:text;user-select:text}
-details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details{margin-top:auto;padding-top:36px}details a{color:var(--accent)}summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 #viewer{position:fixed;inset:0;background:var(--app,var(--panel));z-index:2}
 .edge{position:fixed;z-index:4;top:0;left:0;right:0;height:16px}
-@keyframes up{from{transform:translateY(100%)}}@keyframes pop{from{transform:scale(.8);opacity:0}}
+@keyframes up{from{transform:translateY(100%)}}@keyframes dim{from{opacity:0}}@keyframes pop{from{transform:scale(.8);opacity:0}}
 #frame{position:absolute;inset:0}#viewer.inset #frame{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #frame iframe{width:100%;height:100%;border:0;display:block;background:#fff;opacity:0;transform:scale(.9);transform-origin:var(--from,50% 50%);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1)}#frame.ready iframe{opacity:1;transform:none}
 /* Der Griff am Rand: beim Öffnen kurz als Knopf zu sehen, danach nur noch ein schmaler Strich */
@@ -65,9 +72,13 @@ details{margin-top:36px}details a{color:var(--accent)}summary{min-height:44px;di
 #handle i{display:grid;place-items:center;flex:none;width:5px;height:42px;margin:0 3px;border-radius:12px;background:#85858c;opacity:.6;color:#fff;box-shadow:0 0 0 1px #ffffff8c,0 1px 5px #0006;transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),background .28s,opacity .28s}
 #handle svg{width:20px;height:20px;fill:currentColor;stroke:none;opacity:0;transition:opacity .15s}
 #handle.awake{width:48px;transition:none}#handle.awake i{width:42px;height:42px;background:#2c2c30;opacity:.94}#handle.awake svg{opacity:1}
-dialog{border:0;padding:22px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px);background:var(--panel);color:var(--text);width:100%;max-width:520px;max-height:90vh;max-height:90dvh;overflow:auto;margin:auto auto 0;border-radius:26px 26px 0 0}
-dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:#0007}dialog h2:focus{outline:none}
-#menu{width:min(250px,100vw - 76px);margin:0;padding:14px;border-radius:22px;position:fixed;top:clamp(env(safe-area-inset-top) + 10px,var(--top,30vh),100% - env(safe-area-inset-bottom) - var(--tall,240px) - 10px);left:auto;right:calc(env(safe-area-inset-right) + 58px);box-shadow:0 12px 40px #0005;transform-origin:100% 40%}
+dialog{border:0;padding:22px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px);background:var(--panel);color:var(--text);width:100%;max-width:520px;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;margin:auto auto 0;border-radius:26px 26px 0 0;transition:transform .22s ease-out}
+dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:#0007;transition:opacity .22s}dialog[open]::backdrop{animation:dim .32s}dialog h2:focus{outline:none}
+/* Fenster mit Kopf lassen sich wegwischen, siehe gemeinsam/fenster.js */
+dialog:has(.top){padding-top:0}dialog.drag{transition:none}dialog.drag::backdrop{opacity:var(--fade,1);transition:none}dialog.shut::backdrop{opacity:0}
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 10px;background:var(--panel)}.top::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--muted);opacity:.4}.top h2,.top .who{margin:0}.top .who{min-width:0}
+.x{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;color:var(--muted)}.x svg{width:20px;height:20px;stroke-width:2.5}
+#menu{transition:none;width:min(250px,100vw - 76px);margin:0;padding:14px;border-radius:22px;position:fixed;top:clamp(env(safe-area-inset-top) + 10px,var(--top,30vh),100% - env(safe-area-inset-bottom) - var(--tall,240px) - 10px);left:auto;right:calc(env(safe-area-inset-right) + 58px);box-shadow:0 12px 40px #0005;transform-origin:100% 40%}
 #menu.left{right:auto;left:calc(env(safe-area-inset-left) + 58px);transform-origin:0 40%}#menu[open]{animation:pop .2s cubic-bezier(.2,.8,.2,1)}#menu::backdrop{background:#0003}
 #menu .who{gap:11px;margin:0 2px 12px}#menu .icon{width:42px;height:42px;border-radius:11px;font-size:20px}#menu h2{font-size:17px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#menu .small{font-size:13px;line-height:1.3}
 #menu .stack button{display:flex;align-items:center;gap:11px;text-align:left;padding:10px 14px}
@@ -77,6 +88,10 @@ dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{backgro
 input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--fill);color:var(--text);padding:10px 14px}
 .stack{display:grid;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #toast{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:auto;padding:14px 16px;border-radius:16px;background:var(--text);color:var(--bg);font-size:15px;box-shadow:0 6px 24px #0004}
+/* Ganz schmal wird alles kleiner. Im Querformat und auf Tablets stehen die Spiele nebeneinander, auf großen Bildschirmen sind auch die Symbole größer. */
+@media (max-width:350px){#about{width:32px;margin-left:0}:lang(ru) #edit{font-size:15px}.standard{gap:10px;padding:12px}.standard .icon{width:52px;height:52px;border-radius:13px}.standard i{width:38px;height:38px}}
+@media (min-width:600px){#offers{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}#offers .standard{position:relative;flex-direction:column;align-items:flex-start;gap:10px}#offers i{position:absolute;right:14px;top:14px}}
+@media (min-width:760px) and (min-height:560px){main{max-width:760px;padding-top:calc(env(safe-area-inset-top) + 34px)}.head{margin-bottom:32px}#apps{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:30px 12px}#apps .icon{width:88px;height:88px;border-radius:21px;font-size:42px}.app{font-size:14px}.edit .app:not(.add)::after{left:calc(50% + 27px)}}
 @media (prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -84,8 +99,14 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
 <main id="home">
   <div class="head"><h1>{{apps}}</h1><button id="about" class="plain" type="button" aria-label="{{aboutTitle}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg></button><button id="edit" class="plain" type="button" aria-pressed="false" hidden>{{edit}}</button><button id="flag" class="plain" type="button" aria-haspopup="dialog"></button></div>
   <input id="file" class="vh" type="file" multiple tabindex="-1" aria-label="{{pickHtml}}">
-  <div id="empty" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><h2>{{emptyTitle}}</h2><p class="muted">{{emptyText}}</p><div class="stack"><button id="first" class="main" type="button">{{pickFile}}</button><button id="first-standard" type="button">{{addStandard}}</button></div></div>
   <div id="apps" hidden></div>
+  <section id="more" aria-labelledby="more-title" hidden>
+    <div class="row"><h2 id="more-title"></h2><button id="more-hide" class="plain" type="button">{{hide}}</button></div>
+    <p id="more-text" class="muted">{{emptyText}}</p>
+    <div id="offers"></div>
+    <button id="first" class="wide" type="button">{{ownFile}}</button>
+  </section>
+  <div id="tip" hidden><div><img src="icon.png" alt="" width="44" height="44"><b>{{tipTitle}}</b><button id="tip-no" class="x" type="button" aria-label="{{hide}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="tip-text" class="small"></p><button id="tip-go" class="main wide" type="button" hidden>{{install}}</button></div>
   <details><summary>{{privacy}}</summary>
   <p class="small">{{privacy1}}</p>
   <p class="small">{{privacy2}}</p>
@@ -108,36 +129,35 @@ input[type=text]{font:inherit;width:100%;min-height:50px;border:0;border-radius:
   <div class="two"><button id="ask-no" type="button"></button><button id="ask-yes" type="button"></button><a id="ask-go" class="pick main"></a></div>
 </dialog>
 <dialog id="app-dialog" aria-labelledby="app-title"><form id="app-form" novalidate>
-  <div class="who"><div id="app-icon"></div><div><h2 id="app-title" tabindex="-1" autofocus></h2><p id="app-info" class="small"></p><p id="app-web" class="small"></p></div></div>
+  <div class="top"><div class="who"><div id="app-icon"></div><div><h2 id="app-title" tabindex="-1" autofocus></h2><p id="app-info" class="small"></p></div></div><button class="x" type="button" data-close aria-label="{{close}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p id="app-web" class="small"></p>
   <label class="field"><span>{{name}}</span><input id="app-name" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
   <label class="field"><span>{{emoji}}</span><input id="app-emoji" type="text" autocomplete="off" enterkeyhint="done"></label>
-  <div class="stack"><div class="two"><button id="app-cancel" type="button">{{cancel}}</button><button class="main" type="submit">{{save}}</button></div>
+  <div class="stack"><button class="main" type="submit">{{save}}</button>
   <button id="app-net" type="button">{{resetNet}}</button><button id="app-replace" type="button">{{newVersion}}</button><button id="app-delete" class="danger" type="button">{{deleteApp}}</button></div>
 </form></dialog>
 <dialog id="about-dialog" aria-labelledby="about-title">
-  <h2 id="about-title" tabindex="-1" autofocus>{{aboutTitle}}</h2>
+  <div class="top"><h2 id="about-title" tabindex="-1" autofocus>{{aboutTitle}}</h2><button class="x" type="button" data-close aria-label="{{close}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p>{{aboutText}}</p>
+  <h3>{{ownTitle}}</h3>
   <ol><li>{{step1}}</li><li>{{step2}}</li><li>{{step3}}</li></ol>
   <h3 id="prompt-title">{{promptTitle}}</h3>
   <p id="prompt" tabindex="0" role="region" aria-labelledby="prompt-title">{{prompt}}</p>
-  <div class="stack"><button id="copy" class="main" type="button">{{copy}}</button><button id="about-close" type="button">{{close}}</button></div>
+  <div class="stack"><button id="copy" class="main" type="button">{{copy}}</button></div>
 </dialog>
 <dialog id="add-dialog" aria-labelledby="add-title">
-  <h2 id="add-title" tabindex="-1" autofocus></h2>
-  <div class="stack"><button id="add-file" class="main" type="button">{{ownFile}}</button></div>
-  <h3 id="add-heading">{{standardApps}}</h3>
+  <div class="top"><h2 id="add-title" tabindex="-1" autofocus>{{addApp}}</h2><button class="x" type="button" data-close aria-label="{{close}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="standards"></div>
-  <div class="stack"><button id="add-cancel" type="button">{{cancel}}</button></div>
+  <div class="stack"><button id="add-file" class="main" type="button">{{ownFile}}</button><button id="add-how" class="plain" type="button">{{ownHow}}</button></div>
 </dialog>
 <dialog id="language-dialog" aria-labelledby="language-title">
-  <h2 id="language-title" tabindex="-1" autofocus>{{language}}</h2>
+  <div class="top"><h2 id="language-title" tabindex="-1" autofocus>{{language}}</h2><button class="x" type="button" data-close aria-label="{{close}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="languages" class="stack"></div>
-  <div class="stack"><button id="language-close" type="button">{{cancel}}</button></div>
 </dialog>
 <dialog id="same-dialog" aria-labelledby="same-title"><form method="dialog">
-  <h2 id="same-title" tabindex="-1" autofocus></h2>
+  <div class="top"><h2 id="same-title" tabindex="-1" autofocus></h2><button class="x" type="button" data-close aria-label="{{close}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="muted">{{sameText}}</p>
-  <div class="stack"><button class="main" value="new">{{addNew}}</button><button value="replace">{{replace}}</button><button value="">{{cancel}}</button></div>
+  <div class="stack"><button class="main" value="new">{{addNew}}</button><button value="replace">{{replace}}</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -520,13 +540,13 @@ async function open(entry, tile) {
   const r = tile?.isConnected && tile.getBoundingClientRect(); $("viewer").style.setProperty("--from", r ? `${r.left + r.width / 2}px ${r.top + r.height / 2}px` : "50% 50%");
   if (!history.state?.viewer) history.pushState({viewer: true}, "");
   await show(main); greet();
-  entry.time = Date.now(); entry.added ||= entry.time;
+  entry.time = Date.now(); entry.added ||= entry.time; delete entry.fresh;
   try { await put("files", entry.name, entry); }
   catch (e) { toast(T.openNotSaved); }
   if (!current) renderApps(); // Schon vor dem Speichern geschlossen: Kachel nachholen.
 }
 function close() {
-  current = frame = run = null; data = {}; $("menu").close(); $("ask").close(); $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false; tint("");
+  current = frame = run = null; data = {}; $("menu").close(); $("ask").close(); $("frame").replaceChildren(); $("viewer").hidden = true; $("home").hidden = false; tint(""); toast("");
   document.title = T.title; history.replaceState(null, ""); setEdit(false); renderApps(); checkVersions();
 }
 
@@ -618,21 +638,26 @@ function icon(app, l = look(app)) {
   if (l.image && !l.emoji) { const i = new Image(); i.alt = ""; i.draggable = false; i.onerror = () => e.replaceChildren(letter); i.src = l.image; e.append(i); } else e.append(letter);
   return e;
 }
-/* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Jede liegt in einem eigenen Ordner und besteht aus mehreren Dateien. Bei jeder Änderung „version“ hier und in angaben.js erhöhen,
+const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+/* Mitgelieferte Apps, auswählbar auf der Startseite und hinter dem Plus. Jede liegt in einem eigenen Ordner und besteht aus mehreren Dateien. Bei jeder Änderung „version“ hier und in angaben.js erhöhen,
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
-   id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. */
-const STANDARD = [{file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], version: 31}, {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], version: 16}, {file: "Blitzbirne.html", id: "blitzbirne", former: [], version: 3}];
+   id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. keys: So beginnt alles, was sie speichert. */
+const STANDARD = [
+  {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 31},
+  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 16},
+  {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 3},
+];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
 /* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */
 const own = (list, s) => list.find(a => !isStandard(a) && mainName(a) === s.file && s.former.includes(look(a).auto));
 /* Holt die Startseite und alles, was sie nennt. Sprachpakete kommen in allen Sprachen mit, damit man auch ohne Internet wechseln kann. */
 const parse = text => new DOMParser().parseFromString(text, "text/html"), pathOf = (s, ref) => new URL(ref, `https://app/${s.id}/`).pathname.slice(1), packsOf = (doc, langs) => { const {pakete, spaeter = ""} = doc.querySelector("script[data-pakete]").dataset; return langs.flatMap(l => [pakete, spaeter].map(p => p.replaceAll("*", l).split(" ").filter(Boolean))); };
-async function fetchFiles(s) {
-  const load = async (path, name = path) => { const r = await fetch(`${path}?v=${s.version}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); return {name, type: "", buffer: await r.arrayBuffer()}; };
+async function fetchFiles(s, step) {
+  let count = 0, total = 50; const load = async (path, name = path) => { const r = await fetch(`${path}?v=${s.version}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const buffer = await r.arrayBuffer(); step?.(++count / total); return {name, type: "", buffer}; };
   const main = await load(`${s.id}/index.html`, s.file), doc = parse(decode(main.buffer));
   const refs = [...[...doc.querySelectorAll("script[src],link[href]")].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, LANGS).flat()];
-  return [main, ...await Promise.all([...new Set(refs.map(ref => pathOf(s, ref)))].map(path => load(path)))];
+  const paths = [...new Set(refs.map(ref => pathOf(s, ref)))]; total = paths.length + 1; return [main, ...await Promise.all(paths.map(path => load(path)))];
 }
 /* Setzt eine Standardapp in der gewählten Sprache zu einer Seite zusammen. */
 function weave(app, s) {
@@ -644,16 +669,23 @@ function weave(app, s) {
   const rule = doc.querySelector('meta[http-equiv="Content-Security-Policy"]'); rule.content = rule.content.replace("script-src 'self'", "script-src 'unsafe-inline'").replace("style-src 'self'", "style-src");
   return `<!doctype html>${doc.documentElement.outerHTML}`;
 }
-async function loadStandard(s, update) {
-  const files = await fetchFiles(s), list = await all("files"), app = added(list, s) || !update && own(list, s);
+/* update: nur erneuern, was noch da ist. step bekommt laufend den Anteil, der schon geladen ist. */
+async function loadStandard(s, update, step) {
+  const files = await fetchFiles(s, step), list = await all("files"), app = added(list, s) || !update && own(list, s);
   if (update && !app) return; // Während des Ladens entfernt
-  await put("files", app?.name || s.file, {name: s.file, added: Date.now(), time: 0, ...app, main: s.file, files, standard: s.version});
-  if (!current) await renderApps();
+  const entry = {name: s.file, added: Date.now(), time: 0, ...app, main: s.file, files, standard: s.version, fresh: true}; if (!app) await bring(s); await put("files", entry.name, entry); return entry;
+}
+/* Wer das Spiel vorher auf dessen eigener Seite gespielt hat, etwa nach einer Einladung, nimmt Münzen, Figur und Fortschritt einmal mit. */
+async function bring(s) {
+  const BROUGHT = "html-viewer-mitgebracht"; try {
+    const done = JSON.parse(localStorage.getItem(BROUGHT)) || []; if (done.includes(s.id)) return; localStorage.setItem(BROUGHT, JSON.stringify([...done, s.id]));
+    const kept = Object.entries(localStorage).filter(([k]) => s.keys.test(k) && !k.endsWith("-sitzung")); if (kept.length && !await get("data", s.file)) await put("data", s.file, Object.fromEntries(kept));
+  } catch (e) {}
 }
 /* Neue Fassungen kommen gleichzeitig, damit die kleine App nicht auf die große wartet. refresh lädt jede nur einmal, auch wenn man die App währenddessen antippt. */
 const PATIENCE = 15000, loads = new Map();
 function refresh(s) {
-  if (!loads.has(s)) loads.set(s, loadStandard(s, true).catch(() => {}).finally(() => loads.delete(s))); // Ohne Netz beim nächsten Start
+  if (!loads.has(s)) loads.set(s, loadStandard(s, true).then(() => current ? null : renderApps()).catch(() => {}).finally(() => loads.delete(s))); // Ohne Netz beim nächsten Start
   return loads.get(s);
 }
 async function updateStandards() {
@@ -667,35 +699,48 @@ async function checkVersions() {
   if (versions && versions !== STANDARD.map(s => s.version).join() && !current && !loads.size && !document.querySelector("dialog[open]")) location.reload();
 }
 document.addEventListener("visibilitychange", checkVersions);
-async function openAdd(withFile) {
-  const list = await all("files").catch(() => []);
-  $("add-title").textContent = withFile ? T.addApp : T.addStandard;
-  $("add-file").parentElement.hidden = $("add-heading").hidden = !withFile;
-  $("standards").replaceChildren(...STANDARD.map(s => {
-    const b = document.createElement("button"), text = document.createElement("span"), title = document.createElement("b"), info = document.createElement("span");
-    b.type = "button"; b.className = "standard"; title.textContent = T.standards[s.id].title; info.className = "small";
-    b.disabled = !!added(list, s); info.textContent = b.disabled ? T.alreadyAdded : own(list, s) ? T.takesOver : T.standards[s.id].text;
-    text.append(title, info); b.append(icon({name: s.file}, {title: T.standards[s.id].title, image: `${s.id}/symbol.svg`}), text);
-    b.onclick = async () => {
-      const before = info.textContent; b.disabled = true; info.textContent = T.loading;
-      try { await loadStandard(s); $("add-dialog").close(); }
-      catch (e) { b.disabled = false; info.textContent = before; toast(T.loadFailed(T.standards[s.id].title)); }
-    };
-    return b;
-  }));
-  if (!$("add-dialog").open) $("add-dialog").showModal();
+/* Karte eines Spiels. Auf der Startseite (play) geht es nach dem Laden gleich los, im Fenster hinter dem Plus kommt es nur dazu. */
+let wish = null; // Der letzte Tipp zählt
+function offer(s, list, play) {
+  const b = document.createElement("button"), text = document.createElement("span"), title = document.createElement("b"), info = document.createElement("span"), sign = document.createElement("i"), t = T.standards[s.id];
+  b.type = "button"; b.className = `standard ${s.id}`; title.textContent = t.title; info.textContent = own(list, s) ? T.takesOver : t.text; text.append(title, info);
+  sign.innerHTML = play ? '<svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500v11l8.500-5.500z"/></svg>' : PLUS; b.append(icon({name: s.file}, {title: t.title, image: `${s.id}/symbol.svg`}), text, sign);
+  b.onclick = async () => {
+    wish = b; if (b.classList.contains("busy")) return; toast(""); const before = info.textContent; b.classList.add("busy"); b.style.setProperty("--done", 0); info.textContent = T.loading;
+    try {
+      const entry = await loadStandard(s, false, share => b.style.setProperty("--done", share));
+      if (play && wish === b && !current && !document.querySelector("dialog[open]")) await open(entry, b); else if (!current) await renderApps();
+      if (!play && wish === b) shut($("add-dialog"));
+    } catch (e) { toast(T.loadFailed(t.title)); }
+    b.classList.remove("busy"); info.textContent = before;
+  };
+  return b;
 }
+async function openAdd() {
+  const list = await all("files").catch(() => []), rest = STANDARD.filter(s => !added(list, s));
+  $("standards").hidden = !rest.length; $("standards").replaceChildren(...rest.map(s => offer(s, list))); if (!$("add-dialog").open) $("add-dialog").showModal();
+}
+/* Spiele, die noch fehlen, stehen unter den Apps. Ausgeblendete und entfernte bietet nur noch das Plus an. */
+const UNWANTED = "html-viewer-ausgeblendet", unwanted = () => { try { const l = JSON.parse(localStorage.getItem(UNWANTED)); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+const hideOffers = ids => { try { localStorage.setItem(UNWANTED, JSON.stringify([...new Set([...unwanted(), ...ids])])); } catch (e) {} };
+const cards = new Map(); // Eine Karte, die gerade lädt, übersteht das Neuzeichnen
+function renderOffers(list) {
+  const none = !list.length, rest = STANDARD.filter(s => !added(list, s) && (none || !unwanted().includes(s.id))); for (const s of STANDARD) if (added(list, s)) cards.delete(s); else if (!cards.get(s)?.classList.contains("busy")) cards.set(s, offer(s, list, true));
+  $("more").hidden = !rest.length; $("more-title").textContent = none ? T.emptyTitle : T.moreGames; $("more-text").hidden = $("first").hidden = !none; $("more-hide").hidden = none; $("offers").replaceChildren(...rest.map(s => cards.get(s)));
+}
+$("more-hide").onclick = () => { hideOffers(STANDARD.map(s => s.id)); $("more").hidden = true; };
 
 let editing = false, selected = null, target = null;
 function setEdit(on) { editing = on; $("apps").classList.toggle("edit", on); $("edit").textContent = on ? T.done : T.edit; $("edit").setAttribute("aria-pressed", String(on)); }
 function choose(app = null) { target = app; $("file").click(); }
+let shown = null; // Diese Apps waren schon zu sehen, neue springen ins Bild
 async function renderApps() {
   let list = []; try { list = (await all("files")).sort((a, b) => (a.added || a.time) - (b.added || b.time)); } catch (e) {}
-  $("empty").hidden = list.length > 0; $("apps").hidden = $("edit").hidden = !list.length;
+  $("apps").hidden = $("edit").hidden = !list.length; renderOffers(list);
   if (!list.length) setEdit(false);
   const tile = (iconNode, name, className) => { const b = document.createElement("button"), n = document.createElement("span"); b.type = "button"; b.className = className; n.className = "name"; n.textContent = name; b.append(iconNode, n); return b; };
   const tiles = list.map(app => {
-    const l = look(app), b = tile(icon(app, l), l.title, "app"); let timer, held = false;
+    const l = look(app), b = tile(icon(app, l), l.title, `app${app.fresh ? " fresh" : ""}${shown && !shown.has(app.name) ? " new" : ""}`); let timer, held = false; if (app.fresh) b.setAttribute("aria-description", T.isNew);
     const stop = () => clearTimeout(timer);
     b.addEventListener("pointerdown", () => { held = false; stop(); timer = setTimeout(() => { held = true; openDetails(app); }, 550); });
     for (const t of ["pointerup", "pointercancel", "pointerleave", "pointermove"]) b.addEventListener(t, e => { if (t !== "pointermove" || Math.abs(e.movementX) + Math.abs(e.movementY) > 6) stop(); });
@@ -703,15 +748,15 @@ async function renderApps() {
     b.addEventListener("click", () => { stop(); if (held) { held = false; return; } if (editing) openDetails(app); else open(app, b).catch(() => toast(T.appFailed)); });
     return b;
   });
-  const plus = document.createElement("div"); plus.className = "icon"; plus.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-  const add = tile(plus, T.add, "app add"); add.addEventListener("click", () => openAdd(true));
+  const plus = document.createElement("div"); plus.className = "icon"; plus.innerHTML = PLUS;
+  const add = tile(plus, T.add, "app add"); add.addEventListener("click", openAdd); shown = new Set(list.map(app => app.name));
   $("apps").replaceChildren(...tiles, add);
 }
 function openDetails(app) {
   if ($("app-dialog").open) return;
   selected = app; const l = look(app);
   $("app-icon").replaceChildren(icon(app, l)); $("app-title").textContent = l.title; $("app-name").value = l.title; $("app-emoji").value = l.emoji;
-  $("app-info").textContent = `${isStandard(app) ? T.standardApp : mainName(app)} · ${app.time ? T.openedAt(new Date(app.time).toLocaleDateString(LOCALE, {dateStyle: "medium"})) : T.neverOpened}`;
+  $("app-info").textContent = `${isStandard(app) ? T.standardApp(app.standard) : mainName(app)} · ${app.time ? T.openedAt(new Date(app.time).toLocaleDateString(LOCALE, {dateStyle: "medium"})) : T.neverOpened}`;
   $("app-web").textContent = netInfo(app); $("app-net").hidden = isStandard(app) || !allowed(app).length && !denied(app).length;
   $("app-replace").hidden = isStandard(app); // Aktualisiert sich selbst
   resetDelete(); $("app-dialog").showModal();
@@ -723,9 +768,8 @@ $("app-form").onsubmit = async e => {
   const auto = look(selected).auto, title = $("app-name").value.replace(/\s+/g, " ").trim(), emoji = $("app-emoji").value.trim();
   const first = emoji && (window.Intl?.Segmenter ? [...new Intl.Segmenter(LANG).segment(emoji)][0].segment : [...emoji][0]);
   try { await put("files", selected.name, {...selected, title: title === auto ? "" : title, emoji: first}); } catch (err) { toast(T.notSaved); }
-  $("app-dialog").close(); renderApps();
+  shut($("app-dialog")); renderApps();
 };
-$("app-cancel").onclick = () => $("app-dialog").close();
 $("app-net").onclick = async () => {
   delete selected.net;
   try { await put("files", selected.name, selected); $("app-net").hidden = true; $("app-web").textContent = netInfo(selected); $("app-title").focus(); } catch (e) { toast(T.notSaved); }
@@ -734,20 +778,19 @@ $("app-replace").onclick = () => choose(selected);
 $("app-delete").onclick = async () => {
   if (!sure) { sure = true; $("app-delete").textContent = isStandard(selected) ? T.removeAll : T.deleteAll; return; }
   try { await del("files", selected.name); await del("data", selected.name); } catch (e) { toast(T.deleteFailed); }
-  $("app-dialog").close(); renderApps();
+  if (isStandard(selected)) hideOffers([standardOf(selected)?.id]); shut($("app-dialog")); renderApps();
 };
 $("app-dialog").onclose = resetDelete;
 $("edit").onclick = () => setEdit(!editing);
 $("first").onclick = () => choose();
 $("about").onclick = () => { $("copy").textContent = T.copy; $("about-dialog").showModal(); $("about-dialog").scrollTop = 0; };
-$("about-close").onclick = () => $("about-dialog").close();
 $("copy").onclick = async () => {
   try { await navigator.clipboard.writeText(`${$("prompt").textContent} `); $("copy").textContent = T.copied; }
   catch (e) { getSelection().selectAllChildren($("prompt")); $("copy").textContent = T.copyYourself; }
 };
-$("first-standard").onclick = () => openAdd(false);
 $("add-file").onclick = () => { $("add-dialog").close(); choose(); };
-$("add-cancel").onclick = () => $("add-dialog").close();
+$("add-how").onclick = () => { $("add-dialog").close(); $("about").click(); };
+for (const id of ["app-dialog", "about-dialog", "add-dialog", "language-dialog", "same-dialog"]) sheet($(id));
 /* Sprache: gilt für den Launcher und die Standardapps und bleibt auf diesem Gerät */
 const TONGUES = {de: ["Deutsch", ["#111", "#d8232a", "#ffce2e"]], ru: ["Русский", ["#fff", "#1c4fb5", "#d8232a"]]};
 const flagOf = l => `<svg class="flag" viewBox="0 0 30 21" preserveAspectRatio="none" aria-hidden="true">${TONGUES[l][1].map((c, i) => `<path fill="${c}" d="M0 ${i * 7}h30v7.500H0z"/>`).join("")}</svg>`;
@@ -757,7 +800,16 @@ $("languages").replaceChildren(...LANGS.map(l => {
   b.onclick = () => { $("language-dialog").close(); if (on) return; try { localStorage.setItem("html-viewer-sprache", l); } catch (e) { return toast(T.notSaved); } location.reload(); };
   return b;
 }));
-$("flag").onclick = () => $("language-dialog").showModal(); $("language-close").onclick = () => $("language-dialog").close();
+$("flag").onclick = () => $("language-dialog").showModal();
+/* Hinweis zum Installieren: Auf dem iPhone führt nur „Teilen“ dahin, Chrome und Samsung Internet melden, dass sie selbst fragen können. Wer ihn schließt, sieht ihn nicht wieder. */
+const TIP = "html-viewer-tipp", SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.500V3.500M7.500 8L12 3.500 16.500 8M8 11H6.500A1.500 1.500 0 0 0 5 12.500v6.500a1.500 1.500 0 0 0 1.500 1.500h11a1.500 1.500 0 0 0 1.500-1.500v-6.500a1.500 1.500 0 0 0-1.500-1.500H16"/></svg>'; let installer = null;
+function showTip() {
+  let gone = false; try { gone = localStorage.getItem(TIP) !== null; } catch (e) {}
+  $("tip").hidden = gone || matchMedia("(display-mode:standalone)").matches || !installer && navigator.standalone !== false; $("tip-go").hidden = !installer; $("tip-text").innerHTML = installer ? T.tipInstall : T.tipShare(SHARE);
+}
+const endTip = () => { try { localStorage.setItem(TIP, "aus"); } catch (e) {} $("tip").hidden = true; };
+$("tip-no").onclick = endTip; $("tip-go").onclick = async () => { const once = installer; installer = null; once.prompt(); if ((await once.userChoice).outcome === "accepted") endTip(); else showTip(); }; // Jede Meldung reicht für eine Frage
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installer = e; showTip(); }); showTip();
 /* Meldungen aus der App */
 let netTimer;
 addEventListener("message", e => {
@@ -799,6 +851,7 @@ $("file").onchange = async e => { const app = target; target = null; await pick(
 addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drag"); });
 addEventListener("dragleave", () => document.body.classList.remove("drag"));
 addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("drag"); pick(e.dataTransfer.files); });
+document.head.append(Object.assign(document.createElement("link"), {rel: "manifest", href: `launcher/${LANG}.webmanifest`})); // Was Android beim Installieren wissen will
 history.replaceState(null, ""); renderApps().then(updateStandards).catch(() => {});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

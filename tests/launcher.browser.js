@@ -45,9 +45,9 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/proxy/i.test(k)));
   const browser = await chromium.launch({env, args: ["--disable-features=WebRtcHideLocalIpsWithMdns", `--host-resolver-rules=MAP *.evil.test 127.0.0.1:${trap.address().port}`]}), problems = [];
 
-  async function device(more = {}) {
+  async function device(more = {}, init) {
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, ...more}), page = await context.newPage();
-    page.setDefaultTimeout(15000); page.on("pageerror", e => problems.push(e.message)); await page.goto(url);
+    page.setDefaultTimeout(15000); page.on("pageerror", e => problems.push(e.message)); if (init) await page.addInitScript(init); await page.goto(url);
     return page;
   }
   const appOf = page => page.frameLocator("#frame iframe").frameLocator("iframe");
@@ -57,12 +57,22 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
   const yes = async page => { await wait(550); await page.locator("#ask-yes:visible,#ask-go:visible").click(); };
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
   const GERMAN = /[äöüßÄÖÜ„]|(?<![A-Za-z])(?:der|die|das|und|ist|mit|von|für|dein|deine|Spiel|Spieler|Regeln|Allein|Zusammen|Level|Punkte|Abbrechen|Weiter|Neu)(?![A-Za-z])/;
-  const add = async (page, name) => { if (!name) return; await page.locator("#first-standard:visible,#apps .add:visible").click(); /* wartet, bis die Startseite steht */ await page.locator(".standard", {hasText: name}).click(); await page.locator("#add-dialog").waitFor({state: "hidden"}); };
+  /* Holt ein Spiel wie jemand, der gerade erst anfängt: Auf der leeren Startseite geht es mit einem Tipp gleich los, sonst steckt es hinter dem Plus. */
+  const start = async (page, name) => { await page.locator("#offers .standard", {hasText: name}).click(); await page.locator("#frame.ready").waitFor(); return appOf(page); };
+  const add = async (page, name) => {
+    if (!name) return; await page.locator("#first:visible,#apps .add:visible").waitFor(); if (await page.locator("#first").isVisible()) { await start(page, name); return home(page); }
+    await page.click("#apps .add"); await page.locator("#add-dialog[open] .standard", {hasText: name}).click(); await page.locator("#add-dialog").waitFor({state: "hidden"});
+  };
+  /* Zieht mit dem Finger von (x, y) um „far“ Pixel nach unten. hold: so lange bleibt er vor dem Loslassen liegen */
+  async function swipe(page, x, y, far, hold = 0) {
+    const cdp = await page.context().newCDPSession(page), send = (type, at) => cdp.send("Input.dispatchTouchEvent", {type, touchPoints: at === undefined ? [] : [{x, y: at}]});
+    await send("touchStart", y); for (let i = 1; i <= 10; i++) { await wait(14); await send("touchMove", y + far * i / 10); } await wait(hold); await send("touchEnd"); await cdp.detach();
+  }
   /* Zwei Geräte in je einer Sprache bis zur Anfrage an die Lobby */
   async function pair(game, ...langs) {
     const NAMES = {Sternreise: "Звёздный рейс", Wortgarten: "Сад слов", Blitzbirne: "Шустрая груша"}, office = broker(), [host, ben] = await Promise.all(langs.map(async lang => {
       const page = await device({locale: lang}); await office.attach(page.context());
-      const name = lang === "ru" ? NAMES[game] : game; await add(page, name); await page.locator(".app", {hasText: name}).click(); const app = appOf(page); await app.locator("body").waitFor(); await wait(600);
+      const app = await start(page, lang === "ru" ? NAMES[game] : game); await wait(600);
       for (const name of [/^(Weiter|Дальше)$/, /^(Los geht’s|Начать|Поехали)/]) { const b = app.getByRole("button", {name}); if (await b.count() && await b.first().isVisible()) { await b.first().click(); await wait(500); } }
       await app.locator("#multi-go").click(); await wait(400); return {page, app};
     }));
@@ -133,7 +143,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await wait(200); await home(page); await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); await wait(900); assert.equal(await page.locator("#ask[open]").count(), 0, "keine zweite Frage"); assert.deepEqual(calls, []);
       await grip(page); assert.ok(await page.evaluate(async () => { const d = document.querySelector("#ask"); document.querySelector("#menu-net").click(); while (!d.open) await new Promise(requestAnimationFrame); document.querySelector("#ask-yes").click(); return d.open; }), "zu frühes Tippen zählt nicht"); await yes(page);
       await app.getByText("Sonne / gesperrt").waitFor(); assert.deepEqual([...new Set(calls)], ["api.example.test"]); await page.locator("#ask[open]").waitFor(); assert.deepEqual(await page.locator("#ask-list li").allTextContents(), ["anders.example.test"]); await page.click("#ask-no");
-      await wait(200); await grip(page); assert.match(await page.textContent("#menu-info"), /^Internet: api\.example\.test$/); await page.click("#menu-home"); await page.click("#edit"); await page.locator(".app", {hasText: "Probe"}).click(); await wait(350); await shot(page, "details"); await page.click("#app-net"); await until(async () => await page.textContent("#app-web") === "Kein Zugriff aufs Internet", "Freigabe weg"); await page.click("#app-cancel"); await page.click("#edit");
+      await wait(200); await grip(page); assert.match(await page.textContent("#menu-info"), /^Internet: api\.example\.test$/); await page.click("#menu-home"); await page.click("#edit"); await page.locator(".app", {hasText: "Probe"}).click(); await wait(350); await shot(page, "details"); await page.click("#app-net"); await until(async () => await page.textContent("#app-web") === "Kein Zugriff aufs Internet", "Freigabe weg"); await page.click("#app-dialog [data-close]"); await page.click("#edit");
       calls.length = 0; await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); assert.deepEqual(calls, []);
     },
     async "Links, Dateien, Standort und Zwischenablage gehen nur über die Rückfrage"() {
@@ -147,8 +157,43 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await page.evaluate(() => navigator.clipboard.writeText("kopiert")); await wait(150); await app.locator("#z").click(); await page.locator("#ask[open]").waitFor(); await page.click("#ask-no"); await app.getByText("NotAllowedError").waitFor(); await wait(150); await app.locator("#z").click(); await page.locator("#ask[open]").waitFor(); await yes(page); await app.getByText("Text kopiert").waitFor();
       await wait(150); await app.locator("#l").click(); await page.locator("#ask[open]").waitFor(); assert.match(await page.textContent("#ask-list"), /^https:\/\/seite\.example\.test\//); await page.click("#ask-no"); await app.locator("#l").waitFor(); assert.equal(page.url(), url);
     },
+    async "Startseite: Ein Tipp auf ein Spiel lädt und startet es, was noch fehlt, steht darunter"() {
+      const page = await device({locale: "de-DE"}), app = appOf(page), cards = () => page.locator("#offers .standard b").allTextContents(), tiles = () => page.locator(".app:not(.add) .name").allTextContents(), card = page.locator("#offers .sternreise"), info = card.locator("span span"), busy = () => card.evaluate(e => e.classList.contains("busy") && +e.style.getPropertyValue("--done"));
+      await page.locator("#more").waitFor(); assert.deepEqual(await cards(), ["Wortgarten", "Sternreise", "Blitzbirne"]); assert.equal(await page.textContent("#more-title"), "Worauf hast du Lust?"); assert.ok(await page.locator("#edit").isHidden() && await page.locator("#more-hide").isHidden() && await page.locator("#first").isVisible()); await shot(page, "start");
+      const text = await info.textContent(); await page.route(/sternreise\/level\.js/, r => r.abort()); await card.click(); await page.getByText("„Sternreise“ konnte nicht geladen werden").waitFor(); assert.equal(await busy(), false); assert.equal(await info.textContent(), text, "Ohne Netz bleibt die Karte, wie sie war");
+      let open; const gate = new Promise(done => { open = done; }); await page.unrouteAll(); await page.route(/sternreise\/level\.js/, async r => { await gate; await r.continue(); }); await card.click(); await until(async () => await busy() > .8, "Der Ring füllt sich"); assert.ok(await busy() < 1); assert.equal(await info.textContent(), "Wird geladen …"); await shot(page, "start-laedt");
+      open(); await app.locator("#solo-go").waitFor(); assert.deepEqual(await tiles(), [], "Es geht ohne Umweg über die Kacheln auf"); await home(page); await until(async () => (await tiles()).join() === "Sternreise", "Jetzt liegt es als Kachel da"); assert.deepEqual(await cards(), ["Wortgarten", "Blitzbirne"]); assert.equal(await page.textContent("#more-title"), "Weitere Spiele"); assert.equal(await page.locator(".app.fresh").count(), 0); assert.ok(await page.locator("#toast").isHidden(), "Der Hinweis zum Griff gehört nur ins Spiel"); await shot(page, "start-weitere");
+      await add(page, "Blitzbirne"); assert.deepEqual(await tiles(), ["Sternreise", "Blitzbirne"], "Hinter dem Plus kommt es nur dazu"); assert.deepEqual(await page.locator(".app.fresh .name").allTextContents(), ["Blitzbirne"], "Blauer Punkt, bis es geöffnet wird"); await page.locator(".app", {hasText: "Blitzbirne"}).click(); await app.locator("#solo-go").waitFor(); await home(page); await until(async () => !await page.locator(".app.fresh").count(), "Punkt weg");
+      await page.click("#more-hide"); assert.ok(await page.locator("#more").isHidden()); await page.reload(); await page.locator(".app", {hasText: "Sternreise"}).waitFor(); assert.ok(await page.locator("#more").isHidden(), "Ausgeblendet bleibt ausgeblendet"); await page.click("#apps .add"); await page.locator("#add-dialog[open]").waitFor(); assert.deepEqual(await page.locator("#standards .standard b").allTextContents(), ["Wortgarten"], "Hinter dem Plus steht es noch"); await page.click("#add-dialog [data-close]");
+      await page.click("#edit"); for (const [i, name] of ["Blitzbirne", "Sternreise"].entries()) { await page.locator(".app", {hasText: name}).click(); await page.click("#app-delete"); assert.equal(await page.textContent("#app-delete"), "Mit allen App-Daten entfernen?"); await page.click("#app-delete"); await page.locator("#app-dialog").waitFor({state: "hidden"}); if (!i) { await until(async () => (await tiles()).length === 1, "Kachel weg"); assert.ok(await page.locator("#more").isHidden(), "Was man entfernt, wird nicht gleich wieder angeboten"); } }
+      await until(async () => (await cards()).length === 3 && await page.locator("#more").isVisible(), "Ohne Apps stehen wieder alle da");
+      for (const width of [320, 390, 740]) { await page.setViewportSize({width, height: 568}); if (width === 390) await add(page, "Wortgarten"); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector("h1").offsetHeight < 45 && [...document.querySelectorAll(".standard span *")].every(e => e.scrollWidth <= e.offsetWidth + 1)), `Alles passt bei ${width}`); }
+    },
+    async "Von der eigenen Seite eines Spiels geht es zu allen Spielen, Münzen und Figur kommen einmal mit"() {
+      const page = await device({locale: "de-DE"}), app = appOf(page), kept = () => app.locator("body").evaluate(() => ["beutel", "figur", "sitzung"].map(k => localStorage.getItem(`steinrennen-${k}`))), link = where => where.locator("#mode").getByText("Alle Spiele");
+      await page.goto(`${url}sternreise/`); await page.evaluate(() => { localStorage.setItem("steinrennen-beutel", '{"coins":12}'); localStorage.setItem("steinrennen-figur", "komet"); localStorage.setItem("steinrennen-sitzung", "{}"); localStorage.setItem("blitzbirne-figur", "frosch"); }); await link(page).click(); await page.locator("#more").waitFor(); assert.equal(page.url(), url);
+      await start(page, "Sternreise"); await app.locator("#solo-go").waitFor(); assert.deepEqual(await kept(), ['{"coins":12}', "komet", null]); assert.equal(await link(app).count(), 0, "Im Launcher führt der Griff dorthin"); await home(page);
+      await page.click("#edit"); await page.locator(".app", {hasText: "Sternreise"}).click(); await page.click("#app-delete"); await page.click("#app-delete"); await page.locator("#app-dialog").waitFor({state: "hidden"}); await start(page, "Sternreise"); await app.locator("#solo-go").waitFor(); assert.deepEqual(await kept(), [null, null, null], "Entfernt ist entfernt");
+    },
+    async "Fenster: Kreuz, Tipp daneben, Zurück-Taste und Wisch nach unten schließen sie, eine Rückfrage braucht eine Antwort"() {
+      const windows = {"about-dialog": page => page.click("#about"), "language-dialog": page => page.click("#flag"), "add-dialog": page => page.click("#apps .add"), "app-dialog": page => page.locator(".app", {hasText: "Probe"}).click({button: "right"})}, top = async d => (await d.boundingBox()).y + 14;
+      const ways = {Kreuz: (page, d) => d.locator("[data-close]").click(), daneben: page => page.touchscreen.tap(195, 12), Taste: page => page.keyboard.press("Escape"), Wisch: async (page, d) => swipe(page, 150, await top(d), 170)};
+      await Promise.all(Object.entries(windows).map(async ([id, show]) => { const page = await device({locale: "de-DE"}); await load(page, doc(`<p>Text</p>`)); await home(page); for (const [way, leave] of Object.entries(ways)) { const d = page.locator(`#${id}[open]`); await show(page); await d.waitFor(); await wait(360); await leave(page, d); await until(async () => !await d.count(), `${id} geht zu: ${way}`); } }));
+      const page = await device({locale: "de-DE"}); await page.click("#flag"); const d = page.locator("#language-dialog[open]"); await wait(360); const y = await top(d); await swipe(page, 150, y, 40, 160); await wait(300); assert.equal(await top(d), y, "Ein kurzes Ziehen federt zurück"); assert.equal(await d.evaluate(e => getComputedStyle(e).outlineStyle), "none"); await d.locator("[data-close]").click();
+      await load(page, doc(`<p>Text</p><script>window.open("https://seite.example.test/")</script>`)); await page.locator("#ask[open]").waitFor(); await wait(400); await page.touchscreen.tap(195, 12); await swipe(page, 150, (await page.locator("#ask").boundingBox()).y + 14, 170); await wait(400); assert.equal(await page.locator("#ask[open]").count(), 1); await page.click("#ask-no"); await until(async () => !await page.locator("#ask[open]").count(), "Rückfrage beantwortet");
+    },
+    async "Hinweis zum Installieren: iPhone mit Anleitung, Android mit Knopf, wer schon installiert hat, sieht ihn nicht"() {
+      const iphone = value => device({locale: "de-DE"}, `Object.defineProperty(navigator, "standalone", {value: ${value}})`), seen = p => p.locator("#tip").isVisible(), ready = p => p.locator("#more").waitFor();
+      const offer = (page, outcome) => page.evaluate(outcome => { const e = new Event("beforeinstallprompt", {cancelable: true}); window.asked = 0; e.prompt = () => { asked++; }; e.userChoice = Promise.resolve({outcome}); dispatchEvent(e); return e.defaultPrevented; }, outcome);
+      await Promise.all([(async () => { const p = await iphone(false); await ready(p); assert.ok(await seen(p)); assert.match(await p.textContent("#tip-text"), /Teilen.*Zum Home-Bildschirm/s); assert.equal(await p.locator("#tip-text svg").count(), 1); assert.ok(await p.locator("#tip-go").isHidden()); await shot(p, "tipp-iphone"); await p.click("#tip-no"); assert.equal(await seen(p), false); await p.reload(); await ready(p); assert.equal(await seen(p), false, "Weg bleibt weg"); })(),
+        (async () => { const p = await iphone(true); await ready(p); assert.equal(await seen(p), false); })(),
+        (async () => {
+          const p = await device({locale: "de-DE"}); await ready(p); assert.equal(await seen(p), false, "Erst wenn der Browser es anbietet"); assert.ok(await offer(p, "dismissed")); assert.ok(await seen(p)); await shot(p, "tipp-android"); await p.click("#tip-go"); await until(async () => !await seen(p), "Nach der Antwort weg"); assert.equal(await p.evaluate(() => asked), 1);
+          await p.reload(); await ready(p); await offer(p, "accepted"); await p.click("#tip-go"); await until(async () => !await seen(p), "Installiert"); await p.reload(); await ready(p); await offer(p, "accepted"); assert.equal(await seen(p), false); assert.equal(await p.evaluate(() => document.querySelector("link[rel=manifest]").href), `${url}launcher/de.webmanifest`);
+        })()]);
+    },
     async "Eigene Datei an der Stelle einer Standardapp bekommt deren Rechte nicht"() {
-      const page = await device(); await page.click("#first-standard"); await page.locator(".standard", {hasText: "Sternreise"}).click(); await page.locator(".app", {hasText: "Sternreise"}).click(); const app = appOf(page); await app.locator("#solo-go").waitFor();
+      const page = await device(), app = await start(page, "Sternreise"); await app.locator("#solo-go").waitFor();
       assert.equal(await app.locator("body").evaluate(() => typeof RTCPeerConnection), "function"); await grip(page); assert.match(await page.textContent("#menu-info"), /nur zum Spielen mit anderen/); await page.click("#menu-home");
       await pick(page, "Steinrennen.html", doc(`<p id="o"></p><script>try{new RTCPeerConnection;o.textContent="offen"}catch(e){o.textContent=e.name}</script>`)); await page.locator("#same-dialog[open]").waitFor(); await page.getByText("Bestehende App ersetzen").click(); await app.getByText("NotAllowedError").waitFor(); await page.locator("#ask[open]").waitFor(); assert.match(await page.textContent("#ask-list"), /Andere Geräte/);
     },

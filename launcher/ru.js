@@ -21,21 +21,23 @@ Object.assign(T, {
   standards: {
     wortgarten: {
       title: "Сад слов", // Wortgarten
-      text: "Соединяй буквы в слова, в одиночку или вместе", // Allein oder zusammen Wörter verbinden
+
+      // Verbinde Buchstaben und lass Gärten blühen
+      text: "Соединяй буквы в слова, и сады расцветут",
     },
 
     sternreise: {
       title: "Звёздный рейс", // Sternreise
 
-      // Level für Level oder im Wettrennen Steine tauschen
-      text: "Меняй камешки местами, уровень за уровнем или в гонке",
+      // Tausche Steine und reise von Planet zu Planet
+      text: "Меняй камешки и лети от планеты к планете",
     },
 
     blitzbirne: {
       title: "Шустрая груша", // Blitzbirne
 
-      // Partyspiel: verrückte Minispiele um die Wette
-      text: "Игра для компании: смешные мини-игры наперегонки",
+      // Das Partyspiel: verrückte Minispiele um die Wette
+      text: "Смешные задания наперегонки для компании",
     },
   },
 
@@ -46,14 +48,33 @@ Object.assign(T, {
   done: "Готово", // Fertig
   add: "Добавить", // Hinzufügen
   pickHtml: "Выбрать HTML-файл", // HTML-Datei auswählen
-  emptyTitle: "Открой своё первое приложение", // Öffne deine erste App
+  emptyTitle: "Во что сыграем?", // Worauf hast du Lust?
 
-  // Wähle eine HTML-Datei aus.
-  // Sie erscheint danach hier als App.
-  emptyText: "Выбери HTML-файл, и он появится здесь как приложение.",
+  // Tippe auf ein Spiel, dann geht es los.
+  // Allein oder zusammen mit anderen.
+  emptyText: "Нажми на игру и играй, в одиночку или вместе с другими.",
 
-  pickFile: "Выбрать файл", // Datei auswählen
-  addStandard: "Добавить готовое приложение", // Standardapp hinzufügen
+  moreGames: "Другие игры", // Weitere Spiele
+  hide: "Скрыть", // Ausblenden
+  isNew: "Новое или обновлено", // Neu oder aktualisiert (vorgelesen, wenn vor dem Namen ein blauer Punkt steht)
+
+  // Hinweis zum Installieren. Der eine steht auf dem iPhone, der andere auf Android und am Computer
+  tipTitle: "Добавь значок на главный экран", // Hol dir das Symbol auf den Startbildschirm
+
+  // Tippe auf … Teilen (siehst du es nicht, erst auf •••) und dann auf Zum Home-Bildschirm.
+  // Mach es am besten vor dem ersten Spiel, denn Spielstände aus dem Browser kommen nicht mit.
+  tipShare: icon => paragraph`
+    Нажми на ${icon} <b>Поделиться</b> (если не видно, сначала на <b>•••</b>), а потом на
+    <b>На экран «Домой»</b>.
+    Лучше сделать это до первой игры: сохранения из браузера туда не переносятся.
+  `,
+
+  // Dann startet der App-Launcher im Vollbild, wie jede andere App.
+  tipInstall: "Тогда лаунчер будет открываться на весь экран, как обычное приложение.",
+
+  install: "Установить", // Installieren
+
+  /* ---------- Datenschutz und Hinweise ---------- */
   privacy: "Данные и примечания", // Datenschutz und Hinweise
 
   // Die HTML-Dateien, die du hier auswählst, lädt diese Seite nicht hoch.
@@ -81,14 +102,14 @@ Object.assign(T, {
   // Öffne nur Dateien, denen du vertraust, und gib in fremden Apps nichts Persönliches ein.
   privacy3: "Открывай только те файлы, которым доверяешь, и не вводи личные данные в чужих приложениях.",
 
-  // Standardapps kommen von dieser Seite.
+  // Die mitgelieferten Spiele kommen von dieser Seite.
   // Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
   // Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du mit anderen zusammen, sieht der öffentliche
   // Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
   // Finden sich eure Geräte nicht direkt, helfen Server von Cloudflare und PeerJS, die ebenfalls die IP-Adresse sehen.
   // Namen, Spielzüge und Punkte gehen verschlüsselt an die Geräte deiner Mitspieler.
   privacy4: paragraph`
-    Готовые приложения загружаются с этой страницы.
+    Игры, которые уже есть в лаунчере, загружаются с этой страницы.
     Они ничего не отправляют о тебе, игры и настройки остаются в этом браузере.
     Есть одно исключение, и только для соединения: если играть с другими, открытый сервер 0.peerjs.com
     видит код комнаты и технические данные, например твой IP-адрес.
@@ -100,13 +121,13 @@ Object.assign(T, {
   // Dann wähle alle zusammen aus.
   privacy5: "К файлу относятся картинки, CSS или скрипты? Тогда выбери их все вместе.",
 
-  // App-Launcher und Standardapps von therealcrysp sind lizenziert unter Creative Commons Namensnennung - Nicht
+  // App-Launcher und Spiele von therealcrysp sind lizenziert unter Creative Commons Namensnennung - Nicht
   // kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International, ohne Garantie.
   // Ausnahmen und Einzelheiten stehen in der Lizenzübersicht.
   // Deine eigenen Dateien sind davon nicht betroffen.
   privacy6: paragraph`
     <a href="https://github.com/therealcrysp/html-viewer" target="_blank" rel="noopener">Лаунчер</a> и
-    готовые приложения от therealcrysp распространяются по лицензии <a
+    игры от therealcrysp распространяются по лицензии <a
     href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru" target="_blank" rel="noopener">Creative
     Commons «С указанием авторства — Некоммерческая — С сохранением условий» 4.0 Международная</a>, без гарантий.
     Исключения и подробности — в <a href="https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md"
@@ -139,19 +160,21 @@ Object.assign(T, {
   removeApp: "Убрать приложение", // App entfernen
   deleteAll: "Удалить вместе с данными?", // Mit allen App-Daten löschen?
   removeAll: "Убрать вместе с данными?", // Mit allen App-Daten entfernen?
-  standardApp: "Готовое приложение", // Standardapp
+  standardApp: version => `версия ${version}`, // Version …
   openedAt: date => `последний запуск: ${date}`, // zuletzt geöffnet am …
   neverOpened: "ещё не открывали", // noch nicht geöffnet
 
   /* ---------- Wofür ist diese App ---------- */
-  // Hier startest du kleine eigene HTML-Programme, die du mit einer KI entwickelt hast, zum Beispiel Spiele,
-  // Listen oder Rechner.
-  // Sie liegen wie Apps auf dieser Seite.
+  // Hier findest du drei Spiele für zwischendurch, allein oder zusammen mit anderen.
+  // Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
+  // Sie liegen dann wie Apps auf dieser Seite.
   aboutText: paragraph`
-    Здесь можно запускать небольшие собственные HTML-программы, созданные с помощью ИИ: игры, списки,
-    калькуляторы.
-    Они лежат на этой странице, как приложения.
+    Здесь есть три игры, чтобы сыграть в свободную минуту, в одиночку или вместе с другими.
+    А ещё сюда можно добавить свои небольшие программы: игру, список или калькулятор.
+    Они будут лежать на этой странице, как приложения.
   `,
+
+  ownTitle: "Как сделать своё приложение", // So baust du eine eigene App
 
   // Kopiere den Text unten in deine KI und ergänze am Ende deine Idee.
   step1: "Скопируй текст ниже в свой ИИ и допиши в конце свою идею.",
@@ -183,9 +206,8 @@ Object.assign(T, {
 
   /* ---------- Hinzufügen ---------- */
   addApp: "Добавить приложение", // App hinzufügen
-  ownFile: "Выбрать свой файл", // Eigene Datei auswählen
-  standardApps: "Готовые приложения", // Standardapps
-  alreadyAdded: "Уже добавлено", // Schon hinzugefügt
+  ownFile: "Открыть свой HTML-файл", // Eigene HTML-Datei öffnen
+  ownHow: "Как сделать своё приложение?", // Eigene App bauen, so geht’s
   takesOver: "Обновит твоё приложение, данные останутся", // Aktualisiert deine vorhandene App, ihre Daten bleiben
   loading: "Загружаем…", // Wird geladen …
   updating: name => `Обновляем «${name}»…`, // „…“ wird aktualisiert …

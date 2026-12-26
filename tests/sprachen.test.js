@@ -90,5 +90,11 @@ for (const lang of LANGS) test(`Wortgarten auf ${lang}: Buchstaben, Wörter und 
 
 test("Launcher: Wer offline ist, findet alle Dateien im Speicher des Browsers", () => {
   const sw = read("sw.js"), kept = JSON.parse(sw.match(/addAll\((\[[^\]]*\])\)/)[1]); for (const f of kept) assert.ok(fs.existsSync(path.join(root, f)), f);
-  const page = read("index.html"); for (const f of [page.match(/<script src="([^"]+)"/)[1], ...LANGS.map(l => page.match(/data-pakete="([^"]+)"/)[1].replace("*", l))]) assert.ok(kept.includes(f), f);
+  const page = read("index.html"); for (const f of [...[...page.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), ...LANGS.map(l => page.match(/data-pakete="([^"]+)"/)[1].replace("*", l))]) assert.ok(kept.includes(f), f);
+});
+
+test("Launcher: lässt sich in jeder Sprache installieren und bleibt dabei dieselbe App", () => {
+  const list = LANGS.map(l => JSON.parse(read(`launcher/${l}.webmanifest`))), plain = m => ({...m, name: "", short_name: "", description: "", lang: ""}); assert.deepEqual(plain(list[1]), plain(list[0]));
+  for (const [i, m] of list.entries()) { assert.equal(m.lang, LANGS[i]); assert.equal(m.name, packs.launcher[LANGS[i]].title); assert.ok(m.description); assert.equal(m.display, "standalone"); for (const k of ["start_url", "scope"]) assert.equal(new URL(m[k], "https://x/html-viewer/launcher/de.webmanifest").href, "https://x/html-viewer/"); }
+  for (const {src, sizes} of list[0].icons) { const b = fs.readFileSync(path.join(root, "launcher", src)); assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, sizes, src); } assert.deepEqual(list[0].icons.map(i => `${i.sizes} ${i.purpose || ""}`.trim()), ["192x192", "512x512", "512x512 maskable"]);
 });

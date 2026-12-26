@@ -329,7 +329,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     for (const p of all) await p.context().close();
 
     await step("Als Standardapp im App-Launcher", async () => {
-      const p = await device({}, "Launcher"); await p.goto(url); await p.click("#first-standard"); await shot(p, "launcher"); await p.locator(".standard", {hasText: "Sternreise"}).click(); await p.locator(".app", {hasText: "Sternreise"}).click(); const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await until(() => app.locator("#field .tile").count().then(n => n === 64), "Feld im Launcher"); await wait(1500); await shot(p, "launcher-spiel");
+      const p = await device({}, "Launcher"); await p.goto(url); await p.locator("#more").waitFor(); await shot(p, "launcher"); await p.locator("#offers .standard", {hasText: "Sternreise"}).click(); const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await until(() => app.locator("#field .tile").count().then(n => n === 64), "Feld im Launcher"); await wait(1500); await shot(p, "launcher-spiel");
       await grip(p); await p.click("#menu-home"); await p.locator(".app", {hasText: "Sternreise"}).click(); await app.locator("#solo-go").click(); await app.locator("#free-go").click(); await wait(600); assert.equal(await app.locator("#field .tile").count(), 64);
       assert.equal(+source("index.html").match(/file: "Steinrennen\.html".*?version: (\d+)/)[1], versionOf("sternreise"), "Fassung in beiden Dateien gleich");
     });

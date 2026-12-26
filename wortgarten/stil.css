@@ -37,7 +37,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:48px;
 #last{margin:8px 0 0;padding:0;list-style:none;line-height:42px}
 #last li{display:inline;white-space:nowrap;background:var(--panel);border-radius:17px;padding:7px 13px;font-size:15px;font-weight:600}#last b{color:var(--accent);margin-left:6px}
 dialog{border:0;padding:0 20px calc(env(safe-area-inset-bottom) + 24px);width:100%;max-width:560px;max-height:88vh;max-height:88dvh;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--text);overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0008;transition:opacity .22s}
-/* Menüs fahren von unten herein und lassen sich wegwischen, siehe shut() */
+/* Menüs fahren von unten herein und lassen sich wegwischen, siehe gemeinsam/fenster.js */
 dialog{transition:transform .22s ease-out}dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:dim .32s}dialog.drag{transition:none}dialog.drag::backdrop{opacity:var(--fade,1);transition:none}dialog button:disabled{pointer-events:none}dialog.shut::backdrop{opacity:0}@keyframes up{from{transform:translateY(100%)}}@keyframes dim{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}dialog[open],dialog[open]::backdrop{animation:none}}
 .top::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--muted);opacity:.45}
@@ -240,6 +240,9 @@ body:not(.level) #game:not(.level) .for-level,.level .for-free,#game.level .for-
 [data-fresh] #home{display:none}
 main:has(#setup:not([hidden])){width:min(100vw - 24px,440px);--size:min(100vw - 24px,440px,(100dvh - 254px)/1.02)}
 #setup:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+/* Sonne und Mond machen der Überschrift Platz, im Querformat stehen die Fragen neben dem Bild */
+:root:has(#setup:not([hidden])) .orb{transform:translate(46px,-34px)}@media (prefers-color-scheme:dark){:root:has(#setup:not([hidden])) .orb{opacity:.3}}
+@media (max-height:480px) and (min-width:560px){main:has(#setup:not([hidden])){width:min(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right),760px);--size:min(46vw,(100dvh - 44px)/1.02)}#setup:not([hidden]){display:grid;grid-template:1fr auto auto 1fr/auto minmax(0,1fr);gap:14px 24px}#setup #sample{grid-row:1/-1;align-self:center}#setup h1{align-self:end}#setup .row2{align-self:start}}
 #setup h1{margin:0;font-size:24px;line-height:1.2;text-align:center;outline:0}#sample{width:var(--size);margin:0 auto;cursor:default;pointer-events:none;flex:none}
 #setup fieldset{margin:0;padding:0;border:0;min-width:0}#setup .row2{display:flex;gap:10px}#setup .row2 button{margin:0;flex:1;min-height:52px}#setup .row2 #setup-back{flex:0 0 34%}#setup .choice span{font-size:16px}@media (max-width:374px){#setup .choice span{font-size:15px;letter-spacing:-.02em}}
 /* Kleine Knöpfe reagieren auch knapp daneben */
