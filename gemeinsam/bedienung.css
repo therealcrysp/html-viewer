@@ -34,7 +34,7 @@ main:has(> :is(#home, #lobby):not([hidden])) { width: auto; }
 .tray button { --face: var(--panel); display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 76px; padding: 8px 2px; border-radius: 20px; background: var(--face); color: var(--text); font-size: 14px; font-weight: 800; line-height: 1.15; }
 .tray svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; } .tray [aria-pressed=false] .loud, .tray [aria-pressed=true] .hush { display: none; } .tray [aria-pressed=false] { color: var(--muted); }
 [data-look=mono] .tray button { box-shadow: inset 0 0 0 2px var(--line); }
-.sheet { margin: 0 0 14px; padding: 4px 16px; border-radius: 20px; background: var(--panel); } .sheet > fieldset { margin: 12px 0 14px; } .sheet > h3 { margin: 14px 0 0; font-size: 20px; } [data-look=mono] .sheet { box-shadow: inset 0 0 0 2px var(--line); }
+.server { text-align: left; } .server p { margin: 6px 0 10px; font-size: 15px; line-height: 1.35; color: var(--muted); } .server .need { color: var(--text); font-weight: 600; } .card > .sheet, #invite > .sheet { margin: 18px 0 0; } #invite > .stuck { margin: 3px 3px 18px; } .stuck { outline: 3px solid var(--accent); } .sheet { margin: 0 0 14px; padding: 4px 16px; border-radius: 20px; background: var(--panel); } .sheet > fieldset { margin: 12px 0 14px; } .sheet > h3 { margin: 14px 0 0; font-size: 20px; } [data-look=mono] .sheet { box-shadow: inset 0 0 0 2px var(--line); }
 
 /* Im Wettrennen gibt es im Menü nur, was dort auch gilt */
 body:not(.solo) dialog .for-solo { display: none !important; }

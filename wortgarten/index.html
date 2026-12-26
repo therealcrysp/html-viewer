@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Allein gespielt bleibt alles auf dem Gerät. Nur beim Spielen mit anderen vermittelt der eine erlaubte Server die Verbindung. Namen, Wörter und Punkte gehen verschlüsselt von Gerät zu Gerät. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src wss://0.peerjs.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://192.168.255.253 https://172.31.255.253 https://10.255.255.253 wss://0.peerjs.com wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e4ecf4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1828" media="(prefers-color-scheme: dark)">
@@ -162,6 +162,7 @@
 <script src="../gemeinsam/einladen.js"></script>
 <script src="../gemeinsam/fenster.js"></script>
 <script src="../gemeinsam/ansichten.js"></script>
+<script src="../gemeinsam/umweg.js"></script>
 <script src="../gemeinsam/verbindung.js"></script>
 <script src="../gemeinsam/baukasten.js"></script>
 <script src="../gemeinsam/reise.js"></script>

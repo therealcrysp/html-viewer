@@ -172,14 +172,14 @@ Object.assign(T, {
 
   // Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
   // Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
-  // Finden sich eure Geräte nicht direkt, helfen öffentliche Server von Cloudflare und PeerJS, die ebenfalls die
-  // IP-Adresse sehen.
+  // Finden sich eure Geräte nicht gleich, hilft ein Server von Cloudflare, der nur die IP-Adresse sieht.
+  // Nur wenn ihr „Über Server verbinden“ einschaltet, läuft das Spiel über Server von HiveMQ oder EMQX.
   // Namen, Züge und Punkte gehen verschlüsselt von Gerät zu Gerät.
   serverNote: paragraph`
     При игре вместе войти в комнату помогает открытый сервер 0.peerjs.com.
     Он видит код комнаты и технические данные, например IP-адрес.
-    Если устройства не находят друг друга напрямую, помогают открытые серверы Cloudflare и PeerJS, они тоже видят
-    IP-адрес.
+    Если устройства не сразу находят друг друга, помогает сервер Cloudflare, он видит только IP-адрес.
+    Только если включить «Соединяться через сервер», игра идёт через серверы HiveMQ или EMQX.
     Имена, ходы и очки идут с устройства на устройство в зашифрованном виде.
   `,
 

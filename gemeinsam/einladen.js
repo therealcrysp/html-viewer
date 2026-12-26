@@ -1,9 +1,9 @@
 "use strict";
 /* ---------- Einladen ----------
-   Der Link öffnet das Spiel im Browser: #Code-Losung, dazu die Sprache, wenn alle dieselbe brauchen. Was hinter dem # steht, bleibt auf den Geräten.
+   Der Link öffnet das Spiel im Browser: #Code-Losung, dazu die Sprache, wenn alle dieselbe brauchen, und „s“, wenn beim Host „Über Server verbinden“ an ist. Was hinter dem # steht, bleibt auf den Geräten.
    Wer die Losung mitbringt, ist gleich drin und muss nicht erst zugelassen werden. INVITED: die Einladung, mit der diese Seite geöffnet wurde */
-const GUEST = "M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zM2.500 19.500c.4-4 3-6 6.500-6s6.100 2 6.500 6M18.500 7.500v6M15.500 10.500h6", INVITED = /^#(\d{4})-([\da-f]{6})/.exec(location.hash) || [];
-const inviteLink = () => `${packs.ort || location.origin + location.pathname}#${room.code}-${room.pass}${GAME.lang ? `-${GAME.lang}` : ""}`;
+const GUEST = "M9 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zM2.500 19.500c.4-4 3-6 6.500-6s6.100 2 6.500 6M18.500 7.500v6M15.500 10.500h6", INVITED = /^#(\d{4})-([\da-f]{6})(?:-\w\w)?(-s)?/.exec(location.hash) || [];
+const inviteLink = () => `${packs.ort || location.origin + location.pathname}#${room.code}-${room.pass}${GAME.lang ? `-${GAME.lang}` : ""}${viaServer ? "-s" : ""}`;
 {
   const d = make("dialog"), top = make("div", "top"), title = make("h2", "", T.invite), close = button(T.done), note = make("p"), code = make("div"), guests = make("p"), send = button("", "wide", sendInvite), open = button("", "", openInvite);
   const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -18,8 +18,9 @@ function drawQr(rows, room) {
   const dots = rows.map((row, y) => row.map((on, x) => on && !corner(x, y) ? `M${x} ${y}h1v1h-1z` : "").join("")).join("");
   return `<svg viewBox="0 0 ${n} ${n}" width="${Math.max(3, Math.floor(room / n)) * n}" aria-hidden="true"><path shape-rendering="crispEdges" d="${dots}"/>${eye(0, 0)}${eye(n - 7, 0)}${eye(0, n - 7)}</svg>`;
 }
+const showQr = () => { $("qr").innerHTML = drawQr(qr(inviteLink()), Math.min(236, innerWidth - 110, innerHeight * .46)); };
 function openInvite() {
-  const d = $("invite"); $("invite-note").textContent = T.inviteNote; $("qr").innerHTML = drawQr(qr(inviteLink()), Math.min(236, innerWidth - 110, innerHeight * .46)); $("invite-send").lastChild.textContent = navigator.share ? T.sendLink : T.copyLink;
+  const d = $("invite"); $("invite-note").textContent = T.inviteNote; showQr(); $("invite-send").lastChild.textContent = navigator.share ? T.sendLink : T.copyLink;
   const box = $("requests"); if (!d.contains(box)) { const spot = make("i"); spot.hidden = true; box.replaceWith(spot); $("qr").before(box); d.onclose = () => spot.replaceWith(box); } d.showModal(); d.scrollTop = 0; // Wer anklopft, ist auch hier zu sehen
 }
 /* Wer schon da ist, steht unter dem QR-Code. */
@@ -30,7 +31,7 @@ function showGuests() {
 /* Verschickt den Link über das Menü des Handys. Geht das nicht, wird er kopiert, und geht auch das nicht, steht er da. */
 async function sendInvite() {
   const url = inviteLink(), text = $("invite-send").lastChild;
-  if (navigator.share) try { return await navigator.share({title: T.title, text: T.inviteText, url}); } catch (e) { if (e.name === "AbortError") return; }
+  if (navigator.share) try { return await navigator.share({title: T.title, text: viaServer ? `${T.inviteText} ${T.inviteServer}` : T.inviteText, url}); } catch (e) { if (e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); text.textContent = T.linkCopied; setTimeout(() => { text.textContent = T.copyLink; }, 2000); } catch (e) { $("invite-note").textContent = url; }
 }
 /* Mit einer Einladung geht es gleich zum Beitreten, nach dem Code fragt dann niemand mehr. Wer in dieser Lobby schon war, kann stattdessen weiterspielen. */

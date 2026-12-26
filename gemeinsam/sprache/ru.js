@@ -76,6 +76,9 @@ Object.assign(T, {
   sendLink: "Отправить ссылку", // Link verschicken
   copyLink: "Скопировать ссылку", // Link kopieren
   linkCopied: "Ссылка скопирована", // Link kopiert
+  // Klappt es nicht, schalte dort vorher „Über Server verbinden“ ein. (Zusatz, wenn das beim Spielleiter an ist)
+  inviteServer: "Если не выходит, включи там заранее «Соединяться через сервер».",
+
   inviteText: "Сыграем? Нажми на ссылку, и ты в игре.", // Spiel mit! Tippe auf den Link, dann bist du gleich dabei.
   joined: names => `В игре: ${listed(names)}`, // Dabei: …
   nobodyYet: "Пока никто не вошёл.", // Noch ist niemand dabei.
@@ -118,9 +121,12 @@ Object.assign(T, {
   player: n => `Игрок ${n}`, // Spieler …
 
   /* ---------- Verbindung und Fehler ---------- */
-  // Keine Verbindung zum Vermittlungsserver.
-  // Hast du gerade Internet?
-  noServer: "Нет связи с сервером. Интернет сейчас работает?",
+  // Dieses Handy erreicht den Vermittlungsserver nicht. Hast du gerade Internet?
+  // Auch ein Werbeblocker, ein VPN oder „Privates DNS“ kann 0.peerjs.com sperren.
+  noServer: paragraph`
+    Этот телефон не может связаться с сервером. Интернет сейчас работает?
+    Адрес 0.peerjs.com может закрывать и блокировщик рекламы, VPN или «Персональный DNS».
+  `,
 
   hostGone: "Ведущий больше не отвечает.", // Der Spielleiter ist nicht mehr erreichbar.
 
@@ -135,12 +141,81 @@ Object.assign(T, {
   // Das andere Handy antwortet nicht. Dort muss das Spiel offen und der Bildschirm an sein.
   silent: "Другой телефон не отвечает. Там должна быть открыта игра и включён экран.",
 
-  // Die Lobby ist da, aber eure Handys finden nicht zueinander.
-  // Geht am besten ins selbe WLAN oder in den Hotspot eines Handys.
+  // Die Lobby ist da, aber eure Handys finden nicht direkt zueinander.
+  // Android: Erlaube Chrome in den Einstellungen des Handys „Geräte in der Nähe“.
   notFound: paragraph`
-    Комната есть, но телефоны не могут найти друг друга.
-    Лучше подключиться к одной сети Wi‑Fi или к точке доступа на одном из телефонов.
+    Комната есть, но телефоны не могут связаться напрямую.
+    Android: разреши Chrome в настройках телефона «Устройства поблизости».
   `,
+
+  // (…: Vermittler ja, Antwort ja, direkt nein 3/2, über Server nein)
+  steps: s => paragraph`
+    (${s.device}: сервер ${s.server ? "да" : "нет"},
+    ответ ${s.host ? "да" : "нет"},
+    напрямую нет ${s.mine}/${s.theirs},
+    через сервер ${{off: "выключено", hostOff: "там выключено", silent: "нет ответа", no: "нет"}[s.relay]})
+  `,
+
+  viaServer: "Соединяться через сервер", // Über Server verbinden
+
+  // Das Spiel läuft dann verschlüsselt über einen fremden Server im Internet, aber nur, wenn es direkt nicht klappt.
+  viaServerNote: "Игра идёт в зашифрованном виде через чужой сервер в интернете, но только если напрямую не выходит.",
+
+  // Kommt jemand nicht herein? Das hilft nur, wenn es der Spielleiter und der Mitspieler vorher beide einschalten.
+  serverBoth: "Кто-то не может войти? Это поможет, только если заранее включат оба: и ведущий, и другой игрок.",
+
+  // Beim Spielleiter, erst wenn der Schalter bei ihm aus ist, dann, wenn er an ist.
+  // Jeweils: niemand hängt, jemand kommt nicht herein und hat den Schalter an, jemand kommt nicht herein und hat ihn aus
+  serverHost: [
+    [
+      // Kommt jemand nicht herein? Dann schaltet das vorher beide ein: du hier und der Mitspieler beim Beitreten.
+      "Кто-то не может войти? Тогда заранее включите это оба: ты здесь, а другой игрок при входе.",
+
+      // Gerade kommt jemand nicht herein. Bei ihm ist „Über Server verbinden“ an. Schalte es hier auch ein.
+      "Кто-то сейчас не может войти. У него «Соединяться через сервер» включено. Включи и здесь.",
+
+      // Gerade kommt jemand nicht herein. Schaltet „Über Server verbinden“ beide ein: du hier und er auf seinem Handy.
+      "Кто-то сейчас не может войти. Включите «Соединяться через сервер» оба: ты здесь, а он на своём телефоне.",
+    ],
+    [
+      // Bei dir ist es an. Wer nicht hereinkommt, muss es beim Beitreten auch einschalten.
+      "У тебя это включено. Кто не может войти, должен включить это при входе и у себя.",
+
+      // Gerade verbindet sich jemand über den Server. Bei euch beiden ist alles eingeschaltet.
+      "Кто-то сейчас соединяется через сервер. У вас обоих всё включено.",
+
+      // Gerade kommt jemand nicht herein. Er muss „Über Server verbinden“ auf seinem Handy auch einschalten.
+      "Кто-то сейчас не может войти. Ему нужно включить «Соединяться через сервер» и на своём телефоне.",
+    ],
+  ],
+
+  // Beim Beitreten, erst wenn der Schalter hier aus ist, dann, wenn er an ist.
+  // Jeweils: Stand beim Spielleiter unbekannt, dort an, dort aus
+  serverGuest: [
+    [
+      // Klappt es nicht? Dann schaltet „Über Server verbinden“ vorher beide ein: du hier und der Spielleiter in seiner Lobby.
+      "Не выходит? Тогда заранее включите «Соединяться через сервер» оба: ты здесь, а ведущий в своей комнате.",
+
+      // Beim Spielleiter ist „Über Server verbinden“ schon an. Klappt es nicht, schalte es bei dir auch ein.
+      "У ведущего «Соединяться через сервер» уже включено. Если не выходит, включи и у себя.",
+
+      // „Über Server verbinden“ ist bei euch beiden aus. Schaltet es beide ein: du hier und der Spielleiter in seiner Lobby.
+      "«Соединяться через сервер» у вас обоих выключено. Включите оба: ты здесь, а ведущий в своей комнате.",
+    ],
+    [
+      // Bei dir ist „Über Server verbinden“ an. Der Spielleiter muss es in seiner Lobby auch einschalten.
+      "У тебя «Соединяться через сервер» включено. Ведущему нужно включить это и в своей комнате.",
+
+      // „Über Server verbinden“ ist bei dir und beim Spielleiter an. Mehr müsst ihr nicht umstellen.
+      "«Соединяться через сервер» включено и у тебя, и у ведущего. Больше ничего переключать не нужно.",
+
+      // Bei dir ist „Über Server verbinden“ an, beim Spielleiter aus. Er muss es in seiner Lobby einschalten.
+      "У тебя «Соединяться через сервер» включено, а у ведущего нет. Ему нужно включить это в своей комнате.",
+    ],
+  ],
+
+  way: relay => (relay ? "через сервер" : "напрямую"), // über Server, direkt
+  ways: list => `Связь: ${list.join(", ")}`, // Verbindung: …
 
   hostBroke: "Связь с ведущим прервалась.", // Die Verbindung zum Spielleiter ist abgebrochen.
   failed: "Не удалось подключиться.", // Die Verbindung ist fehlgeschlagen.
@@ -354,8 +429,11 @@ Object.assign(T, {
     // Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.
     hotspot: "Без Wi‑Fi выручит точка доступа с телефона. Остальные тогда выключают мобильный интернет.",
 
-    // Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft auch, aber nicht immer.
-    far: "Из разных сетей или из гостевой часто тоже получается, но не всегда.",
+    // Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft nur, wenn alle „Über Server verbinden“ einschalten.
+    far: "Из разных сетей или из гостевой часто выходит, только если все включат «Соединяться через сервер».",
+
+    // Android: Fragt Chrome nach Geräten in der Nähe, tippe auf „Zulassen“. Sonst findet es die anderen nicht.
+    android: "Android: если Chrome спросит об устройствах поблизости, нажми «Разрешить». Иначе он не найдёт остальных.",
 
     // Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.
     lost: "Если связь прервётся, просто играй дальше. Она вернётся сама.",
