@@ -68,7 +68,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
     }));
     await host.app.locator("#be-host").click(); await wait(400); await host.app.locator("#name").fill("Anna"); await host.app.locator("#create").click(); await until(async () => /^\d{4}$/.test((await host.app.locator("#lobby-code").textContent()).trim()), `${game}: Lobby offen`);
     const code = (await host.app.locator("#lobby-code").textContent()).trim(); await ben.app.locator("#be-guest").click(); await wait(400); await ben.app.locator("#name").fill("Ben"); await ben.app.locator("#code").fill(code); await ben.app.locator("#enter").click();
-    return {host, ben, enter: () => host.app.getByRole("button", {name: "Zulassen"}).first().click({timeout: 15000})};
+    return {office, host, ben, enter: () => host.app.getByRole("button", {name: "Zulassen"}).first().click({timeout: 15000})};
   }
   const doc = (body, head = "") => `<!doctype html><html lang="de"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probe</title>${head}</head><body>${body}</body></html>`;
 
@@ -159,9 +159,12 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await app.getByText("Skript läuft").waitFor(); assert.deepEqual(await app.locator("#o").evaluate(e => [getComputedStyle(e).color, b.naturalWidth]), ["rgb(1, 2, 3)", 40]); await wait(700); assert.equal(await page.locator("#ask[open]").count(), 0, "keine Frage nach der eigenen Adresse"); await app.getByText("Weiter").click(); await app.getByText("gemerkt").waitFor();
       await home(page); assert.match(await page.locator(".app img").getAttribute("src"), /^data:image\/svg\+xml;base64,/); await until(() => page.locator(".app img").evaluate(i => i.naturalWidth > 0), "Symbol geladen");
     },
-    async "Rennen zu zweit geht auch im Launcher"() {
+    async "Rennen zu zweit geht auch im Launcher, wer eingeladen ist, spielt ohne Launcher mit"() {
       await Promise.all(["Sternreise", "Wortgarten", "Blitzbirne"].map(async game => {
-        const {host, ben, enter} = await pair(game, "de", "de"); await enter(); await until(async () => /dabei/.test(await ben.app.locator("#lobby-title").textContent()), `${game}: zugelassen`); await shot(ben.page, `lobby-${game}`); await ben.app.locator("#ready").click();
+        const {office, host, ben, enter} = await pair(game, "de", "de"); await enter(); await until(async () => /dabei/.test(await ben.app.locator("#lobby-title").textContent()), `${game}: zugelassen`); await shot(ben.page, `lobby-${game}`); await ben.app.locator("#ready").click();
+        await host.app.locator("#invite-open").click(); const link = await host.app.locator("#qr").evaluate(() => inviteLink()); assert.match(link, new RegExp(`^${url}${game.toLowerCase()}/#\\d{4}-[\\da-f]{6}${game === "Wortgarten" ? "-de" : ""}$`)); await shot(host.page, `einladen-${game}`);
+        if (game === "Blitzbirne") { const page = await device({locale: "de-DE"}); await office.attach(page.context()); await page.goto(link); await page.fill("#name", "Cem"); await page.click("#enter"); await page.locator("#ready").click(); await until(async () => /Cem/.test(await host.app.locator("#guests").textContent()), "Der Eingeladene ist drin"); }
+        await host.app.locator("#invite [data-close]").click(); await wait(300);
         await host.app.locator("#start-race").click(); await until(() => ben.app.locator("#board").isVisible(), `${game}: Rennen läuft`); assert.equal(await ben.page.locator("#ask[open]").count(), 0, "Standardapps fragen nicht nach Internet");
       }));
     },

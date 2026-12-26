@@ -1,7 +1,8 @@
 "use strict";
 /* ---------- Startseite und Lobby ----------
    Erst allein oder zusammen, dann die Rolle, dann Name, Figur und Code, danach die Lobby. Was das Spiel dazu beiträgt, steht in GAME:
-   face(id, kind) zeichnet eine Figur, home() füllt die Startseite, showing() zeigt überall die eigene Figur, enter() und leave() öffnen und schließen das Rennen, render() zeigt seinen Stand, result() das Ergebnis. */
+   face(id, kind) zeichnet eine Figur, pick(kind) und label(kind) ergänzen die Auswahl, home() füllt die Startseite, showing() zeigt überall die eigene Figur, enter() und leave() öffnen und schließen das Rennen,
+   render() zeigt seinen Stand, tick() läuft darin viermal pro Sekunde, result() zeigt das Ergebnis, forget() löscht das eigene Feld. */
 /* Klötze für Titel und Code */
 const bricks = text => [...text].map(l => make("i", "", l));
 /* Nur neu aufbauen, wenn sich etwas geändert hat, damit Knöpfe nicht unter dem Finger verschwinden. */
@@ -21,8 +22,8 @@ function showStep(next) {
 }
 function setStep(next) {
   step = next; $("mode").hidden = !!step; $("back").hidden = !step; $("role").hidden = step !== "multi"; $("join").hidden = step !== "host" && step !== "guest"; if (!step) GAME.home();
-  $("home").className = step || ""; $("step-title").textContent = step === "host" ? T.youHost : T.youGuest;
-  $("code-step").hidden = step !== "guest"; $("create").hidden = step !== "host"; drawCode();
+  $("home").className = step || ""; drawCode(); if ($("join").hidden) return; // So bleibt der Kasten ganz, während er hinausfliegt
+  const own = step === "host"; $("step-title").textContent = own ? T.youHost : T.youGuest; $("code-step").className = ""; $("code-step").hidden = own; $("create").hidden = !own;
 }
 function choose(next) { $("error").hidden = true; showStep(next); scrollTo(0, 0); if (!next || next === "multi") return; if (next === "guest" && $("name").value) $("code").focus(); else if (!$("name").value) $("name").focus(); else $("step-title").focus(); }
 function drawCode() {
@@ -33,7 +34,7 @@ function drawCode() {
 let race = null;
 function apply() {
   if (!net || !room) return;
-  if (room.phase === "race" && race?.id !== room.game.id) GAME.enter();
+  if (room.phase === "race" && race?.id !== room.game.id) { for (const d of document.querySelectorAll("dialog[open]:not(#result)")) d.close(); GAME.enter(); }
   if (room.phase === "done" && race?.id !== room.game?.id) race = {id: room.game?.id};
   if (room.phase === "race" || room.phase === "done") { view("game"); GAME.render(); }
   else { view("lobby"); leaveRace(); renderLobby(); }
@@ -41,11 +42,12 @@ function apply() {
 }
 function leaveRace() { if (race) GAME.leave(); race = null; }
 const renderRace = () => GAME.render();
+setInterval(() => { if (race && room?.phase === "race") GAME.tick?.(); }, 250);
 function renderLobby() {
   const {phase} = room, inside = phase === "lobby", ready = !net.host || net.ready;
   $("lobby-title").textContent = net.lost ? T.lost : phase === "connect" ? T.searching : phase === "ask" ? T.asked : net.host ? ready ? T.yourRace : T.opening : T.youreIn;
   $("code-card").hidden = !ready; redraw("lobby-code", room.code, () => bricks(room.code)); $("lobby-code").setAttribute("aria-label", T.code([...room.code].join(" ")));
-  $("wait").hidden = inside && ready && !net.lost;
+  $("wait").hidden = inside && ready && !net.lost; $("invite-open").hidden = !net.host; if (net.host) showGuests();
   const mine = room.players.find(p => p.id === me); $("lobby-note").textContent = net.host ? T.codeNote : !inside ? room.hint || "" : mine?.ready ? T.hostWillStart : T.readyNote;
   $("people-card").hidden = $("options-card").hidden = $("pet-card").hidden = !inside;
   const asking = net.host && inside ? net.asking() : [];
@@ -64,18 +66,23 @@ function renderLobby() {
   $("options").hidden = !net.host; $("summary").hidden = net.host;
   const o = room.options, enough = room.players.filter(p => p.online).length > 1, late = unready(); $("summary").textContent = T.summary(o);
   if (net.host) for (const [k, v] of Object.entries(o)) showSetting(k, v);
+  for (const [k, {only}] of Object.entries(OPTIONS)) if (only) $("options").querySelector(`[data-option="${k}"]`).hidden = !o[only];
   $("start-race").hidden = !net.host; $("start-race").disabled = !enough || !ready || !!late.length; $("start-race").textContent = !enough ? T.waiting : late.length ? T.waitFor(late.map(p => p.name)) : T.startRace;
   $("ready").hidden = net.host || !inside; $("ready").disabled = !!net.lost; $("ready").setAttribute("aria-pressed", !!mine?.ready); $("ready").textContent = mine?.ready ? T.imReady : T.getReady;
 }
 
 /* ---------- Knöpfe ---------- */
-const SETTINGS = `${GAME.id}-einstellungen-rennen`, NAMED = `${GAME.id}-name`, myName = () => { const n = cleanName($("name").value); $("name").value = n; try { localStorage.setItem(NAMED, n); } catch (e) {} return n; };
-for (const [key, o] of Object.entries(OPTIONS)) if (o.label) $("options").append(setting(key, o, key, value => { if (!net?.host || room.phase !== "lobby") return; room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(room.options)); } catch (e) {} net.change(); }));
+const SETTINGS = GAME.settings || `${GAME.id}-einstellungen`, NAMED = `${GAME.id}-name`, myName = () => { const n = cleanName($("name").value); $("name").value = n; try { localStorage.setItem(NAMED, n); } catch (e) {} return n; };
+/* label: Beschriftung, ohne sie gibt es nichts einzustellen. more: steht unter „Mehr einstellen“. only: gilt nur, wenn die genannte Einstellung an ist */
+for (const [key, o] of Object.entries(OPTIONS)) if (o.label) {
+  const set = setting(key, o, key, value => { if (!net?.host || room.phase !== "lobby") return; room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(room.options)); } catch (e) {} net.change(); });
+  if (o.more) $("more").append(set); else if ($("more")) $("more").before(set); else $("options").append(set);
+}
 $("create").onclick = () => { if (!usable()) return; awake(); let kept = {}; try { kept = parse(localStorage.getItem(SETTINGS)); } catch (e) {} settings = cleanOptions(kept); openLobby(myName()); };
 $("join").onsubmit = e => {
   e.preventDefault(); if ($("create").disabled) return; if (step === "host") return $("create").click(); if (!usable()) return; const code = $("code").value.trim();
   if (!/^\d{4}$/.test(code)) { $("error").textContent = T.badCode; $("error").hidden = false; return; }
-  $("code").blur(); awake(); enterLobby(code, myName());
+  $("code").blur(); awake(); enterLobby(code, myName(), undefined, code === INVITED[1] ? INVITED[2] : undefined);
 };
 $("code").oninput = () => { const v = $("code").value.replace(/\D/g, "").slice(0, 4); if (v !== $("code").value) $("code").value = v; drawCode(); };
 $("be-host").onclick = () => choose("host"); $("be-guest").onclick = () => choose("guest"); $("back").onclick = () => choose(step === "multi" ? null : "multi"); $("multi-go").onclick = () => choose("multi");
@@ -91,9 +98,9 @@ $("result").addEventListener("cancel", e => e.preventDefault());
 function showPet() { GAME.showing(); for (const i of document.querySelectorAll(".pets input")) i.checked = i.value === pet; }
 document.querySelectorAll(".pets").forEach((box, n) => {
   for (const kind of Object.keys(PETS)) {
-    const label = make("label"), input = make("input"), face = make("span"); input.type = "radio"; input.name = `pet${n}`; input.value = kind; input.setAttribute("aria-label", T.pets[kind]);
-    face.append(GAME.face(0, kind), make("b", "", T.pets[kind])); label.append(input, face); box.append(label);
+    const label = make("label"), input = make("input"), face = make("span"); input.type = "radio"; input.name = `pet${n}`; input.value = kind; input.setAttribute("aria-label", GAME.label?.(kind) ?? T.pets[kind]);
+    face.append(...GAME.pick?.(kind) ?? [GAME.face(0, kind), make("b", "", T.pets[kind])]); label.append(input, face); box.append(label);
     input.onchange = () => { pet = kind; try { localStorage.setItem(PET, pet); } catch (e) {} showPet(); if (net) { net.pet(); apply(); } };
   }
 });
-showPet(); try { $("name").value = cleanName(localStorage.getItem(NAMED)); } catch (e) {}
+try { $("name").value = cleanName(localStorage.getItem(NAMED)); } catch (e) {}

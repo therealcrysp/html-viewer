@@ -21,11 +21,6 @@ $("settings").onclick = e => { if (e.target === $("settings") || e.target.closes
 $("settings").onclose = () => { if (busy || !solo) return; if (!trail && changedSolo() && untouched()) startSolo(); else idle(); };
 $("restart").onclick = () => { shut($("settings")); startSolo(); };
 
-
-for (const [key, o] of Object.entries(OPTIONS)) {
-  const set = setting(key, o, key, value => { if (!net?.host || room.phase !== "lobby") return; settings = room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (e) {} net.change(); });
-  if (["minutes", "goal", "level"].includes(key)) $("more").before(set); else $("more").append(set);
-}
 for (const id of ["rules", "looks", "shop"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
 $("rules").onclose = $("looks").onclose = $("shop").onclose = () => { if ((solo || race?.dealt) && !busy) idle(); };
 /* Unter dem Feld steht nur, was dort ganz hinpasst. Als Erstes weichen Bestmarken, dann die längste Reihe, die Extras bleiben bis zuletzt. */
@@ -52,45 +47,11 @@ for (const b of document.querySelectorAll("[data-shop]")) b.onclick = () => open
 const mutes = document.querySelectorAll("[data-mute]"), showSound = () => { showSetting("sounds", loud); for (const b of mutes) { b.setAttribute("aria-pressed", loud); b.lastChild.textContent = loud ? T.soundOn : T.soundOff; } };
 function setSound(on) { loud = on; try { localStorage.setItem(SOUNDS, on ? "an" : "aus"); } catch (e) {} showSound(); if (on) { listen(); sound.goal(); } }
 $("sound-option").append(setting("sounds", {label: T.sounds, values: YES_NO}, "sounds", setSound)); for (const b of mutes) b.onclick = () => setSound(!loud); showSound();
-$("result").addEventListener("cancel", e => e.preventDefault());
-const myName = () => { const n = cleanName($("name").value); $("name").value = n; try { localStorage.setItem("steinrennen-name", n); } catch (e) {} return n; };
-$("create").onclick = () => { if (!usable()) return; awake(); try { settings = cleanOptions(parse(localStorage.getItem(SETTINGS))); } catch (e) { settings = cleanOptions(); } openLobby(myName()); };
-$("join").onsubmit = e => {
-  e.preventDefault(); if ($("create").disabled) return; if (step === "host") return $("create").click(); if (!usable()) return; const code = $("code").value.trim();
-  if (!/^\d{4}$/.test(code)) { $("error").textContent = T.badCode; $("error").hidden = false; return; }
-  $("code").blur(); awake(); enterLobby(code, myName());
-};
-$("code").oninput = () => { const v = $("code").value.replace(/\D/g, "").slice(0, 4); if (v !== $("code").value) $("code").value = v; drawCode(); };
-$("be-host").onclick = () => choose("host"); $("be-guest").onclick = () => choose("guest"); $("back").onclick = () => choose(step === "multi" ? null : "multi"); $("multi-go").onclick = () => choose("multi");
 /* Schriftzug */
 { let i = 0; const logo = document.querySelector(".logo");
   for (const word of T.logo) { const line = make("span"); for (const l of word) { const e = make("i", "", l); e.style.setProperty("--c", PARTY[i++ % PARTY.length]); line.append(e); } logo.append(line); }
   const g = make("span", "gems"); g.append(...[..."dbce"].map(gem)); document.querySelector("#solo-go .art").append(g); }
-/* Die eigene Figur wählen: beim Beitreten und in der Lobby */
-function showPet() {
-  for (const [box, id, run, kind] of [[$("wait"), 0, true], [$("multi-go").firstChild, 1], [$("be-host").firstChild, 0, false, "shuttle"], [$("be-guest").firstChild, 3, false, "astro"]]) { const h = racer(id, kind); if (run) h.classList.add("run"); box.replaceChildren(h); }
-  for (const i of document.querySelectorAll(".pets input")) i.checked = i.value === pet;
-}
-document.querySelectorAll(".pets").forEach((box, n) => {
-  for (const [kind, p] of Object.entries(PETS)) {
-    const label = make("label"), input = make("input"), face = make("span"); input.type = "radio"; input.name = `pet${n}`; input.value = kind; input.setAttribute("aria-label", T.pets[kind]);
-    face.append(racer(0, kind), make("b", "", T.pets[kind])); label.append(input, face); box.append(label);
-    input.onchange = () => { pet = kind; try { localStorage.setItem(PET, pet); } catch (e) {} showPet(); if (net) { net.pet(); apply(); } };
-  }
-});
-showPet();
-$("resume-drop").onclick = async () => {
-  if (!await confirmed(recall()?.role === "host" ? T.dropHost : T.dropGuest, T.drop)) return;
-  remember(null); try { localStorage.removeItem(FIELD); } catch (e) {} showHome();
-};
-$("resume-go").onclick = () => { const s = recall(); if (!s || !usable()) return showHome(); awake(); if (s.role === "host" && s.room) openLobby("", s); else enterLobby(s.code, s.name, s.token); };
-$("start-race").onclick = () => { awake(); net.start(); };
-$("ready").onclick = () => { awake(); net.prepare(!room.players.find(p => p.id === me)?.ready); };
-$("again").onclick = () => net.lobby();
-$("leave-lobby").onclick = $("leave-result").onclick = async () => { if (net.host && room.players.length > 1 && !await confirmed(T.closeLobby, T.close)) return; if (net) quit(); };
-$("leave-game").onclick = async () => { if (await confirmed(net.host ? T.endRace : T.quitRace, net?.host ? T.end : T.leave) && net) quit(); };
 $("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.REFILL)); sayTimer = setTimeout(hint, 4000); };
 
 useSize(8);
-try { $("name").value = cleanName(localStorage.getItem("steinrennen-name")); } catch (e) {}
-showHome();
+showPet(); showHome(); followInvite();

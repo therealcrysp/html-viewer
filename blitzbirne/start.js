@@ -13,4 +13,4 @@ for (const b of mutes) b.onclick = () => { loud = !loud; try { localStorage.setI
 $("crowd").append(...Object.keys(PETS).map((kind, i) => {
   const e = make("span", "fan"); e.style.setProperty("--i", i); e.append(racer(i, kind, i % 2 ? "" : "wow")); e.onpointerdown = () => { sound.good(i); if (!calm.matches) e.firstChild.animate([{transform: "none"}, {transform: "scale(1.14, .82)", offset: .16}, {transform: "translateY(-58%) scale(.92, 1.1) rotate(9deg)", offset: .5}, {transform: "scale(1.1, .88)", offset: .86}, {transform: "none"}], {duration: 520, easing: "ease-out"}); }; return e;
 }));
-showHome();
+showPet(); showHome(); followInvite();

@@ -63,7 +63,21 @@ Object.assign(T, {
   code: code => `Код ${code}`, // Code …
 
   // Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.
-  codeNote: "Этот код вводят остальные. Не закрывай игру, пока все не войдут.",
+  codeNote: "Остальные вводят этот код. Держи игру открытой, пока все не войдут.",
+
+  invited: "Тебя пригласили!", // Du bist eingeladen!
+  invite: "Пригласить", // Einladen
+
+  // Mit der Kamera scannen und im Browser mitspielen, ganz ohne Code.
+  inviteNote: "Наведи камеру и играй прямо в браузере, код вводить не нужно.",
+
+  qrLabel: "QR-код для входа в игру", // QR-Code zum Mitspielen
+  sendLink: "Отправить ссылку", // Link verschicken
+  copyLink: "Скопировать ссылку", // Link kopieren
+  linkCopied: "Ссылка скопирована", // Link kopiert
+  inviteText: "Сыграем? Нажми на ссылку, и ты в игре.", // Spiel mit! Tippe auf den Link, dann bist du gleich dabei.
+  joined: names => `В игре: ${listed(names)}`, // Dabei: …
+  nobodyYet: "Пока никто не вошёл.", // Noch ist niemand dabei.
 
   readyNote: "Нажми «Готово», когда можно начинать.", // Tippe auf „Bereit“, wenn es für dich losgehen kann.
   hostWillStart: "Гонку начнёт ведущий.", // Der Spielleiter startet das Rennen.
@@ -159,6 +173,11 @@ Object.assign(T, {
         У тебя старая версия игры «${T.title}».
         Полностью закрой лаунчер и снова открой его с интернетом, тогда игра обновится.
       `;
+    },
+
+    // Deine Version von … ist veraltet. Lade die Seite neu, dann passt sie.
+    get oldPage() {
+      return paragraph`У тебя старая версия игры «${T.title}». Обнови страницу, и всё подойдёт.`;
     },
 
     // Der Spielleiter hat eine veraltete Version von ….
@@ -324,6 +343,9 @@ Object.assign(T, {
   // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Подключение", // Verbinden
+
+    // Der Spielleiter tippt in der Lobby auf „Einladen“. Die anderen scannen den QR-Code oder geben den Code ein.
+    join: "Ведущий нажимает в комнате «Пригласить». Остальные сканируют QR-код или вводят код комнаты.",
 
     // Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.
     wifi: "Лучше всего быть в одной сети Wi‑Fi. Для входа всем нужен интернет.",

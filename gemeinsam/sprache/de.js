@@ -55,6 +55,16 @@ Object.assign(T, {
   youreIn: "Du bist dabei!",
   code: code => `Code ${code}`,
   codeNote: "Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.",
+  invited: "Du bist eingeladen!", // Überschrift beim Beitreten, wenn man den QR-Code gescannt oder den Link angetippt hat
+  invite: "Einladen", // Knopf in der Lobby und Überschrift des Fensters mit dem QR-Code
+  inviteNote: "Mit der Kamera scannen und im Browser mitspielen, ganz ohne Code.",
+  qrLabel: "QR-Code zum Mitspielen",
+  sendLink: "Link verschicken",
+  copyLink: "Link kopieren",
+  linkCopied: "Link kopiert",
+  inviteText: "Spiel mit! Tippe auf den Link, dann bist du gleich dabei.", // steht in der Nachricht vor dem Link
+  joined: names => `Dabei: ${listed(names)}`,
+  nobodyYet: "Noch ist niemand dabei.",
   readyNote: "Tippe auf „Bereit“, wenn es für dich losgehen kann.",
   hostWillStart: "Der Spielleiter startet das Rennen.",
   wantsIn: name => `${name || "Jemand"} möchte mitspielen`, // in der Lobby
@@ -127,6 +137,11 @@ Object.assign(T, {
         Deine Version von ${T.title} ist veraltet.
         Schließ den App-Launcher ganz und starte ihn mit Internet neu, dann wird sie aktualisiert.
       `;
+    },
+
+    // Dasselbe, wenn das Spiel ohne App-Launcher im Browser läuft
+    get oldPage() {
+      return paragraph`Deine Version von ${T.title} ist veraltet. Lade die Seite neu, dann passt sie.`;
     },
 
     get oldHost() {
@@ -266,6 +281,7 @@ Object.assign(T, {
   // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Verbinden",
+    join: "Der Spielleiter tippt in der Lobby auf „Einladen“. Die anderen scannen den QR-Code oder geben den Code ein.",
     wifi: "Am besten seid ihr im selben WLAN. Beim Beitreten braucht ihr alle Internet.",
     hotspot: "Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.",
     far: "Aus verschiedenen Netzen oder im Gäste-WLAN klappt es oft auch, aber nicht immer.",

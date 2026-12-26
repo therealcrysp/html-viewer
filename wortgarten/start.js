@@ -21,10 +21,6 @@ $("settings").onclick = e => { if (e.target === $("settings") || e.target.closes
 $("settings").onclose = () => { if (busy || !solo) return; if (!trail && changedSolo() && untouched()) startSolo(); else idle(); };
 $("restart").onclick = () => { shut($("settings")); startSolo(); };
 
-for (const [key, o] of Object.entries(OPTIONS)) {
-  const set = setting(key, o, key, value => { if (!net?.host || room.phase !== "lobby") return; settings = room.options = {...room.options, [key]: value}; try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch (e) {} net.change(); });
-  if (["minutes", "goal", "level"].includes(key)) $("more").before(set); else $("more").append(set);
-}
 for (const id of ["rules", "looks", "shop"]) $(id).onclick = e => { if (e.target === $(id) || e.target.closest("[data-close]")) shut($(id)); };
 $("rules").onclose = $("looks").onclose = $("shop").onclose = () => { if ((solo || race?.dealt) && !busy) idle(); };
 /* Wie viel Platz unter dem Feld bleibt, bestimmt die Größe der Wörteranzeige. Allein weichen erst die Wörter, dann das längste Wort. Die Extras bleiben bis zuletzt. */
@@ -89,51 +85,16 @@ $("setup-next").onclick = () => {
   for (const i of document.querySelectorAll("#looks :is([name=look],[name=stones]):checked")) i.onchange(); // Auch die unveränderte Wahl speichern
   try { localStorage.setItem(SETUP, "1"); } catch (e) {} showHome(); scrollTo(0, 0); setTimeout(() => $("sample-field").replaceChildren(), 500);
 };
-$("result").addEventListener("cancel", e => e.preventDefault());
-const myName = () => { const n = cleanName($("name").value); $("name").value = n; try { localStorage.setItem("wortrennen-name", n); } catch (e) {} return n; };
-$("create").onclick = () => { if (!usable()) return; awake(); try { settings = cleanOptions(parse(localStorage.getItem(SETTINGS))); } catch (e) { settings = cleanOptions(); } openLobby(myName()); };
-$("join").onsubmit = e => {
-  e.preventDefault(); if ($("create").disabled) return; if (step === "host") return $("create").click(); if (!usable()) return; const code = $("code").value.trim();
-  if (!/^\d{4}$/.test(code)) { $("error").textContent = T.badCode; $("error").hidden = false; return; }
-  $("code").blur(); awake(); enterLobby(code, myName());
-};
-$("code").oninput = () => { const v = $("code").value.replace(/\D/g, "").slice(0, 4); if (v !== $("code").value) $("code").value = v; drawCode(); };
-$("be-host").onclick = () => choose("host"); $("be-guest").onclick = () => choose("guest"); $("back").onclick = () => choose(step === "multi" ? null : "multi"); $("multi-go").onclick = () => choose("multi");
 for (const word of T.logo) { const line = make("span"); line.append(...bricks(word)); document.querySelector(".logo").append(line); }
 { const e = make("b"); e.id = "logo-pet"; const c = make("b"); c.id = "logo-cloud"; c.innerHTML = document.querySelector("#solo-go .art").innerHTML; document.querySelector(".logo span").append(e, c); }
-/* Die eigene Figur wählen: beim Beitreten und in der Lobby */
-function showPet() {
-  document.documentElement.dataset.pet = pet;
-  for (const [box, id, run] of [[$("logo-pet"), 1, true], [$("wait"), 0, true], [$("multi-go").firstChild, 1], [$("be-host").firstChild, 0], [$("be-guest").firstChild, 3]]) { const h = horse(id); if (run) h.classList.add("run"); box.replaceChildren(h); }
-  for (const i of document.querySelectorAll(".pets input")) i.checked = i.value === pet;
-}
-document.querySelectorAll(".pets").forEach((box, n) => {
-  for (const [kind, p] of Object.entries(PETS)) {
-    const label = make("label"), input = make("input"), face = make("span"), food = make("i"); input.type = "radio"; input.name = `pet${n}`; input.value = kind; input.setAttribute("aria-label", T.petLabel(T.pets[kind]));
-    food.innerHTML = p.snack; face.append(horse(0, kind), food, make("b", "", T.pets[kind].name)); label.append(input, face); box.append(label);
-    input.onchange = () => { pet = kind; try { localStorage.setItem(PET, pet); } catch (e) {} showPet(); if (net) { net.pet(); apply(); } };
-  }
-});
-showPet();
-$("resume-drop").onclick = async () => {
-  if (!await confirmed(recall()?.role === "host" ? T.dropHost : T.dropGuest, T.drop)) return;
-  remember(null); try { localStorage.removeItem(FIELD); } catch (e) {} showHome();
-};
-$("resume-go").onclick = () => { const s = recall(); if (!s || !usable()) return showHome(); awake(); if (s.role === "host" && s.room) openLobby("", s); else enterLobby(s.code, s.name, s.token); };
-$("start-race").onclick = () => { awake(); net.start(); };
-$("ready").onclick = () => { awake(); net.prepare(!room.players.find(p => p.id === me)?.ready); };
-$("again").onclick = () => net.lobby();
-$("leave-lobby").onclick = $("leave-result").onclick = async () => { if (net.host && room.players.length > 1 && !await confirmed(T.closeLobby, T.close)) return; if (net) quit(); };
-$("leave-game").onclick = async () => { if (await confirmed(net.host ? T.endRace : T.quitRace, net?.host ? T.end : T.leave) && net) quit(); };
 
 useSize(8);
 for (let i = 0; i < 22; i++) { const e = make("i"); e.style.cssText = `--x:${around(-2, 104).toFixed(1)}%;--z:${around(.7, 1.3).toFixed(2)};--w:${around(-10, 0).toFixed(2)}s`; $("weather").append(e); }
 for (const id of ["tank", "rover"]) $(id).prepend(document.querySelector("#solo-go .cloudy").cloneNode(true));
 $("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.RAINBOW_AT)); sayTimer = setTimeout(hint, 4000); };
 
-try { $("name").value = cleanName(localStorage.getItem("wortrennen-name")); } catch (e) {}
 for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = true;
-drawScene(); if (isFresh()) openSetup(); else showHome();
+showPet(); drawScene(); if (isFresh() && !INVITED[1]) openSetup(); else showHome(); followInvite();
 delete document.documentElement.dataset.fresh;
 (async () => {
   try { await later(); const mine = ["common", "hard", "easy"].map(k => readWords(WORDS[k])); list = await loadWords(mine.flat()); lex = Rules.lexicon(list, ...mine); WORDS = null; }
