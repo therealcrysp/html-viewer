@@ -258,6 +258,18 @@ Object.assign(T, {
     used ? "Dieses Level neu beginnen? Eingesetzte Extras sind dann weg." : "Dieses Level neu beginnen?",
   restartGame: "Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.",
 
+  /* ---------- Rätsel des Tages ---------- */
+  dailyTitle: "Rätsel des Tages",
+  dailyShort: "Tagesrätsel", // auf dem Kalenderblatt und über dem Feld
+  dailyStart: "Heute spielen",
+  dailyReward: n => `Beim ersten Lösen gibt es ${n} Münzen.`,
+  dailySolved: "Heute schon gelöst.",
+  dailyStreak: n => `Serie: ${many(n, ["Tag", "Tage"])} in Folge`,
+  dailyNoStreak: "Löse das Rätsel und beginne eine Serie.",
+  dailyStamp: day => `${day}., gelöst`, // für die Vorlesefunktion
+  toCalendar: "Zum Kalender",
+  toStart: "Zur Startseite",
+
   /* ---------- Vorführung vor einem Level ---------- */
   skip: "Überspringen",
   howTo: "So geht’s", // Überschrift, wenn die Grundlagen gezeigt werden

@@ -12,7 +12,7 @@ const FORMER = {500: 400, 1000: 800, 2000: 1600, 1200: 400, 2400: 800, 4800: 160
   let saved = {}; try { saved = parse(localStorage.getItem(SOLO_SETTINGS)); } catch (e) {} saved.goal = FORMER[saved.goal] || saved.goal;
   for (const [key, o] of Object.entries(SOLO)) soloSettings[key] = o.values.some(([v]) => v === saved[key]) ? saved[key] : o.start;
 }
-function saveSolo() { if (trail) return saveLevel(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function saveSolo() { if (daily) return saveDaily(); if (trail) return saveLevel(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 function revive(s, rules) { s.forms ??= rules.FORMS.map(() => 0); if (!rules.valid(s, true)) return false; if (FORMER[s.goal]) { s.score = Math.round(s.score * FORMER[s.goal] / s.goal); s.goal = FORMER[s.goal]; } s.wild = true; if (rules.matches(s.cells).length) rules.shuffle(s); return true; }
 function savedSolo() {
   try { const s = JSON.parse(localStorage.getItem(KEY)), size = Math.sqrt(s.cells.length); return SOLO.size.values.some(([v]) => v === size) && revive(s, createRules(size, s.level)) ? s : null; } catch (e) { return null; }
@@ -34,20 +34,31 @@ function openSolo() {
 }
 /* Zurück zum Weg. Ist das Level geschafft, geht es dort gleich zum nächsten Planeten. */
 function closeSolo() {
-  if (drag) return; const from = trail && Rules.won(state) ? state.stage : 0, how = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("error").hidden = true; armed = ""; purse = bag.coins; showCoins(); step = null; showPath(from, how); scrollTo(0, 0);
+  if (drag) return; const from = trail && Rules.won(state) ? state.stage : 0, how = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("error").hidden = true; armed = ""; purse = bag.coins; showCoins(); step = null; if (daily) return leaveDaily(); showPath(from, how); scrollTo(0, 0);
 }
 function startSolo() { wake(); freshSolo(); return dealSolo(); }
+/* ---------- Rätsel des Tages ----------
+   Läuft wie ein Level, zählt aber weder für den Weg noch für gespeicherte Spiele. Bleibt nur der gelöste Tag. */
+let plotting = false;
+async function openDaily(day, wanted) {
+  if (solo || net || plotting) return; plotting = true; const plan = await dayPlan(day, wanted, puzzleSteps);
+  plotting = false; if (!plan || !wanted() || solo || net) return; await shut(calendar.dialog);
+  learn(["riddle", ...partsIn(plan)].filter(k => !known.has(k)), () => { if (solo || net) return; daily = {day, plan}; solo = trail = true; settings = soloSettings; freshDaily(); clearField(); view("game"); scrollTo(0, 0); dealSolo(); });
+}
+function freshDaily() { const {plan} = daily; useSize(plan.size, plan.level); state = Rules.create(0, {plan}); }
+function saveDaily() { if (Rules.won(state) && calendar.solve(daily.day)) { bag.coins += DAY_COINS; state.gold = DAY_COINS; storeBag(); } }
+function leaveDaily() { daily = null; showHome(); scrollTo(0, 0); }
 /* Die Karte am Ende. Geschafft: der Planet mit Fahne, die längste Reihe und die Münzen. Verloren: was noch gefehlt hat. */
 function showEnd(won) {
   const list = $("finish-list"), row = (label, kind, ...parts) => { const li = make("li", kind); li.append(...parts); if (label) li.setAttribute("aria-label", label); list.append(li); return li; };
   const open = trail ? state.goals.filter(g => g.have < g.need).map(g => ({...g, need: g.need - g.have, all: g.need})) : [], near = open.length === 1 && open[0].need / open[0].all <= .25;
-  list.replaceChildren(); $("finish-art").className = won ? "" : "gloomy"; $("finish-art").innerHTML = trail ? badge(state.stage, won) : trophy();
-  $("finish-title").textContent = !trail ? T.reached : won ? T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMove : near ? T.soClose : state.still ? T.notSolved : T.tankEmpty;
-  $("finish-text").textContent = !trail ? finishSolo() : !won ? T.stillOpen : state.still ? T.riddleDone : T.logged(nameOf(state.stage).replaceAll(" ", "\u00a0"));
+  list.replaceChildren(); $("finish-art").className = won ? "" : "gloomy"; $("finish-art").innerHTML = trail && !daily ? badge(state.stage, won) : trophy();
+  $("finish-title").textContent = !trail ? T.reached : won ? daily ? T.riddleDone : T.stageDone(state.stage) : Rules.blocked(state) && !state.still ? T.noMove : near ? T.soClose : state.still ? T.notSolved : T.tankEmpty;
+  $("finish-text").textContent = !trail ? finishSolo() : !won ? T.stillOpen : daily ? T.dailyStreak(calendar.streak()) : state.still ? T.riddleDone : T.logged(nameOf(state.stage).replaceAll(" ", "\u00a0"));
   if (won && state.long) row(`${T.yourLongest}: ${num(state.long)}`, "chain", make("small", "", T.yourLongest), ...Array.from({length: Math.min(7, state.long)}, () => gem(state.hue)), make("b", "", num(state.long)));
   if (won && state.gold) { const e = make("span", "coin"); e.id = "earned"; row("", "", e); countCoins(state.gold); }
   for (const g of won ? [] : open) row(goalText(g), "").innerHTML = `${goalArt(g)}<b>${num(g.need)}</b>`;
-  $("solo-again").textContent = !trail ? T.newGame : won ? T.next : T.onceMore; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");
+  $("solo-again").textContent = !trail ? T.newGame : won ? daily ? T.toCalendar : T.next : T.onceMore; $("finish-back").textContent = daily ? T.toStart : T.toWay; $("finish-back").hidden = trail && won; $("finish").hidden = false; $("game").classList.add("ended");
   if (!calm.matches) $("finish").animate([{transform: "translateY(115%)"}, {transform: "none"}], {duration: 420, easing: "cubic-bezier(.2,1.1,.4,1)"});
 }
 function unveil() { $("finish").hidden = true; $("game").classList.remove("ended"); }

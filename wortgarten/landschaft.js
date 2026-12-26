@@ -114,7 +114,7 @@ function drawPlan() {
   const goals = running ? running.goals : plan ? plan.goals : [], fuel = running ? running.fuel : plan?.fuel, tag = rank ? T.hard[rank] : still ? T.riddle : ""; box.className = rank ? `hard${rank}` : "";
   const about = make("div", "about"), what = make("p", ""), chips = make("div", "chips"); about.append(make("h2", "", gardenOf(s)), what); if (tag) what.append(make("em", "", tag)); if (fuel) what.append(make("span", "", `${still ? T.wordsN(fuel) : T.dropsN(fuel)}${running ? ` ${T.left}` : ""}`));
   box.innerHTML = running || plan ? mini(running ? {...running, size: Math.sqrt(running.cells.length)} : plan) : '<svg class="mini" viewBox="0 0 8 8"></svg>'; chips.innerHTML = goals.map(g => `<span>${goalArt(g)}${LIST.has(g.type) ? "" : num(g.need - (running ? Math.min(g.need, g.have) : 0)) }</span>`).join(""); chips.setAttribute("aria-label", sentence(goals.map(g => ({...g, have: 0})))); box.append(about, chips);
-  if (!running && !plan) { what.append("\u00a0"); chips.textContent = T.sowing; } const go = button(running ? T.next : T.go, "", meet); go.id = "level-go"; go.disabled = !running && !plan; box.append(go);
+  if (!running && !plan) { what.append("\u00a0"); chips.textContent = T.building; } const go = button(running ? T.next : T.go, "", meet); go.id = "level-go"; go.disabled = !running && !plan; box.append(go);
   const name = about.firstChild, room = name.clientWidth / name.scrollWidth; if (room < 1) name.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(name).fontSize) * room * 10) / 10}px`; // Lange Namen schrumpfen, bis sie neben den Knopf passen
 }
 

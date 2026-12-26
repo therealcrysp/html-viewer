@@ -548,16 +548,6 @@ Object.assign(T, {
   // Gieße mit … Wörtern alle trockenen Felder.
   riddleTask: words => `Полей всю сухую землю. У тебя ${many(words, ["слово", "слова", "слов"])}.`,
 
-  dailyTitle: "Загадка дня", // Rätsel des Tages
-  dailyShort: "Загадка дня", // Tagesrätsel (auf dem Kalenderblatt und über dem Feld)
-  dailyStart: "Играть сегодня", // Heute spielen
-  dailyReward: n => `За первое решение: ${many(n, ["монета", "монеты", "монет"])}.`, // Beim ersten Lösen gibt es … Münzen.
-  dailySolved: "Сегодня уже решено.", // Heute schon gelöst.
-  dailyStreak: n => `Дней подряд: ${n}`, // Serie: … Tage in Folge
-  dailyNoStreak: "Реши загадку и начни серию.", // Löse das Rätsel und beginne eine Serie.
-  dailyStamp: day => `${day}-е число, решено`, // …., gelöst (für die Vorlesefunktion)
-  toCalendar: "К календарю", // Zum Kalender
-  toStart: "На главную", // Zur Startseite
   news: "Новое в этом саду", // Neu in diesem Garten
   gotIt: "Поехали", // Los geht’s (Knopf unter den Neuigkeiten)
 
@@ -766,7 +756,7 @@ Object.assign(T, {
   noEnd: "А за ними тебя ждут всё новые места.", // Dahinter warten immer neue Gegenden.
   freeShort: "Свободно", // Freies Spiel
   looksShort: "Вид", // Aussehen
-  sowing: "Сад готовится…", // Der Garten wird angelegt …
+  building: "Сад готовится…", // Der Garten wird angelegt …
 
   // … Wörter[, längstes: …]
   resultLine: player =>

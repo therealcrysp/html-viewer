@@ -328,6 +328,18 @@ Object.assign(T, {
 
   restartGame: "Начать новую игру? Очки обнулятся.", // Neues Spiel beginnen? Deine Punkte werden auf 0 gesetzt.
 
+  /* ---------- Rätsel des Tages ---------- */
+  dailyTitle: "Загадка дня", // Rätsel des Tages
+  dailyShort: "Загадка дня", // Tagesrätsel (auf dem Kalenderblatt und über dem Feld)
+  dailyStart: "Играть сегодня", // Heute spielen
+  dailyReward: n => `За первое решение: ${many(n, ["монета", "монеты", "монет"])}.`, // Erstes Lösen: … Münzen
+  dailySolved: "Сегодня уже решено.", // Heute schon gelöst.
+  dailyStreak: n => `Дней подряд: ${n}`, // Serie: … Tage in Folge
+  dailyNoStreak: "Реши загадку и начни серию.", // Löse das Rätsel und beginne eine Serie.
+  dailyStamp: day => `${day}-е число, решено`, // …., gelöst (für die Vorlesefunktion)
+  toCalendar: "К календарю", // Zum Kalender
+  toStart: "На главную", // Zur Startseite
+
   /* ---------- Vorführung vor einem Level ---------- */
   skip: "Пропустить", // Überspringen
   howTo: "Как это работает", // So geht’s (Überschrift, wenn die Grundlagen gezeigt werden)

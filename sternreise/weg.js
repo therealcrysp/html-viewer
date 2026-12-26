@@ -35,8 +35,11 @@ function openLevel() {
 /* Was in einem Level zum ersten Mal vorkommt, wird davor vorgeführt, in den ersten drei Leveln auch die Grundlagen. Gemerkt wird nur, was man schon kennt. */
 const KNOWN = "steinrennen-bekannt", known = new Set(way.stage > 9 ? ["block", "slime", "pod"] : []); try { for (const k of parse(localStorage.getItem(KNOWN)).list || []) known.add(k); } catch (e) {}
 function meet() {
-  const plan = planNow(), news = way.game ? [] : [Object.keys(T.basics)[way.stage - 1], plan.still && "riddle", ...partsIn(plan)].filter(k => k && !known.has(k)); if (!news.length) return openLevel();
-  explain(news, () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} openLevel(); });
+  const plan = planNow(), news = way.game ? [] : [Object.keys(T.basics)[way.stage - 1], plan.still && "riddle", ...partsIn(plan)].filter(k => k && !known.has(k)); learn(news, openLevel);
+}
+function learn(news, then) {
+  if (!news.length) return then();
+  explain(news, () => { news.forEach(k => known.add(k)); try { localStorage.setItem(KNOWN, JSON.stringify({list: [...known]})); } catch (e) {} then(); });
 }
 /* Kleines Bild vom Feld eines Levels */
 const markOf = l => l === null ? "on" : l === EMPTY ? "no" : BLOCKS.includes(l) ? `m${l}` : {[SLIME]: "ms", [POD]: "mp", [SHIELD]: "me", [MAGMA]: "mm", [FROST]: "mf"}[l] || (CORES.includes(l) ? "mc" : IMPS.includes(l) ? "mi" : isIce(l) ? "mf" : "on");
