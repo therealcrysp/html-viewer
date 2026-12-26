@@ -271,6 +271,6 @@ Object.assign(T, {
 
   privacy: {
     title: "Datenschutz und Lizenz",
-    local: "Spielstand, Münzen und Einstellungen bleiben auf deinem Gerät.",
+    local: "Spielstand und Einstellungen bleiben auf deinem Gerät.",
   },
 });

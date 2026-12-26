@@ -54,7 +54,7 @@ Object.assign(T, {
   /* ---------- Lobby ---------- */
   lengthLabel: "Мини-игры", // Minispiele
   pranksLabel: "Шалости", // Streiche
-  summary: race => `${T.gamesN(race.goal)}, шалости ${race.pranks ? "включены" : "выключены"}.`, // …, [mit | ohne] Streiche.
+  summary: race => `${T.gamesN(race.goal)}, шалости ${race.pranks ? "включены" : "выключены"}.`, // …, [mit Streichen | ohne Streiche].
 
   /* ---------- Im Rennen ---------- */
   gameLabel: "Мини-игра", // Minispiel
@@ -87,7 +87,7 @@ Object.assign(T, {
   again: "Ещё раз", // Noch einmal
   freshRound: "Начать заново", // Neu starten
   toOverview: "Назад к обзору", // Zurück zur Übersicht
-  giveUp: "Прервать раунд? Тогда время не засчитается.", // Runde abbrechen? Deine Zeit zählt dann nicht.
+  giveUp: "Прервать раунд? Тогда время не засчитается.", // Runde beenden? Deine Zeit zählt dann nicht.
   stop: "Прервать", // Aufhören
 
   /* ---------- Streiche ---------- */

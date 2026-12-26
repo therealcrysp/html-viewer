@@ -335,7 +335,7 @@ Object.assign(T, {
   privacy: {
     title: "Данные и лицензия", // Datenschutz und Lizenz
 
-    // Spielstand, Münzen und Einstellungen bleiben auf deinem Gerät.
-    local: "Игра, монеты и настройки хранятся только на твоём устройстве.",
+    // Spielstand und Einstellungen bleiben auf deinem Gerät.
+    local: "Прогресс и настройки хранятся только на твоём устройстве.",
   },
 });

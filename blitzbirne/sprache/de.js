@@ -50,7 +50,7 @@ Object.assign(T, {
   /* ---------- Lobby ---------- */
   lengthLabel: "Minispiele",
   pranksLabel: "Streiche",
-  summary: race => `${T.gamesN(race.goal)}, ${race.pranks ? "mit" : "ohne"} Streiche.`, // Kurzfassung in der Lobby
+  summary: race => `${T.gamesN(race.goal)}, ${race.pranks ? "mit Streichen" : "ohne Streiche"}.`, // Kurzfassung in der Lobby
 
   /* ---------- Im Rennen ---------- */
   gameLabel: "Minispiel",
@@ -81,7 +81,7 @@ Object.assign(T, {
   again: "Noch einmal",
   freshRound: "Neu starten",
   toOverview: "Zurück zur Übersicht",
-  giveUp: "Runde abbrechen? Deine Zeit zählt dann nicht.",
+  giveUp: "Runde beenden? Deine Zeit zählt dann nicht.",
   stop: "Aufhören",
 
   /* ---------- Streiche ---------- */

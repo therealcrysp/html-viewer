@@ -2,8 +2,9 @@
 :root {
   color-scheme: light; --ink: #2a1745; --sun: #ffc928; --pink: #ff5c9a; --sea: #2fd1c0; --sky: #4fb3ff; --paper: #fffaf0;
   --text: var(--ink); --bg: var(--paper); --muted: #6b5688; --board: #ffe9a8; --panel: #fff3cf; --accent: #d81f6a; --on: #fff; --line: var(--ink); /* Namen, die bedienung.css braucht */
-  --edge: inset 0 0 0 3px var(--ink); --safe-t: env(safe-area-inset-top); --safe-b: env(safe-area-inset-bottom);
+  --edge: inset 0 0 0 3px var(--ink); --safe-t: env(safe-area-inset-top); --safe-b: env(safe-area-inset-bottom); --high: 100vh;
 }
+@supports (height: 100dvh) { :root { --high: 100dvh; } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; } .wait body { visibility: hidden; }
 html { overflow-x: clip; -webkit-text-size-adjust: 100%; overscroll-behavior: none; background: var(--sun); }
 body { position: relative; overflow: clip; margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text); font: 700 17px/1.35 ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; } body, dialog { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
