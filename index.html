@@ -621,7 +621,7 @@ function icon(app, l = look(app)) {
 /* Mitgelieferte Apps, auswählbar im Menü hinter dem Plus. Jede liegt in einem eigenen Ordner und besteht aus mehreren Dateien. Bei jeder Änderung „version“ hier und in angaben.js erhöhen,
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
    id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. */
-const STANDARD = [{file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], version: 29}, {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], version: 14}];
+const STANDARD = [{file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], version: 29}, {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], version: 14}, {file: "Blitzbirne.html", id: "blitzbirne", former: [], version: 1}];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
 /* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */

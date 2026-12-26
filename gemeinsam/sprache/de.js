@@ -1,5 +1,5 @@
 "use strict";
-/* GEMEINSAME TEXTE BEIDER SPIELE, DEUTSCH
+/* GEMEINSAME TEXTE ALLER SPIELE, DEUTSCH
 
    SO ÄNDERST DU EINEN TEXT
    1. Ändere nur, was zwischen "…" oder zwischen `…` steht. Davor steht der Name des Eintrags, der bleibt.
@@ -12,7 +12,7 @@
    In ru.js stehen dieselben Einträge in derselben Reihenfolge, mit dem deutschen Text daneben.
 
    Danach die version um eins erhöhen, sonst behalten schon hinzugefügte Apps den alten Text:
-   in index.html bei STANDARD und in wortgarten/angaben.js und sternreise/angaben.js, beide Male dieselbe Zahl.
+   in index.html bei STANDARD und in angaben.js jedes Spiels, beide Male dieselbe Zahl.
 */
 Object.assign(T, {
   and: "und", // verbindet Aufzählungen

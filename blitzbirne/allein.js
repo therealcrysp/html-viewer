@@ -17,7 +17,7 @@ for (const n of LENGTHS) {
 $("gallery").append(...Object.entries(GAMES).map(([key, g]) => { const b = button("", "", () => startSolo({only: key, goal: Infinity})), art = make("span", "pic"); art.innerHTML = g.icon(); b.dataset.key = key; b.append(art, make("b", "", T.games[key][0].replace("|", "\u00ad"))); return b; }));
 
 function startSolo(more = {}) {
-  awake(); stopRun(); solo = true; const seed = crypto.getRandomValues(new Int32Array(1))[0], goal = more.goal || chosen; $("finish").hidden = true; $("say").textContent = more.only ? "" : T.againstClock(goal);
+  awake(); stopRun(); solo = true; const seed = crypto.getRandomValues(new Int32Array(1))[0], goal = more.goal || chosen; $("say").textContent = more.only ? "" : T.againstClock(goal);
   run = newRun({seed, goal, list: more.only ? [] : seriesOf(seed, goal), began: Date.now() + (more.only ? 0 : 1800), ...more}); view("game"); document.body.classList.toggle("practice", !!run.only); drawRun(); scrollTo(0, 0);
 }
 /* Die Runde ist geschafft: Zeit, Fehler und vielleicht eine neue Bestzeit */

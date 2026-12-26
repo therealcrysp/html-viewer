@@ -80,4 +80,4 @@ async function playNext(page, {wrong, skip = true, slow = 0} = {}) {
   await wipe(page); const {key, plan, score, count} = before; await (wrong && SPOIL[key] || SOLVE[key])(page, plan); await page.waitForFunction(([s, c]) => run && (run.score > s || run.count > c), [score, count], {timeout: 15000, polling: 30}).catch(() => { throw new Error(`${key} endet nicht`); });
   const after = await now(page); return {key, solved: after.score > score, plan};
 }
-module.exports = {playNext, now, SOLVE, SPOIL, wait, mazeWay, pay, frogWay, wipe};
+module.exports = {playNext, now, SOLVE, SPOIL, wait, mazeWay, pay, frogWay, wipe, CARS, BREWS};

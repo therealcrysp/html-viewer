@@ -86,7 +86,7 @@ Object.assign(T, {
 
   /* ---------- Streiche ---------- */
   throwIt: "Streich spielen",
-  throwAt: name => `gegen ${name}`,
+  throwAt: name => `trifft ${name}`,
   streak: n => (n > 1 ? `Noch ${n} ohne Fehler bis zum Streich` : "Noch 1 ohne Fehler bis zum Streich"),
   thrown: name => `Volltreffer bei ${name}!`,
 

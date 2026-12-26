@@ -31,6 +31,13 @@ Object.assign(T, {
       // Level für Level oder im Wettrennen Steine tauschen
       text: "Меняй камешки местами, уровень за уровнем или в гонке",
     },
+
+    blitzbirne: {
+      title: "Шустрая груша", // Blitzbirne
+
+      // Partyspiel: verrückte Minispiele um die Wette
+      text: "Игра для компании: смешные мини-игры наперегонки",
+    },
   },
 
   /* ---------- Startseite ---------- */
@@ -77,14 +84,14 @@ Object.assign(T, {
 
   // Standardapps kommen von dieser Seite.
   // Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
-  // Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du in Wortgarten oder Sternreise mit anderen
-  // zusammen, sieht der öffentliche Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
+  // Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du mit anderen zusammen, sieht der öffentliche
+  // Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
   // Namen, Spielzüge und Punkte gehen direkt an die Geräte deiner Mitspieler.
   privacy4: paragraph`
     Готовые приложения загружаются с этой страницы.
     Они ничего не отправляют о тебе, игры и настройки остаются в этом браузере.
-    Есть одно исключение, и только для соединения: если играть с другими в «Сад слов» или «Звёздный рейс»,
-    открытый сервер 0.peerjs.com видит код комнаты и технические данные, например твой IP-адрес.
+    Есть одно исключение, и только для соединения: если играть с другими, открытый сервер 0.peerjs.com
+    видит код комнаты и технические данные, например твой IP-адрес.
     Имена, ходы и очки идут прямо на устройства других игроков.
   `,
 

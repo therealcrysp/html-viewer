@@ -92,7 +92,7 @@ Object.assign(T, {
 
   /* ---------- Streiche ---------- */
   throwIt: "Устроить шалость", // Streich spielen
-  throwAt: name => `цель: ${name}`, // gegen …
+  throwAt: name => `цель: ${name}`, // trifft …
   streak: n => `Ещё ${n} без ошибок — и шалость`, // Noch … ohne Fehler bis zum Streich
   thrown: name => `Прямо в цель: ${name}!`, // Volltreffer bei …!
 

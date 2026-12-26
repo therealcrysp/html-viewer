@@ -11,7 +11,7 @@ const sinceStart = () => Math.max(0, Math.round((Date.now() - run.began) / 1000)
 
 /* Beendet, was gerade läuft, und ergibt eine Funktion, die sagt, ob der neue Schritt noch gilt */
 function nextStep() { const mine = run, step = ++run.step; stage?.close(); stage = null; hideCard(); $("shout").replaceChildren(); $("fine").hidden = true; return () => run === mine && run.step === step; }
-function stopRun() { if (run) { nextStep(); run = null; } clearMess(); $("over").hidden = true; }
+function stopRun() { if (run) { nextStep(); run = null; } clearMess(); $("over").hidden = $("finish").hidden = true; }
 
 async function nextGame(again) {
   const still = nextStep(); if (run.score >= run.goal) return arrive(); const mine = run, key = gameNow(), game = GAMES[key], plan = planOf(key, run.seed, run.score, run.tries), [name, plain] = T.games[key], task = game.task?.(plan) || plain;
