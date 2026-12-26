@@ -59,3 +59,14 @@ dialog { -webkit-user-select: none; user-select: none; } /* Offene Dialoge erlau
   main > #game > #board { grid-area: feld; margin: 0; } #game > header { grid-area: kopf; } #game > :is(#deck, #course) { grid-area: stand; } main > #game > #say { grid-area: text; height: auto; min-height: 46px; max-height: none; } #game > #under { grid-area: unten; }
   main #finish { max-height: calc(100dvh - 16px); padding: 14px 18px; overflow: auto; } main #finish-art { display: none; }
 }
+
+/* Rätsel des Tages: oben rechts ein Kalenderblatt, im Fenster der Monat mit Stempeln */
+#home { position: relative; }
+.day-leaf { --h: 0px; position: absolute; right: 0; top: 0; display: grid; min-width: 92px; min-height: 44px; padding: 0; overflow: hidden; border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 2px 8px #0b142433; }
+.day-leaf small { padding: 2px 10px; background: #c0362c; color: #fff; font-size: 12px; font-weight: 800; line-height: 1.3; } .day-leaf span { padding: 4px 10px 5px; font-size: 14px; font-weight: 800; line-height: 1.2; }
+#home:not([class=""]) .day-leaf { display: none; } [data-look=mono] .day-leaf small { background: var(--text); color: var(--bg); } [data-look=mono] .day-leaf { box-shadow: inset 0 0 0 2px var(--line); }
+#daily .day-date { font-size: 20px; font-weight: 800; } #daily .day-note { color: var(--muted); margin-bottom: 14px; } #daily .day-streak { margin: 18px 0 0; font-weight: 800; } #daily h3::first-letter { text-transform: uppercase; }
+.day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 2px; margin: 8px 0 0; padding: 0; list-style: none; text-align: center; font-variant-numeric: tabular-nums; }
+.day-grid li { display: grid; place-items: center; width: 38px; max-width: 100%; aspect-ratio: 1; justify-self: center; margin: 0; border-radius: 50%; font-size: 15px; }
+.day-grid .weekday { aspect-ratio: auto; font-size: 13px; color: var(--muted); } .day-grid .later { opacity: .4; } .day-grid .today { background: var(--panel); font-weight: 900; }
+.day-grid .stamp { border: 3px double var(--accent); color: var(--accent); font-weight: 900; rotate: -9deg; }

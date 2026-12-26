@@ -9,6 +9,7 @@ for (const [key, o] of Object.entries(SOLO)) {
 $("solo-go").onclick = () => { showPath(); scrollTo(0, 0); }; $("free-go").onclick = openSolo; $("menu").onclick = closeSolo;
 $("new").onclick = $("solo-again").onclick = async () => {
   if (drag || !solo) return; const open = $("settings"), sure = async text => { if (!await confirmed(text, T.startOver)) return false; if (open.open) open.close(); return solo; }; wrapUp();
+  if (daily) { if (open.open) open.close(); if (!Rules.won(state)) { wake(); freshDaily(); return dealSolo(); } closeSolo(); return calendar.open(); }
   if (trail) {
     if (Rules.won(state)) return closeSolo(); if (!state.still && (state.count || state.bought) && !Rules.over(state) && !await sure(T.restartLevel(state.bought))) return;
     if (!Rules.over(state) && state.count * 2 >= state.tank) way.tries++; // Wer nach der Hälfte aufgibt, hat den Versuch auch verloren
@@ -86,17 +87,18 @@ $("setup-next").onclick = () => {
 for (const word of T.logo) { const line = make("span"); line.append(...bricks(word)); document.querySelector(".logo").append(line); }
 { const e = make("b"); e.id = "logo-pet"; const c = make("b"); c.id = "logo-cloud"; c.innerHTML = document.querySelector("#solo-go .art").innerHTML; document.querySelector(".logo span").append(e, c); }
 
+const calendar = createCalendar({store: "wortregen-kalender", play: openDaily});
 useSize(8);
 for (let i = 0; i < 22; i++) { const e = make("i"); e.style.cssText = `--x:${around(-2, 104).toFixed(1)}%;--z:${around(.7, 1.3).toFixed(2)};--w:${around(-10, 0).toFixed(2)}s`; $("weather").append(e); }
 for (const id of ["tank", "rover"]) $(id).prepend(document.querySelector("#solo-go .cloudy").cloneNode(true));
 $("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.RAINBOW_AT)); sayTimer = setTimeout(hint, 4000); };
 
-for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = true;
+for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go"), calendar.button]) b.disabled = true;
 showPet(); drawScene(); if (isFresh() && !INVITED[1]) openSetup(); else showHome(); followInvite();
 delete document.documentElement.dataset.fresh;
 (async () => {
   try { await later(); const mine = ["common", "hard", "easy"].map(k => readWords(WORDS[k])); list = await loadWords(mine.flat()); lex = Rules.lexicon(list, ...mine); WORDS = null; }
   catch (e) { $("error").textContent = T.noWords; $("error").hidden = false; return; }
-  for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go")]) b.disabled = false;
+  for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go"), calendar.button]) b.disabled = false;
   sow();
 })();

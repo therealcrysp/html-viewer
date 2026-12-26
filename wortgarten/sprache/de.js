@@ -410,6 +410,16 @@ Object.assign(T, {
   wordsN: n => many(n, ["Wort", "Wörter"]), // Vorrat in einem Rätsel
   riddle: "Rätsel",
   riddleTask: words => `Gieße mit ${many(words, ["Wort", "Wörtern"])} alle trockenen Felder.`,
+  dailyTitle: "Rätsel des Tages",
+  dailyShort: "Tagesrätsel", // auf dem Kalenderblatt und über dem Feld
+  dailyStart: "Heute spielen",
+  dailyReward: n => `Beim ersten Lösen gibt es ${n} Münzen.`,
+  dailySolved: "Heute schon gelöst.",
+  dailyStreak: n => `Serie: ${many(n, ["Tag", "Tage"])} in Folge`,
+  dailyNoStreak: "Löse das Rätsel und beginne eine Serie.",
+  dailyStamp: day => `${day}., gelöst`, // für die Vorlesefunktion
+  toCalendar: "Zum Kalender",
+  toStart: "Zur Startseite",
   news: "Neu in diesem Garten",
   gotIt: "Los geht’s", // Knopf unter den Neuigkeiten
 
