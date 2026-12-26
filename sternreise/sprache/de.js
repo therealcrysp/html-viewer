@@ -53,6 +53,8 @@ Object.assign(T, {
     krake: "Krake",
     robo: "Robo",
     shuttle: "Shuttle",
+    astro: "Astro",
+    wal: "Wal",
   },
 
   /* ---------- Spielregeln ---------- */

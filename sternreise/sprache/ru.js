@@ -56,6 +56,8 @@ Object.assign(T, {
     krake: "Осьминог", // Krake
     robo: "Робот", // Robo
     shuttle: "Шаттл", // Shuttle
+    astro: "Космонавт", // Astro
+    wal: "Кит", // Wal
   },
 
   /* ---------- Spielregeln ---------- */

@@ -1,18 +1,14 @@
 "use strict";
 /* Gezeichnete Symbole: Extras, Hindernisse, Aufgaben, Futter und die besonderen Steine der Jahreszeiten. Das Feld ist 40 × 40. */
 
-/* Farbverläufe von oben nach unten, die mit "o" davor laufen von der hellen Stelle links oben nach außen. Sie liegen einmal unsichtbar in der Seite, alle Symbole greifen darauf zurück. */
 const PAINTS = {
   gold: ["#fff3a8", "#ffcb3d", "#ee9612"], flame: ["#ff5a2a", "#ffb02e", "#fff2a0"], red: ["#ff8f78", "#ea3c38", "#b51a26"], steel: ["#ffffff", "#e6eefb", "#aebddb"], sky: ["#a6dcff", "#3a97f7", "#1561c6"], cloud: ["#a9bbe8", "#6478b4", "#3a4a80"],
   wood: ["#c98f56", "#9a6035", "#6d3d1e"], cut: ["#f9dda9", "#e7b46f"], leaf: ["#c3f08a", "#62c14a", "#2c8737"], dark: ["#6cc061", "#2f8a42", "#18552c"], pink: ["#ffc4da", "#ff74a6", "#e0407c"], ice: ["#f5fcff", "#c4e9ff", "#7cc3f3"], amber: ["#ffd592", "#ffa136", "#e8720f"],
   skin: ["#ffe9d6", "#ffc6a0"], snow: ["#ffffff", "#d7e4f6"], earth: ["#eecb95", "#cf9a5e"], plum: ["#d9a5f7", "#a35be0", "#7331b3"], cheese: ["#fff2ac", "#ffd544", "#f2ab1c"], bone: ["#ffffff", "#f7ead6", "#e0c8a6"], hat: ["#7fb0ff", "#3a72e8", "#1f48b0"], bush: ["#4a7a4f", "#2c5a38", "#1c4028"],
   onight: ["#8c9bd0", "#38446f", "#151b33"], oleaf: ["#d6f7a0", "#7ccf55", "#3f9a40"], olime: ["#eaffb8", "#a8e66a", "#63b844"], oseed: ["#e7b179", "#a5673a", "#6b3b1c"], oglass: ["#ffffff", "#c9ecff", "#86c6f3"], oapple: ["#ff9d86", "#e8413a", "#a8162a"], ogold: ["#fff6bf", "#ffcf44", "#e8950f"], ofish: ["#c9f0ff", "#5fb6f2", "#2a78cf"]
 };
-document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(PAINTS).map(([key, colors]) => { const kind = key[0] === "o" ? "radial" : "linear"; return `<${kind}Gradient id="paint-${key}" ${kind === "radial" ? 'cx=".34" cy=".28" r=".82"' : 'x1="0" y1="0" x2="0" y2="1"'}>${colors.map((c, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="${c}"/>`).join("")}</${kind}Gradient>`; }).join("")}</defs></svg>`);
-const sym = (inner, box = 40) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true">${inner.replaceAll("\n", "")}</svg>`, fillOf = key => `fill="url(#paint-${key})"`, turnsOf = (n, draw) => [...Array(n).keys()].map(i => draw(+(i * 360 / n).toFixed(1), i)).join("");
-const nib = (d, color, width, more = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${more}/>`, gleam = (d, width = 2.2, opacity = .8) => nib(d, "#fff", width, ` opacity="${opacity}"`); // nib: ein Strich, gleam: Glanzlicht
+layPaints(PAINTS);
 const leafy = (x, y, angle, size = 1) => `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})"><path d="M0 0C-4.5-2.5-4.5-8.5 0-12 4.5-8.5 4.5-2.5 0 0z" ${fillOf("leaf")} stroke="#1d5f2b" stroke-width="1" stroke-linejoin="round"/>${nib("M0-1v-7", "#eaffc9", 1, ' opacity=".8"')}</g>`;
-const zigzag = (n, x, y, far, near) => turnsOf(n, (_, i) => { const a = i * 2 * Math.PI / n, d = i % 2 ? near : far; return `${i ? "L" : "M"}${(x + Math.sin(a) * d).toFixed(1)} ${(y - Math.cos(a) * d).toFixed(1)}`; }) + "z";
 
 /* ---------- Extras ---------- */
 const BOMB_ART = `${nib("M26.5 11.5q3-6.5 8-5", "#8a5f34", 3.4)}${nib("M26.5 11.5q3-6.5 8-5", "#e6c08a", 1.4, ' stroke-dasharray="2 2.6"')}<path d="${zigzag(16, 35, 6.2, 5.6, 2.7)}" fill="#ffb52e"/><circle cx="35" cy="6.2" r="2.4" fill="#fff6c4"/>

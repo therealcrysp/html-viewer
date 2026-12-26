@@ -1,0 +1,8 @@
+"use strict";
+/* Werkzeuge, mit denen beide Spiele ihre Symbole zeichnen */
+
+/* Farbverläufe: von oben nach unten, mit "x" vor dem Namen von links nach rechts, mit "o" davor von der hellen Stelle links oben nach außen. Sie liegen einmal unsichtbar in der Seite, alle Symbole greifen darauf zurück. */
+const layPaints = paints => document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(paints).map(([key, colors]) => { const kind = key[0] === "o" ? "radial" : "linear"; return `<${kind}Gradient id="paint-${key}" ${kind === "radial" ? 'cx=".34" cy=".28" r=".82"' : key[0] === "x" ? "" : 'x1="0" y1="0" x2="0" y2="1"'}>${colors.map((c, i) => `<stop offset="${i / (colors.length - 1)}" stop-color="${c}"/>`).join("")}</${kind}Gradient>`; }).join("")}</defs></svg>`);
+const sym = (inner, box = 40) => `<svg viewBox="0 0 ${box} ${box}" aria-hidden="true">${inner.replaceAll("\n", "")}</svg>`, fillOf = key => `fill="url(#paint-${key})"`, turnsOf = (n, draw) => [...Array(n).keys()].map(i => draw(+(i * 360 / n).toFixed(1), i)).join("");
+const nib = (d, color, width, more = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${more}/>`, gleam = (d, width = 2.2, opacity = .8) => nib(d, "#fff", width, ` opacity="${opacity}"`); // nib: ein Strich, gleam: Glanzlicht
+const zigzag = (n, x, y, far, near) => turnsOf(n, (_, i) => { const a = i * 2 * Math.PI / n, d = i % 2 ? near : far; return `${i ? "L" : "M"}${(x + Math.sin(a) * d).toFixed(1)} ${(y - Math.cos(a) * d).toFixed(1)}`; }) + "z"; // Stern mit n Ecken, abwechselnd außen und innen
