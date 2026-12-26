@@ -1,12 +1,12 @@
 "use strict";
 /* ---------- Der Durchgang ----------
    Eine Serie von Minispielen hintereinander. Geschafft geht es zum nächsten. Nach einem Fehler heißt es kurz warten, dann kommt dasselbe Minispiel mit neuen Werten. Bei der Karte vor jedem Minispiel darf man vortippen.
-   run: der eigene Stand. score zählt die geschafften Minispiele, count die Fehler, tries die Fehler beim laufenden Minispiel, streak die Minispiele in Folge ohne Fehler. list sind die Minispiele, only ist beim Üben das eine.
+   run: der eigene Stand. score zählt die geschafften Minispiele, count die Fehler, tries die Fehler beim laufenden Minispiel, streak die Minispiele in Folge ohne Fehler. list sind die Minispiele, only ist beim Üben das eine, daily der Tag der Tagesrunde. endless heißt Ausdauer: Jeder Fehler kostet eins von LIVES Leben, record ist der Bestwert davor.
    Alles, was wartet, prüft danach mit still(), ob es noch gebraucht wird. */
-const READING = 1900, AGAIN = 900, PENALTY = 1500, WORSE = 500, STREAK = 3, KEPT = `${GAME.id}-runde`;
+const READING = 1900, AGAIN = 900, PENALTY = 1500, WORSE = 500, STREAK = 3, LIVES = 3, KEPT = `${GAME.id}-runde`;
 let run = null, stage = null; const rest = ms => new Promise(done => setTimeout(done, ms));
 const newRun = more => ({id: "", seed: 0, goal: 7, score: 0, count: 0, tries: 0, streak: 0, time: 0, throws: 0, aim: 0, prank: 0, step: 0, began: Date.now(), ...more});
-const gameNow = () => run.only || run.list[run.score], saveRun = () => { if (race) try { localStorage.setItem(KEPT, JSON.stringify(run)); } catch (e) {} report(); };
+const gameNow = () => run.only || run.list[run.score % run.list.length], saveRun = () => { if (run.endless) keepFar(run.score); if (race) try { localStorage.setItem(KEPT, JSON.stringify(run)); } catch (e) {} report(); };
 const sinceStart = () => Math.max(0, Math.round((Date.now() - run.began) / 1000));
 
 /* Beendet, was gerade läuft, und ergibt eine Funktion, die sagt, ob der neue Schritt noch gilt */
@@ -18,7 +18,7 @@ async function nextGame(again) {
   $("say").textContent = ""; drawRun(); await showCard(key, name, task, again ? AGAIN : READING); if (!still()) return; hideCard(true); $("say").textContent = task;
   stage = openStage($("scene"), {
     async won() { mine.score++; if (!mine.tries && mine.streak < STREAK && ++mine.streak === STREAK && prankOn()) sound.ready(); mine.tries = 0; if (mine.score >= mine.goal) mine.time = sinceStart(); sound.win(mine.score); shout(pick(T.cheers)); saveRun(); drawRun(); await rest(780); if (still()) nextGame(); },
-    async lost() { mine.count++; mine.tries++; if (mine.streak < STREAK) mine.streak = 0; sound.lose(); const ms = PENALTY + WORSE * Math.min(3, mine.tries); saveRun(); drawRun(); shout(pick(T.oops), true); await rest(650); if (!still()) return; showFine(ms - 650); await rest(ms - 650); if (still()) nextGame(true); }
+    async lost() { mine.count++; mine.tries++; if (mine.streak < STREAK) mine.streak = 0; sound.lose(); const ms = PENALTY + WORSE * Math.min(3, mine.tries); saveRun(); drawRun(); shout(pick(T.oops), true); await rest(650); if (!still()) return; if (mine.endless && mine.count >= LIVES) return soloDone(); showFine(ms - 650); await rest(ms - 650); if (still()) nextGame(true); }
   });
   game.play(stage, plan);
 }
@@ -44,12 +44,14 @@ function shout(text, bad) {
 function showFine(ms) { $("shout").replaceChildren(); $("fine").hidden = false; $("fine-art").innerHTML = bulbArt("dizzy"); $("fine-bar").animate([{transform: "none"}, {transform: "scaleX(0)"}], {duration: ms, easing: "linear", fill: "both"}); }
 
 /* Kopfzeile, Rennbahn und Streich-Knopf */
+const HEART = blob("M50 88C10 60 4 38 12 24 22 8 42 12 50 30 58 12 78 8 88 24 96 38 90 60 50 88z", "var(--heart)"), livesLeft = () => Math.max(0, LIVES - run.count);
 function drawRun() {
-  $("place").textContent = run.only ? run.score : T.placeOf(Math.min(run.goal, run.score + 1), run.goal); $("place-note").textContent = run.only ? T.solved : T.gameLabel; $("slips").textContent = run.count; drawTrack(); drawUnder();
+  const open = run.goal === Infinity; $("place").textContent = open ? run.score : T.placeOf(Math.min(run.goal, run.score + 1), run.goal); $("place-note").textContent = open ? T.solved : T.gameLabel;
+  if (run.endless) $("slips").innerHTML = range(LIVES).map(i => `<span class="heart${i < livesLeft() ? "" : " gone"}">${sym(HEART, 100)}</span>`).join(""); else $("slips").textContent = run.count; $("slips-note").textContent = run.endless ? T.livesN(livesLeft()) : T.slipsLabel; drawTrack(); drawUnder();
 }
 /* Eine Bahn je Mitspieler mit einer Station für jedes Minispiel. Allein gibt es nur eine. */
 function drawTrack() {
-  const list = race && room ? room.players : run && !run.only ? [{id: 0, name: "", pet, score: run.score, online: true}] : [], goal = run?.goal || room?.options.goal || 1; $("course").hidden = !list.length; if (!list.length) return; document.querySelector("main").style.setProperty("--lanes", list.length);
+  const list = race && room ? room.players : run && run.goal < Infinity ? [{id: 0, name: "", pet, score: run.score, online: true}] : [], goal = run?.goal || room?.options.goal || 1; $("course").hidden = !list.length; if (!list.length) return; document.querySelector("main").style.setProperty("--lanes", list.length);
   redraw("track", [goal, !!race, list.map(p => [p.id, p.name, p.id === me, petOf(p)])], () => list.map(p => {
     const lane = make("div", `lane p${p.id}${!race || p.id === me ? " me" : ""}`), path = make("div", "path"); lane.dataset.id = p.id; path.append(...range(goal + 1).map(i => make("i", i === goal ? "flag" : ""))); path.append(racer(p.id, petOf(p))); if (race) lane.append(make("span", "name", p.name)); lane.append(path); return lane;
   }));

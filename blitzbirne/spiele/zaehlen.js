@@ -42,4 +42,20 @@
       }}); e.append(make("b", "", String(n))); return e; }); list.forEach((e, i) => stage.show(e, i * 35));
     }
   };
+
+  /* Der Bus hält dreimal. Wer von rechts kommt, steigt ein, wer nach links geht, ist ausgestiegen. */
+  const BUS = `<svg viewBox="0 0 160 92" aria-hidden="true">${blob("M5 78V18Q5 6 17 6h118q10 0 13 10l8 28v34z", "#ff5c9a")}${blob("M15 18h20v24H15zM41 18h20v24H41zM67 18h20v24H67zM125 18h11l8 24h-19z", "#7ed0ff")}${flat("M5 54h150v7H5z", "#fffaf0")}${blob("M93 18h25v60H93z", "#ffe27a")}${inked("M105.500 18v60", 2.400)}${[34, 137].map(x => disc(x, 78, 12, INK) + dot(x, 78, 5, "#c3cade")).join("")}${gleam("M20 24l8-3", 3, .8)}</svg>`;
+  GAMES.bus = {
+    kind: "count", icon: () => BUS,
+    plan(dice) { const stops = [{on: 2 + dice(3), off: 0}]; let right = stops[0].on; while (stops.length < 3) { const off = dice(Math.min(3, right)), on = dice(4); if (on + off && right + on - off < 9) { stops.push({on, off}); right += on - off; } } return {stops, right, offers: guesses(dice, right, {least: 1})}; },
+    async play(stage, {stops, right, offers}) {
+      stage.paint(full("#8fe0ff") + full("#fff", "M10 16q3-9 12-7 5-7 14-2 9 0 9 7 0 5-6 5H15q-6 0-5-3z") + full("#8bd450", "M0 50q50-8 100 0v40H0z") + full("#5b5676", "M0 70h100v22H0z") + nib("M4 81h92", "#ffe98a", 1.6, ' stroke-dasharray="8 7"') + full("#79c440", "M0 92h100v28H0z")); const DOOR = [62.500, 58], bus = stage.put(BUS, 50, 52, 80), sign = stage.put(sym(inked("M50 40v56", 7) + disc(50, 26, 22, "#ffd21f") + `<text x="50" y="37" text-anchor="middle" font-size="31" font-weight="900" fill="${INK}">H</text>`, 100), 115, 56, 19, {z: 2}); let n = 0; const seats = [];
+      const drive = to => { stage.beat(bus, [0, -2, 0, -2, 0].map(y => ({transform: `translateY(${y}%)`})), 480); return stage.glide(sign, to, 56, 480, {ease: "linear"}); };
+      for (const {on, off} of stops) {
+        stage.place(sign, 115, 56); await drive(93); for (let i = 0; i < off; i++) { const e = stage.put(headArt(seats.shift()), ...DOOR, 16, {name: "rider", z: 4}); sound.hop(0); stage.glide(e, -12, 86, 800, {high: 5}).then(() => e.remove()); await stage.wait(430); }
+        for (let i = 0; i < on; i++) { const kind = KINDS[n++ % KINDS.length], e = stage.put(headArt(kind), 112, 86, 16, {name: "rider", z: 4}); seats.push(kind); stage.glide(e, ...DOOR, 620, {high: 5}).then(() => { sound.tock(); e.remove(); }); await stage.wait(430); } await stage.wait(420); await drive(-15);
+      }
+      stage.write(T.howMany, 50, 17, 9.500, {name: "shout"}); stage.choose(offers, right);
+    }
+  };
 }

@@ -2,6 +2,7 @@
 /* ---------- Rätsel des Tages ----------
    Ein Knopf wie ein Kalenderblatt auf der Startseite und ein Fenster mit dem heutigen Rätsel, der Serie und dem Monat. Alle bekommen am selben Datum dasselbe Feld.
    Ein Spiel ruft createCalendar({store, play}) auf und meldet ein gelöstes Rätsel mit solve(day). play(day, wanted) baut es mit dayPlan und öffnet es, wanted() ist false, sobald das Fenster wieder zu ist.
+   note(day) darf ergeben, was nach dem Lösen unter dem Datum steht.
    Ein Tag heißt überall "JJJJ-MM-TT", nach der Uhr des Geräts. Die Texte stehen in gemeinsam/sprache. */
 const DAY_STAGES = [60, 12, 20, 20, 30, 30, 60], DAY_COINS = 5; // Schwierigkeit von Sonntag bis Samstag
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -21,7 +22,7 @@ async function dayPlan(day, wanted, stepsOf) {
   return plan;
 }
 
-function createCalendar({store, play}) {
+function createCalendar({store, play, note}) {
   const solved = () => { try { return new Set(JSON.parse(localStorage.getItem(store)).done); } catch (e) { return new Set(); } };
   const dated = (day, how) => dayDate(day).toLocaleDateString(LOCALE, how);
   const leaf = make("button", "day-leaf"), dialog = make("dialog"), top = make("div", "top"), close = make("button", "", T.done), body = make("div", "day-body");
@@ -38,7 +39,7 @@ function createCalendar({store, play}) {
       const day = today.slice(0, 8) + String(d).padStart(2, "0"), e = make("li", `${done.has(day) ? "stamp" : ""}${day === today ? " today" : ""}${day > today ? " later" : ""}`, d);
       if (done.has(day)) e.setAttribute("aria-label", T.dailyStamp(d)); if (day === today) e.setAttribute("aria-current", "date"); grid.append(e);
     }
-    body.replaceChildren(make("p", "day-date", dated(today, {weekday: "long", day: "numeric", month: "long"})), make("p", "day-note", won ? T.dailySolved : T.dailyReward(DAY_COINS)), go, make("p", "day-streak", streak ? T.dailyStreak(streak) : T.dailyNoStreak), month, grid);
+    body.replaceChildren(make("p", "day-date", dated(today, {weekday: "long", day: "numeric", month: "long"})), make("p", "day-note", won ? note?.(today) || T.dailySolved : T.dailyReward(DAY_COINS)), go, make("p", "day-streak", streak ? T.dailyStreak(streak) : T.dailyNoStreak), month, grid);
   }
   const open = () => { tear(); draw(); dialog.showModal(); dialog.scrollTop = 0; };
   leaf.onclick = open; tear(); document.addEventListener("visibilitychange", tear);

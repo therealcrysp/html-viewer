@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- Streiche ----------
    Nach drei Minispielen ohne Fehler darf man der Person einen Streich spielen, die gerade führt. Es braucht dafür keine eigene Nachricht: Jeder führt mit, wie oft er geworfen hat (throws), auf wen (aim) und womit (prank). Steigt die Zahl, wirkt der Streich auf dem Handy der getroffenen Person. */
-const PRANKS = ["cake", "ducks", "jelly", "tiny"], LASTS = 4600, RELOAD = 9000; let waiting = [], struck = null;
+const PRANKS = ["cake", "ducks", "jelly", "tiny", "flip", "mirror", "bubbles"], LASTS = 4600, RELOAD = 9000; let waiting = [], struck = null;
 const prankOn = () => !!race && room?.options.pranks !== false && room.players.filter(p => !p.gone).length > 1;
 /* Wer vorn liegt und noch unterwegs ist, bei Gleichstand immer dieselbe Person */
 const target = () => room.players.filter(p => p.id !== me && !p.gone && !p.finish && p.online).sort((a, b) => b.score - a.score || a.id - b.id)[0];
@@ -16,8 +16,9 @@ function throwPrank() {
   const p = prankOn() && target(); if (!p || !run) return; if (run.score >= run.goal) { if (Date.now() < (race.reload || 0)) return; race.reload = Date.now() + RELOAD; } else { if (run.streak < STREAK) return; run.streak = 0; }
   run.throws++; run.aim = p.id; run.prank = Math.floor(Math.random() * PRANKS.length); sound.toss(); saveRun(); fly(me, p.id, run.prank); drawUnder(); notice(T.thrown(p.name));
 }
-/* Kuchen, Ente, Pudding oder Lupe fliegt auf der Rennbahn von einer Figur zur anderen */
-const THROWN = [() => sym(SPLASH + STUFFING, 100), () => thingArt("duck"), () => sym(PUDDING, 100), () => sym(inked("M62 62L88 88", 12) + disc(40, 40, 29, "#c6f3ff") + inked("M30 40h20", 6), 100)];
+/* Das Bild zum Streich fliegt auf der Rennbahn von einer Figur zur anderen */
+const THROWN = [() => sym(SPLASH + STUFFING, 100), () => thingArt("duck"), () => sym(PUDDING, 100), () => sym(inked("M62 62L88 88", 12) + disc(40, 40, 29, "#c6f3ff") + inked("M30 40h20", 6), 100), () => sym(`<g transform="rotate(180 50 50)">${HEADS.hen({})}</g>`, 100), () => sym(blob("M43 66h14v30H43z", "#ff8a2b") + disc(50, 38, 32, "#ffd21f", 35) + disc(50, 38, 22, "#c6f3ff", 25) + gleam("M38 38q1-12 9-16", 5), 100),
+  () => sym([[36, 58, 30], [74, 30, 20], [78, 76, 15]].map(([x, y, r]) => disc(x, y, r, "#d6f4ff") + gleam(`M${x - r * .5} ${y}q0-${r * .4} ${r * .4}-${r * .5}`, 4)).join(""), 100)];
 const SPLASH = blob(wool(9, 50, 54, 36, .5), "#fffaf0"), STUFFING = disc(50, 50, 13, "#ff3f5c") + gleam("M43 47q1-5 6-6", 4, .8), PUDDING = blob("M22 34q28-14 56 0l12 44q-40 16-80 0z", "#ffd45e") + blob("M22 34q28-14 56 0l4 14q-7 8-12 0-6 9-13 1-6 9-13 0-6 8-12 0-6 7-13-1z", "#8a4b2a") + eye(40, 62, 6) + eye(60, 62, 6) + inked("M45 72q5 4 10 0", 3);
 function fly(from, to, kind) {
   const spot = id => document.querySelector(`.lane[data-id="${id}"] .racer`)?.getBoundingClientRect(), a = spot(from), b = spot(to); if (!a || !b || calm.matches) return; const e = make("div", "flying"); e.innerHTML = THROWN[kind]?.() || ""; document.body.append(e);
@@ -37,6 +38,8 @@ async function strike() {
     if (kind === "ducks") range(9).forEach(i => { const e = make("div", "parade"); e.innerHTML = thingArt("duck"); e.style.top = `${4 + i * 37 % 78}%`; mess.append(e); move(e, range(15).map(k => ({translate: `${-100 + k * 32}% ${k % 2 ? -9 : 0}%`, rotate: `${k % 2 ? 8 : -8}deg`})), {duration: 2600, delay: i * 210, fill: "both"}); setTimeout(() => { if (struck === mine) sound.quack(); }, 200 + i * 330); });
     if (kind === "jelly") { sound.boing(); move(scene, range(25).map(i => { const s = Math.sin(i * Math.PI / 24), w = i % 4 === 1 ? 1 : i % 4 === 3 ? -1 : 0; return {transform: `rotate(${(w * 5 * s).toFixed(1)}deg) skew(${(w * 9 * s).toFixed(1)}deg, ${(w * -4 * s).toFixed(1)}deg) scale(${(1 - .12 * s + w * .05 * s).toFixed(3)}, ${(1 - .12 * s - w * .06 * s).toFixed(3)})`}; }), {easing: "ease-in-out"}); }
     if (kind === "tiny") { sound.shrink(); const spots = [[0, 0], [-24, -24], [26, -8], [-20, 22], [24, 26], [0, -20], [0, 0]]; move(scene, spots.map(([x, y], i) => ({transform: `translate(${x}%, ${y}%) scale(${i && i < 6 ? .44 : 1}) rotate(${i && i < 6 ? i % 2 ? -8 : 8 : 0}deg)`, offset: [0, .09, .3, .5, .7, .9, 1][i]})), {easing: "ease-in-out"}); }
+    if (kind === "flip" || kind === "mirror") { sound.boing(); const over = kind === "flip" ? "rotate(180deg)" : "scaleX(-1)"; move(scene, [{transform: "none"}, {transform: over, offset: .1}, {transform: over, offset: .9}, {transform: "none"}], {easing: "ease-in-out"}); }
+    if (kind === "bubbles") { sound.pour(); range(16).forEach(i => { const e = make("div", "bubble"), far = i % 3 - 1; e.style.cssText = `left:${i * 37 % 86}%;top:100%;width:${18 + i * 11 % 16}cqw`; mess.append(e); move(e, [{translate: "0 0"}, {translate: `${far * 40}% -45cqw`, offset: .33}, {translate: `${far * -30}% -95cqw`, offset: .66}, {translate: `${far * 20}% -165cqw`}], {duration: 2400, delay: i * 135, fill: "both"}); }); }
     await rest(LASTS);
   }
   if (struck !== mine) return; mess.replaceChildren(); struck = null; strike();

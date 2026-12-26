@@ -48,8 +48,26 @@ Object.assign(T, {
   gamesN: n => many(n, ["мини-игра", "мини-игры", "мини-игр"]), // … Minispiele
   startRound: "Начать раунд", // Runde starten
   againstClock: n => `${T.gamesN(n)} на время!`, // … Minispiele gegen die Uhr! (vor dem Start)
+  endless: "На выносливость", // Ausdauer
+  endlessNote: "Три жизни, каждая ошибка отнимает одну. Как далеко зайдёшь?", // Drei Leben, jeder Fehler kostet eins. Wie weit kommst du?
+  bestFar: n => `Твой рекорд: ${T.gamesN(n)}`, // Dein Bestwert: … Minispiele
+  noFar: "Рекорда пока нет.", // Du hast noch keinen Bestwert.
+  endlessGo: "Поехали", // Loslegen
+  endlessSay: "Три жизни — и как можно дальше!", // Drei Leben, so weit du kommst! (vor dem Start)
+  livesN: n => many(n, ["жизнь", "жизни", "жизней"]), // … Leben (unter den Herzen)
   practise: "Тренировка", // Einzeln üben
   practiseNote: "Выбери мини-игру и играй сколько хочешь.", // Tippe ein Minispiel an und spiel es, so oft du willst.
+
+  /* ---------- Runde des Tages ----------
+     Diese Texte ersetzen die gleichnamigen aus gemeinsam/sprache. */
+  dailyTitle: "Раунд дня", // Runde des Tages
+  dailyShort: "Раунд дня", // Tagesrunde (auf dem Kalenderblatt)
+  dailyReward: () => "Пять мини-игр, сегодня у всех одинаковые.", // Fünf Minispiele, heute für alle dieselben.
+  dailyNoStreak: "Пройди раунд и начни серию.", // Schaff die Runde und beginne eine Serie.
+  dailyStamp: day => `${day}-е число, пройдено`, // …., geschafft (für die Vorlesefunktion)
+  dailyBest: time => `Твоё лучшее время сегодня: ${time}`, // Deine Bestzeit heute: …
+  building: "Сейчас начнём…", // Gleich geht es los …
+  onceMore: "Ещё раз", // Noch einmal
 
   /* ---------- Lobby ---------- */
   lengthLabel: "Мини-игры", // Minispiele
@@ -84,9 +102,11 @@ Object.assign(T, {
   roundDone: "Готово!", // Geschafft!
   newBest: "Новый рекорд!", // Neue Bestzeit!
   bestWas: time => `Твоё лучшее время: ${time}`, // Deine Bestzeit: …
-  again: "Ещё раз", // Noch einmal
   freshRound: "Начать заново", // Neu starten
   toOverview: "Назад к обзору", // Zurück zur Übersicht
+  livesGone: "Вот и всё!", // Das war’s! (Ausdauer, kein neuer Bestwert)
+  newFar: "Новый рекорд!", // Neuer Bestwert!
+  giveUpFar: "Закончить? Твой рекорд сохранится.", // Aufhören? Dein Bestwert bleibt gespeichert.
   giveUp: "Прервать раунд? Тогда время не засчитается.", // Runde beenden? Deine Zeit zählt dann nicht.
   stop: "Прервать", // Aufhören
 
@@ -102,6 +122,9 @@ Object.assign(T, {
     ducks: name => `${name} присылает уток!`, // … schickt dir die Enten!
     jelly: name => `Желе от игрока ${name}!`, // Wackelpudding von …!
     tiny: name => `${name} тебя уменьшает!`, // … schrumpft dich!
+    flip: name => `${name} всё переворачивает!`, // … stellt dich auf den Kopf!
+    mirror: name => `Зеркало от игрока ${name}!`, // … hält dir den Spiegel vor!
+    bubbles: name => `${name} пускает пузыри!`, // … pustet Seifenblasen!
   },
 
   wipeIt: "Сотри крем!", // Wisch die Sahne weg!
@@ -167,6 +190,22 @@ Object.assign(T, {
     cables: ["Клубок проводов", "Какая вилка от лампы?"],
     // Futterzeit: Nur Essbares ins Maul, der Rest in die Tonne!
     hungry: ["Кормёжка", "Еду — в рот, остальное — в бак!"],
+    // Nächster Halt: Wie viele sitzen am Ende im Bus?
+    bus: ["Остановка", "Сколько пассажиров осталось в автобусе?"],
+    // Zugedeckt: Merk dir, was wo liegt!
+    where: ["Где что?", "Запомни, что где лежит!"],
+    // Puzzleteil: Welches Teil passt in die Lücke?
+    puzzle: ["Кусочек пазла", "Какого кусочка не хватает?"],
+    // Brückenbau: Halte gedrückt, bis die Brücke genau passt!
+    bridge: ["Мостик", "Держи палец, пока мост не станет нужной длины!"],
+    // Pfannkuchenturm: Tippe im richtigen Moment und stapel 5!
+    pancakes: ["Гора блинов", "Нажимай вовремя и сложи 5 блинов!"],
+    // Schmetterling: Tippe, bis beide Flügel gleich sind!
+    butterfly: ["Бабочка", "Нажимай, пока крылья не станут одинаковыми!"],
+    // Pfeilchaos: Wisch dem Pfeil nach! Pinke meinen das Gegenteil.
+    arrows: ["Стрелки", "Веди пальцем по стрелке! Розовые — наоборот."],
+    // Karottenpost: Zieh zurück und schieß dem Hasen Karotten zu!
+    sling: ["Морковка зайцу", "Оттяни и запусти морковку зайцу!"],
     // Kitzelmonster: Kitzel es, bis es umfällt!
     tickle: ["Щекотка", "Щекочи монстра, пока он не упадёт!"],
   },
@@ -234,6 +273,7 @@ Object.assign(T, {
   shutter: "Спуск", // Auslöser
   pumpIt: "Качать", // Pumpen
   hop: "Прыгнуть", // Springen
+  dropIt: "Уронить", // Fallen lassen
   binIt: "В мусорный бак", // In die Tonne
   eatIt: "В рот", // Ins Maul
 
@@ -256,6 +296,10 @@ Object.assign(T, {
     solo: {
       // Allein spielst du gegen die Uhr. Für 5, 7, 10 und 15 Minispiele gibt es je eine Bestzeit.
       best: "В одиночку ты играешь на время. Для 5, 7, 10 и 15 мини-игр рекорд свой.",
+      // Jeden Tag gibt es eine Runde aus fünf Minispielen, für alle dieselbe. Der Kalender zählt deine Serie.
+      daily: "Каждый день новый раунд из пяти мини-игр, у всех одинаковый. Календарь считает твою серию.",
+      // Bei der Ausdauer kommen die Minispiele ohne Ende. Nach drei Fehlern ist Schluss.
+      endless: "На выносливость мини-игры идут без конца. После трёх ошибок игра окончена.",
       practise: "В разделе «Тренировка» можно попробовать каждую мини-игру.", // Unter „Einzeln üben“ kannst du jedes Minispiel ausprobieren.
     },
 
@@ -265,8 +309,8 @@ Object.assign(T, {
       earn: "Три мини-игры подряд без ошибок — и можно устроить кому-нибудь шалость.",
       aim: "Она всегда достаётся тому, кто впереди.", // Er trifft immer den, der gerade am weitesten ist.
       cake: "Торт: сотри крем, иначе ничего не видно.", // Torte: Wisch die Sahne weg, sonst siehst du nichts.
-      // Enten, Wackelpudding und Schrumpfstrahl gehen nach ein paar Sekunden von selbst vorbei.
-      rest: "Утки, желе и уменьшающий луч через несколько секунд проходят сами.",
+      // Enten, Pudding, Seifenblasen, Spiegel, Kopfstand und Schrumpfstrahl gehen nach ein paar Sekunden von selbst vorbei.
+      rest: "Утки, желе, мыльные пузыри, зеркало, переворот и уменьшающий луч через несколько секунд проходят сами.",
     },
   },
 

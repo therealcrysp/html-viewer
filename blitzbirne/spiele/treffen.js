@@ -14,7 +14,7 @@
       const dice = diceOf(seed); stage.paint(full("#ffd1a3") + full("#ffc48a", "M0 0h50v40H0zM50 40h50v40H50z") + full("#fff", "M12 8h34v30H12z") + `<path d="M12 8h34v30H12zM29 8v30M12 23h34" fill="#bdeeff" stroke="${INK}" stroke-width="2"/>` + full("#7a4a86", "M0 98h100v22H0z") + full("#5b3568", "M0 98h100v3H0z")); let left = flies;
       const roam = async (e, slow) => { while (stage.on && !e.hit) { const x = 10 + dice() * 80, y = 12 + dice() * 88, far = Math.hypot(x - e.at.x, y - e.at.y); e.firstChild.style.transform = x < e.at.x ? "scaleX(-1)" : ""; await stage.glide(e, x, y, (260 + far * 17) * slow, {high: dice() * 8 - 2}); if (!dice(3)) await stage.wait(160); } };
       range(flies + beetles).forEach(i => { const bug = i >= flies, e = stage.put(sym(bug ? BEETLE : GNAT, 100), 15 + dice() * 70, 15 + dice() * 80, bug ? 18 : 17, {name: "bug", label: T.option(i + 1), tap: () => {
-        e.hit = true; const b = e.getBoundingClientRect(), f = stage.box.getBoundingClientRect(), x = (b.left + b.width / 2 - f.left) / f.width * WIDE, y = (b.top + b.height / 2 - f.top) / f.height * HIGH; e.getAnimations().forEach(a => a.cancel()); stage.place(e, x, y); sound.clap();
+        e.hit = true; const b = e.getBoundingClientRect(), {x, y} = stage.at({clientX: b.left + b.width / 2, clientY: b.top + b.height / 2}); e.getAnimations().forEach(a => a.cancel()); stage.place(e, x, y); sound.clap();
         if (bug) return stage.lose(e); e.classList.add("flat"); e.innerHTML = sym(flat(SPLAT, "#8fd43f", ` stroke="${INK}" stroke-width="3"`) + eye(42, 48, 6, {dx: -1, dy: -1}) + eye(58, 48, 6, {dx: 1, dy: 1}) + inked("M42 62q8-6 16 0", 3), 100); stage.beat(e, [{transform: "scale(1.5)"}, {transform: "none"}], 160); if (!--left) stage.win(e);
       }}); roam(e, bug ? 1.25 : 1); });
     }
@@ -79,6 +79,41 @@
         stage.every(dt => { y += 58 * dt / 1000; turn -= spin * dt / 1700; if (y > 90 - pile.length * 3 && y < (d.kind === "toast" ? 99 : 95) && Math.abs(d.x - px) < 15 && stage.open) { if (d.kind !== "toast") { sound.clang(); stage.lose(plate); return false; } sound.catch(got); e.style.rotate = ""; e.innerHTML = `<svg viewBox="0 0 100 30">${disc(50, 15, 44, "#e9a85c", 12)}${dot(50, 12, 32, "#ffdf9e", 6)}</svg>`; pile.push(e); steer({x: px}); marks[got].classList.add("on"); if (++got === need) stage.win(plate); return false; } if (y > 130) { e.remove(); return false; } stage.place(e, d.x, y); e.style.rotate = `${turn}deg`; });
         await stage.wait(620);
       }
+    }
+  };
+
+  /* Gedrückt halten, dann wächst das Brett. Beim Loslassen kippt es über die Lücke. */
+  const EDGE = 26, SHORE = 82, GROW = 34;
+  GAMES.bridge = {
+    kind: "time", icon: () => sym(blob("M2 58h26v38H2zM72 58h26v38H72z", "#8bd450") + blob("M20 50h60v9H20z", "#c98a50") + `<g transform="translate(30 6) scale(.46)">${BEASTS.hen()}</g>`, 100),
+    plan: dice => ({gaps: range(2).map(() => ({far: 20 + dice(25), wide: 15 + dice(5)}))}),
+    async play(stage, {gaps}) {
+      stage.paint(full("#ffd1a3") + full("#fff1dc", "M12 24q3-9 12-7 5-7 14-2 9 0 9 7 0 5-6 5H17q-6 0-5-3z") + full("#3f9bff", "M0 100q12-5 25 0t25 0 25 0 25 0v20H0z")); const rock = (x, w) => blob(`M${x} ${SHORE}h${w}v60h${-w}z`, "#b8743f") + blob(`M${x} ${SHORE}h${w}v7h${-w}z`, "#8bd450"), land = stage.paint(""), wood = stage.paint("", "scenery wood"), hen = stage.put(beastArt("hen"), EDGE - 9, SHORE - 7.500, 17, {name: "beast", z: 3}), pad = stage.put("", 50, 60, 100, {name: "pad-all", z: 5});
+      let long = 0, ready = false, begun = false, held = false; const plank = turn => { const d = `M${EDGE - 1} ${SHORE - .5}l${(long * Math.sin(turn)).toFixed(2)} ${(-long * Math.cos(turn)).toFixed(2)}`; wood.firstChild.innerHTML = inked(d, 4.600) + nib(d, "#e0a566", 2.200); }, frames = work => new Promise(done => stage.every(dt => { if (!work(dt / 1000)) return true; done(); return false; }));
+      stage.drag(pad, {down: () => { if (!ready) return false; ready = false; begun = held = true; }, up: () => { held = false; }});
+      for (const [i, {far, wide}] of gaps.entries()) {
+        land.firstChild.innerHTML = rock(-6, EDGE + 6) + rock(EDGE + far, wide); do { // Ein kurzer Tipp aus Versehen zählt nicht
+          long = 0; begun = false; wood.firstChild.innerHTML = ""; ready = true; await frames(() => begun); let puff = 0;
+          await frames(s => { long += GROW * s; if (long > puff) { puff += 6; sound.tick(puff / 6 % 6); } plank(0); return !held || long > 74; });
+        } while (long < 8);
+        held = false; let turn = 0; await frames(s => { turn = Math.min(1, turn + s / .28); plank(turn * turn * Math.PI / 2); return turn === 1; }); sound.tock();
+        const good = long >= far && long <= far + wide, to = EDGE + (good ? far + wide / 2 : long); await stage.glide(hen, to, SHORE - 7.500, 160 + long * 9, {ease: "linear"}); if (!good) { sound.splash(); stage.glide(hen, to + 2, 134, 420, {ease: "ease-in"}); return stage.lose(); } if (i === gaps.length - 1) return stage.win(hen);
+        sound.good(2); const move = far + wide; for (const e of [land, wood]) stage.beat(e, [{translate: "0 0"}, {translate: `${-move}% 0`}], 340, {easing: "ease-in-out"}); await stage.glide(hen, EDGE - wide / 2, SHORE - 7.500, 340);
+      }
+    }
+  };
+
+  /* Ein Pfannkuchen schwebt hin und her, ein Tipp lässt ihn auf den Stapel fallen */
+  const PANCAKE = `<svg viewBox="0 0 100 30" aria-hidden="true">${disc(50, 16, 47, "#d98e3f", 12.500)}${dot(50, 12.500, 38, "#ffd98a", 7)}${gleam("M24 10q8-3 16-3.500", 3, .7)}</svg>`;
+  GAMES.pancakes = {
+    kind: "time", icon: () => sym([66, 50, 34].map((y, i) => `<g transform="translate(${[4, 9, 5][i]} ${y}) scale(.9)">${disc(50, 16, 47, "#d98e3f", 12.500)}${dot(50, 12.500, 38, "#ffd98a", 7)}</g>`).join("") + blob("M42 34h18v11H42z", "#ffe45c"), 100),
+    plan: dice => ({swings: range(5).map(i => ({speed: +(1.2 + i * .1 + dice() * .3).toFixed(2), from: +(1 + dice() * 4).toFixed(2)}))}),
+    play(stage, {swings}) {
+      stage.paint(full("#c9b8ff") + full("#d8ccff", "M0 0h25v96H0zM50 0h25v96H50z") + full("#c98a50", "M0 100h100v20H0z") + full("#a8672f", "M0 100h100v3H0z")); stage.put(PLATE, 50, 99, 44); let at = 0, last = 50, busy = false, time = swings[0].from; const next = () => stage.put(PANCAKE, 50 + 36 * Math.sin(time), 20, 34, {name: "pancake", z: 2}); let cake = next();
+      stage.put("", 50, 60, 100, {name: "pad-all", z: 5, label: T.dropIt, tap: async () => {
+        if (busy) return; busy = true; const e = cake, x = e.at.x, good = Math.abs(x - last) <= 11; sound.whoosh(); await stage.glide(e, x, good ? 95 - at * 6 : 112, 80 + 240 * (1 - at * .06), {ease: "ease-in"}); if (!good) { sound.splat(); return stage.lose(e); }
+        sound.catch(at); stage.beat(e, [{transform: "none"}, {transform: "scale(1.1, .7)"}, {transform: "none"}], 200); last = x; if (++at === swings.length) return stage.win(e); time = swings[at].from; cake = next(); busy = false;
+      }}); stage.every(dt => { if (!stage.open) return stage.on; if (busy) return; time += swings[at].speed * dt / 1000; stage.place(cake, 50 + 36 * Math.sin(time), 20); });
     }
   };
 }

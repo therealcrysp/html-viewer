@@ -99,4 +99,24 @@
       const pad = stage.put("", 50, 60, 100, {name: "pad-all", z: 7}); stage.drag(pad, {down: p => { last = null; rub(p); }, move: rub});
     }
   };
+
+  /* Karotte zurückziehen und loslassen. Die Punkte zeigen den Anfang der Flugbahn. */
+  const REST = [22, 86], PULL = 24, POWER = 5.4, FALL = 110, SHOTS = 5, flight = ([dx, dy], t) => [REST[0] + dx * POWER * t, REST[1] + dy * POWER * t + FALL * t * t / 2];
+  GAMES.sling = {
+    kind: "hand", icon: () => sym(inked("M50 96V62M50 64Q24 58 24 26M50 64q26-6 26-38", 13) + nib("M50 96V62M50 64Q24 58 24 26M50 64q26-6 26-38", "#c98a50", 6) + `<g transform="translate(24 2) scale(.52)">${FOOD.carrot}</g>`, 100),
+    plan(dice) { const high = dice(2); return {spots: range(2).map(i => [58 + dice(29), ((i + high) % 2 ? 26 : 62) + dice(16)])}; },
+    play(stage, {spots}) {
+      stage.paint(full("#8fe0ff") + full("#fff", "M8 36q3-9 12-7 5-7 14-2 9 0 9 7 0 5-6 5H13q-6 0-5-3z") + full("#8bd450", "M0 98q50-10 100 0v22H0z")); stage.put(sym(inked("M50 98V54M50 56Q26 50 26 20M50 56q24-6 24-36", 12) + nib("M50 98V54M50 56Q26 50 26 20M50 56q24-6 24-36", "#c98a50", 6), 100), REST[0], 94, 24);
+      const dots = range(7).map(i => stage.put("", ...REST, 2.6 - i * .2, {name: "track"})), hare = stage.put(headArt("rabbit"), ...spots[0], 25, {name: "hare"}), marks = range(SHOTS).map(i => stage.put(thingArt("carrot"), 8 + i * 8, 7, 8)), carrot = stage.put(thingArt("carrot"), ...REST, 16, {name: "shot", z: 3}), pad = stage.put("", 50, 60, 100, {name: "pad-all", z: 5}); let hits = 0, shots = 0, from = null, pull = [0, 0], flying = false; const aim = on => dots.forEach((e, i) => { e.hidden = !on; stage.place(e, ...flight(pull, (i + 1) * .065)); }); aim(false); stage.show(hare);
+      const reload = () => { flying = false; stage.place(carrot, ...REST); carrot.style.rotate = ""; stage.show(carrot); };
+      stage.drag(pad, {down: p => { if (flying) return false; from = p; pull = [0, 0]; }, move: p => { const x = from.x - p.x, y = from.y - p.y, k = Math.min(1, PULL / (Math.hypot(x, y) || 1)); pull = [x * k, y * k]; stage.place(carrot, REST[0] - pull[0], REST[1] - pull[1]); aim(Math.hypot(...pull) >= 5); }, up: () => {
+        aim(false); if (Math.hypot(...pull) < 5) return stage.place(carrot, ...REST); flying = true; marks[shots++].remove(); sound.toss(); let t = 0;
+        stage.every(dt => {
+          if (!stage.open) return false; t += dt / 1000; const [x, y] = flight(pull, t), [hx, hy] = spots[hits]; stage.place(carrot, x, y); carrot.style.rotate = `${t * 500}deg`;
+          if (Math.hypot(x - hx, y - hy) < 12) { sound.munch(); hare.innerHTML = headArt("rabbit", {open: true}); if (++hits === spots.length) { carrot.remove(); stage.win(hare); return false; } } else if (y < 132 && x > -12 && x < 112) return true;
+          if (shots === SHOTS) stage.lose(hare); else { if (hare.at.x !== spots[hits][0] || hare.at.y !== spots[hits][1]) { stage.hop(hare); stage.wait(260).then(() => { hare.innerHTML = headArt("rabbit"); return stage.glide(hare, ...spots[hits], 320, {high: 6}); }).then(reload); } else reload(); } return false;
+        });
+      }});
+    }
+  };
 }
