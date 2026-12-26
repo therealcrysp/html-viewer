@@ -25,6 +25,7 @@ button.thing::after { content: ""; position: absolute; inset: -4%; } .scenery { 
 .mark { height: 5cqw; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 .8cqw var(--ink); z-index: 2; pointer-events: none; } .mark.on { background: #7be36a; }
 
 /* Was einzelne Minispiele brauchen */
+:is(.car, .frog, .bug, .beast, .drop, .plate) { will-change: translate; }
 .tag b { position: absolute; left: 14%; right: 0; top: 50%; translate: 0 -50%; font-size: 11cqw; line-height: 1; text-align: center; } .coinage b { position: absolute; inset: 0 0 8%; display: grid; place-items: center; font-size: 8cqw; } .coinage.on svg { filter: drop-shadow(0 0 0 #fff); transform: translateY(-8%) scale(1.06); } .coinage.on::before { content: ""; position: absolute; inset: -7% -7% -3%; border-radius: 50%; background: #7be36a; box-shadow: inset 0 0 0 .8cqw var(--ink); } .coinage :is(svg, b) { z-index: 1; } .coinage svg { position: relative; }
 .sum { width: 22cqw !important; padding: 1cqw 0; border-radius: 3cqw; background: #2a1745; color: #7be36a; } .sum.over { color: #ff8a9d; }
 .sock .peg { position: absolute; left: 40%; top: -6%; width: 12%; height: 22%; border-radius: 1cqw; background: #e0a566; box-shadow: inset 0 0 0 .6cqw var(--ink); } .sock.on::before { content: ""; position: absolute; inset: -6% -2% -8%; border-radius: 4cqw; background: #ffffffc7; box-shadow: inset 0 0 0 .9cqw var(--ink); } .sock svg { position: relative; }

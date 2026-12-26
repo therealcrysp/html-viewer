@@ -51,6 +51,12 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
         await page.locator("#finish").waitFor(); assert.match(await text(page, "finish-note"), /Deine Bestzeit: \d:\d\d min/); await page.evaluate(() => { run.time = 3; soloDone(); }); assert.equal(await text(page, "finish-title"), "Neue Bestzeit!"); await page.click("#finish-back"); await page.locator("#path").waitFor(); assert.equal(await text(page, "best-note"), "Deine Bestzeit für 5 Minispiele: 0:03 min"); await page.click("#path-back"); await wait(450); assert.equal(await text(page, "solo-note"), "Bestzeit 0:03 min für 5 Minispiele");
         await page.reload(); await page.click("#solo-go"); await page.locator("#path").waitFor(); assert.equal(await page.locator("#lengths input:checked").getAttribute("value"), "5", "Länge gemerkt");
       });
+      await step("Schnelles Weitertippen überspringt die nächste Aufgabe nicht", async () => {
+        const seen = await page.evaluate(async () => {
+          startSolo({only: "legs", goal: Infinity}); const card = $("card"), gone = () => card.hidden || card.classList.contains("gone"), poke = () => { card.dispatchEvent(new PointerEvent("pointerdown", {bubbles: true, cancelable: true})); card.click(); }; while (card.hidden) await new Promise(requestAnimationFrame);
+          poke(); await rest(60); const early = gone(); await rest(280); poke(); await rest(60); return [early, gone()];
+        }); assert.deepEqual(seen, [false, true]); await page.click("#menu"); await page.locator("#path").waitFor();
+      });
       await step("Einzeln üben, abbrechen und neu starten", async () => {
         assert.equal(await page.locator("#gallery button").count(), 30); await page.click("#gallery [data-key='odd']"); assert.equal((await playNext(page)).key, "odd"); assert.equal((await playNext(page)).key, "odd", "immer weiter dasselbe"); assert.equal(await text(page, "place"), "2"); await page.click("#menu"); await page.locator("#path").waitFor(); assert.equal(await page.locator("#ask[open]").count(), 0, "Beim Üben geht nichts verloren");
         await page.click("#solo-start"); assert.ok((await playNext(page)).key); const seed = await page.evaluate(() => run.seed); await page.click("#menu"); assert.match(await page.textContent("#ask"), /Runde beenden\?/); await wait(350); await shot(page, "abbrechen"); await sure(page, false); assert.ok(await page.locator("#game").isVisible());

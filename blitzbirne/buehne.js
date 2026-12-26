@@ -5,9 +5,11 @@
 const WIDE = 100, HIGH = 120, spotted = (x, y) => `calc(${+x.toFixed(2)}cqw - 50%) calc(${+y.toFixed(2)}cqw - 50%)`;
 function openStage(box, {won, lost}) {
   let on = true, open = true; const timers = new Set();
+  /* Dieselbe Stelle in Bildpunkten, für Bewegungen */
+  const spot = (x, y) => { const u = box.clientWidth / WIDE; return `calc(${(x * u).toFixed(1)}px - 50%) calc(${(y * u).toFixed(1)}px - 50%)`; };
   const place = (e, x, y) => { e.at = {x, y}; e.style.translate = spotted(x, y); };
   const stage = {
-    box, get on() { return on; }, get open() { return on && open; },
+    box, spot, get on() { return on; }, get open() { return on && open; },
     /* Wartet. Ist das Minispiel inzwischen vorbei, geht es danach nicht weiter. */
     wait: ms => new Promise(done => { const t = setTimeout(() => { timers.delete(t); done(); }, ms); timers.add(t); }),
     /* Läuft in jedem Bild, bis work false ergibt. dt: vergangene Millisekunden */
@@ -26,7 +28,7 @@ function openStage(box, {won, lost}) {
     tap(e, work) { e.onpointerdown = ev => { ev.preventDefault(); if (stage.open) work(e, ev); }; e.onclick = ev => { if (!ev.detail && stage.open) work(e, ev); }; },
     /* Bewegt etwas an eine neue Stelle, mit high im Bogen. Das Versprechen löst sich bei der Ankunft ein. */
     glide(e, x, y, ms = 300, {ease = "ease-in-out", high = 0} = {}) {
-      const from = e.at, n = high ? 14 : 1, how = t => ({translate: spotted(from.x + (x - from.x) * t, from.y + (y - from.y) * t - high * 4 * t * (1 - t))}); place(e, x, y);
+      const from = e.at, n = high ? 14 : 1, how = t => ({translate: spot(from.x + (x - from.x) * t, from.y + (y - from.y) * t - high * 4 * t * (1 - t))}); place(e, x, y);
       const move = e.animate(range(n + 1).map(i => how(i / n)), {duration: ms, easing: ease}); return new Promise(done => { move.onfinish = () => { if (on) done(); }; });
     },
     place, beat: (e, frames, ms = 260, more = {}) => e.animate(frames, {duration: ms, easing: "ease-out", ...more}),
@@ -49,7 +51,7 @@ function openStage(box, {won, lost}) {
     /* Bunte Schnipsel fliegen auseinander */
     burst(x, y, colors = ["#ff5c9a", "#ffd21f", "#2fd1c0", "#fffaf0"], n = 9, far = 16) {
       if (calm.matches) return; const turn = Math.random() * 6;
-      for (let i = 0; i < n; i++) { const e = make("i", "bit"), a = turn + i * 2 * Math.PI / n, d = far * (.6 + Math.random() * .6); e.style.background = colors[i % colors.length]; box.append(e); e.animate([{translate: spotted(x, y), scale: 1.2}, {translate: spotted(x + Math.cos(a) * d, y + Math.sin(a) * d - 3), scale: 1, offset: .55}, {translate: spotted(x + Math.cos(a) * d * 1.25, y + Math.sin(a) * d * 1.25 + 6), scale: 0}], {duration: 520 + Math.random() * 200, easing: "cubic-bezier(.1,.7,.4,1)"}).onfinish = () => e.remove(); }
+      for (let i = 0; i < n; i++) { const e = make("i", "bit"), a = turn + i * 2 * Math.PI / n, d = far * (.6 + Math.random() * .6); e.style.background = colors[i % colors.length]; box.append(e); e.animate([{translate: spot(x, y), scale: 1.2}, {translate: spot(x + Math.cos(a) * d, y + Math.sin(a) * d - 3), scale: 1, offset: .55}, {translate: spot(x + Math.cos(a) * d * 1.25, y + Math.sin(a) * d * 1.25 + 6), scale: 0}], {duration: 520 + Math.random() * 200, easing: "cubic-bezier(.1,.7,.4,1)"}).onfinish = () => e.remove(); }
     },
     /* Antworten zum Antippen in einer Reihe unten. face macht aus einem Wert das Bild oder den Text, hit läuft bei der richtigen */
     choose(values, right, {face, y = 105, w = Math.min(21, 94 / values.length - 3), name = "", hit = () => {}} = {}) {

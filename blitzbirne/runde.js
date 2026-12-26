@@ -29,7 +29,7 @@ let cardTimer = 0;
 function showCard(key, name, task, ms) {
   const card = $("card"), quick = ms < READING; clearTimeout(cardTimer); card.className = quick ? "quick" : ""; card.hidden = false; card.dataset.key = key; $("card-art").innerHTML = GAMES[key].icon(); $("card-name").textContent = name.replace("|", ""); $("card-task").textContent = task; $("card-tap").textContent = quick ? T.goAgain : T.tapToGo;
   sound.card(); if (!calm.matches) { card.animate([{transform: "translateY(12%) rotate(3deg) scale(.86)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 240, easing: "cubic-bezier(.2,1.3,.4,1)"}); $("card-art").animate([{transform: "scale(.2) rotate(-25deg)"}, {transform: "scale(1.12) rotate(5deg)", offset: .7}, {transform: "none"}], {duration: 420, delay: 60, easing: "ease-out", fill: "backwards"}); }
-  return new Promise(done => { const at = Date.now(); card.onpointerdown = e => { if (Date.now() - at > 280) { e.preventDefault(); done(); } }; card.onclick = done; cardTimer = setTimeout(done, ms); });
+  return new Promise(done => { const at = Date.now(); card.onpointerdown = card.onclick = e => { if (Date.now() - at > 280) { e.preventDefault(); done(); } }; cardTimer = setTimeout(done, ms); });
 }
 function hideCard(smooth) {
   const card = $("card"); clearTimeout(cardTimer); card.onpointerdown = card.onclick = null; if (card.hidden) return; if (!smooth || calm.matches) return void (card.hidden = true);

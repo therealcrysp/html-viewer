@@ -12,7 +12,7 @@
     async play(stage, {flock, right, offers}) {
       stage.paint(NIGHT); stage.paint(FENCE, "scenery front");
       for (const [i, kind] of flock.entries()) {
-        const e = stage.put(beastArt(kind), -15, 82, 27, {name: "beast"}), n = 26, step = t => { const x = -15 + 130 * t, over = Math.max(0, 1 - ((x - 50) / 33) ** 2), trot = over ? 0 : Math.abs(Math.sin(t * 26)) * 2.4; return {translate: spotted(x, 82 - 38 * over - trot), rotate: `${over ? (x - 50) * .7 : Math.sin(t * 26) * 5}deg`}; };
+        const e = stage.put(beastArt(kind), -15, 82, 27, {name: "beast"}), n = 26, step = t => { const x = -15 + 130 * t, over = Math.max(0, 1 - ((x - 50) / 33) ** 2), trot = over ? 0 : Math.abs(Math.sin(t * 26)) * 2.4; return {translate: stage.spot(x, 82 - 38 * over - trot), rotate: `${over ? (x - 50) * .7 : Math.sin(t * 26) * 5}deg`}; };
         e.animate(range(n + 1).map(k => step(k / n)), {duration: 1750, easing: "linear", fill: "forwards"}).onfinish = () => e.remove(); stage.wait(640).then(() => sound.hop(i)); await stage.wait(i < 2 ? 640 : 450);
       }
       await stage.wait(1250); stage.write(T.howMany, 50, 34, 9.500, {name: "shout"}); stage.choose(offers, right);
