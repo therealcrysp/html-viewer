@@ -320,12 +320,12 @@ Object.assign(T, {
     ],
 
     // Frostwichtel: Wörter direkt daneben und Extras treffen ihn, jeder Treffer kostet ihn einen Stern.
-    // Er springt gern davon, und wo er saß, friert ein Buchstabe ein.
+    // Nach jedem Wort springt er weiter, und wo er saß, friert ein Buchstabe ein.
     gnome: [
       "Морозный гном",
       paragraph`
         В него попадают слова рядом и бонусы, каждое попадание отнимает одну звезду.
-        Он любит отпрыгивать, а там, где он сидел, замерзает буква.
+        После каждого слова он прыгает дальше, а там, где он сидел, замерзает буква.
       `,
     ],
 
@@ -767,6 +767,7 @@ Object.assign(T, {
   fromStage: n => `с уровня ${num(n)}`, // ab Stufe 41
   wordsLaid: "слов составлено", // Wörter gelegt
   longestWord: "Самое длинное слово", // Längstes Wort
+  yourLongest: "Твоё самое длинное слово", // Dein längstes Wort (steht nach einem Level über den Buchstaben)
   newLongest: "Твоё самое длинное слово!", // Dein bisher längstes Wort!
   bookNote: "Нажми на местность, чтобы пролететь над ней ещё раз.", // Tippe auf eine Gegend und flieg noch einmal darüber.
   bookEmpty: "С каждым пройденным уровнем здесь зацветёт ещё один сад.", // Mit jedem geschafften Level blüht hier ein Garten mehr.

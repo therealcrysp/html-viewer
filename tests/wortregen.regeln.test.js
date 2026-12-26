@@ -62,32 +62,50 @@ test("Extras: treffen Eis und Unkraut, zünden sich an, kosten keinen Tropfen", 
   assert.deepEqual(s.goals.map(g => g.have), [0, 1, 2]); assert.ok(s.cells.includes("1"));
 });
 
-test("Anfangsbuchstaben: Zu mindestens einem offenen liegt immer ein Wort im Feld", () => {
-  let checked = 0, turned = 0;
+/* Ein Feld aus lauter Q, unten liegt ein Wort: Zu den Aufgaben passt nichts */
+const barren = (goals, more = {}) => { const s = staged({}, goals); s.cells = Array(64).fill("Q"); s.cells.splice(at(7, 0), 5, ..."SONNE"); return Object.assign(s, {star: null, hay: [], met: 0}, more); };
+
+test("Liegende Buchstaben drehen sich erst nach drei Wörtern ohne etwas Passendes um, früher nur, wenn die Tropfen knapp werden", () => {
+  const goal = [{type: "start", what: "TAG", need: 3}], fits = s => R.readable(lex.tips, s.cells).some(p => p.length >= R.MIN_LENGTH && "TAG".includes(s.cells[p[0]])), helped = more => { const s = barren(goal, more), n = R.offer(lex, s).length; assert.equal(n > 0, fits(s)); assert.ok(R.valid(copy(s))); if (n) assert.equal(s.met, s.count); return n > 0; };
+  for (const [count, help] of [[0, false], [1, false], [2, false], [3, true]]) assert.equal(helped({count}), help, `${count} Wörter lang nichts Passendes`);
+  assert.equal(helped({count: 1, fuel: 4}), false, "Ein Tropfen mehr als nötig"); assert.equal(helped({count: 1, fuel: 3}), true, "Jetzt zählt jedes Wort"); assert.equal(helped({count: 1, fuel: 3, hay: [at(7, 1)]}), false, "Der Tau bringt noch Tropfen"); assert.equal(helped({cells: Array(64).fill("Q")}), true, "Gar kein Wort im Feld"); assert.equal(helped({met: undefined}), true, "Spielstand von früher");
+});
+
+test("Kommt man an die Biene nicht mehr heran, fliegt sie von selbst weiter, und kein Buchstabe dreht sich um", () => {
+  const s = barren([{type: "bee", need: 2}], {bee: at(2, 3)}), old = [...s.cells]; assert.deepEqual(R.offer(lex, s), []); assert.deepEqual(s.cells, old); assert.ok(row(7, 0, 5).includes(s.bee)); const seat = s.bee; R.offer(lex, s); assert.equal(s.bee, seat, "Dort bleibt sie sitzen"); assert.ok(R.valid(copy(s)));
+});
+
+test("Toter Fleck: Erst wenn es ihn sechs Wörter lang gibt, wird daraus eine kleine Bombe", () => {
+  const s = barren(score); for (let n = 0; n < 6; n++) { s.count = n; assert.equal(R.mend(lex, s), -1); assert.ok(R.valid(copy(s))); } s.count = 6; assert.ok(R.mend(lex, s) >= 0); assert.equal(s.cells.filter(l => l === "%").length, 1); s.count = 20; assert.equal(R.mend(lex, s), -1, "Höchstens eine auf einmal");
+  const t = barren(score), dead = [...t.cells], fresh = R.create(lex, 4, {solo: true}).cells; R.mend(lex, t); t.count = 5; t.cells = fresh; if (R.mend(lex, t) < 0) { t.cells = dead; t.count = 6; assert.equal(R.mend(lex, t), -1, "Zwischendurch war er weg"); }
+});
+
+test("Anfangsbuchstaben: Meistens liegt zu einem offenen ein Wort im Feld, nie lange keins, und selten drehen sich dafür Buchstaben um", () => {
+  let checked = 0, turned = 0, none = 0;
   for (let b = 1; checked < 220; b++) {
     const stage = 9 + b * 7 % 140, plan = makeStage(words, b * 31, 1 + b % 3), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), what = ["REGEN", "STERN", "WALD", "KRAKE", "BERG"][b % 5];
     const s = R.create(lex, b, {solo: true, plan: {...plan, stage, fuel: 99, goals: [{type: "start", what, need: what.length}]}}); let dice = b; const rnd = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) % n;
-    const ready = () => R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH && R.missing(s).includes(s.cells[p[0]])); assert.ok(ready().length, `Feld ${b} am Anfang`);
+    const ready = () => R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH && R.missing(s).includes(s.cells[p[0]])); assert.ok(ready().length, `Feld ${b} am Anfang`); let last = 0;
     for (let k = 0; k < 12 && !R.over(s); k++) {
-      const all = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH), x = s.cells.findIndex(R.isExtra), before = [...s.cells], open = R.missing(s), path = k % 3 ? all[rnd(all.length)] : ready()[0], r = x >= 0 && k % 4 === 3 ? R.trigger(lex, s, x) : R.play(lex, s, path); assert.ok(r.ok); if (r.letters && open.includes(before[path[0]])) assert.ok(s.goals[0].have > 0);
-      if (R.over(s)) break; const old = [...s.cells], swapped = R.offer(lex, s); if (swapped.length) turned++; assert.ok(swapped.length < 6); assert.ok(s.cells.every((l, c) => l === old[c] || swapped.includes(c) && R.VALUES[old[c]] && R.VALUES[l]), "Nur Buchstaben ändern sich"); assert.ok(ready().length, `Feld ${b}, Zug ${k}`); assert.deepEqual(R.offer(lex, s), []); assert.ok(R.valid(copy(s))); checked++;
+      const all = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH), x = s.cells.findIndex(R.isExtra), before = [...s.cells], open = R.missing(s), path = k % 3 ? all[rnd(all.length)] : ready()[0] || all[0], r = x >= 0 && k % 4 === 3 ? R.trigger(lex, s, x) : R.play(lex, s, path); assert.ok(r.ok); if (r.letters && open.includes(before[path[0]])) assert.ok(s.goals[0].have > 0);
+      if (R.over(s)) break; const old = [...s.cells], swapped = R.offer(lex, s); if (swapped.length) turned++; assert.ok(swapped.length < 6); assert.ok(s.cells.every((l, c) => l === old[c] || swapped.includes(c) && R.VALUES[old[c]] && R.VALUES[l]), "Nur Buchstaben ändern sich"); if (ready().length) last = s.count; else none++; assert.ok(s.count - last < 3, `Feld ${b}, Zug ${k}`); assert.deepEqual(R.offer(lex, s), []); assert.ok(R.valid(copy(s))); checked++;
     }
   }
-  assert.ok(turned < checked * .15, `${turned} von ${checked} mit sichtbarem Tausch`);
+  assert.ok(turned < checked * .03, `${turned} von ${checked} mit sichtbarem Tausch`); assert.ok(none < checked * .2, `${none} von ${checked} ohne passendes Wort`);
   const plain = R.create(lex, 5, {solo: true}), old = copy(plain); assert.deepEqual(R.offer(lex, plain), []); assert.deepEqual(copy(plain), old, "Ohne solche Aufgabe ändert sich nichts");
 });
 
-test("Buchstaben sammeln: Ist nur noch einer offen, liegt immer ein Wort damit im Feld", () => {
-  let single = 0, turned = 0, together = 0, met = 0;
+test("Buchstaben sammeln: Ist nur noch einer offen, liegt meistens ein Wort damit im Feld und nie lange keins", () => {
+  let single = 0, turned = 0, together = 0, met = 0, none = 0;
   for (let b = 1; single < 260; b++) {
-    const plan = makeStage(words, b * 31, 1 + b % 3), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), last = "GMOHDL"[b % 6], s = R.create(lex, b, {solo: true, plan: {...plan, fuel: 99, goals: [{type: "letter", what: "E", need: 3}, {type: "letter", what: "S", need: 2}, {type: "letter", what: last, need: 6}]}}); let dice = b; const rnd = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) % n;
+    const plan = makeStage(words, b * 31, 1 + b % 3), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), last = "GMOHDL"[b % 6], s = R.create(lex, b, {solo: true, plan: {...plan, fuel: 99, goals: [{type: "letter", what: "E", need: 3}, {type: "letter", what: "S", need: 2}, {type: "letter", what: last, need: 6}]}}); let dice = b; const rnd = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) % n; let last1 = 0;
     for (let k = 0; k < 24 && !R.over(s); k++) {
       const old = [...s.cells], swapped = R.offer(lex, s), open = R.lacking(s), all = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH), own = l => all.filter(p => p.some(c => s.cells[c] === l)); assert.ok(swapped.length < 6); assert.ok(s.cells.every((l, c) => l === old[c] || swapped.includes(c) && R.VALUES[old[c]] && R.VALUES[l]), "Nur Buchstaben ändern sich"); assert.deepEqual(R.offer(lex, s), []); assert.ok(R.valid(copy(s)));
-      assert.equal(R.sought(s), open.length === 1 ? open[0] : null); if (open.length === 1) { single++; if (swapped.length) turned++; assert.ok(own(open[0]).length, `Feld ${b}, Zug ${k}: ${open[0]}`); } else { together++; met += open.every(l => own(l).length); assert.ok(open.some(l => own(l).length)); }
+      assert.equal(R.sought(s), open.length === 1 ? open[0] : null); if (swapped.length) turned++; if (open.some(l => own(l).length)) last1 = s.count; else none++; assert.ok(s.count - last1 < 3, `Feld ${b}, Zug ${k}: ${open}`); if (open.length === 1) single++; else { together++; met += open.every(l => own(l).length); }
       const x = s.cells.findIndex(R.isExtra), path = k % 2 ? all[rnd(all.length)] : own(open[0])[0] || all[0]; assert.ok((x >= 0 && k % 4 === 3 ? R.trigger(lex, s, x) : R.play(lex, s, path)).ok);
     }
   }
-  assert.ok(turned < single * .2, `${turned} von ${single} mit sichtbarem Tausch`); assert.ok(met > together * .6, `Auch bei mehreren meist für jeden: ${met} von ${together}`);
+  assert.ok(turned < (single + together) * .03, `${turned} von ${single + together} mit sichtbarem Tausch`); assert.ok(none < single * .2, `${none} von ${single} ohne passendes Wort`); assert.ok(met > together * .6, `Auch bei mehreren meist für jeden: ${met} von ${together}`);
 });
 
 test("Gesucht wird ein einziger Buchstabe: beim Sammeln, am Wortanfang und beides zusammen", () => {
@@ -193,11 +211,12 @@ test("Die Raupe frisst sich nach unten und wird am Boden zum Schmetterling", () 
   for (const l of ["2", "=", "&", R.BOMB, "#"]) { const t = staged(plain, [{type: "weed", need: 1}]); t.cells[at(5, 7)] = "~"; t.cells[at(6, 7)] = l; const r = R.play(lex, t, row(7, 0, 5)); assert.equal(r.eaten.length, +(l === "#"), l); if (l === "#") assert.ok(R.won(t), "Unkraut frisst sie auch"); }
 });
 
-test("Der Frostwichtel braucht drei Treffer, springt weiter und lässt einen eingefrorenen Buchstaben zurück", () => {
-  for (let seed = 1; seed < 40; seed++) {
+test("Der Frostwichtel braucht drei Treffer, springt nach jedem Wort weiter und lässt einen eingefrorenen Buchstaben zurück", () => {
+  let near = 0; for (let seed = 1; seed < 40; seed++) {
+    const t = staged(plain, [{type: "gnome", need: 3}], {seed}); t.cells[at(2, 6)] = "9"; for (let n = 1; n < 4; n++) { t.cells.splice(at(7, 0), 5, ..."SONNE"); t.hay = []; t.frost = t.frost?.filter(c => c < at(7, 0)); const g = t.cells.indexOf("9"), was = t.goals[0].have; if (g < 0 || g >= at(6, 0)) break; const {leaps} = R.play(lex, t, row(7, 0, 5)); if (t.goals[0].have > was) break; assert.equal(leaps.length, 1, `Auch ohne Treffer, Wort ${n}`); assert.notEqual(leaps[0].to, g); const ways = R.readable(lex.tips, t.cells).filter(p => p.length >= R.MIN_LENGTH); near += R.beside(leaps[0].to).some(c => ways.some(p => p.includes(c))) ? 1 : -9; }
     const s = staged(plain, [{type: "gnome", need: 3}], {seed}); s.cells[at(6, 2)] = "9"; const r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.ok); assert.equal(s.goals[0].have, 1); assert.equal(r.leaps.length, 1); const {from, to} = r.leaps[0]; assert.equal(from, at(6, 2)); assert.equal(s.cells[to], "8"); assert.ok(R.VALUES[s.cells[from]]); assert.deepEqual(s.frost, [from]); assert.ok(!R.highest(s.cells, to)); assert.ok(R.valid(copy(s)));
     for (let k = 0; k < 2; k++) { const g = s.cells.findIndex(l => "789".includes(l)), n = [g - 1, g + 1].find(c => (c >> 3) === (g >> 3)); s.frost = []; s.cells[n] = R.BOMB; assert.ok(R.trigger(lex, s, n).ok); } assert.ok(R.won(s)); assert.ok(!s.cells.some(l => "789".includes(l)));
-  }
+  } assert.ok(near > 40, `Neben ihm liegt fast immer ein Wort: ${near}`);
 });
 
 test("Knospen: Jedes Wort daneben und jedes Extra öffnet sie ein Stück, dann wird daraus ein Extra", () => {
@@ -229,17 +248,17 @@ test("Pflanzenschild: Jeder Buchstabe füllt höchstens eine Stelle, auch Explos
   g.done = [true, true, true, false, true]; g.have = 4; assert.equal(R.sought(s), "K", "Der letzte wird hervorgehoben");
 });
 
-test("Zur Wortkette und zum Pflanzenschild liegt immer ein Wort im Feld, zur Biene fast immer", () => {
-  const seen = {chain: 0, bee: 0, name: 0}; let turned = 0, all = 0, lost = 0, pairs = 0, met = 0;
+test("Zur Wortkette und zum Pflanzenschild liegt meistens ein Wort im Feld und nie lange keins, zur Biene fast immer", () => {
+  const seen = {chain: 0, bee: 0, name: 0}; let turned = 0, all = 0, lost = 0, none = 0, pairs = 0, met = 0;
   for (let b = 1; Object.values(seen).some(n => n < 90); b++) {
-    const type = ["chain", "bee", "name"][b % 3], plan = makeStage(words, b * 31, 1 + b % 3), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), what = ["KLEE", "TULPE", "GINKGO", "DISTEL"][b % 4], s = R.create(lex, b, {solo: true, plan: {...plan, fuel: 99, goals: [{type, need: type === "name" ? what.length : 6, ...type === "name" && {what}}]}}); let dice = b; const rnd = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) % n;
+    const type = ["chain", "bee", "name"][b % 3], plan = makeStage(words, b * 31, 1 + b % 3), R = rulesFor(plan.size, plan.level), lex = lexOf(plan.level), what = ["KLEE", "TULPE", "GINKGO", "DISTEL"][b % 4], s = R.create(lex, b, {solo: true, plan: {...plan, fuel: 99, goals: [{type, need: type === "name" ? what.length : 6, ...type === "name" && {what}}]}}); let dice = b; const rnd = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) % n; let last = 0;
     for (let k = 0; k < 14 && !R.over(s); k++) {
       const swapped = R.offer(lex, s), g = s.goals[0], can = R.readable(lex.tips, s.cells).filter(p => p.length >= R.MIN_LENGTH), open = R.gaps(s); all++; turned += !!swapped.length; assert.ok(R.valid(copy(s)));
-      const fits = p => type === "chain" ? !g.last || s.cells[p[0]] === g.last : type === "bee" ? p.includes(s.bee) : p.some(c => open.includes(s.cells[c])), ready = can.filter(fits); seen[type]++; if (type !== "bee") assert.ok(ready.length, `${type}, Feld ${b}, Zug ${k}`); else lost += !ready.length; if (type === "name" && open.length === 2) { pairs++; met += open.every(l => can.some(p => p.some(c => s.cells[c] === l))); }
+      const fits = p => type === "chain" ? !g.last || s.cells[p[0]] === g.last : type === "bee" ? p.includes(s.bee) : p.some(c => open.includes(s.cells[c])), ready = can.filter(fits); seen[type]++; if (ready.length) last = s.count; if (type !== "bee") { none += !ready.length; assert.ok(s.count - last < 3, `${type}, Feld ${b}, Zug ${k}`); } else lost += !ready.length; if (type === "name" && open.length === 2) { pairs++; met += open.every(l => can.some(p => p.some(c => s.cells[c] === l))); }
       const x = s.cells.findIndex(R.isExtra), way = (k % 2 && ready[0]) || can[rnd(can.length)], was = g.have; if (x >= 0 && k % 4 === 3) { assert.ok(R.trigger(lex, s, x).ok); continue; } const right = fits(way); assert.ok(R.play(lex, s, way).ok); if (type !== "name") assert.equal(g.have - was, +right);
     }
   }
-  assert.ok(turned < all * .2, `${turned} von ${all} mit sichtbarem Tausch`); assert.ok(lost < seen.bee * .1, `${lost} von ${seen.bee} ohne Wort für die Biene`); assert.ok(pairs > 9 && met > pairs * .6, `Zu den letzten beiden meist je eins: ${met} von ${pairs}`);
+  assert.ok(turned < all * .03, `${turned} von ${all} mit sichtbarem Tausch`); assert.ok(none < all * .2, `${none} von ${all} ohne passendes Wort`); assert.ok(lost < seen.bee * .03, `${lost} von ${seen.bee} ohne Wort für die Biene`); assert.ok(pairs > 9 && met > pairs * .6, `Zu den letzten beiden meist je eins: ${met} von ${pairs}`);
 });
 
 test("Zu Eis, Wurzeln, Erde, Knospen und Eingefrorenem liegt immer ein Wort bereit", () => {

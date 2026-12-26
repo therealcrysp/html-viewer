@@ -249,7 +249,7 @@ Object.assign(T, {
       "Frostwichtel",
       paragraph`
         Wörter direkt daneben und Extras treffen ihn, jeder Treffer kostet ihn einen Stern.
-        Er springt gern davon, und wo er saß, friert ein Buchstabe ein.
+        Nach jedem Wort springt er weiter, und wo er saß, friert ein Buchstabe ein.
       `,
     ],
 
@@ -597,6 +597,7 @@ Object.assign(T, {
   fromStage: n => `ab Stufe ${num(n)}`,
   wordsLaid: "Wörter gelegt",
   longestWord: "Längstes Wort",
+  yourLongest: "Dein längstes Wort", // steht nach einem Level über den Buchstaben
   newLongest: "Dein bisher längstes Wort!",
   bookNote: "Tippe auf eine Gegend und flieg noch einmal darüber.",
   bookEmpty: "Mit jedem geschafften Level blüht hier ein Garten mehr.",

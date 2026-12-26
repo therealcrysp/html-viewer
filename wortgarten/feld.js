@@ -61,7 +61,7 @@ function showGoals() {
 function countGoals() {
   state.goals.forEach((g, i) => {
     const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; li.lastChild.textContent = LIST.has(g.type) ? "" : left || "✓"; li.setAttribute("aria-label", left ? sentence([{...g, have: have[i]}]) : T.goalDone);
-    if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n] && !onWay.has(`${i}:${n}`))); if (g.type === "chain" && li.dataset.last !== (g.last || "")) { li.dataset.last = g.last || ""; li.firstChild.outerHTML = goalArt(g); if (g.last && lively && !calm.matches) li.querySelector("i").animate([{transform: "scale(0)"}, {transform: "scale(1.35)", offset: .6}, {transform: "none"}], {duration: 380, easing: "ease-out"}); fitRow($("goals")); } li.classList.toggle("done", !left); li.classList.toggle("near", left === 1 && g.need > 1);
+    if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n] && !onWay.has(`${i}:${n}`))); if (g.type === "chain" && li.dataset.last !== (g.last || "")) { li.dataset.last = g.last || ""; li.firstChild.outerHTML = goalArt(g); if (g.last && lively && !calm.matches) li.querySelector("i").animate([{transform: "scale(0)"}, {transform: "scale(1.35)", offset: .6}, {transform: "none"}], {duration: 380, easing: "ease-out"}); fitRow($("goals")); } li.classList.toggle("done", !left); li.classList.toggle("almost", left === 1 && g.need > 1);
   });
   $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("tank").setAttribute("aria-label", T.dropsN(gauge)); $("stage").textContent = num(state.stage); $("where").textContent = gardenOf(state.stage); tend();
 }
@@ -130,8 +130,8 @@ function showBee() {
   const to = state?.goals && state.bee >= 0 ? tiles[state.bee] : null; if (to === roost && (to || !flier)) return; const own = round;
   if (!flier) { const at = k => +roost.style.getPropertyValue(k); flier = midair(); place(flier, roost ? at("--r") * SIZE + at("--c") : (SIZE >> 1) - 2 * SIZE); $("field").append(flier); if (roost) { beeOff(roost); sound.buzz(); } }
   roost = null; if (to && !lies(state.bee)) return; const e = flier, off = [+e.style.getPropertyValue("--c"), +e.style.getPropertyValue("--r")], goal = to ? state.bee : off[0] - 3 * SIZE, far = Math.hypot(goal % SIZE - off[0], Math.floor(goal / SIZE) - off[1]), ms = calm.matches ? 0 : 420 + 60 * far;
-  if (to && goal % SIZE < off[0]) e.classList.add("back"); else e.classList.remove("back"); e.offsetWidth; place(e, goal, ms); if (!calm.matches && to) e.firstChild.animate([{transform: "none"}, {transform: "translateY(-55%) scale(1.25)", offset: .5}, {transform: "none"}], {duration: ms, easing: "ease-in-out"});
-  roost = to; if (!to) flier = null; pause(ms).then(() => { if (!to) return e.remove(); if (own !== round || flier !== e || roost !== to) return; e.remove(); flier = null; beeOn(to).querySelector(".bee").classList.toggle("back", e.classList.contains("back")); });
+  if (to && goal % SIZE < off[0]) e.classList.add("leftward"); else e.classList.remove("leftward"); e.offsetWidth; place(e, goal, ms); if (!calm.matches && to) e.firstChild.animate([{transform: "none"}, {transform: "translateY(-55%) scale(1.25)", offset: .5}, {transform: "none"}], {duration: ms, easing: "ease-in-out"});
+  roost = to; if (!to) flier = null; pause(ms).then(() => { if (!to) return e.remove(); if (own !== round || flier !== e || roost !== to) return; e.remove(); flier = null; beeOn(to).querySelector(".bee").classList.toggle("leftward", e.classList.contains("leftward")); });
 }
 /* Trockene Erde liegt unter den Buchstaben. Ist sie gegossen, wird sie zu normalem Boden. */
 function soak(cells, time) {
@@ -236,7 +236,7 @@ function deal() {
 }
 function settle() {
   showHay();
-  const swapped = playing() ? Rules.offer(lex, state) : []; if (swapped.length) { save(); frozen = false; say("", T.newLetters); for (const c of swapped) turn(c, state.cells[c]); return; } // Danach ist settle noch einmal dran
+  const seat = state.bee, swapped = playing() ? Rules.offer(lex, state) : []; if (state.bee !== seat) { save(); showBee(); } if (swapped.length) { save(); frozen = false; say("", T.newLetters); for (const c of swapped) turn(c, state.cells[c]); return; } // Danach ist settle noch einmal dran
   const dead = playing() ? Rules.mend(lex, state) : -1;
   if (dead >= 0) { save(); frozen = false; turn(dead); return; } // Danach ist settle noch einmal dran
   if (Rules.due(state)) return outro();
