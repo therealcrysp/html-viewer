@@ -1,4 +1,4 @@
-/* Bedienelemente, die in beiden Spielen gleich sind. Die Farben kommen vom Spiel. */
+/* Bedienelemente, die in allen Spielen gleich sind. Die Farben kommen vom Spiel. */
 
 /* Schalter: an oder aus */
 .switch { position: relative; display: flex; align-items: center; gap: 14px; min-height: 52px; margin: 0; font-weight: 700; line-height: 1.25; cursor: pointer; } .switch[hidden] { display: none; } .switch span { flex: 1; }

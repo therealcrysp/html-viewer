@@ -1,8 +1,8 @@
-/* Beide Spiele auf Russisch in allen Ansichten und Bildschirmgrößen: node tests/sprachen.browser.js [Ordner für Bilder] [wortgarten oder sternreise]
+/* Alle Spiele auf Russisch in allen Ansichten und Bildschirmgrößen: node tests/sprachen.browser.js [Ordner für Bilder] [wortgarten, sternreise oder blitzbirne]
    Geprüft wird, ob jeder Text ins Bild und in sein Feld passt und nirgends Deutsch übrig ist. */
 const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, serve} = require("./laden.js");
 const shots = process.argv[2], only = process.argv[3], wait = ms => new Promise(done => setTimeout(done, ms));
-const SIZES = [[320, 568], [375, 667], [390, 745], [430, 932], [740, 340]], KEYS = {wortgarten: ["wortregen", "wortregen-weg", "wortregen-eingerichtet"], sternreise: ["steinrennen", "steinrennen-weg", "steinrennen-eingerichtet"]};
+const SIZES = [[320, 568], [375, 667], [390, 745], [430, 932], [740, 340]], KEYS = {wortgarten: ["wortregen", "wortregen-weg", "wortregen-eingerichtet"], sternreise: ["steinrennen", "steinrennen-weg", "steinrennen-eingerichtet"], blitzbirne: []};
 /* Läuft in der Seite: Texte, die über den Rand, ihr Feld oder einen Knopf hinausragen */
 const look = () => {
   const bad = [], top = document.activeElement?.closest("dialog[open]") || document.querySelector("dialog[open]") || document.body, walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT), wide = document.documentElement.clientWidth;
@@ -17,6 +17,16 @@ const look = () => {
   }
   return bad;
 };
+/* Blitzbirne: jede Karte, jedes Minispiel, das Ende einer Runde und ein nachgestelltes Rennen mit sechs langen Namen */
+async function party(page, check, popup) {
+  const card = () => page.waitForFunction(() => run?.on && !document.querySelector("#card").hidden);
+  await page.click("#solo-go"); await wait(400); await check("allein"); await page.evaluate(() => scrollTo(0, 1e5)); await check("allein-unten"); await page.evaluate(() => scrollTo(0, 0)); await popup("#path [data-rules]", "regeln"); await page.click("#solo-start"); await check("zaehlung"); await popup("#settings-open", "menue");
+  for (const key of await page.evaluate(() => Object.keys(GAMES))) { await page.evaluate(key => startSolo({only: key, goal: Infinity, seed: 5}), key); await card(); await check(`karte-${key}`); await wait(300); await page.evaluate(() => document.querySelector("#card").click()); await page.waitForFunction(() => stage?.open); await wait(key === "cups" ? 0 : 250); await check(`spiel-${key}`); }
+  await page.evaluate(() => { startSolo({goal: 5}); Object.assign(run, {on: true, score: 5, time: 754, count: 12}); document.querySelector("#over").hidden = true; drawRun(); soloDone(); }); await check("geschafft");
+  await page.evaluate(() => { const pets = Object.keys(PETS); stopRun(); solo = false; me = 0; room = {phase: "race", code: "1234", options: {goal: 15, pranks: true, minutes: 15}, winners: [], game: {id: "probe", seed: 5}, startsAt: Date.now() - 10, endsAt: Date.now() + 9e5, players: pets.map((pet, id) => ({id, name: `Александрин${"аыеуюя"[id]}`, pet, score: id * 2, count: 3 * id, time: 0, throws: 0, aim: 0, prank: 0, online: id !== 4, gone: false, ready: true, finish: 0}))}; net = {host: true, report() {}, close() {}}; GAME.enter(); GAME.render(); }); await card(); await check("rennen");
+  for (const kind of ["cake", "ducks", "jelly", "tiny"]) { await page.evaluate(kind => { clearMess(); struck = {moves: []}; notice(T.hitBy[kind](room.players[3].name), true); }, kind); await check(`streich-${kind}`); } await page.evaluate(() => { clearMess(); run.streak = STREAK; net.lost = true; GAME.render(); }); await check("streich-bereit");
+  await page.evaluate(() => { run.score = run.goal; run.time = 700; room.players[0].finish = 2; nextGame(); }); await check("im-ziel"); await page.evaluate(() => { net.lost = false; room.players.forEach((p, i) => { p.score = i < 3 ? 15 : 9 - i; p.time = i < 3 ? 700 + i : 0; p.finish = i < 3 ? 3 - i : 0; }); room.phase = "done"; room.winners = [2]; room.why = "goal"; apply(); }); await wait(300); await check("ergebnis"); await page.evaluate(() => { document.querySelector("#result").scrollTop = 1e5; }); await check("ergebnis-unten");
+}
 (async () => {
   const {server, url} = await serve(), browser = await chromium.launch(), problems = new Set();
   const run = async (game, [width, height]) => {
@@ -31,6 +41,7 @@ const look = () => {
     if (await page.locator("#setup").count()) { await check("aussehen"); await page.click("#setup-next"); await check("steine"); await page.click("#setup-next"); await wait(400); }
     await page.waitForFunction(() => !document.querySelector("#solo-go").disabled); await check("start"); await page.click("#multi-go"); await check("rolle"); await page.click("#be-guest"); await check("beitreten"); await page.click("#back"); await wait(400);
     await page.click("#be-host"); await wait(300); await page.fill("#name", "Екатерина"); await page.click("#create"); await page.waitForFunction(() => /^\d{4}$/.test(document.querySelector("#lobby-code").textContent.trim())); await check("lobby"); await page.evaluate(() => scrollTo(0, 1e5)); await check("lobby-unten"); await page.click("#leave-lobby"); await wait(400);
+    if (game === "blitzbirne") { await party(page, check, popup); assert.ok(seen > 60, `${seen} Ansichten`); return context.close(); }
     for (const stage of [13, 20, 41]) { await at(stage); if (stage === 13) await check("weg"); await page.click("#level-go"); if (await page.locator("#news[open]").count()) { await wait(300); await check(`neu-${stage}`); await page.click("#news-skip"); } await page.locator("#board").waitFor(); await wait(300); await check(`level-${stage}`); }
     await rules("regeln"); await popup("#settings-open", "einstellungen"); await page.click("#menu"); await wait(500); await popup("#path [data-shop]", "shop"); await popup("#path [data-looks]", "aussehen-wahl");
     await page.click("#free-go"); await page.locator("#board").waitFor(); await check("frei"); await popup("#settings-open", "einstellungen-frei"); await rules("regeln-frei");

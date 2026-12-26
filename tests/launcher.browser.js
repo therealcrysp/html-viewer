@@ -60,7 +60,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
   const add = async (page, name) => { if (!name) return; await page.locator("#first-standard:visible,#apps .add:visible").click(); /* wartet, bis die Startseite steht */ await page.locator(".standard", {hasText: name}).click(); await page.locator("#add-dialog").waitFor({state: "hidden"}); };
   /* Zwei Geräte in je einer Sprache bis zur Anfrage an die Lobby */
   async function pair(game, ...langs) {
-    const NAMES = {Sternreise: "Звёздный рейс", Wortgarten: "Сад слов"}, clients = new Map(), [host, ben] = await Promise.all(langs.map(async lang => {
+    const NAMES = {Sternreise: "Звёздный рейс", Wortgarten: "Сад слов", Blitzbirne: "Шустрая груша"}, clients = new Map(), [host, ben] = await Promise.all(langs.map(async lang => {
       const page = await device({locale: lang}); await page.context().routeWebSocket(/peerjs/, ws => { // Verhält sich wie der PeerJS-Server
         const id = new URL(ws.url()).searchParams.get("id"), send = m => ws.send(JSON.stringify(m)); if (clients.has(id)) return send({type: "ID-TAKEN"});
         clients.set(id, send); ws.onClose(() => clients.delete(id)); setTimeout(() => send({type: "OPEN"}), 20);
@@ -163,29 +163,30 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await home(page); assert.match(await page.locator(".app img").getAttribute("src"), /^data:image\/svg\+xml;base64,/); await until(() => page.locator(".app img").evaluate(i => i.naturalWidth > 0), "Symbol geladen");
     },
     async "Rennen zu zweit geht auch im Launcher"() {
-      await Promise.all(["Sternreise", "Wortgarten"].map(async game => {
+      await Promise.all(["Sternreise", "Wortgarten", "Blitzbirne"].map(async game => {
         const {host, ben, enter} = await pair(game, "de", "de"); await enter(); await until(async () => /dabei/.test(await ben.app.locator("#lobby-title").textContent()), `${game}: zugelassen`); await shot(ben.page, `lobby-${game}`); await ben.app.locator("#ready").click();
         await host.app.locator("#start-race").click(); await until(() => ben.app.locator("#board").isVisible(), `${game}: Rennen läuft`); assert.equal(await ben.page.locator("#ask[open]").count(), 0, "Standardapps fragen nicht nach Internet");
       }));
     },
-    async "Rennen in zwei Sprachen: Sternreise geht, Wortgarten erklärt, warum nicht"() {
-      await Promise.all([(async () => {
-        const {host, ben, enter} = await pair("Sternreise", "de", "ru"); await enter(); await until(async () => (await ben.app.locator("#lobby-title").textContent()).trim() && /Ben/.test(await host.app.locator("#lobby").textContent()), "Beide in der Lobby"); assert.doesNotMatch(await ben.app.locator("#lobby").innerText(), GERMAN); await ben.app.locator("#ready").click(); await shot(ben.page, "bereit-ru");
-        await host.app.locator("#start-race").click(); await until(() => ben.app.locator("#board").isVisible(), "Rennen läuft"); await wait(4500); await shot(ben.page, "rennen-ru"); assert.doesNotMatch(await ben.app.locator("body").innerText(), GERMAN);
-      })(), (async () => {
+    async "Rennen in zwei Sprachen: Sternreise und Blitzbirne gehen, Wortgarten erklärt, warum nicht"() {
+      await Promise.all([...["Sternreise", "Blitzbirne"].map(async game => {
+        const {host, ben, enter} = await pair(game, "de", "ru"); await enter(); await until(async () => (await ben.app.locator("#lobby-title").textContent()).trim() && /Ben/.test(await host.app.locator("#lobby").textContent()), "Beide in der Lobby"); assert.doesNotMatch(await ben.app.locator("#lobby").innerText(), GERMAN); await ben.app.locator("#ready").click(); await shot(ben.page, `bereit-ru-${game}`);
+        await host.app.locator("#start-race").click(); await until(() => ben.app.locator("#board").isVisible(), "Rennen läuft"); await wait(5500); await shot(ben.page, `rennen-ru-${game}`); assert.doesNotMatch(await ben.app.locator("body").innerText(), GERMAN);
+      }), (async () => {
         const {ben} = await pair("Wortgarten", "de", "ru"); await until(async () => /Эта гонка идёт на немецком/.test(await ben.app.locator("body").innerText()), "Hinweis auf die andere Sprache"); await shot(ben.page, "andere-sprache");
       })()]);
     },
     async "Flagge oben rechts: stellt Launcher und Standardapps um, bleibt gemerkt und lädt nichts nach"() {
       const page = await device(), {width} = page.viewportSize(), b = await page.locator("#flag").boundingBox(), from = asked.length; assert.ok(b.x + b.width > width - 25 && b.y < 60 && b.height >= 40, "oben rechts, gut zu treffen");
-      assert.equal(await page.getAttribute("#flag", "aria-label"), "Sprache: Deutsch"); for (const game of ["Sternreise", "Wortgarten"]) await add(page, game);
+      assert.equal(await page.getAttribute("#flag", "aria-label"), "Sprache: Deutsch"); for (const game of ["Sternreise", "Wortgarten", "Blitzbirne"]) await add(page, game);
       await page.locator(".app", {hasText: "Sternreise"}).click(); let app = appOf(page); await app.locator("#solo-go").waitFor(); await app.locator("body").evaluate(() => localStorage.setItem("steinrennen-probe", "da")); await wait(300); await home(page);
       const fetched = asked.slice(from); assert.ok(fetched.length > 40); assert.ok(fetched.every(a => a.startsWith("GET ")), "Es wird nur gelesen, nie etwas hochgeladen");
       await page.click("#flag"); await wait(300); await shot(page, "sprache"); assert.deepEqual(await page.locator("#languages button").allTextContents(), ["Deutsch", "Русский"]); await page.locator("#languages button", {hasText: "Русский"}).click(); await page.locator('html[lang="ru"]').waitFor(); await page.locator(".app", {hasText: "Звёздный рейс"}).waitFor();
       assert.equal(await page.title(), "Лаунчер"); assert.equal(await page.getAttribute("#flag", "aria-label"), "Язык: Русский"); await shot(page, "start-ru");
-      await page.context().route(u => /wortgarten|sternreise|gemeinsam/.test(u.pathname), r => r.abort()); // Ab hier ohne Netz: Beide Sprachen sind schon da
+      await page.context().route(u => /wortgarten|sternreise|blitzbirne|gemeinsam/.test(u.pathname), r => r.abort()); // Ab hier ohne Netz: Beide Sprachen sind schon da
       await page.locator(".app", {hasText: "Звёздный рейс"}).click(); await app.locator("#solo-go", {hasText: "Один игрок"}).waitFor(); assert.equal(await app.locator("body").evaluate(() => localStorage.getItem("steinrennen-probe")), "da", "Der Spielstand bleibt"); assert.doesNotMatch(await app.locator("body").innerText(), GERMAN); await home(page);
       await page.locator(".app", {hasText: "Сад слов"}).click(); for (const name of ["Дальше", "Поехали!"]) { await app.getByRole("button", {name}).first().click(); await wait(400); } await app.locator("#solo-go", {hasText: "Один игрок"}).waitFor(); assert.doesNotMatch(await app.locator("body").innerText(), GERMAN); await shot(page, "wortgarten-ru"); await home(page);
+      await page.locator(".app", {hasText: "Шустрая груша"}).click(); await app.locator("#solo-go", {hasText: "Один игрок"}).waitFor(); await app.locator("#solo-go").click(); await app.locator("#gallery button").nth(29).waitFor(); assert.doesNotMatch(await app.locator("body").innerText(), GERMAN); await shot(page, "blitzbirne-ru"); await home(page);
       for (const open of ["#about", "#apps .add"]) { await page.click(open); await wait(150); assert.doesNotMatch(await page.locator("dialog[open]").innerText(), GERMAN); await page.keyboard.press("Escape"); await wait(100); } assert.doesNotMatch(await page.locator("#home").innerText(), GERMAN);
       await page.context().unrouteAll(); await page.click("#flag"); await page.locator("#languages button", {hasText: "Deutsch"}).click(); await page.locator('html[lang="de"]').waitFor(); await page.locator(".app", {hasText: "Sternreise"}).waitFor();
       const russian = await device({locale: "ru-RU"}); assert.equal(await russian.textContent("h1"), "Приложения", "Ein russisches Gerät startet gleich auf Russisch"); assert.doesNotMatch(await russian.locator("#home").innerText(), GERMAN); await shot(russian, "leer-ru"); for (const w of [320, 390, 740]) { await russian.setViewportSize({width: w, height: 568}); await add(russian, w === 320 ? "Сад слов" : w === 390 ? "Звёздный рейс" : ""); assert.ok(await russian.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".head>*")].every(e => e.hidden || e.offsetHeight <= 48 && e.scrollWidth <= e.offsetWidth + 1)), `Kopfzeile passt bei ${w}`); await shot(russian, `kopf-ru-${w}`); }
@@ -209,6 +210,12 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       await back(); await wait(300); assert.ok(await marked(), "Gleich danach nicht"); await later(); await back(); await wait(500); assert.ok(await marked(), "Dieselbe Fassung: nichts zu tun");
       await page.route(u => u.href === url, async r => { const a = await r.fetch(); r.fulfill({response: a, body: (await a.text()).replace(/version: (\d+)\}/, (_, n) => `version: ${+n + 1}}`)}); }); await page.locator(".app", {hasText: "Sternreise"}).click(); await app.locator("#solo-go").waitFor(); await later(); await back(); await wait(500); assert.ok(await marked(), "Nie mitten im Spiel");
       await page.click("#handle"); await page.click("#menu-home"); await until(async () => !await marked().catch(() => true), "neu geladen"); await page.locator(".app", {hasText: "Sternreise"}).waitFor();
+    },
+    async "Kein Name in den Spielen verdeckt etwas, das der Browser selbst so nennt"() { // Safari führt ein Skript sonst gar nicht erst aus
+      const page = await device(), own = await page.context().newPage().then(p => p.evaluate(() => Object.getOwnPropertyNames(window))); for (const game of ["wortgarten", "sternreise", "blitzbirne"]) {
+        await page.goto(`${url}${game}/`); await page.waitForFunction(() => document.querySelector("#solo-go .art").childElementCount); const cdp = await page.context().newCDPSession(page), {names} = await cdp.send("Runtime.globalLexicalScopeNames"); assert.ok(names.length > 100, game);
+        const taken = await page.evaluate(own => own.filter(n => { try { return typeof window[n] === "function" && !/\{\s*\[native code\]\s*\}$/.test(Function.prototype.toString.call(window[n])); } catch (e) { return false; } }), own); assert.deepEqual([...names.filter(n => own.includes(n)), ...taken], [], game);
+      }
     },
     async "Alte Adressen führen zu den Spielen"() {
       const page = await device(); for (const [old, now] of [["Wortregen.html", "wortgarten/"], ["Steinrennen.html", "sternreise/"]]) { await page.goto(url + old); await until(() => page.url() === url + now, now); }

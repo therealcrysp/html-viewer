@@ -31,14 +31,12 @@ Object.assign(T, {
   youGuest: "Du bist Spieler",
   stalls: "In den Startboxen", // Überschrift über den Mitspielern
   time: "Zeit",
-  drops: "Tropfen",
   words: "Wörter",
   fresh: "Neu starten", // Knopf im Menü
   shuffle: "Neu mischen",
   longest: 'Längstes Wort <b id="longest-points"></b>',
   best: 'Meiste Punkte <b id="best-points"></b>',
   lastWords: "Letzte Wörter",
-  game: "Spiel",
   theme: "Thema",
   stones: "Steine",
   colored: "Farbig",

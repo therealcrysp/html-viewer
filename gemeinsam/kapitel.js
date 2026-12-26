@@ -6,9 +6,6 @@
 const emblem = art => { const e = make("span", "emblem"); e.setAttribute("aria-hidden", "true"); if (typeof art === "string") e.innerHTML = art; else e.append(art); return e; };
 const stroke = path => `<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`; // Einfaches Zeichen aus Linien
 function tidbit(art, ...text) { const row = make("div", "tidbit"), p = make("p"); p.append(...text); row.append(emblem(art), p); return row; }
-function showcase(key, art) {
-  const [title] = T.basics[key] || T.hurdles[key], b = button("", "showcase", () => explain([key])); b.append(emblem(art), make("b", "", title)); b.setAttribute("aria-label", T.showMe(title)); return b;
-}
 function chapter(key, art, title, ...parts) {
   const box = make("section", "chapter"), h = make("h3"), head = button("", "", () => unroll(box)), body = make("div", "scroll"), inner = make("div"); box.dataset.key = key; body.id = `chapter-${key}`;
   head.setAttribute("aria-controls", body.id); head.append(emblem(art), make("span", "", title)); head.insertAdjacentHTML("beforeend", stroke("M6 9l6 6 6-6")); h.append(head); inner.append(...parts); body.append(inner); box.append(h, body); unroll(box, false); return box;
