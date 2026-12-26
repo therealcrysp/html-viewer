@@ -31,11 +31,11 @@ Wörter aus Buchstabensteinen ziehen und damit Garten für Garten zum Blühen br
 Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat liegen. Sechs Formen (Quadrat, Vierer, L, T, Fünfer, Plus) hinterlassen je ein eigenes Extra.
 
 - **Der Weg:** Ein Raumschiff fliegt von Planet zu Planet durch Sektoren mit je zehn Planeten. Auf die ersten zehn Sektoren folgen ohne Ende neue mit eigenen Namen, Farben und Planeten. Ist ein Sektor geschafft, geht ein Flug über alle zehn Planeten, und im Logbuch lässt er sich jederzeit wiederholen.
-- **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Blöcken, Schleim, Kapseln, Sternenstaub, eingefrorenen Steinen, Generatoren mit Kraftfeld, Wurmlöchern, Prismen, sinkendem Magma und springenden Frostlingen. Gespeichert werden nur die Stufe und das laufende Level.
+- **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Blöcken, Schleim, Kapseln, Sternenstaub, eingefrorenen Steinen, Generatoren mit Kraftfeld, Wurmlöchern, Prismen, sinkendem Magma und springenden Frostlingen. Dazu kommt ab und zu ein Level mit eigener Schwerkraft, in dem alles nach oben, links oder rechts fällt. Gespeichert werden nur die Stufe und das laufende Level.
 - **Rätsel:** Hier fallen keine Steine nach, und mit ein bis drei Zügen muss alles gelöst sein.
 - **Treibstoff:** Jeder Zug kostet einen, ein Stein mit Energie bringt drei zurück.
 - **Schwierigkeit:** Eine Welle, die immer weiter steigt. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer, danach fällt sie wieder ab.
-- **Extras und Münzen:** Ist ein Level geschafft, wird übriger Treibstoff zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man an die Stelle eines Steins setzt. Echtes Geld kommt nirgends vor.
+- **Extras und Münzen:** Rakete, Bombe, Laser, Komet, Nova und Pulsar zünden auch miteinander. Ist ein Level geschafft, wird übriger Treibstoff zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man an die Stelle eines Steins setzt. Echtes Geld kommt nirgends vor.
 - **Freies Spiel:** Ohne Level, mit mehr Kettenreaktionen.
 - **Welten:** Fünf zur Auswahl, Töne lassen sich abschalten.
 
@@ -45,7 +45,7 @@ Bis Fassung 18 und 6 hießen die Spiele Wortregen und Steinrennen. Die Speicherp
 
 Beide gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
 
-Kommt in einem Level etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen.
+Kommt in einem Level etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Die Regeln selbst sind kurze, bebilderte Kapitel zum Aufklappen.
 
 Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet, das Spielen mit anderen braucht es nur zum Verbinden.
 
@@ -54,10 +54,10 @@ Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Dat
 ## Aufbau
 
 - `index.html` und `launcher/`: der Launcher und seine Texte in jeder Sprache
-- `gemeinsam/`: was beide Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`) und gemeinsame Texte
-- `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Gezeichnete Level liegen in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`
-- Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`), Symbole und Figuren (`symbole.js`, `figuren.js`)
-- Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`) und das Logbuch (`logbuch.js`)
+- `gemeinsam/`: was beide Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung, die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`), Werkzeug für gezeichnete Bilder (`zeichnen.js`) und gemeinsame Texte
+- `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Gezeichnete Level liegen in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`, die Kapitel der Regeln in `anleitung.js`, die Figuren in `figuren.js`
+- Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`) und die Symbole (`symbole.js`)
+- Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`), das Logbuch (`logbuch.js`) und die Symbole (`bilder.js`)
 
 ### Texte und Wörter ändern
 

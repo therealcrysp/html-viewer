@@ -27,8 +27,9 @@ function finishSolo() {
 const noteSolo = () => { $("solo-note").textContent = way.stage > 1 || way.game ? T.onward(way.stage) : T.soloNote; };
 const freshSolo = () => { const {size, goal, extras, level} = soloSettings; useSize(size, level); state = Rules.create(crypto.getRandomValues(new Int32Array(1))[0], {goal, extras, wild: true}); };
 function dealSolo() { $("over").hidden = true; unveil(); save(); hint(); return deal(); }
+/* Ein fertiges Spiel kommt nicht wieder. Wurde es vor dem Schlussbild verlassen, zählt es noch als Rekord. */
 function openSolo() {
-  if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) useSize(Math.sqrt(state.cells.length), state.level); else freshSolo();
+  if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); if (Rules.won(state)) { finishSolo(); state = null; } } if (!state) freshSolo();
   clearField(); view("game"); scrollTo(0, 0); return dealSolo();
 }
 /* Zurück zum Weg. Ist das Level geschafft, geht es dort gleich zum nächsten Planeten. */

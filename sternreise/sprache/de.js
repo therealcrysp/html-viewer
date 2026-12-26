@@ -24,13 +24,11 @@ Object.assign(T, {
   raceNote: "Für 2 bis 6 Personen im selben WLAN.",
   worlds: "Welten",
   worldsSounds: "Welten und Töne",
-  worldSounds: "Welt und Töne",
   fresh: "Neu starten", // Knopf im Menü
   guest: "Mitspieler",
   youGuest: "Du fliegst mit",
   stalls: "Am Start", // Überschrift über den Mitspielern
   timeLeft: "Restzeit",
-  pickWorld: "Welt wählen",
   movesLabel: "Züge",
   longestRow: "Längste Reihe",
   record: "Rekord",
@@ -231,7 +229,7 @@ Object.assign(T, {
 
   // Formen in den Regeln und was ihr Extra macht
   shapes: {
-    "%": ["Quadrat", "räumt seine Nachbarn und fliegt dann irgendwohin, wo er noch einmal einschlägt."],
+    "%": ["Quadrat", "räumt seine Nachbarn, fliegt davon und schlägt woanders noch einmal ein."],
     "|": ["Vierer", "räumt eine ganze Reihe oder Spalte, quer zur Linie."],
     "*": ["L", "trifft alles im Umkreis von zwei Steinen."],
     x: ["T", "trifft beide Diagonalen bis zum Rand."],

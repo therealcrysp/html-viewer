@@ -93,9 +93,9 @@ function effect(className, cell) {
   $("field").append(e); return e;
 }
 function sparks(cell) { const x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5; bit("glow", x, y, PARTY[2], {size: 1.6, life: 420}); bit("ring", x, y, any(PARTY), {size: 1.5, life: 520}); spray(x, y, 26, PARTY, {speed: 7, size: .1, life: 800}); }
-/* Feuerwerk über dem ganzen Feld, wenn das Ziel erreicht ist */
+/* Feuerwerk, wenn das Ziel erreicht ist. Die späteren Raketen steigen höher, denn unten kommt dann schon die Karte am Ende. */
 function fireworks() {
-  for (let i = 0; i < 9; i++) { const x = around(1, SIZE - 1), y = around(.8, SIZE * .7), wait = i * 210, own = [PARTY[i % 8], PARTY[(i + 3) % 8], "#fff"]; bit("glow", x, y, own[0], {size: 2.2, life: 420, wait}); bit("ring", x, y, own[1], {size: 2, life: 600, wait}); spray(x, y, 40, own, {speed: 9, size: .1, life: 1100, wait}); }
+  for (let i = 0; i < 9; i++) { const x = around(1, SIZE - 1), y = around(.8, SIZE * (i < 4 ? .7 : .22)), wait = i * 210, own = [PARTY[i % 8], PARTY[(i + 3) % 8], "#fff"]; bit("glow", x, y, own[0], {size: 2.2, life: 420, wait}); bit("ring", x, y, own[1], {size: 2, life: 600, wait}); spray(x, y, 40, own, {speed: 9, size: .1, life: 1100, wait}); }
 }
 /* Lob für lange Ketten: Jeder Buchstabe springt in einer anderen Farbe herein */
 function cheer(text) {

@@ -27,8 +27,9 @@ const dice32 = () => crypto.getRandomValues(new Int32Array(1))[0];
 let lively = false; // Es wurde schon gespielt, seit das Feld liegt. Nur dann wird am Ende gefeiert
 function dealSolo() { lively = false; $("over").hidden = true; unveil(); purse = bag.coins; pot = bag[spare()]; showCoins(); save(); showGoals(); stats(); hint(); deal(); showItems(); fitWords(); if (trail && !state.count) { cheer(state.still ? T.riddle : T.stageN(state.stage), "", 1150, true); } }
 function enterSolo() { path = []; drag = null; clearField(); mark(); $("over").hidden = true; $("over-text").className = ""; if (trail) drawScene(); view("game", trail && "in"); scrollTo(0, 0); dealSolo(); }
+/* Ein fertiges Spiel kommt nicht wieder, es sei denn, es zündet noch etwas. */
 function openSolo() {
-  if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) { useSize(Math.sqrt(state.cells.length), state.level); Rules.shine(lex, state); } else freshSolo(); enterSolo();
+  if (solo || net) return; solo = true; trail = false; settings = soloSettings; state = savedSolo(); if (state) useSize(Math.sqrt(state.cells.length), state.level); if (state && (!Rules.won(state) || Rules.due(state))) Rules.shine(lex, state); else freshSolo(); enterSolo();
 }
 function closeSolo() { if (drag) return; wrapUp(); const from = trail && Rules.won(state) ? state.stage : 0, how = trail && "out"; wake(); clearTimeout(sayTimer); save(); clearField(); solo = trail = false; $("over").hidden = $("shuffle").hidden = $("error").hidden = true; purse = bag.coins; showCoins(); step = null; showPath(from, how); scrollTo(0, 0); }
 function startSolo() { wake(); freshSolo(); return dealSolo(); }

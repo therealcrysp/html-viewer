@@ -25,13 +25,11 @@ Object.assign(T, {
   raceNote: "Для 2–6 игроков в одной сети Wi‑Fi.", // Für 2 bis 6 Personen im selben WLAN.
   worlds: "Миры", // Welten
   worldsSounds: "Миры и звук", // Welten und Töne
-  worldSounds: "Мир и звук", // Welt und Töne
   fresh: "Заново", // Neu starten (Knopf im Menü)
   guest: "Участник", // Mitspieler
   youGuest: "Ты летишь с нами", // Du fliegst mit
   stalls: "На старте", // Am Start (Überschrift über den Mitspielern)
   timeLeft: "Осталось времени", // Restzeit
-  pickWorld: "Выбрать мир", // Welt wählen
   movesLabel: "Ходы", // Züge
   longestRow: "Лучший ряд", // Längste Reihe
   record: "Рекорд", // Rekord
@@ -301,8 +299,8 @@ Object.assign(T, {
 
   // Formen in den Regeln und was ihr Extra macht
   shapes: {
-    // Quadrat: räumt seine Nachbarn und fliegt dann irgendwohin, wo er noch einmal einschlägt.
-    "%": ["Квадрат", "убирает соседей, а потом летит куда-нибудь и взрывается ещё раз."],
+    // Quadrat: räumt seine Nachbarn, fliegt davon und schlägt woanders noch einmal ein.
+    "%": ["Квадрат", "убирает соседей, улетает и взрывается ещё раз в другом месте."],
 
     // Vierer: räumt eine ganze Reihe oder Spalte, quer zur Linie.
     "|": ["Четвёрка", "убирает целый ряд или столбец поперёк линии."],
