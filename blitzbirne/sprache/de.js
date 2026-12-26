@@ -23,7 +23,7 @@ Object.assign(T, {
   soloNote: "Jage deine Bestzeit oder übe einzeln.",
   soloBest: (time, n) => `Bestzeit ${time} für ${n} Minispiele`,
   race: "Zusammen",
-  raceNote: "Für 2 bis 6 Personen im selben WLAN.",
+  raceNote: "Für 2 bis 6 Personen, am besten im selben WLAN.",
   guest: "Mitspieler",
   youGuest: "Du spielst mit",
   stalls: "Mit dabei", // Überschrift über den Mitspielern
@@ -221,7 +221,9 @@ Object.assign(T, {
   serverNote: paragraph`
     Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
     Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
-    Namen, Spielstände und Streiche gehen direkt von Gerät zu Gerät.
+    Finden sich eure Geräte nicht direkt, helfen öffentliche Server von Cloudflare und PeerJS, die ebenfalls die
+    IP-Adresse sehen.
+    Namen, Spielstände und Streiche gehen verschlüsselt von Gerät zu Gerät.
   `,
 
   licenceNote: paragraph`

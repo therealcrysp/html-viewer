@@ -1,7 +1,7 @@
 /* Sternreise im echten Browser prüfen: node tests/steinrennen.browser.js [Ordner für Bilder] [allein|extras|gesten|weg|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {packOf, rulesOf, versionOf, serve, read: source} = require("./laden.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {packOf, rulesOf, versionOf, serve, read: source, broker} = require("./laden.js");
 const shots = process.argv[2], part = process.argv[3];
 const {createRules, makeStage, softer, partsIn, isPuzzle, pullOf} = rulesOf("sternreise", "createRules, makeStage, softer, partsIn, isPuzzle, pullOf"), KNOWN = {list: ["swap", "energy", "gift", "block", "slime", "pod", "dust", "frost", "core", "warp", "prism", "magma", "imp", "riddle", "pull"]};
 const {T} = packOf(["gemeinsam/sprache/*.js", "sternreise/sprache/*.js"], "de"), wait = ms => new Promise(done => setTimeout(done, ms));
@@ -9,16 +9,11 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
 
 (async () => {
   const {server, asked, url} = await serve();
-  const browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], clients = new Map(); let reachable = true;
+  const browser = await chromium.launch({args: ["--disable-features=WebRtcHideLocalIpsWithMdns"]}), problems = [], office = broker();
   async function device(more = {}, name = "") {
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, ...more}), page = await context.newPage();
     page.on("pageerror", e => problems.push(`${name} ${e.message}`)); page.on("console", m => { if (m.type() === "error" && !/favicon|WebSocket|Blocked autofocusing/.test(m.text())) problems.push(`${name} ${m.text()}`); });
-    await context.routeWebSocket(/peerjs/, ws => { // Verhält sich wie der PeerJS-Server
-      const id = new URL(ws.url()).searchParams.get("id"), send = m => ws.send(JSON.stringify(m)); if (!reachable) return ws.close();
-      if (clients.has(id)) return send({type: "ID-TAKEN"});
-      clients.set(id, send); ws.onClose(() => clients.delete(id)); setTimeout(() => send({type: "OPEN"}), 20);
-      ws.onMessage(t => { const m = JSON.parse(t); if (m.type === "HEARTBEAT") return; const to = clients.get(m.dst); if (to) to({...m, src: id}); else send({type: "EXPIRE", src: m.dst}); });
-    });
+    await office.attach(context);
     return page;
   }
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
@@ -324,7 +319,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     await step("Neu laden mitten im Rennen", async () => {
       const s = await calm(ben, field); await ben.reload(); await ben.click("#resume-go"); await until(() => ben.locator("#game").isVisible(), "zurück im Rennen"); const again = await calm(ben, field); assert.deepEqual([again.cells, again.score], [s.cells, s.score]);
     });
-    await step("Der Vermittlungsserver fällt aus, das Rennen läuft weiter", async () => { reachable = false; const s = await best(cleo, field); await until(async () => (await field(cleo)).count > s.count, "Zug von Cleo"); const n = await calm(cleo, field); await until(async () => (await host.textContent('.lane[data-id="2"] b')) === String(n.score), "Punkte von Cleo"); reachable = true; });
+    await step("Der Vermittlungsserver fällt aus, das Rennen läuft weiter", async () => { office.reachable = false; const s = await best(cleo, field); await until(async () => (await field(cleo)).count > s.count, "Zug von Cleo"); const n = await calm(cleo, field); await until(async () => (await host.textContent('.lane[data-id="2"] b')) === String(n.score), "Punkte von Cleo"); office.reachable = true; });
     await step("Rennen bis zum Ergebnis, danach zurück in die Lobby", async () => {
       let end = false; const run = async p => { while (!end && !await p.locator("#result").isVisible() && !await p.locator("#over").isVisible()) await best(p, field).catch(e => { if (!end) return wait(300); }); };
       const watch = until(() => host.locator("#result").isVisible(), "Ergebnis", 280000).finally(() => { end = true; }); await Promise.all([watch, ...all.map(run)]); await wait(2600);

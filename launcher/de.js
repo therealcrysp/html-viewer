@@ -69,7 +69,8 @@ Object.assign(T, {
     Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
     Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du mit anderen zusammen, sieht der öffentliche
     Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
-    Namen, Spielzüge und Punkte gehen direkt an die Geräte deiner Mitspieler.
+    Finden sich eure Geräte nicht direkt, helfen Server von Cloudflare und PeerJS, die ebenfalls die IP-Adresse sehen.
+    Namen, Spielzüge und Punkte gehen verschlüsselt an die Geräte deiner Mitspieler.
   `,
 
   privacy5: "Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.",

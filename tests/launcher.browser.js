@@ -1,7 +1,7 @@
 /* App-Launcher im echten Browser prüfen: node tests/launcher.browser.js [Ordner für Bilder] [Teil des Namens einer Prüfung]
    Braucht Playwright mit Chromium. Alle Teile laufen gleichzeitig, jeder mit eigenem Speicher.
    Fremde Server gibt es nur scheinbar: Jeder Name unter evil.test führt zu einem Lauscher auf diesem Rechner. */
-const {chromium} = require("playwright"), assert = require("node:assert/strict"), dgram = require("node:dgram"), fs = require("node:fs"), net = require("node:net"), path = require("node:path"), {serve} = require("./laden.js");
+const {chromium} = require("playwright"), assert = require("node:assert/strict"), dgram = require("node:dgram"), fs = require("node:fs"), net = require("node:net"), path = require("node:path"), {serve, broker} = require("./laden.js");
 const shots = process.argv[2];
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function until(test, what, ms = 12000) { for (const end = Date.now() + ms; Date.now() < end; await wait(50)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
@@ -60,12 +60,8 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
   const add = async (page, name) => { if (!name) return; await page.locator("#first-standard:visible,#apps .add:visible").click(); /* wartet, bis die Startseite steht */ await page.locator(".standard", {hasText: name}).click(); await page.locator("#add-dialog").waitFor({state: "hidden"}); };
   /* Zwei Geräte in je einer Sprache bis zur Anfrage an die Lobby */
   async function pair(game, ...langs) {
-    const NAMES = {Sternreise: "Звёздный рейс", Wortgarten: "Сад слов", Blitzbirne: "Шустрая груша"}, clients = new Map(), [host, ben] = await Promise.all(langs.map(async lang => {
-      const page = await device({locale: lang}); await page.context().routeWebSocket(/peerjs/, ws => { // Verhält sich wie der PeerJS-Server
-        const id = new URL(ws.url()).searchParams.get("id"), send = m => ws.send(JSON.stringify(m)); if (clients.has(id)) return send({type: "ID-TAKEN"});
-        clients.set(id, send); ws.onClose(() => clients.delete(id)); setTimeout(() => send({type: "OPEN"}), 20);
-        ws.onMessage(t => { const m = JSON.parse(t); if (m.type === "HEARTBEAT") return; const to = clients.get(m.dst); if (to) to({...m, src: id}); else send({type: "EXPIRE", src: m.dst}); });
-      });
+    const NAMES = {Sternreise: "Звёздный рейс", Wortgarten: "Сад слов", Blitzbirne: "Шустрая груша"}, office = broker(), [host, ben] = await Promise.all(langs.map(async lang => {
+      const page = await device({locale: lang}); await office.attach(page.context());
       const name = lang === "ru" ? NAMES[game] : game; await add(page, name); await page.locator(".app", {hasText: name}).click(); const app = appOf(page); await app.locator("body").waitFor(); await wait(600);
       for (const name of [/^(Weiter|Дальше)$/, /^(Los geht’s|Начать|Поехали)/]) { const b = app.getByRole("button", {name}); if (await b.count() && await b.first().isVisible()) { await b.first().click(); await wait(500); } }
       await app.locator("#multi-go").click(); await wait(400); return {page, app};

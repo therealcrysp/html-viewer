@@ -53,7 +53,7 @@ Ein Partyspiel aus 30 kurzen Minispielen. Alle bekommen dieselben Aufgaben in de
 
 Wortgarten und Sternreise hießen bis Fassung 18 und 6 Wortregen und Steinrennen. Die Speicherplätze heißen weiter so, damit niemand seinen Spielstand verliert, und die alten Adressen leiten weiter.
 
-Alle gibt es allein oder als Wettrennen für 2 bis 6 Personen im selben WLAN oder Hotspot. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
+Alle gibt es allein oder als Wettrennen für 2 bis 6 Personen, am besten im selben WLAN oder Hotspot. Die Handys suchen sich zuerst im eigenen Netz und nehmen erst dann Umwege über das Internet. Vor jedem Rennen machen sich alle bereit, erst dann kann der Spielleiter es starten. Zusammen spielen können nur gleiche Fassungen, in Wortgarten auch nur gleiche Sprachen.
 
 Kommt in einem Level von Wortgarten oder Sternreise etwas zum ersten Mal vor, zeigt davor ein kleines Feld von 4 × 4 in einer Schleife, wie es funktioniert. Das lässt sich überspringen und in den Regeln jederzeit noch einmal ansehen. Die Regeln selbst sind kurze, bebilderte Kapitel zum Aufklappen.
 
@@ -61,7 +61,7 @@ Quer gehalten füllt das Feld die ganze Höhe, alles andere steht rechts daneben
 
 Die Spiele lassen sich auf der leeren Startseite oder über das Plus als Standardapp hinzufügen. Allein laufen sie danach ohne Internet, das Spielen mit anderen braucht es nur zum Verbinden.
 
-Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse, aber keine Namen, Spielzüge oder Punkte. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
+Standardapps dürfen keine Nutzerdaten hochladen und keine personenbezogenen Daten enthalten. Einzige Ausnahme ist das Spielen mit anderen: Beim Verbinden vermittelt `0.peerjs.com` und sieht Lobby-Code und technische Verbindungsdaten wie die IP-Adresse. Finden sich die Geräte nicht direkt, helfen Server von Cloudflare (STUN) und PeerJS (TURN), die ebenfalls die IP-Adresse sehen. Namen, Spielzüge und Punkte gehen verschlüsselt von Gerät zu Gerät. Alle Dateien werden nur gelesen. Einstellungen und Spielstände bleiben im Browser, auf dem Server landet nichts.
 
 ## Aufbau
 

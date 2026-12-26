@@ -85,13 +85,15 @@ Object.assign(T, {
   // Sie laden keine Daten von dir hoch, Spielstände und Einstellungen bleiben in diesem Browser.
   // Eine Ausnahme betrifft nur den Verbindungsaufbau: Spielst du mit anderen zusammen, sieht der öffentliche
   // Server 0.peerjs.com den Lobby-Code und technische Daten wie deine IP-Adresse.
-  // Namen, Spielzüge und Punkte gehen direkt an die Geräte deiner Mitspieler.
+  // Finden sich eure Geräte nicht direkt, helfen Server von Cloudflare und PeerJS, die ebenfalls die IP-Adresse sehen.
+  // Namen, Spielzüge und Punkte gehen verschlüsselt an die Geräte deiner Mitspieler.
   privacy4: paragraph`
     Готовые приложения загружаются с этой страницы.
     Они ничего не отправляют о тебе, игры и настройки остаются в этом браузере.
     Есть одно исключение, и только для соединения: если играть с другими, открытый сервер 0.peerjs.com
     видит код комнаты и технические данные, например твой IP-адрес.
-    Имена, ходы и очки идут прямо на устройства других игроков.
+    Если устройства не находят друг друга напрямую, помогают серверы Cloudflare и PeerJS, они тоже видят IP-адрес.
+    Имена, ходы и очки идут на устройства других игроков в зашифрованном виде.
   `,
 
   // Gehören Bilder, CSS oder Skripte als eigene Dateien dazu?

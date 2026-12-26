@@ -31,4 +31,26 @@ async function serve() {
   });
   await new Promise(done => server.listen(0, done)); return {server, asked, url: `http://localhost:${server.address().port}/`};
 }
-module.exports = {root, read, packOf, rulesOf, wordsOf, beginner, versionOf, serve, LANGS};
+/* Nachbau des öffentlichen PeerJS-Servers für alle Browsertests. Wie das Vorbild reicht er Nachrichten weiter, hebt sie kurz auf, solange das Ziel fehlt,
+   lässt einen Platz nur mit demselben Schlüssel umziehen und trennt jeden, dessen Nachricht nicht die richtige Form hat.
+   reachable: false schaltet ihn ab. hold: so lange hebt er auf. asleep: Plätze, deren Gerät schläft, Nachrichten an sie gehen verloren. refused: was die falsche Form hatte */
+function broker() {
+  const seats = new Map(), waiting = [], self = {reachable: true, hold: 200, asleep: new Set(), refused: [], seats, attach};
+  const proper = ({type, dst, payload: p}) => typeof dst === "string" && p?.type === "data" && typeof p.connectionId === "string" &&
+    (type === "CANDIDATE" ? typeof p.candidate?.candidate === "string" : /^(OFFER|ANSWER)$/.test(type) && /^v=0/.test(p.sdp?.sdp) && (type === "ANSWER" || !!p.label && p.reliable === true && !!p.serialization));
+  function attach(context) {
+    return context.routeWebSocket(/peerjs/, ws => {
+      const q = new URL(ws.url()).searchParams, id = q.get("id"), token = q.get("token"), send = m => ws.send(JSON.stringify(m)), old = seats.get(id), leave = () => { if (seats.get(id) === seat) seats.delete(id); }, seat = {token, send, close() { leave(); ws.close(); }};
+      if (!self.reachable) return ws.close(); if (old && old.token !== token) { send({type: "ID-TAKEN"}); return ws.close(); }
+      if (old) { old.send({type: "ID-TAKEOVER"}); old.close(); } seats.set(id, seat); self.asleep.delete(id); ws.onClose(leave);
+      setTimeout(() => { send({type: "OPEN"}); for (const m of waiting.filter(m => m.dst === id)) { waiting.splice(waiting.indexOf(m), 1); send(m); } }, 20);
+      ws.onMessage(t => {
+        const m = {...JSON.parse(t), src: id}, to = seats.get(m.dst); if (m.type === "HEARTBEAT") return; if (!proper(m)) { self.refused.push(m); return seat.close(); }
+        if (to) { if (!self.asleep.has(m.dst)) to.send(m); return; }
+        waiting.push(m); setTimeout(() => { if (!waiting.includes(m)) return; for (const x of waiting.filter(x => x.src === id && x.dst === m.dst)) waiting.splice(waiting.indexOf(x), 1); send({type: "EXPIRE", src: m.dst, dst: id}); }, self.hold);
+      });
+    });
+  }
+  return self;
+}
+module.exports = {root, read, packOf, rulesOf, wordsOf, beginner, versionOf, serve, broker, LANGS};

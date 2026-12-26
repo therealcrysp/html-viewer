@@ -46,7 +46,7 @@ function renderLobby() {
   $("lobby-title").textContent = net.lost ? T.lost : phase === "connect" ? T.searching : phase === "ask" ? T.asked : net.host ? ready ? T.yourRace : T.opening : T.youreIn;
   $("code-card").hidden = !ready; redraw("lobby-code", room.code, () => bricks(room.code)); $("lobby-code").setAttribute("aria-label", T.code([...room.code].join(" ")));
   $("wait").hidden = inside && ready && !net.lost;
-  const mine = room.players.find(p => p.id === me); $("lobby-note").textContent = net.host ? T.codeNote : !inside ? "" : mine?.ready ? T.hostWillStart : T.readyNote;
+  const mine = room.players.find(p => p.id === me); $("lobby-note").textContent = net.host ? T.codeNote : !inside ? room.hint || "" : mine?.ready ? T.hostWillStart : T.readyNote;
   $("people-card").hidden = $("options-card").hidden = $("pet-card").hidden = !inside;
   const asking = net.host && inside ? net.asking() : [];
   redraw("requests", asking.map(a => a.token), () => asking.map(a => {

@@ -39,7 +39,7 @@ Object.assign(T, {
   hostCode: "Code vom Spielleiter",
   join: "Mitspielen",
   openRace: "Rennen eröffnen",
-  sameWifi: "Seid ihr alle im selben WLAN?",
+  sameWifi: "Am besten seid ihr alle im selben WLAN.",
   connectHelp: "Hilfe beim Verbinden",
   badCode: "Der Code besteht aus 4 Ziffern.",
   noRtc: "Dieser Browser unterstützt keine Direktverbindungen.",
@@ -54,7 +54,7 @@ Object.assign(T, {
   opening: "Rennen wird eröffnet …",
   youreIn: "Du bist dabei!",
   code: code => `Code ${code}`,
-  codeNote: "Diesen Code geben die anderen ein.",
+  codeNote: "Diesen Code geben die anderen ein. Lass das Spiel offen, bis alle da sind.",
   readyNote: "Tippe auf „Bereit“, wenn es für dich losgehen kann.",
   hostWillStart: "Der Spielleiter startet das Rennen.",
   wantsIn: name => `${name || "Jemand"} möchte mitspielen`, // in der Lobby
@@ -89,19 +89,24 @@ Object.assign(T, {
 
   /* ---------- Verbindung und Fehler ---------- */
   noServer: "Keine Verbindung zum Vermittlungsserver. Hast du gerade Internet?",
-  serverGone: "Der Vermittlungsserver hat die Verbindung getrennt. Versuch es noch einmal.",
   hostGone: "Der Spielleiter ist nicht mehr erreichbar.",
 
+  // Was der Suche nach einer Lobby im Weg steht
+  noLobby: paragraph`
+    Unter diesem Code ist gerade keine Lobby offen.
+    Stimmt der Code, und ist das Spiel auf dem anderen Handy noch offen?
+  `,
+
+  silent: "Das andere Handy antwortet nicht. Dort muss das Spiel offen und der Bildschirm an sein.",
+
   notFound: paragraph`
-    Die Geräte finden sich nicht.
-    Seid ihr alle im selben WLAN?
-    Gäste-WLANs sperren das oft.
-    Im Hotspot eines anderen Handys müssen deine mobilen Daten aus sein.
+    Die Lobby ist da, aber eure Handys finden keinen Weg zueinander.
+    Am besten geht ihr ins selbe WLAN, nur Gäste-WLANs sperren das oft.
+    Ein Hotspot klappt auch, die anderen schalten dann ihre mobilen Daten aus.
   `,
 
   hostBroke: "Die Verbindung zum Spielleiter ist abgebrochen.",
   failed: "Die Verbindung ist fehlgeschlagen.",
-  noLobby: "Es gibt keine Lobby mit diesem Code.",
   noEntry: "Du kannst dieser Lobby nicht beitreten.",
   hostClosed: "Der Spielleiter hat die Lobby geschlossen.",
 
@@ -262,7 +267,7 @@ Object.assign(T, {
   // Kapitel, die in allen Regeln stehen
   connection: {
     title: "Verbinden",
-    wifi: "Alle brauchen dasselbe WLAN, beim Beitreten auch Internet. Gäste-WLANs klappen oft nicht.",
+    wifi: "Am besten seid ihr alle im selben WLAN. Aus verschiedenen Netzen klappt es oft auch. Beim Beitreten braucht ihr Internet.",
     hotspot: "Ohne WLAN geht es mit dem Hotspot eines Handys. Die anderen schalten dann ihre mobilen Daten aus.",
     lost: "Reißt die Verbindung ab, spiel einfach weiter. Sie kommt von selbst zurück.",
   },

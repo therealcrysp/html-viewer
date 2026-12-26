@@ -25,7 +25,7 @@ Object.assign(T, {
   /* ---------- Startseite und Anzeigen ---------- */
   alone: "Allein spielen",
   together: "Zusammen spielen",
-  togetherNote: "Wettrennen für 2 bis 6 Personen im selben WLAN.",
+  togetherNote: "Wettrennen für 2 bis 6 Personen, am besten im selben WLAN.",
   looks: "Darstellung",
   guest: "Spieler",
   youGuest: "Du bist Spieler",
@@ -116,7 +116,9 @@ Object.assign(T, {
   serverNote: paragraph`
     Spielt ihr zusammen, vermittelt der öffentliche Server 0.peerjs.com beim Beitreten.
     Er sieht den Lobby-Code und technische Daten wie die IP-Adresse.
-    Namen, Wörter und Punkte gehen direkt von Gerät zu Gerät.
+    Finden sich eure Geräte nicht direkt, helfen öffentliche Server von Cloudflare und PeerJS, die ebenfalls die
+    IP-Adresse sehen.
+    Namen, Wörter und Punkte gehen verschlüsselt von Gerät zu Gerät.
   `,
 
   licenceNote: paragraph`
