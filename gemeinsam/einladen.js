@@ -10,7 +10,7 @@ const inviteLink = () => `${packs.ort || location.origin + location.pathname}#${
   d.id = "invite"; title.id = "invite-title"; note.id = "invite-note"; code.id = "qr"; guests.id = "guests"; send.id = "invite-send"; open.id = "invite-open"; close.dataset.close = "";
   d.setAttribute("aria-labelledby", title.id); code.setAttribute("role", "img"); code.setAttribute("aria-label", T.qrLabel); guests.setAttribute("role", "status");
   send.innerHTML = icon("M12 14.500V3.500M7.500 8L12 3.500 16.500 8M6 12.500v6.500a1.500 1.500 0 0 0 1.500 1.500h9a1.500 1.500 0 0 0 1.500-1.500v-6.500"); send.append(make("span")); open.innerHTML = icon(GUEST); open.append(T.invite); top.append(title, close); d.append(top, note, code, send, guests);
-  d.onclose = () => $("code-card").after($("requests")); document.body.append(d); $("code-card").append(open);
+  document.body.append(d); $("code-card").append(open);
 }
 /* Das Muster in ganzen Bildpunkten, damit die Kamera es gut lesen kann. Die drei Ecken sind abgerundet. */
 function drawQr(rows, room) {
@@ -20,7 +20,7 @@ function drawQr(rows, room) {
 }
 function openInvite() {
   const d = $("invite"); $("invite-note").textContent = T.inviteNote; $("qr").innerHTML = drawQr(qr(inviteLink()), Math.min(236, innerWidth - 110, innerHeight * .46)); $("invite-send").lastChild.textContent = navigator.share ? T.sendLink : T.copyLink;
-  $("qr").before($("requests")); d.showModal(); d.scrollTop = 0; // Wer anklopft, ist auch hier zu sehen
+  const spot = make("i"); spot.hidden = true; $("requests").replaceWith(spot); $("qr").before($("requests")); d.onclose = () => spot.replaceWith($("requests")); d.showModal(); d.scrollTop = 0; // Wer anklopft, ist auch hier zu sehen
 }
 /* Wer schon da ist, steht unter dem QR-Code. */
 function showGuests() {

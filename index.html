@@ -20,7 +20,7 @@
 <!-- So sieht ein verschickter Link aus. Die Vorschau entsteht ohne Skripte, deshalb steht ihr Text hier und nur auf Deutsch. -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="App-Launcher">
-<meta property="og:description" content="Drei Spiele für zwischendurch, allein oder zusammen mit anderen">
+<meta property="og:description" content="Vier Spiele für zwischendurch, allein oder zusammen mit anderen">
 <meta property="og:image" content="https://therealcrysp.github.io/html-viewer/launcher/vorschau.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -60,7 +60,7 @@ h3{font-size:15px;margin:20px 0 8px;color:var(--muted)}
 #more{margin-top:36px}#apps[hidden]+#more{margin-top:0}#more .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}#more h2{margin:0}#offers,#standards{display:grid;gap:12px;margin:12px 0}
 .standard{--art:var(--fill);--ink:var(--text);display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:24px;background:var(--art);color:var(--ink);font-weight:500;text-align:left}.standard:active{opacity:1;transform:scale(.98)}.standard .icon{width:64px;height:64px}.standard>span{flex:1;min-width:0}.standard b,.standard span span{display:block}.standard b{font-size:19px;line-height:1.25}.standard span span{margin-top:1px;font-size:14px;line-height:1.3;text-wrap:balance}
 .standard i{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:#1a2a52}.standard .play{fill:currentColor}.standard.busy i{background:conic-gradient(var(--ink) calc(var(--done)*1turn),color-mix(in srgb,var(--ink) 24%,transparent) 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 6px),#000 calc(100% - 5px))}
-.wortgarten{--art:linear-gradient(115deg,#bfe3ff,#d3f2b4);--ink:#15304a}.sternreise{--art:linear-gradient(115deg,#241058,#6a32b8);--ink:#fff}.blitzbirne{--art:linear-gradient(115deg,#ffd64a,#ffa6c6);--ink:#2a1745}
+.wortgarten{--art:linear-gradient(115deg,#bfe3ff,#d3f2b4);--ink:#15304a}.sternreise{--art:linear-gradient(115deg,#241058,#6a32b8);--ink:#fff}.blitzbirne{--art:linear-gradient(115deg,#ffd64a,#ffa6c6);--ink:#2a1745}.quatschkopf{--art:linear-gradient(115deg,#0b5d70,#107d74);--ink:#fff}
 #tip{margin-top:20px;padding:12px 14px 14px;border-radius:24px;background:var(--panel)}#tip div{display:flex;align-items:center;gap:12px;min-height:44px}#tip img{flex:none;width:44px;height:44px;border-radius:10px}#tip b{flex:1;min-width:0;line-height:1.25}#tip p{margin:8px 0 0;line-height:1.35}#tip p b{color:var(--text)}#tip p svg{width:18px;height:18px;margin:0 1px;color:var(--accent);vertical-align:-3px}#tip-go{min-height:44px;margin-top:12px}#tip .x{margin:-10px -10px auto 0;background:none}
 #about{display:grid;place-items:center;width:44px;padding:0;margin:0 auto 0 4px}#about svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* Sprache: Flagge oben rechts, dahinter die Auswahl */
@@ -664,25 +664,26 @@ const STANDARD = [
   {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 32},
   {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 17},
   {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 4},
+  {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 1},
 ];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
 /* Wurde das Spiel früher selbst als Datei geöffnet, wird diese App übernommen statt doppelt angelegt. */
 const own = (list, s) => list.find(a => !isStandard(a) && mainName(a) === s.file && s.former.includes(look(a).auto));
-/* Holt die Startseite und alles, was sie nennt. Sprachpakete kommen in allen Sprachen mit, damit man auch ohne Internet wechseln kann. */
-const parse = text => new DOMParser().parseFromString(text, "text/html"), pathOf = (s, ref) => new URL(ref, `https://app/${s.id}/`).pathname.slice(1), packsOf = (doc, langs) => { const {pakete, spaeter = ""} = doc.querySelector("script[data-pakete]").dataset; return langs.flatMap(l => [pakete, spaeter].map(p => p.replaceAll("*", l).split(" ").filter(Boolean))); };
+/* Holt die Startseite und alles, was sie nennt. Sprachpakete kommen in allen Sprachen mit, damit man auch ohne Internet wechseln kann. tongues: die Sprachen einer App, nicht jede gibt es in allen. */
+const parse = text => new DOMParser().parseFromString(text, "text/html"), pathOf = (s, ref) => new URL(ref, `https://app/${s.id}/`).pathname.slice(1), tongues = doc => doc.querySelector("script[data-pakete]").dataset.sprachen?.split(" ") || LANGS, packsOf = (doc, langs) => { const {pakete, spaeter = ""} = doc.querySelector("script[data-pakete]").dataset; return langs.flatMap(l => [pakete, spaeter].map(p => p.replaceAll("*", l).split(" ").filter(Boolean))); };
 async function fetchFiles(s, step) {
   let count = 0, total = 50; const load = async (path, name = path) => { const r = await fetch(`${path}?v=${s.version}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const buffer = await r.arrayBuffer(); step?.(++count / total); return {name, type: "", buffer}; };
   const main = await load(`${s.id}/index.html`, s.file), doc = parse(decode(main.buffer));
-  const refs = [...[...doc.querySelectorAll('script[src],link[href]:not([rel="apple-touch-icon"])')].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, LANGS).flat()];
+  const refs = [...[...doc.querySelectorAll('script[src],link[href]:not([rel="apple-touch-icon"])')].map(e => e.getAttribute("src") || e.getAttribute("href")), ...packsOf(doc, tongues(doc)).flat()];
   const paths = [...new Set(refs.map(ref => pathOf(s, ref)))]; total = paths.length + 1; return [main, ...await Promise.all(paths.map(path => load(path)))];
 }
 /* Setzt eine Standardapp in der gewählten Sprache zu einer Seite zusammen. */
 function weave(app, s) {
-  const doc = parse(decode(app.files.find(f => f.name === s.file).buffer)), text = ref => decode(app.files.find(f => f.name === pathOf(s, ref)).buffer), [first, late] = packsOf(doc, [LANG]);
+  const doc = parse(decode(app.files.find(f => f.name === s.file).buffer)), text = ref => decode(app.files.find(f => f.name === pathOf(s, ref)).buffer), lang = tongues(doc).includes(LANG) ? LANG : "de", [first, late] = packsOf(doc, [lang]);
   const script = ref => Object.assign(doc.createElement("script"), {textContent: text(ref)}), scripts = [...doc.querySelectorAll("script[src]")];
   for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) l.replaceWith(Object.assign(doc.createElement("style"), {textContent: text(l.getAttribute("href"))}));
-  for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = LANG; n.dataset.ort = new URL(`${s.id}/`, location.href).href; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
+  for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = lang; n.dataset.ort = new URL(`${s.id}/`, location.href).href; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
   for (const l of doc.querySelectorAll("link")) l.remove();
   const rule = doc.querySelector('meta[http-equiv="Content-Security-Policy"]'); rule.content = rule.content.replace("script-src 'self'", "script-src 'unsafe-inline'").replace("style-src 'self'", "style-src");
   return `<!doctype html>${doc.documentElement.outerHTML}`;

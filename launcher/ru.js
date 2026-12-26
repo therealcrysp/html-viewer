@@ -39,6 +39,13 @@ Object.assign(T, {
       // Das Partyspiel: verrückte Minispiele um die Wette
       text: "Смешные задания наперегонки для компании",
     },
+
+    quatschkopf: {
+      title: "Quatschkopf", // Quatschkopf
+
+      // Das Kartenspiel als Gruppenchat
+      text: "Карты в общем чате, игра на немецком",
+    },
   },
 
   /* ---------- Startseite ---------- */
@@ -165,11 +172,11 @@ Object.assign(T, {
   neverOpened: "ещё не открывали", // noch nicht geöffnet
 
   /* ---------- Wofür ist diese App ---------- */
-  // Hier findest du drei Spiele für zwischendurch, allein oder zusammen mit anderen.
+  // Hier findest du vier Spiele für zwischendurch, allein oder zusammen mit anderen.
   // Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
   // Sie liegen dann wie Apps auf dieser Seite.
   aboutText: paragraph`
-    Здесь есть три игры, чтобы сыграть в свободную минуту, в одиночку или вместе с другими.
+    Здесь есть четыре игры, чтобы сыграть в свободную минуту, в одиночку или вместе с другими.
     А ещё сюда можно добавить свои небольшие программы: игру, список или калькулятор.
     Они будут лежать на этой странице, как приложения.
   `,

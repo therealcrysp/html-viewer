@@ -44,6 +44,11 @@ function apply() {
 function leaveRace() { if (race) GAME.leave(); race = null; }
 const renderRace = () => GAME.render();
 setInterval(() => { if (race && room?.phase === "race") GAME.tick?.(); }, 250);
+/* Wer mit dem Code anklopft, wird erst zugelassen. */
+const showRequests = asking => redraw("requests", asking.map(a => a.token), () => asking.map(a => {
+  const card = make("div", "card"), two = make("div", "two");
+  card.append(make("h2", "", T.wantsIn(a.name))); two.append(button(T.refuse, "second", () => net.refuse(a)), button(T.admit, "", () => net.admit(a))); card.append(two); return card;
+}));
 function renderLobby() {
   const {phase} = room, inside = phase === "lobby", ready = !net.host || net.ready;
   $("lobby-title").textContent = net.lost ? T.lost : phase === "connect" ? T.searching : phase === "ask" ? T.asked : net.host ? ready ? T.yourRace : T.opening : T.youreIn;
@@ -51,11 +56,7 @@ function renderLobby() {
   $("wait").hidden = inside && ready && !net.lost; $("invite-open").hidden = !net.host; if (net.host) showGuests();
   const mine = room.players.find(p => p.id === me); $("lobby-note").textContent = net.host ? T.codeNote : !inside ? room.hint || "" : mine?.ready ? T.hostWillStart : T.readyNote;
   $("people-card").hidden = $("options-card").hidden = $("pet-card").hidden = !inside;
-  const asking = net.host && inside ? net.asking() : [];
-  redraw("requests", asking.map(a => a.token), () => asking.map(a => {
-    const card = make("div", "card"), two = make("div", "two");
-    card.append(make("h2", "", T.wantsIn(a.name))); two.append(button(T.refuse, "second", () => net.refuse(a)), button(T.admit, "", () => net.admit(a))); card.append(two); return card;
-  }));
+  showRequests(net.host && inside ? net.asking() : []);
   redraw("people", [room.players.map(p => [p.id, p.name, p.online, p.ready, petOf(p)]), me, net.host], () => [...Array(SEATS).keys()].map(id => {
     const p = room.players.find(p => p.id === id), stall = make("div", `stall p${id}${p ? " full" : ""}${p && !p.online ? " off" : ""}`);
     if (!p) { stall.append(make("span", "free", T.free)); return stall; }
