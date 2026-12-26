@@ -664,7 +664,7 @@ const STANDARD = [
   {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 33},
   {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 17},
   {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 4},
-  {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 1},
+  {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 2},
 ];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);

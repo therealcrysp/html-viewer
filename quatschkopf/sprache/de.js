@@ -210,9 +210,9 @@ Object.assign(T, {
 
     cards: {
       title: "Deine Karten",
-      pool: "Alle ziehen aus demselben Stapel, und jede Karte gibt es nur einmal.",
-      used: "Gespielte Karten kommen auf einen Ablagestapel. Erst wenn alle anderen weg sind, kommen sie wieder.",
-      swap: "Zweimal pro Spiel tauschst du alle sieben Karten gegen neue.",
+      pool: "Zu jeder Frage siehst du sieben Karten, die dazu passen. Jede Karte gibt es nur einmal.",
+      used: "Gespielte Karten kommen auf einen Ablagestapel. Erst wenn die anderen aufgebraucht sind, kommen sie wieder.",
+      swap: "Zweimal pro Spiel tauschst du deine sieben Karten gegen neue.",
       own: "Einmal pro Spiel schreibst du selbst eine Antwort.",
       pair: "Manche Fragen brauchen zwei Antworten. Die Reihenfolge zählt.",
       back: "Solange noch jemand schreibt, kannst du deine Nachricht zurückholen.",

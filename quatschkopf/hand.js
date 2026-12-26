@@ -24,10 +24,10 @@ function drawUnder(v) {
   drawHand(v, mode);
 }
 function drawHand(v, mode) {
-  const kind = mode === "ask" ? "asks" : mode === "write" || mode === "wait" && v.hand.length ? "cards" : "", live = mode === "write", box = $("hand"); box.dataset.kind = kind; box.hidden = !kind; box.classList.toggle("idle", !live && kind === "cards");
-  redraw("hand", [kind, kind === "asks" ? v.offer : v.hand, live && [v.swaps, v.jokers]], () => kind === "asks" ? v.offer.map((a, n) => { const b = button("", `offer ${ASKS[a].kind}`, () => { if (b.disabled) return; for (const x of box.children) x.disabled = true; sound.send(); act({do: "ask", n}); }), tag = TAGS[ASKS[a].kind]; if (tag) b.append(make("small", "", tag())); b.append(make("span", "", ASKS[a].text)); return b; })
-    : !kind ? [] : [...v.hand.map(c => { const b = button(cardText(c), `chip ${CARDS[c].kind}`, () => pickCard(c)); b.dataset.card = c; if (CARDS[c].kind === "sound") b.insertAdjacentHTML("afterbegin", glyph(VOICE)); return b; }), ...live && v.jokers ? [extra(PENCIL, T.writeOwn, "", openOwn)] : [], ...live && v.swaps ? [extra(SWAP, T.newCards, T.stillN(v.swaps), swapHand)] : []]);
-  for (const b of box.querySelectorAll(".chip")) { const at = draft.indexOf(+b.dataset.card); b.disabled = !live; b.setAttribute("aria-pressed", at >= 0); }
+  const kind = mode === "ask" ? "asks" : mode === "write" ? "cards" : "", box = $("hand"); box.dataset.kind = kind; box.hidden = !kind;
+  redraw("hand", [kind, kind === "asks" ? v.offer : v.hand, [v.swaps, v.jokers]], () => kind === "asks" ? v.offer.map((a, n) => { const b = button("", `offer ${ASKS[a].kind}`, () => { if (b.disabled) return; for (const x of box.children) x.disabled = true; sound.send(); act({do: "ask", n}); }), tag = TAGS[ASKS[a].kind]; if (tag) b.append(make("small", "", tag())); b.append(make("span", "", ASKS[a].text)); return b; })
+    : !kind ? [] : [...v.hand.map(c => { const b = button(cardText(c), `chip ${CARDS[c].kind}`, () => pickCard(c)); b.dataset.card = c; if (CARDS[c].kind === "sound") b.insertAdjacentHTML("afterbegin", glyph(VOICE)); return b; }), ...v.jokers ? [extra(PENCIL, T.writeOwn, "", openOwn)] : [], ...v.swaps ? [extra(SWAP, T.newCards, T.stillN(v.swaps), swapHand)] : []]);
+  for (const b of box.querySelectorAll(".chip")) { const at = draft.indexOf(+b.dataset.card); b.setAttribute("aria-pressed", at >= 0); }
 }
 const extra = (d, label, note, action) => { const b = button("", "extra", action); b.innerHTML = glyph(d); b.append(make("span", "", label)); if (note) b.append(make("small", "", note)); return b; };
 
