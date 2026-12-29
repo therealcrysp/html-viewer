@@ -47,6 +47,17 @@ function fertile(size, holes) {
   const useful = c => [[0, 1], [1, 0], [1, 1], [1, -1]].some(([dr, dc]) => [0, 1, 2, 3].some(i => [0, 1, 2, 3].every(j => on(row(c) + (j - i) * dr, c % size + (j - i) * dc))));
   return field.length >= 34 && field.every(useful) && partsOf(size, on, true).length === 1;
 }
+/* Neue Buchstaben kommen nur vom Rand und fallen wie Sand. Prüft, ob sie gleich genug Felder erreichen und nach und nach jedes, wenn man wegräumt, woran man herankommt. So wird kein Level mittendrin leer oder unschaffbar. */
+const AIRY = 24;
+function airy(size, cells) {
+  const {beside} = rulesFor(size, "leicht"), left = new Set(cells.flatMap((l, c) => l === FROST || isFixed(l) ? [c] : [])), reached = new Set(), at = (r, k) => k >= 0 && k < size && reached.has(r * size + k);
+  for (let first = true, more = true; more; first = false) {
+    more = false; cells.forEach((l, c) => { if (l === HOLE || left.has(c) || reached.has(c)) return; const r = c / size | 0, k = c % size; let up = r - 1; while (up >= 0 && cells[up * size + k] === HOLE) up--; if (up < 0 || at(up, k) || at(r - 1, k - 1) || at(r - 1, k + 1)) { reached.add(c); more = true; } });
+    if (first && reached.size < AIRY) return false; const bound = [...left].some(c => ROOTS.includes(cells[c]));
+    for (const c of left) if (cells[c] === VINE ? !bound : beside(c).some(x => reached.has(x))) { left.delete(c); more = true; }
+  }
+  return reached.size === cells.filter(l => l !== HOLE).length;
+}
 /* Eine freie Form: ein Umriss oder zwei, vereint oder geschnitten. Extra Löcher sind gespiegelt. */
 function invent(dice, stage) {
   const chance = p => roll(dice) < p, size = oneOf(dice, [7, 8, 8]), m = (size - 1) / 2, names = Object.keys(OUTLINES), one = OUTLINES[oneOf(dice, names)], two = OUTLINES[oneOf(dice, names)], way = stage < 5 ? 0 : Math.floor(roll(dice) * 4), flip = chance(.5) ? -1 : 1, holes = new Set();
@@ -84,7 +95,7 @@ function sketch(base, stage, round, load = 1) { // load: Umfang der Aufgaben
     if (stage >= FROM.worm && chance(.2)) for (const c of mingle(dice, field.filter(c => top(c) && cells[c] === null)).slice(0, between(1, 2))) cells[c] = WORM;
   }
   if (wants("seed") && !cells.includes(SEED)) for (const c of mingle(dice, field.filter(c => top(c) && cells[c] === null && under(c) > 3)).slice(0, stage < 9 ? 2 : between(3, stage < 25 ? 3 : stage < 60 ? 4 : 5))) cells[c] = SEED;
-  const count = test => cells.filter(test).length, goals = [], letters = T.letters.goals; if (count(l => l === null || l === FROST) < 28 || cells.includes(VINE) && !cells.some(l => ROOTS.includes(l))) return null;
+  const count = test => cells.filter(test).length, goals = [], letters = T.letters.goals; if (count(l => l === null || l === FROST) < 28 || cells.includes(VINE) && !cells.some(l => ROOTS.includes(l)) || !airy(size, cells)) return null;
   for (const type of kinds) {
     if (type === "score") goals.push({type, need: Math.round((130 + 150 * more) * half * 64 / size ** 2 / 5) * 5});
     if (type === "letter") { const n = stage < 6 ? 2 : between(2, 3); for (const what of mingle(dice, Object.keys(letters)).slice(0, n)) goals.push({type, what, need: Math.max(2, Math.min(18, Math.round(letters[what] * (1.1 + .7 * more) * half * (n > 2 ? .8 : 1))))}); }
@@ -148,8 +159,8 @@ function* puzzleSteps(lex, base, stage) {
   return good.length ? good.reduce((a, b) => b.charm > a.charm ? b : a) : null;
 }
 function* riddle(lex, dice, stage, turns) {
-  const chance = p => roll(dice) < p, size = oneOf(dice, turns > 2 ? [6, 6] : [6, 7]), R = rulesFor(size, "leicht"), own = {...lex, tips: lex.deal.leicht.tips}, wide = size - oneOf(dice, [0, 0, 1]), cells = Array(size * size).fill(HOLE), high = Array.from({length: size}, (_, k) => k < wide ? 3 + Math.floor(roll(dice) * (size > 6 ? 3 : 2)) : 0), tall = Math.max(...high) + 1;
-  /* Säulen verschiedener Höhe, darüber freie Felder. Die Buchstaben legt das Spiel selbst so aus, dass Wörter darin stecken. */
+  const chance = p => roll(dice) < p, size = oneOf(dice, turns > 2 ? [6, 6] : [6, 7]), R = rulesFor(size, "leicht"), own = {...lex, tips: lex.deal.leicht.tips}, wide = size - oneOf(dice, [0, 0, 1]), cells = Array(size * size).fill(HOLE), high = []; for (let k = 0; k < size; k++) { const h = 3 + Math.floor(roll(dice) * (size > 6 ? 3 : 2)), last = high[k - 1] ?? h; high.push(k < wide ? Math.max(last - 1, Math.min(last + 1, h)) : 0); } const tall = Math.max(...high) + 1;
+  /* Säulen verschiedener Höhe, darüber freie Felder. Nachbarn unterscheiden sich um höchstens einen Stein, sonst würden sie wie Sand abrutschen. Die Buchstaben legt das Spiel selbst so aus, dass Wörter darin stecken. */
   for (let k = 0; k < wide; k++) for (let r = Math.max(0, size - tall); r < size; r++) cells[r * size + k] = size - r > high[k] ? HOLE : null;
   if (cells.filter(l => l === null).length < 18) return null; const deal = R.create(own, Math.floor(roll(dice) * 1e9), {solo: true, trial: true, plan: {stage, fuel: 9, cells, goals: [{type: "long", what: 5, need: 9}]}});
   for (let k = 0; k < wide; k++) for (let r = Math.max(0, size - tall); r < size; r++) if (size - r > high[k]) deal.cells[r * size + k] = EMPTY;

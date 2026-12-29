@@ -145,18 +145,19 @@ function soak(cells, time) {
 const wither = (list, start) => list.forEach((t, i) => crack(t, true, start + i * 45));
 const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
 function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); jumps = []; onWay.clear(); aloft = 0; flier?.remove(); roost = flier = null; [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.plus,.flying").forEach(e => e.remove()); }
-/* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Der unterste neue Stein einer Spalte ist der, der schon über dem Feld wartet,
+/* moves: {from, to, way}, siehe collapse in regeln.js. Ordnet die Steine sofort neu, gefallen wird erst nach release. Der unterste neue Stein einer Spalte ist der, der schon über dem Feld wartet,
    die übrigen bleiben unsichtbar, bis sie an der Reihe sind. */
 function shift(moves) {
   const next = [], hide = (t, col) => { t.at = -1; place(t, col - 3 * SIZE); return t; };
   for (const m of moves) {
-    const col = m.to % SIZE;
+    const col = m.to % SIZE, before = m.way && m.from >= 0 && tiles[m.from];
     if (m.from >= 0) next[m.to] = tiles[m.from];
     else if (m.from === col - SIZE && queue[col]) { // Den Buchstaben sieht man noch nicht, er steht erst jetzt fest
       const t = next[m.to] = queue[col], as = makeTile(state.cells[m.to]); queue[col] = null; as.remove();
       t.className = as.className; t.kind = as.kind; t.firstChild.replaceChildren(...as.firstChild.childNodes); t.removeAttribute("aria-hidden"); if (state.goals) hide(t, col);
     }
-    else { const t = next[m.to] = hide(makeTile(state.cells[m.to]), col); t.grow = m.grow; }
+    else next[m.to] = hide(makeTile(state.cells[m.to]), col);
+    if (m.way) next[m.to].way = [...before && before.at !== m.from ? before.way || [before.at < 0 ? (topRow(col) - 1) * SIZE + m.from % SIZE : before.at] : [], ...m.way]; // Fällt er noch vom Zug davor, geht es von dort aus weiter
   }
   if (!state.still) for (let col = 0; col < SIZE; col++) if (!queue[col]) { queue[col] = hide(makeTile(state.next[col]), col); queue[col].setAttribute("aria-hidden", "true"); }
   tiles = next; showHay(); if (playing()) for (const c of state.fuse || []) if (tiles[c]) { armed.add(tiles[c]); tiles[c].classList.add("armed"); } // Diese Extras brennen schon und zünden, sobald alles liegt
@@ -177,23 +178,33 @@ function groundArt(size, cells, dry = [], shaped = false) {
 }
 /* Hält Spalten an, bis alles in ihnen geplatzt ist. Erst wenn die letzte Sperre weg ist, fällt die Spalte. */
 const columns = cells => [...new Set(cells.map(c => c % SIZE))], topRow = col => { let n = 0; while (n < SIZE && state.cells[n * SIZE + col] === HOLE) n++; return n; }; // Oberste Zeile, die zum Feld gehört
+/* Alle Felder, die ein Zug in Bewegung bringt. Fällt etwas schräg, gehören beide Spalten dazu. */
+const tossed = moves => moves.flatMap(m => m.from === m.to ? [] : [m.to, ...m.way?.filter(c => c >= 0) || []]);
 function hold(cols) { dim(); busy = true; moving++; for (const c of cols) holds[c]++; }
 function release(cols) { moving--; drop(cols.filter(c => !--holds[c])); rest(); }
+/* Lässt einen Stein seinem Weg folgen, auch schräg. way: sein Feld nach jedem Schritt, to setzt ihn ans Ziel. Neue Steine (fresh) sieht man erst, wenn sie losfallen, andere starten, wo sie gerade zu sehen sind. Liefert die Dauer. */
+const FALL_STEP = 62; // Millisekunden je Feld
+function trickle(tile, way, size, to, fresh = false) {
+  if (calm.matches) { to(); return 0; } const from = getComputedStyle(tile).transform, start = way.findIndex(c => c !== way[0]) - 1, ms = FALL_STEP * (way.length - 1);
+  const frames = way.map((c, i) => ({transform: `translate(${(c % size + size) % size * 100}%,${Math.floor(c / size) * 100}%)`, opacity: +(i > start || !fresh)})); if (!fresh) frames[0].transform = from;
+  to(); tile.glide = tile.animate(frames, {duration: ms}); return ms;
+}
 /* Je weiter der Weg, desto länger der Fall. */
 function drop(cols) {
   const own = round, falling = cols.map(col => Array.from({length: SIZE}, (_, r) => r * SIZE + col).filter(c => tiles[c] && tiles[c].at !== c)).filter(l => l.length);
   for (const cells of falling) {
-    const col = cells[0] % SIZE, top = topRow(col), fresh = cells.filter(c => tiles[c].at < 0 && !tiles[c].grow), n = fresh.length; if (!n) continue;
+    const col = cells[0] % SIZE, top = topRow(col), fresh = cells.filter(c => tiles[c].at < 0 && !tiles[c].way), n = fresh.length; if (!n) continue;
     fresh.forEach((c, i) => { tiles[c].at = (i - n + top) * SIZE + col; place(tiles[c], tiles[c].at); if (top && !calm.matches) tiles[c].firstChild.animate([{opacity: 0}, {opacity: 1}], 170 + 45 * n); }); // Beginnt das Feld weiter unten, tauchen sie aus dem Himmel auf
     if (queue[col]) place(queue[col], col - (n + 1) * SIZE); // Der nächste Stein rückt mit nach
   }
   if (falling.length) $("field").offsetWidth;
   for (const cells of falling) {
-    const id = ++falls, own2 = cells.map(c => tiles[c]), col = cells[0] % SIZE, n = cells.filter(c => tiles[c].at < topRow(col) * SIZE && !tiles[c].grow).length; let longest = 0; moving++;
+    const id = ++falls, own2 = cells.map(c => tiles[c]), col = cells[0] % SIZE, n = cells.filter(c => tiles[c].at < topRow(col) * SIZE && !tiles[c].way).length; let longest = 0; moving++;
     if (n && queue[col]) place(queue[col], col - SIZE, 170 + 45 * n);
     for (const c of cells) {
       const t = tiles[c]; t.fall = id;
-      if (t.grow) { t.grow = false; t.at = c; place(t, c); longest = Math.max(longest, 260); if (!calm.matches) t.firstChild.animate([{transform: "translateY(45%) scale(0)"}, {transform: "translateY(-6%) scale(1.12)", offset: .7}, {transform: "none"}], {duration: 260, easing: "ease-out"}); continue; } // Unter Eis fällt nichts nach, dort wächst es aus dem Boden
+      if (t.glide?.playState === "running") t.way ??= Array.from({length: Math.floor((c - t.at) / SIZE) + 1}, (_, i) => t.at + i * SIZE); // Noch unterwegs: Der neue Weg schließt an
+      if (t.way) { longest = Math.max(longest, trickle(t, t.way.at(-1) === c ? t.way : [...t.way, c], SIZE, () => place(t, c), t.at < 0)); t.at = c; t.way = null; continue; }
       const ms = 170 + 45 * Math.floor((c - t.at) / SIZE); longest = Math.max(longest, ms); place(t, c, ms); t.at = c;
     }
     pause(longest).then(() => { if (own !== round) return; for (const t of own2) if (t.fall === id) t.fall = 0; moving--; rest(); });
