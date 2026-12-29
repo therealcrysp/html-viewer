@@ -42,8 +42,8 @@ async function searchGoogle(at) {
   }));
   return {places: kinds.flatMap(k => k.places), full: kinds.filter(k => k.full).map(k => k.type)};
 }
-/* Fotos und Bewertungen zeigt Googles eigener Baustein „Places UI Kit“. Mit dem kostenlosen Demo-Schlüssel gibt es sie nur dort, die Places API lässt sie dann einfach weg.
-   Sein Skript kommt erst auf Wunsch, fragt selbst weiter bei Google an und holt die Bilder von lh3.googleusercontent.com. Es nimmt je Seitenaufruf nur einen Schlüssel an, kitKey merkt sich welchen. */
+/* Vorschaubilder, Fotos und Bewertungen zeigt Googles eigener Baustein „Places UI Kit“. Mit dem kostenlosen Demo-Schlüssel gibt es sie nur dort, die Places API lässt sie dann einfach weg.
+   Sein Skript kommt erst, wenn die erste Karte zu sehen ist, fragt selbst weiter bei Google an und holt die Bilder von lh3.googleusercontent.com. Es nimmt je Seitenaufruf nur einen Schlüssel an, kitKey merkt sich welchen. */
 let kit = null, kitKey = "";
 function loadKit() {
   if (source() !== "google") return Promise.reject(new SearchError(T.isOff));
@@ -57,7 +57,7 @@ function loadKit() {
 
 /* Ist Google an, gilt nur Google. Ohne Schlüssel wird dann gar nicht gesucht. */
 const source = () => settings.google ? settings.key ? "google" : "" : settings.osm ? "osm" : "";
-/* Bis der Standort sich ändert, wird je Quelle nur einmal gefragt. Hier liegt schon die laufende Anfrage, damit schnelles Umschalten nicht doppelt fragt.
+/* Bis der Standort sich ändert, wird je Quelle nur einmal gefragt, auch nach Vorschaubildern. Hier liegt schon die laufende Anfrage, damit schnelles Umschalten nicht doppelt fragt.
    Scheitert sie, fliegt sie wieder raus, dann fragt der nächste Versuch neu. */
 let found = {};
 function search(from) {

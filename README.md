@@ -69,7 +69,7 @@ Alle Dienste sind von sich aus aus und haben in den Einstellungen je einen Schal
 
 - **OpenStreetMap:** fragt Private.coffee (Overpass), je Standort einmal für alle Arten. Es bekommt den auf etwa 1 km gerundeten Standort und den Umkreis. Entfernung, Auswahl und Reihenfolge rechnet das Gerät.
 - **Adressen:** Die eingegebene Adresse geht an Nominatim von OpenStreetMap.
-- **Google:** nur mit eigenem Schlüssel, der kostenlose Demo-Schlüssel genügt. Ein anderer braucht „Places API (New)“, „Maps JavaScript API“ und „Places UI Kit“. Zeigt auch Bewertungen und Preise. Google bekommt den gerundeten Standort, den Umkreis und den Schlüssel. Fotos und Bewertungstexte kommen erst auf Wunsch in den Einzelheiten, dafür lädt die App Googles Baustein „Places UI Kit“.
+- **Google:** nur mit eigenem Schlüssel, der kostenlose Demo-Schlüssel genügt. Ein anderer braucht „Places API (New)“, „Maps JavaScript API“ und „Places UI Kit“. Zeigt auch Bewertungen und Preise. Google bekommt den gerundeten Standort, den Umkreis und den Schlüssel. Vorschaubilder in der Liste kommen über Googles Baustein „Places UI Kit“, erst wenn eine Karte zu sehen ist, je Lokal eine Abfrage bis zur nächsten Suche. Mehr Fotos und Bewertungstexte lädt er auf Wunsch in den Einzelheiten.
 
 Der Standort wird nicht gespeichert. Schlüssel und Auswahl bleiben im Browser. Wer die frühere einzelne Datei `Restaurant_Finder.html` im Launcher hatte, behält beides.
 

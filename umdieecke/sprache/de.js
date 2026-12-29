@@ -211,7 +211,8 @@ Object.assign(T, {
 
   googleNote: paragraph`
     Ersetzt OpenStreetMap und zeigt auch Bewertungen, Preise und Fotos. Sendet deinen auf etwa 1 km
-    gerundeten Standort, den Umkreis und deinen Schlüssel an Google.
+    gerundeten Standort, den Umkreis und deinen Schlüssel an Google. Jedes Vorschaubild in der Liste
+    zählt als eine Abfrage zu deinem Google-Kontingent.
   `,
 
   key: "Dein Google-Schlüssel",
@@ -225,8 +226,9 @@ Object.assign(T, {
   keyHow: "So bekommst du einen Schlüssel",
 
   keyTry: paragraph`
-    Am einfachsten: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Fotos und Bewertungen
-    lädst du damit in den Einzelheiten eines Lokals. Die Zahl der Abfragen pro Tag ist begrenzt.
+    Am einfachsten: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Vorschaubilder
+    kommen damit von selbst, Bewertungen und mehr Fotos lädst du in den Einzelheiten eines Lokals. Die Zahl
+    der Abfragen pro Tag ist begrenzt.
   `,
 
   keyTryLink: "Demo-Schlüssel holen",

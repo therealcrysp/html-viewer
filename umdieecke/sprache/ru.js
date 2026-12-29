@@ -229,10 +229,12 @@ Object.assign(T, {
   googleSwitch: "Искать через Google", // Über Google suchen
 
   // Ersetzt OpenStreetMap und zeigt auch Bewertungen, Preise und Fotos. Sendet deinen auf etwa 1 km gerundeten
-  // Standort, den Umkreis und deinen Schlüssel an Google.
+  // Standort, den Umkreis und deinen Schlüssel an Google. Jedes Vorschaubild in der Liste zählt als eine Abfrage zu
+  // deinem Google-Kontingent.
   googleNote: paragraph`
     Заменяет OpenStreetMap и показывает ещё оценки, цены и фото. Отправляет твоё место, округлённое
-    примерно до 1 км, радиус поиска и твой ключ в Google.
+    примерно до 1 км, радиус поиска и твой ключ в Google. Каждая миниатюра в списке расходует один
+    запрос из твоего лимита Google.
   `,
 
   key: "Твой ключ Google", // Dein Google-Schlüssel
@@ -243,11 +245,11 @@ Object.assign(T, {
   keyWrong: "Похоже, ключ с ошибкой. Скопируй его целиком.", // Dieser Schlüssel sieht nicht richtig aus. Bitte kopiere ihn vollständig.
   keyHow: "Как получить ключ", // So bekommst du einen Schlüssel
 
-  // Am einfachsten: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Fotos und Bewertungen lädst du damit
-  // in den Einzelheiten eines Lokals. Die Zahl der Abfragen pro Tag ist begrenzt.
+  // Am einfachsten: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Vorschaubilder kommen damit von
+  // selbst, Bewertungen und mehr Fotos lädst du in den Einzelheiten eines Lokals. Die Zahl der Abfragen pro Tag ist begrenzt.
   keyTry: paragraph`
-    Проще всего: бесплатный демо-ключ не требует платёжных данных. Фото и отзывы с ним загружаются в
-    подробностях о заведении. Число запросов в день ограничено.
+    Проще всего: бесплатный демо-ключ не требует платёжных данных. Миниатюры с ним появляются сами,
+    отзывы и другие фото загружаются в подробностях о заведении. Число запросов в день ограничено.
   `,
 
   keyTryLink: "Получить демо-ключ", // Demo-Schlüssel holen

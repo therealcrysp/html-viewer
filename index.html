@@ -668,7 +668,7 @@ const STANDARD = [
   {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 20},
   {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 7},
   {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 3},
-  {file: "Restaurant_Finder.html", id: "umdieecke", former: ["Um die Ecke"], keys: /^restaurant-finder$/, net: ["overpass.private.coffee", "nominatim.openstreetmap.org", "places.googleapis.com", "maps.googleapis.com", "lh3.googleusercontent.com"], version: 2},
+  {file: "Restaurant_Finder.html", id: "umdieecke", former: ["Um die Ecke"], keys: /^restaurant-finder$/, net: ["overpass.private.coffee", "nominatim.openstreetmap.org", "places.googleapis.com", "maps.googleapis.com", "lh3.googleusercontent.com"], version: 3},
 ];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));
 const added = (list, s) => list.find(a => isStandard(a) && mainName(a) === s.file);
