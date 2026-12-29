@@ -12,11 +12,12 @@ function laySheet(sheet, selector, as = "background", {rows} = TILES[sheet]) {
 }
 /* Ein Bild als Quelltext. Rund um jedes Bild ist 1/32 der Zelle frei, damit am Rand nichts aus der Nachbarzelle durchscheint. scale gleicht das aus. */
 const cut = key => `<svg class="cut ${SPOTS[key].sheet}" style="${SPOTS[key].at}" viewBox="0 0 40 40" aria-hidden="true"></svg>`; addStyle(".cut{scale:1.06667}");
-/* Ein quadratisches Bild als Teil einer größeren Zeichnung, links oben bei x, y */
+/* Ein quadratisches Bild als Teil einer größeren Zeichnung, links oben bei x, y. Das Bild liegt in einem <symbol>, das nur seine Zelle zeigt. So schneidet es auch dann sauber aus, wenn die Seite SVG-Elementen overflow: visible gibt. */
 function inset(key, x, y, size) {
   const {sheet, x: column, y: row} = SPOTS[key], {rows, cell: [side]} = TILES[sheet], id = `sheet-${sheet}`, rim = side / 32;
   if (!$(id)) document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="${id}" href="${sheets[sheet]}" width="${wideOf(rows) * side}" height="${rows.length * side}" preserveAspectRatio="none"/></defs></svg>`);
-  return `<svg class="inset ${sheet}" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${column * side + rim} ${row * side + rim} ${side - 2 * rim} ${side - 2 * rim}"><use href="#${id}"/></svg>`;
+  if (!$(`tile-${key}`)) document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tile-${key}" viewBox="${column * side + rim} ${row * side + rim} ${side - 2 * rim} ${side - 2 * rim}"><use href="#${id}"/></symbol></defs></svg>`);
+  return `<use href="#tile-${key}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
 }
 /* Ein quadratisches Bild auf eine Leinwand malen */
 const pics = Object.fromEntries(Object.entries(sheets).map(([sheet, src]) => [sheet, Object.assign(new Image(), {src})]));
