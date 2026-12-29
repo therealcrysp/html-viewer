@@ -29,7 +29,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     }
     return out;
   });
-  const lies = s => s.cells.map(l => l === "." ? " " : l).join(); // So muss das Feld aussehen. Leere Felder im Rätsel sind wie Löcher
+  const lies = s => s.cells.map(l => l === "." ? " " : l).join(); // So muss das Feld aussehen. Leere Felder sind wie Löcher
   const calm = async (page, get) => until(async () => { const [a, b] = [await seen(page), await get(page)]; if (!a || !b || a.join() !== lies(b)) return false; await wait(130); const [c, d] = [await seen(page), await get(page)]; return c && c.join() === lies(d) && c.join() === a.join() && !d.fuse?.length && d; }, "Feld kommt zur Ruhe");
   const spot = async (page, cell, size) => { const b = await page.locator("#field").boundingBox(); return [b.x + (cell % size + .5) * b.width / size, b.y + (Math.floor(cell / size) + .5) * b.height / size]; };
   const pull = async (page, cells, size, up = true) => { await page.mouse.move(...await spot(page, cells[0], size)); await page.mouse.down(); for (const c of cells.slice(1)) await page.mouse.move(...await spot(page, c, size), {steps: 3}); if (up) await page.mouse.up(); };

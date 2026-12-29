@@ -34,10 +34,22 @@ test("Jedes Wort kostet einen Tropfen, auch ein voller Regenbogen, Tau bringt dr
   s.cells[0] = R.BOMB; assert.ok(R.over(s), "Auch mit Extra ist Schluss"); assert.equal(R.trigger(lex, s, 0).ok, false);
 });
 
-test("Eis: Nachbarn knacken eine Schicht, darunter wachsen Buchstaben nach, darüber bleibt alles liegen", () => {
+test("Eis: Nachbarn knacken eine Schicht, darunter kommt nur schräg etwas nach, darüber bleibt alles liegen", () => {
   const s = staged({5: "12.....3", 6: "SONNEBQX", 7: "XXXXXXXX"}, [{type: "block", need: 3}]), above = at(4, 1), r = R.play(lex, s, row(6, 0, 5));
-  assert.equal(s.goals[0].have, 1); assert.equal(s.cells[at(5, 1)], "1"); assert.equal(s.cells[at(5, 7)], "3"); assert.ok(r.moves.some(m => m.grow && m.to === at(6, 1)), "Unter dem Eis wächst es"); assert.ok(r.moves.some(m => m.from === above && m.to === above), "Über dem Eis bleibt es liegen");
-  assert.ok(!r.moves.some(m => m.grow && m.to % 8 === 0), "Wo das Eis weg ist, fällt es wieder von oben");
+  assert.equal(s.goals[0].have, 1); assert.equal(s.cells[at(5, 1)], "1"); assert.equal(s.cells[at(5, 7)], "3"); const under = r.moves.find(m => m.to === at(6, 1)); assert.ok(under.way.some(c => c % 8 !== 1), "Unter das Eis geht es nur schräg"); assert.ok(r.moves.some(m => m.from === above && m.to === above), "Über dem Eis bleibt es liegen");
+  assert.ok(R.settled(s)); assert.ok(!s.cells.includes("."), "Von den Seiten füllt sich alles");
+});
+
+/* Wo nichts hinkommt, bleibt es leer. Sonst fällt es wie Sand vom oberen Rand: erst gerade, dann schräg */
+test("Neue Steine kommen nur vom Rand und fallen wie Sand", () => {
+  const block = [{type: "block", need: 99}], flow = r => { for (const m of r.moves) { if (m.from < 0) assert.equal(((m.from % 8) + 8) % 8, ((m.way?.[0] ?? m.to) % 8 + 8) % 8, "Neues beginnt über seiner Spalte"); if (m.way) { assert.equal(m.way.at(-1), m.to); m.way.forEach((c, i) => { const p = m.way[i - 1]; if (i && c !== p) assert.ok(Math.floor(c / 8) - Math.floor(p / 8) === 1 && Math.abs((c + 8) % 8 - (p + 8) % 8) < 2, "Je Schritt ein Feld nach unten, gerade oder schräg"); }); } } };
+  /* Eine Eisreihe über die ganze Breite: darunter bleibt es leer, bis sie bricht */
+  let s = staged({5: "33333333", 6: "QQQQQQQQ", 7: "SONNEBQX"}, block), r = R.play(lex, s, row(7, 0, 5)); flow(r); assert.ok(R.settled(s) && R.valid(copy(s))); assert.equal(s.cells.filter(l => l === ".").length, 4, "Die Rakete bleibt liegen"); assert.ok(!r.moves.some(m => m.from < 0));
+  const gap = s.cells.indexOf("."); assert.equal(R.put(s, gap, R.BOMB), false); { const mixed = copy(s); R.shuffle(lex, mixed); assert.equal(mixed.cells[gap], "."); } s.cells[at(5, 0)] = "1"; s.cells[at(4, 0)] = R.BOMB; r = R.trigger(lex, s, at(4, 0)); assert.ok(r.ok); flow(r); assert.ok(R.settled(s)); assert.deepEqual(s.cells.flatMap((l, c) => l === "." ? [c] : []), [at(6, 2), at(6, 3)], "Durch das Loch im Eis rieselt es so weit, wie die Schräge reicht"); assert.ok(r.moves.some(m => m.from < 0 && m.way));
+  /* Ohne Hindernis fällt alles gerade */
+  s = staged(plain, block); r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.moves.every(m => !m.way && (m.to - m.from) % 8 === 0)); assert.ok(!s.cells.includes("."));
+  /* Unkraut schließt den oberen Rand nie, ein Wichtel lässt nichts über einem leeren Feld hängen */
+  s = staged({0: "QXQXQXQX", 1: "########", 7: "SONNEBQX"}, [{type: "weed", need: 8}]); for (let i = 0; i < 3; i++) { s.cells.splice(at(7, 0), 5, ..."SONNE"); R.play(lex, s, row(7, 0, 5)); } assert.ok(!s.cells.slice(0, 8).includes(WEED));
 });
 
 test("Samen fallen, blühen am Boden auf und sind beim nächsten Wort weg", () => {
@@ -198,7 +210,7 @@ test("Eingefrorene Buchstaben: im Wort tauen sie auf und bleiben, vorher halten 
   const goal = [{type: "frost", need: 2}], s = staged({7: "SONNEBQX", 6: "QQQQQQQQ"}, goal, {frost: [at(7, 2), at(3, 6)]}), old = [...s.cells]; assert.ok(R.valid(copy(s)));
   const r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.ok); assert.deepEqual(r.thawed, [at(7, 2)]); assert.equal(s.cells[at(7, 2)], "N"); assert.deepEqual(s.frost, [at(3, 6)]); assert.equal(s.goals[0].have, 1); assert.equal(s.cells[at(7, 4)], R.ROCKET, "Das Extra liegt trotzdem da");
   assert.ok(r.moves.some(m => m.from === at(7, 2) && m.to === at(7, 2))); assert.ok(r.moves.some(m => m.from === at(6, 0) && m.to === at(7, 0)));
-  /* Darunter wächst nach, darüber bleibt alles liegen */
+  /* Darunter kommt es von der Seite, darüber bleibt alles liegen */
   const t = staged({7: "QQQQQQTA", 6: "QQQQQQQG"}, goal, {frost: [at(5, 7)]}), above = [0, 1, 2, 3, 4, 5].map(r => t.cells[at(r, 7)]); assert.ok(R.play(lex, t, [at(7, 6), at(7, 7), at(6, 7)]).ok); assert.deepEqual([0, 1, 2, 3, 4, 5].map(r => t.cells[at(r, 7)]), above); assert.deepEqual(t.frost, [at(5, 7)]);
   /* Eine Bombe taut sie auf, Mischen und Einsetzen lassen sie in Ruhe */
   const u = staged(plain, goal, {frost: [at(4, 4)]}); u.cells[at(4, 3)] = R.BOMB; const l = u.cells[at(4, 4)]; assert.equal(R.put(u, at(4, 4), R.BOMB), false); R.shuffle(lex, u); assert.equal(u.cells[at(4, 4)], l); const x = u.cells.indexOf(R.BOMB), b = R.trigger(lex, u, x); assert.ok(b.ok); if (R.near(x, at(4, 4))) assert.deepEqual(u.frost, []); assert.ok(old.length);
@@ -219,7 +231,7 @@ test("Die Raupe frisst sich nach unten und wird am Boden zum Schmetterling", () 
   const s = staged({7: "SONNEBQX"}, score); s.cells[at(5, 7)] = "~"; s.cells[at(6, 7)] = "Q"; const r = R.play(lex, s, row(7, 0, 5)); assert.ok(r.ok); assert.deepEqual(r.eaten, [at(6, 7)]); assert.equal(s.cells[at(6, 7)], "~"); assert.equal(s.cells[at(7, 7)], "X"); assert.ok(R.valid(copy(s)));
   for (const [i, l] of [..."SONNE"].entries()) s.cells[at(7, i)] = l; const q = R.play(lex, s, row(7, 0, 5)); assert.deepEqual(q.eaten, [at(7, 7)]); assert.ok([R.ROCKET, R.BOMB].includes(s.cells[at(7, 7)])); assert.ok(!s.cells.includes("~"));
   for (const prize of [undefined, R.ROCKET, R.BOMB, R.STORM]) for (let seed = 1; seed < 30; seed++) { // Im Rätsel steht vorher fest, was Raupe und Knospe hinterlassen
-    const cells = [..."........".repeat(5), ..."......~.", ..."..<...QQ", ..."SONNEBXX"], x = R.create(lex, seed, {solo: true, plan: {stage: 20, fuel: 2, cells, goals: [{type: "dry", need: 1}], dry: [at(7, 0)], still: true, prize}}); assert.ok(R.valid(copy(x))); x.cells[at(6, 6)] = "."; x.cells[at(7, 6)] = ".";
+    const cells = [..."........".repeat(6), ..."..<...~.", ..."SONNEBXX"], x = R.create(lex, seed, {solo: true, plan: {stage: 20, fuel: 2, cells, goals: [{type: "dry", need: 1}], dry: [at(7, 0)], still: true, prize}}); assert.ok(R.valid(copy(x))); x.cells[at(7, 6)] = ".";
     R.play(lex, x, row(7, 0, 5)); const left = x.cells.filter(R.isExtra); assert.ok(left.filter(l => l === (prize || R.BOMB)).length >= 2, `${prize}: ${x.cells.join("")}`);
   }
   assert.ok(!R.valid({...copy(s), prize: "E"}));

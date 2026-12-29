@@ -49,8 +49,8 @@ async function mime(move) {
   await linger(way ? 460 : 620); for (const {from, to} of moves) if (old[from] === BUDS[0] && small.cells[to] !== old[from]) { vanish(stones[from], DUST.bud[0]); stones[from] = appear(stoneAt(small.cells[to], from)); await linger(450); } // Die Knospe blüht auf
   if (r.extra) { stones[way.at(-1)] = appear(stoneAt(r.extra, way.at(-1))); await linger(350); }
   const drawn = [...small.cells], next = []; for (const {from, to} of [...leaps].reverse()) [drawn[from], drawn[to]] = [drawn[to], drawn[from]]; let end = 0;
-  const falling = moves.map(m => { const t = next[m.to] = m.from >= 0 ? stones[m.from] : stoneAt(drawn[m.to], m.grow ? m.to : m.from); if (m.grow) appear(t); return [t, m]; }); stones = next; await linger(30);
-  for (const [t, {from, to, grow}] of falling) if (!grow && from !== to) { const ms = 200 + 70 * (Math.floor(to / SMALL) - Math.floor(from / SMALL)); end = Math.max(end, ms); putAt(t, to, ms); } await linger(end + 200);
+  const falling = moves.map(m => { const t = next[m.to] = m.from >= 0 ? stones[m.from] : stoneAt(drawn[m.to], m.from); return [t, m]; }); stones = next; await linger(30);
+  for (const [t, {from, to, way}] of falling) if (from !== to) { if (way) { end = Math.max(end, trickle(t, way, SMALL, () => putAt(t, to))); continue; } const ms = 200 + 70 * (Math.floor(to / SMALL) - Math.floor(from / SMALL)); end = Math.max(end, ms); putAt(t, to, ms); } await linger(end + 200);
   for (const {from, to} of leaps) { const [imp, stone] = [stones[from], stones[to]]; [stones[from], stones[to]] = [stone, imp]; leapTo(imp, stone, from, to); await linger(520); }
   stones.forEach((t, c) => { if (t && t.kind !== small.cells[c]) { vanish(t, DUST[small.cells[c]]?.[0] || "#ff922b"); stones[c] = appear(stoneAt(small.cells[c], c)); } }); // Unkraut wächst, Samen blüht, Raupe wird zum Schmetterling
   const link = small.goals[0].last; if (link) stones.forEach(t => t?.classList.toggle("wanted", t.kind === link)); // Damit beginnt das nächste Wort der Kette

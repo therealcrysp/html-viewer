@@ -1,6 +1,6 @@
 /* Der Levelgenerator von Wortgarten: Baupläne, Regeln in fertigen Leveln, Hilfe nach Fehlversuchen, Rätsel */
-const test = require("node:test"), assert = require("node:assert/strict"), {rulesOf, wordsOf} = require("./laden.js"), names = "createRules, makeStage, softer, rulesFor, isPuzzle, partsIn, fertile, laid, NAMES, INTRO, FIRST, LANDMARKS, HERBS, SCENERY, sketch, introOf, sceneryOf, needOf, MOTTOS";
-const {createRules, makeStage, softer, rulesFor, isPuzzle, partsIn, fertile, laid, NAMES, INTRO, FIRST, LANDMARKS, SCENERY, sketch, introOf, sceneryOf} = rulesOf("wortgarten", names, "de"), packed = wordsOf("de");
+const test = require("node:test"), assert = require("node:assert/strict"), {rulesOf, wordsOf} = require("./laden.js"), names = "createRules, makeStage, softer, rulesFor, isPuzzle, partsIn, fertile, laid, NAMES, INTRO, FIRST, LANDMARKS, HERBS, SCENERY, sketch, introOf, sceneryOf, needOf, MOTTOS, airy";
+const {createRules, makeStage, softer, rulesFor, isPuzzle, partsIn, fertile, laid, NAMES, INTRO, FIRST, LANDMARKS, SCENERY, sketch, introOf, sceneryOf, airy} = rulesOf("wortgarten", names, "de"), packed = wordsOf("de");
 const words = createRules(8, "mittel").lexicon(packed.list, packed.common, packed.hard, packed.easy), lexOf = level => ({...words, tips: words.deal[level].tips}), copy = s => JSON.parse(JSON.stringify(s));
 /* Dieselben Level für mehrere Tests, damit sie nur einmal gebaut werden */
 const made = new Map(), planOf = stage => { if (!made.has(stage)) made.set(stage, makeStage(words, 5, stage)); return made.get(stage); }, STAGES = Array.from({length: 34}, (_, i) => i + 1);
@@ -12,6 +12,9 @@ test("Alle Baupläne taugen etwas, auch gespiegelt und auf dem Kopf", () => {
     const free = c => "._o*r".includes(map.signs[c]) && map.signs[c] !== "_"; for (const c of map.signs.flatMap((l, c) => "WGk".includes(l) ? [c] : [])) assert.ok([c - map.size, c + map.size, c % map.size ? c - 1 : -1, (c + 1) % map.size ? c + 1 : -1].some(free), `${name}: An Feld ${c} kommt kein Wort vorbei`);
   }
   assert.equal(fertile(7, new Set([21, 22, 23, 24, 25, 26, 27])), false, "Zwei Inseln");
+  /* Auch wenn alles vorkommt, was eingezeichnet ist: Neue Buchstaben erreichen von oben nach und nach jedes Feld */
+  const as = {"_": HOLE, "#": "3", x: "3", W: "6", "=": "=", G: "9", "~": "#", k: "[", o: "o"}; for (const name of [...NAMES, ...Object.keys(LANDMARKS)]) for (const flip of NAMES.includes(name) ? [false, true] : [false]) { const map = laid(name, false, flip); assert.ok(airy(map.size, map.signs.map(l => as[l] || null)), `${name}: Dort kommt nichts mehr hin`); }
+  const shut = (row, l) => { const cells = Array(64).fill(null); for (let i = 0; i < 8; i++) cells[row * 8 + i] = l; return cells; }; assert.ok(airy(8, shut(4, "1"))); assert.ok(!airy(8, shut(2, "1")), "Zu wenig Platz am Anfang"); assert.ok(!airy(8, shut(4, "=").with(60, "5")), "Die Wurzel liegt unerreichbar unter den Ranken");
 });
 
 test("Generator: gleiche Zahlen ergeben dasselbe Level, alle Aufgaben kommen vor, jedes fünfte ist schwer", () => {
@@ -33,12 +36,12 @@ test("Zu jeder Stufe findet sich schnell ein Entwurf mit der vorgesehenen Aufgab
   for (const base of [777, 5, -4]) for (let stage = 1; stage <= 300; stage++) { if (isPuzzle(base, stage)) continue; let n = 0, plan = null; while (!plan && n < 40) plan = sketch(base, stage, n++); assert.ok(plan, `Startzahl ${base}, Stufe ${stage}`); assert.equal(plan.goals[0].type, introOf(base, stage)); }
 });
 
-/* Nach jedem Zug: Löcher und Hindernisse bleiben, kein Feld ist leer, jeder Stein hat genau einen Weg */
+/* Nach jedem Zug: Löcher und Hindernisse bleiben, nichts hängt über einem leeren Feld, jeder Stein hat genau einen Weg */
 function check(R, before, frost, s, r) {
   assert.ok(s.cells.length === R.CELLS && s.cells.every(l => typeof l === "string" && l.length === 1)); before.forEach((l, c) => assert.equal(l === HOLE, s.cells[c] === HOLE)); const cold = new Set(frost.filter(c => !r.hits.includes(c))), late = new Set([r.wild, ...r.leaps.flatMap(l => [l.from, l.to])]);
   assert.equal(new Set(r.moves.map(m => m.to)).size, r.moves.length); assert.equal(r.moves.length, s.cells.filter(l => l !== HOLE && l !== ".").length); const old = r.moves.filter(m => m.from >= 0).map(m => m.from); assert.equal(new Set(old).size, old.length); if (s.still) assert.equal(old.length, r.moves.length, "Im Rätsel kommt nichts nach");
-  for (const m of r.moves) if (m.from >= 0) { assert.ok(m.to >= m.from && (m.to - m.from) % R.SIZE === 0, "Es fällt nur gerade nach unten"); if ((fixed(before[m.from]) || cold.has(m.from)) && !(before[m.from] === "<" && r.hits.includes(m.from))) assert.equal(m.to, m.from, "Was feststeht, bleibt, bis aus einer Knospe ein Extra wird"); for (let c = m.from + R.SIZE; c <= m.to; c += R.SIZE) assert.ok(!(fixed(s.cells[c]) || cold.has(c)) || late.has(c) || c === m.to && c === m.from, "Nichts fällt durch Hindernisse"); }
-  if (s.still) s.cells.forEach((l, c) => { if (l === "." && c >= R.SIZE && !fixed(s.cells[c - R.SIZE])) assert.ok(". ".includes(s.cells[c - R.SIZE]), "Nichts schwebt"); }); for (const {from, to} of r.leaps) assert.ok("789".includes(s.cells[to]) && letter(s.cells[from])); if (s.cells.includes("=")) assert.ok(s.cells.some(l => "56".includes(l)), "Ranken nur mit Wurzel");
+  for (const m of r.moves) if (m.from >= 0) { assert.ok(m.to >= m.from); if (!m.way) assert.equal((m.to - m.from) % R.SIZE, 0, "Schräg geht es nur mit Weg"); if ((fixed(before[m.from]) || cold.has(m.from)) && !(before[m.from] === "<" && r.hits.includes(m.from))) assert.equal(m.to, m.from, "Was feststeht, bleibt, bis aus einer Knospe ein Extra wird"); for (const c of m.way?.slice(m.way.findLastIndex(c => c === m.from) + 1) || Array.from({length: (m.to - m.from) / R.SIZE}, (_, i) => m.from + (i + 1) * R.SIZE)) assert.ok(!(fixed(s.cells[c]) || cold.has(c)) || late.has(c) || c === m.to && c === m.from, "Nichts fällt durch Hindernisse"); }
+  assert.ok(R.settled(s), "Nichts schwebt"); for (const {from, to} of r.leaps) assert.ok("789".includes(s.cells[to]) && letter(s.cells[from])); if (s.cells.includes("=")) assert.ok(s.cells.some(l => "56".includes(l)), "Ranken nur mit Wurzel");
 }
 test("Zufällig gespielte Level bleiben gültig", () => {
   let n = 7, moves = 0; const rnd = k => (n = (n * 48271) % 2147483647) % k, seen = {thawed: 0, eaten: 0, leaps: 0, swept: 0};

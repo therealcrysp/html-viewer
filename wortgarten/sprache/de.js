@@ -170,7 +170,8 @@ Object.assign(T, {
       "Eis",
       paragraph`
         Ein Wort direkt daneben oder ein Extra nimmt ihm eine Schicht, die Flocke hat drei.
-        Eis hält auf, was darüber liegt, darunter wachsen neue Buchstaben.
+        Eis hält auf, was darüber liegt. Darunter fallen Buchstaben nur schräg von der Seite,
+        sonst bleibt es leer.
       `,
     ],
 

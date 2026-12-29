@@ -22,8 +22,8 @@ function roll(state) { // mulberry32
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 }
 /* Was in Leveln außer Buchstaben und Extras auf dem Feld steht:
-   HOLE Loch, ICE Eisblock in drei Dicken, SEED Samen, BLOOM Blume, WEED Unkraut, VINE Ranke, ROOTS Wurzel mit ein oder zwei Schichten, GNOMES Frostwichtel mit einem bis drei Leben, BUDS Knospe in drei Größen, WORM Raupe, EMPTY leeres Feld im Rätsel.
-   Eis, Unkraut, Ranken, Wurzeln, Wichtel und Knospen stehen fest und halten auf, was darüber liegt. Darunter wachsen neue Buchstaben aus dem Boden. Ranken verschwinden erst mit der letzten Wurzel.
+   HOLE Loch, ICE Eisblock in drei Dicken, SEED Samen, BLOOM Blume, WEED Unkraut, VINE Ranke, ROOTS Wurzel mit ein oder zwei Schichten, GNOMES Frostwichtel mit einem bis drei Leben, BUDS Knospe in drei Größen, WORM Raupe, EMPTY leeres Feld, bis etwas hineinfällt.
+   Eis, Unkraut, Ranken, Wurzeln, Wichtel und Knospen stehen fest und halten auf, was darüber liegt. Darunter kommt nur schräg von der Seite etwas nach, sonst bleibt es leer. Ranken verschwinden erst mit der letzten Wurzel.
    Samen fallen mit, blühen am Boden auf und sind beim nächsten Wort weg. Die Raupe fällt auch mit und frisst nach jedem Wort, was unter ihr liegt. Am Boden wird sie zum Schmetterling und lässt ein Extra da.
    Jeder Treffer öffnet eine Knospe ein Stück, beim letzten wird sie zu einem Extra.
    Eingefrorene Buchstaben (state.frost) stehen auch fest, passen aber in Wörter. Dabei taut der Buchstabe auf und bleibt liegen. FROST steht nur in Bauplänen.
@@ -282,20 +282,33 @@ const createRules = (SIZE, level) => {
     return state;
   }
   const extraFor = (state, length) => !state.extras || length < ROCKET_AT ? null : length < BOMB_AT ? ROCKET : length < STORM_AT ? BOMB : STORM;
-  /* Entfernt Felder, lässt alles darüber nachrutschen und füllt auf. moves: {from, to}, from < 0 heißt: fällt neu von oben herein, mit grow wächst es an seinem Platz. Im Rätsel kommt nichts nach. */
+  /* Entfernt Felder, dann fällt alles wie Sand, Schritt für Schritt um ein Feld: gerade nach unten, und wo das besetzt ist, schräg in ein leeres Feld daneben.
+     Kommt über einem leeren Feld noch etwas gerade herunter, hat das Vorrang. Neue Steine kommen nur vom oberen Rand, also am obersten Feld jeder Spalte. Lücken in der Form überspringt der Fall. Was nichts erreicht, bleibt EMPTY. Im Rätsel kommt nichts nach.
+     moves: {from, to}, from < 0 heißt: neu vom Rand. In Spalten, zwischen denen etwas schräg gefallen ist, steht in way das Feld nach jedem Schritt. */
+  const beyond = (cells, c, step) => { do c += step; while (cells[c] === HOLE); return c >= 0 && c < CELLS ? c : -1; }; // Das nächste Feld derselben Spalte
   function collapse(lex, state, gone) {
-    const old = state.cells, moves = [], open = [], given = {}, next = old.map(l => l === HOLE ? HOLE : state.still ? EMPTY : null), stays = at => isFixed(old[at]) || isCold(state, at);
-    for (let c = 0; c < SIZE; c++) {
-      let free = []; // Freie Felder dieses Abschnitts von unten nach oben
-      for (let r = SIZE - 1; r >= 0; r--) {
-        const at = r * SIZE + c; if (old[at] === HOLE) continue; if (old[at] === EMPTY) { free.push(at); continue; }
-        if (stays(at) && !gone.has(at)) { if (!state.still) for (const to of free) open.push({from: -Infinity, to, grow: true}); free = []; next[at] = old[at]; moves.push({from: at, to: at}); continue; }
-        free.push(at); if (!gone.has(at)) { const to = free.shift(); next[to] = old[at]; moves.push({from: at, to}); }
+    const old = state.cells, given = {}, came = Array(SIZE).fill(0), slid = new Set(), stays = c => isFixed(old[c]) || isCold(state, c);
+    const grid = old.map((l, c) => l === HOLE || l === EMPTY || gone.has(c) ? null : {from: c, way: [c], stays: stays(c)}); let tick = 0;
+    const fed = c => { while ((c = beyond(old, c, -SIZE)) >= 0) if (grid[c]) return !grid[c].stays; return !state.still; }, full = c => c < 0 || !!grid[c];
+    const slope = to => (tick % 2 ? [5, 7] : [7, 5]).map(d => GO[to][d]).find(c => c >= 0 && grid[c] && !grid[c].stays && full(beyond(old, c, SIZE))) ?? -1; // Abwechselnd zuerst von links und von rechts
+    for (let moved = true; moved;) {
+      moved = false; tick++;
+      for (let to = CELLS - 1; to >= 0; to--) { // Von unten nach oben, so rückt eine ganze Säule auf einmal nach
+        if (grid[to] || old[to] === HOLE) continue; const up = beyond(old, to, -SIZE), col = to % SIZE; let stone;
+        if (up < 0 && !state.still) { stone = {from: col - ++came[col] * SIZE, way: Array(tick).fill(to - SIZE)}; if (came[col] < 2) stone.first = true; }
+        else { const from = fed(to) ? up : slope(to); if (from < 0 || !grid[from]) continue; stone = grid[from]; grid[from] = null; if (from % SIZE !== col) slid.add(stone); }
+        while (stone.way.length < tick) stone.way.push(stone.way.at(-1)); stone.way.push(to); grid[to] = stone; moved = true;
       }
-      if (free.length && !state.still) { given[free[0]] = VALUES[state.next[c]]; state.next[c] = null; free.forEach((to, i) => open.push({from: c - (i + 1) * SIZE, to})); }
     }
-    state.cells = next; fill(lex, state, given); return [...moves, ...open];
+    const cols = new Set([...slid].flatMap(s => s.way.map(c => (c + SIZE) % SIZE)));
+    const moves = grid.flatMap((s, to) => {
+      if (!s) return []; if (s.first) { given[to] = VALUES[state.next[to % SIZE]]; state.next[to % SIZE] = null; }
+      if (s.from === to || !cols.has(to % SIZE)) return [{from: s.from, to}]; while (s.way.length < tick) s.way.push(to); return [{from: s.from, to, way: s.way}];
+    });
+    state.cells = old.map((l, c) => l === HOLE ? HOLE : !grid[c] ? EMPTY : grid[c].from < 0 ? null : old[grid[c].from]); fill(lex, state, given); return moves;
   }
+  /* Nichts hängt in der Luft: Über und schräg über einem leeren Feld liegt nichts, was fallen könnte. */
+  const settled = state => state.cells.every((l, c) => l !== EMPTY || [beyond(state.cells, c, -SIZE), GO[c][5], GO[c][7]].every(x => x < 0 || [HOLE, EMPTY].includes(state.cells[x]) || isFixed(state.cells[x]) || isCold(state, x)));
   /* ---- Level ----
      goals: Aufgaben {type, what, need, have}. Bei start, ladder und name merkt sich done, welche Buchstaben oder Längen schon erledigt sind, bei chain last, womit das nächste Wort beginnen muss.
      Jedes Wort und jedes angetippte Extra kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt DEW dazu. Wie viele Züge man hat, steht also nicht fest. */
@@ -336,20 +349,20 @@ const createRules = (SIZE, level) => {
     return eaten;
   }
   /* Der Wichtel springt nach jedem Wort und nach jedem Treffer, möglichst neben ein gut lesbares Wort. Er tauscht mit einem Buchstaben, und der friert ein. */
-  const FREEZE = 8; // Liegen schon so viele im Eis, kommt keiner mehr dazu
+  const FREEZE = 8; // Liegen schon so viele im Eis, kommt keiner mehr dazu, außer er hinge sonst über einem leeren Feld in der Luft
   function leap(lex, state, hit, word) {
     const leaps = [], here = state.cells.flatMap((l, c) => GNOMES.includes(l) ? [c] : []); if (!here.length || won(state)) return leaps;
     for (const c of here) {
       if (!word && !hit.includes(c)) continue; const ways = readable(lex.tips, state.cells).filter(p => p.length >= MIN_LENGTH);
       const free = state.cells.flatMap((l, x) => VALUES[l] && !state.hay.includes(x) && x !== state.star && x !== state.bee && !isCold(state, x) && Math.abs(x % SIZE - c % SIZE) + Math.abs((x / SIZE | 0) - (c / SIZE | 0)) > 2 && !highest(state.cells, x) ? [x] : []); if (!free.length) continue;
-      const good = free.filter(x => beside(x).some(y => ways.some(p => p.includes(y) && !p.includes(x)))), from = good.length ? good : free, to = from[Math.floor(random(state) * from.length)]; [state.cells[c], state.cells[to]] = [state.cells[to], state.cells[c]]; if ((state.frost?.length || 0) < FREEZE) state.frost = [...state.frost || [], c]; leaps.push({from: c, to});
+      const good = free.filter(x => beside(x).some(y => ways.some(p => p.includes(y) && !p.includes(x)))), from = good.length ? good : free, to = from[Math.floor(random(state) * from.length)]; [state.cells[c], state.cells[to]] = [state.cells[to], state.cells[c]]; if ((state.frost?.length || 0) < FREEZE || !settled(state)) state.frost = [...state.frost || [], c]; leaps.push({from: c, to});
     }
     return leaps;
   }
   /* Samen am Boden blühen auf, und aus einer Raupe wird dort ein Schmetterling. Wurde kein Unkraut getroffen, breitet es sich um ein Feld aus. */
   function bloom(state) { let n = 0; state.cells.forEach((l, c) => { if (l === SEED && ground(state.cells, c)) { state.cells[c] = BLOOM; n++; } if (l === WORM && ground(state.cells, c)) state.cells[c] = state.still ? state.prize || BOMB : random(state) < .6 ? ROCKET : BOMB; }); return n; } // prize: Im Rätsel steht vorher fest, welches Extra Raupe und Knospe hinterlassen. Es sieht zufällig aus, passt aber immer zur Lösung
   function spread(state) {
-    const next = [...new Set(state.cells.flatMap((l, c) => l === WEED ? beside(c) : []))].filter(c => VALUES[state.cells[c]] && !state.hay.includes(c) && c !== state.star && c !== state.bee && !isCold(state, c)); if (!next.length) return -1;
+    const next = [...new Set(state.cells.flatMap((l, c) => l === WEED ? beside(c) : []))].filter(c => VALUES[state.cells[c]] && !state.hay.includes(c) && c !== state.star && c !== state.bee && !isCold(state, c) && !highest(state.cells, c)); if (!next.length) return -1; // Am oberen Rand nie, sonst käme irgendwann nichts mehr herein
     const c = next[Math.floor(random(state) * next.length)]; state.cells[c] = WEED; for (const g of state.goals) if (g.type === "weed") g.need++; return c;
   }
   /* Schätzt, wie viel ein Wort den Aufgaben hilft: für die Tipps und für die Probespiele */
@@ -540,6 +553,6 @@ const createRules = (SIZE, level) => {
   const count = n => Number.isInteger(n) && n >= 0, thing = l => l === HOLE || l === SEED || l === BLOOM || l === WORM || isFixed(l), places = (s, name, fits) => s[name] === undefined || !!s.goals && Array.isArray(s[name]) && new Set(s[name]).size === s[name].length && s[name].every(c => count(c) && c < CELLS && fits(s.cells?.[c]));
   const spelled = (w, n) => typeof w === "string" && w.length === n && [...w].every(l => VALUES[l]), WHAT = {letter: l => VALUES[l] > 0, long: n => count(n) && n > 2, start: spelled, name: spelled, ladder: (w, n) => Array.isArray(w) && w.length === n && w.every(x => count(x) && x > 2)};
   const staged = s => count(s.fuel) && count(s.tank) && count(s.stage) && s.goals.length > 0 && s.goals.every(g => g && Object.hasOwn(GOALS, g.type) && count(g.need) && count(g.have) && g.have <= g.need && (!WHAT[g.type] || WHAT[g.type](g.what, g.need)) && (g.type !== "bee" || Number.isInteger(s.bee)) && (g.type !== "chain" || g.last === null || VALUES[g.last] > 0) && (!LISTED.has(g.type) || Array.isArray(g.done) && g.done.length === g.need && g.done.filter(Boolean).length === g.have));
-  const valid = s => s && [s.still, s.stuck].every(b => b === undefined || !!s.goals && typeof b === "boolean") && places(s, "frost", l => VALUES[l]) && places(s, "dry", l => l !== HOLE) && (s.prize === undefined || [BOMB, ROCKET, STORM].includes(s.prize)) && (s.bee === undefined || !!s.goals && Number.isInteger(s.bee) && s.bee >= -1 && (s.bee < 0 || VALUES[s.cells?.[s.bee]] > 0)) && [s.spare, s.link, s.met, s.dull].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.fuse === undefined || Array.isArray(s.fuse) && s.fuse.every(c => isExtra(s.cells?.[c]))) && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && [s.bought, s.gold].every(n => n === undefined || count(n)) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && thing(l) || !!s.still && l === EMPTY));
-  return {SIZE, LEVEL, CELLS, lexicon, DEW, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, perch, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, isCold, mend, missing, lacking, gaps, sought, letterIn, linkOf, linked, offer, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, blocked, promise, ground, highest, beside, slot, RAINBOW_AT, findWord, points, create, play, gain, shuffle, valid};
+  const valid = s => s && [s.still, s.stuck].every(b => b === undefined || !!s.goals && typeof b === "boolean") && places(s, "frost", l => VALUES[l]) && places(s, "dry", l => l !== HOLE) && (s.prize === undefined || [BOMB, ROCKET, STORM].includes(s.prize)) && (s.bee === undefined || !!s.goals && Number.isInteger(s.bee) && s.bee >= -1 && (s.bee < 0 || VALUES[s.cells?.[s.bee]] > 0)) && [s.spare, s.link, s.met, s.dull].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.fuse === undefined || Array.isArray(s.fuse) && s.fuse.every(c => isExtra(s.cells?.[c]))) && (!s.goals || Array.isArray(s.goals) && staged(s)) && (s.next === undefined || Array.isArray(s.next) && s.next.length === SIZE && s.next.every(l => Object.hasOwn(VALUES, l))) && (s.recent === undefined || Array.isArray(s.recent)) && (s.taste === undefined || !!s.taste && typeof s.taste === "object" && Object.values(s.taste).every(t => Array.isArray(t) && t.length === 2 && t.every(n => Number.isFinite(n) && n >= 0))) && (s.level ?? "mittel") === LEVEL && (s.star == null || Number.isInteger(s.star) && s.star >= -1 && s.star < CELLS) && Array.isArray(s.hay) && s.hay.length < 3 && s.hay.every(c => Number.isInteger(c) && c >= 0 && c < CELLS) && Number.isInteger(s.seed) && (s.goal === undefined || s.goal > 0) && Number.isFinite(s.score) && Number.isInteger(s.count) && [s.bought, s.gold].every(n => n === undefined || count(n)) && Array.isArray(s.last) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => typeof l === "string" && (Object.hasOwn(VALUES, l) || isExtra(l) || !!s.goals && (thing(l) || l === EMPTY))) && (!s.still || settled(s)); // Rätsel aus Fassung 37 können noch steile Türme haben, die beginnen neu
+  return {SIZE, LEVEL, CELLS, lexicon, DEW, HAY, HAY_HIT, HAY_EVERY, fodder, STAR, STAR_EVERY, shine, perch, bonus, isRecent, VALUES, MIN_LENGTH, BOMB_AT, ROCKET_AT, STORM_AT, DOUBLE_AT, BOMB, ROCKET, STORM, MINI, isCold, mend, missing, lacking, gaps, sought, letterIn, linkOf, linked, offer, reach, isExtra, extraFor, trigger, finale, pour, due, put, search, readable, isForward, upgrade, near, isWord, canStart, won, over, blocked, promise, ground, highest, beside, slot, RAINBOW_AT, findWord, settled, points, create, play, gain, shuffle, valid};
 };

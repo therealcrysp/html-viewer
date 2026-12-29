@@ -18,6 +18,8 @@
    - So viele Zeilen wie Spalten: 7 oder 8. Fehlende Zeilen mit _ füllen.
    - Jedes Feld gehört zu einer geraden Reihe aus vier Feldern, auch schräg, und alles hängt zusammen. Sonst passt dort kein Wort hin.
    - Neben jeder Wurzel, jedem Eisblock, jedem Wichtel und jeder Knospe liegt mindestens ein normales Feld.
+   - Neue Buchstaben fallen nur vom oberen Rand herein, wie Sand auch schräg. Mindestens 24 Felder erreichen sie gleich,
+     jedes andere, sobald weggeräumt ist, woran man herankommt.
    - Was in einem Level nicht gebraucht wird oder erst später vorkommt, wird zu einem normalen Feld.
    Ob ein Plan taugt, prüft: node --test tests/wortregen.level.test.js
 */
