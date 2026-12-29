@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!-- Ohne die Schalter in den Einstellungen bleibt alles auf dem Gerät. Mit ihnen fragt suche.js genau die hier erlaubten Dienste. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://lh3.googleusercontent.com; connect-src https://overpass.private.coffee https://nominatim.openstreetmap.org https://places.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Um die Ecke">
+<title>Um die Ecke</title>
+<link rel="icon" href="symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="symbol.png">
+<!-- So sieht ein verschickter Link aus. Die Vorschau entsteht ohne Skripte, deshalb steht ihr Text hier. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Um die Ecke">
+<meta property="og:description" content="Restaurants, Cafés und Imbisse zu Fuß finden">
+<meta property="og:image" content="https://therealcrysp.github.io/html-viewer/umdieecke/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Um die Ecke, Copyright (c) 2026 therealcrysp, https://github.com/therealcrysp/html-viewer
+     Lizenziert unter CC BY-NC-SA 4.0 (Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen),
+     ohne Garantie: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+     Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md -->
+<link rel="stylesheet" href="../gemeinsam/bedienung.css">
+<link rel="stylesheet" href="stil.css">
+<script src="../gemeinsam/sprache.js" data-pakete="sprache/*.js"></script>
+</head>
+<body>
+<main>
+<header><h1>{{title}}</h1><button id="open-settings" class="round" type="button" aria-label="{{settings}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></header>
+
+<section id="start">
+  <div class="hero"><h2>{{hungry}}</h2><p>{{hungryNote}}</p></div>
+  <div class="box">
+    <button id="locate" class="wide" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500L3.500 10.500l7 3 3 7z"/></svg><span>{{locate}}</span></button>
+    <p class="or">{{or}}</p>
+    <form id="address-form" novalidate><input id="address" type="text" aria-label="{{address}}" autocomplete="street-address" enterkeyhint="search" maxlength="200" placeholder="{{addressHint}}"><button class="second" type="submit" aria-label="{{searchIt}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button></form>
+    <p id="start-error" class="error" role="alert" hidden></p>
+    <div id="need" class="need" role="status" hidden><p></p><button id="need-go" class="wide" type="button">{{openSettings}}</button></div>
+  </div>
+  <button id="demo" class="second wide" type="button">{{showSample}}</button>
+  <p id="privacy" class="small"></p>
+</section>
+
+<section id="results" hidden>
+  <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span id="place"></span><b>{{change}}</b></button>
+  <div id="filters">
+    <div id="types" class="seg" role="group" aria-label="{{typeLabel}}"></div>
+    <div id="minutes" class="chips" role="group" aria-label="{{minutesLabel}}"></div>
+  </div>
+  <div id="bar"><p id="summary" role="status"></p><select id="rank" aria-label="{{rankLabel}}"></select></div>
+  <p id="note" class="note" hidden></p>
+  <div id="message" class="box" hidden><p id="message-text"></p><button id="retry" class="second wide" type="button">{{retry}}</button></div>
+  <div id="list"></div>
+  <button id="more" class="second wide" type="button" hidden>{{showMore}}</button>
+  <p id="credit" class="small"></p>
+</section>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="top"><h2 id="settings-title" tabindex="-1" autofocus>{{settings}}</h2><button type="button" data-close>{{close}}</button></div>
+  <p class="lead">{{servicesNote}}</p>
+  <h3>OpenStreetMap</h3>
+  <div class="group">
+    <label class="switch"><span>{{osmSwitch}}</span><input id="osm" type="checkbox" role="switch" aria-describedby="osm-note"><i></i></label><p id="osm-note" class="small">{{osmNote}}</p>
+    <label class="switch"><span>{{addressSwitch}}</span><input id="nominatim" type="checkbox" role="switch" aria-describedby="nominatim-note"><i></i></label><p id="nominatim-note" class="small">{{addressNote}}</p>
+  </div>
+  <h3>Google</h3>
+  <div class="group">
+    <label class="switch"><span>{{googleSwitch}}</span><input id="google" type="checkbox" role="switch" aria-describedby="google-note"><i></i></label><p id="google-note" class="small">{{googleNote}}</p>
+    <div id="google-more"><label class="field"><span>{{key}}</span><input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" enterkeyhint="done" aria-describedby="key-error"></label>
+    <p id="key-error" class="error" role="alert" hidden></p><p class="small">{{keyNote}}</p>
+    <details><summary>{{keyHow}}</summary>
+      <p>{{keyTry}}</p><p><a class="button second wide" href="https://developers.google.com/maps/billing-and-pricing/demo-key-setup" target="_blank" rel="noopener noreferrer">{{keyTryLink}}</a></p>
+      <p>{{keyFull}}</p><ol><li>{{keyStep1}}</li><li>{{keyStep2}}</li><li>{{keyStep3}}</li><li>{{keyStep4}}</li></ol>
+      <p><a class="button second wide" href="https://console.cloud.google.com/google/maps-apis" target="_blank" rel="noopener noreferrer">{{keyFullLink}}</a></p>
+    </details></div>
+  </div>
+  <h3>{{route}}</h3>
+  <div class="group"><label class="field"><span>{{routeWith}}</span><select id="maps"></select></label></div>
+</dialog>
+
+<dialog id="details" aria-labelledby="details-title">
+  <div class="top"><h2 id="details-title" tabindex="-1" autofocus></h2><button type="button" data-close>{{close}}</button></div>
+  <div id="details-body"></div>
+  <div id="details-foot"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="../gemeinsam/fenster.js"></script>
+<script src="angaben.js"></script>
+<script src="orte.js"></script>
+<script src="suche.js"></script>
+<script src="anzeige.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
