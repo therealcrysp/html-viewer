@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- Zeichnungen als Bilder ----------
    Auf der Karte stellt der Browser die Zeichnungen selbst dar. Für den Flug braucht es sie als fertige Bilder, sofort und in genau der Größe, die nötig ist.
-   paintOn versteht so viel SVG, wie die Zeichnungen benutzen: Pfade, Kreise, Ellipsen, Rechtecke, Gruppen und Text. */
+   paintOn versteht so viel SVG, wie die Zeichnungen benutzen: Pfade, Kreise, Ellipsen, Rechtecke, Gruppen, Text und <image href="Name">, ein Bild aus den Blättern (siehe kacheln.js). */
 const TAG = /<(\/?)([a-z]+)([^>]*?)\/?>([^<]*)/g, ATTRIBUTE = /([a-z-]+)="([^"]*)"/g;
 const fadeOf = (p, [, top, bottom, ...colors]) => { const g = p.createLinearGradient(0, top, 0, bottom); colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c)); return g; };
 function turnBy(p, transform) {
@@ -27,6 +27,7 @@ function paintOn(p, art, inks, hide = new Set()) {
     if (off) continue; const ink = names.map(n => inks.get(n)).find(Boolean), thin = names.includes("l"), fill = a.fill || (thin ? "none" : ink || now.fill), stroke = thin ? ink : a.stroke || now.stroke, at = name => +(a[name] || 0), d = new Path2D(a.d || ""), shaded = fill.startsWith("url");
     if (a.transform) { p.save(); turnBy(p, a.transform); } p.globalAlpha = alpha; if (!shaded) p.fillStyle = fill.startsWith("fade") ? fadeOf(p, fill.split(" ")) : fill;
     if (tag === "text") { p.font = `900 ${a["font-size"]}px ${getComputedStyle(document.body).fontFamily}`; p.textAlign = "center"; p.fillText(text, at("x"), at("y")); }
+    else if (tag === "image") drawTile(p, a.href, at("x"), at("y"), at("width"), at("height"));
     else {
       if (tag === "circle") d.arc(at("cx"), at("cy"), at("r"), 0, 2 * Math.PI); else if (tag === "ellipse") d.ellipse(at("cx"), at("cy"), at("rx"), at("ry"), 0, 0, 2 * Math.PI); else if (tag === "rect") d.roundRect(at("x"), at("y"), at("width"), at("height"), at("rx"));
       if (shaded) { const r = at("r"), rx = tag === "rect" ? at("width") / 2 : r || at("rx"), ry = tag === "rect" ? at("height") / 2 : r || at("ry"); fillShaded(p, fill, tag, tag === "rect" ? at("x") + rx : at("cx"), tag === "rect" ? at("y") + ry : at("cy"), rx, ry); }

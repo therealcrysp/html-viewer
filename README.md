@@ -93,7 +93,7 @@ Die mitgelieferten Spiele dürfen keine Nutzerdaten hochladen und keine personen
 - In `launcher/` und im Ordner jedes Spiels: `vorschau.jpg`, das Bild neben einem verschickten Link. Titel und Text dazu stehen oben in der `index.html`
 - `gemeinsam/`: was mehrere Spiele brauchen können, darunter Sprachwahl (`sprache.js`), Verbindung (`verbindung.js`, der Umweg über einen Server in `umweg.js`), Lobby (`lobby.js`), Einladung (`einladen.js`, `qr.js`), Siegerehrung (`ergebnis.js`) und Töne (`klang.js`), Fenster, die sich wegwischen lassen (`fenster.js`, auch im Launcher), die Vorführung neuer Elemente (`vorfuehrung.js`), die Reihenfolge und die Namen der Kapitel (`reise.js`), die Karte (`karte.js`), der Rundflug (`flug.js`, `malen.js`), das Buch mit allem Geschafften (`buch.js`), Regelkapitel und Rückfragen (`kapitel.js`, `fragen.js`), Bilder aus PNG-Blättern (`kacheln.js`), Werkzeug für gezeichnete Bilder (`zeichnen.js`) und gemeinsame Texte
 - `wortgarten/` und `sternreise/`: je Spiel eine Startseite, Stil, Regeln, Level, Anzeige und Töne in eigenen Dateien, Texte in `sprache/`. Gezeichnete Level liegen in `bauplaene.js`, die kleinen Felder der Vorführungen in `vorfuehrung.js`, die Kapitel der Regeln in `anleitung.js`, die Figuren in `figuren.js`
-- Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`) und die Symbole (`symbole.js`)
+- Nur in `wortgarten/`: die Wörter (`woerter/`), die Gärten und Gegenden (`gaerten.js`, `landschaft.js`, `ferne.js`), das Gartenbuch (`buch.js`), die Zuordnung der Bilder (`symbole.js`, `figuren.js`) und die Bilder selbst als PNG-Blätter (`tiles/`)
 - Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`), das Logbuch (`logbuch.js`), die Zuordnung der Bilder (`bilder.js`) und die Bilder selbst als PNG-Blätter (`tiles/`)
 - `blitzbirne/`: die Minispiele nach Art sortiert in `spiele/`, ihre Reihenfolge (`serie.js`), die Bühne, auf der sie spielen (`buehne.js`), der Durchgang (`runde.js`), das Rennen (`rennen.js`), die Streiche (`streiche.js`), das Spiel allein (`allein.js`), Tiere, Essen und Dinge als Zeichnungen (`bilder.js`), die Figuren (`figuren.js`) und die Töne (`toene.js`)
 - `quatschkopf/`: die Fragen und Antworten (`karten/de.js`), die Regeln des Spiels (`regeln.js`), der Spielleiter (`leitung.js`), der Chat (`chat.js`), die Karten in der Hand (`hand.js`), die Pinnwand (`pinnwand.js`), das Ende (`schluss.js`), das Spiel zusammen (`gruppe.js`) und allein (`allein.js`), Köpfe und Bilder (`koepfe.js`, `bilder.js`) sowie Töne und Geräusche (`toene.js`, `geraeusche.js`)
@@ -107,13 +107,13 @@ Die mitgelieferten Spiele dürfen keine Nutzerdaten hochladen und keine personen
 
 ### Bilder ändern
 
-`sternreise/tiles/` enthält die Bilder des Spiels als PNG-Blätter mit gleich großen Zellen, ohne Abstand dazwischen. Welche Zelle was ist, steht in `tiles/liste.js`.
+`sternreise/tiles/` und `wortgarten/tiles/` enthalten die Bilder der Spiele als PNG-Blätter mit gleich großen Zellen, ohne Abstand dazwischen. Welche Zelle was ist, steht in `tiles/liste.js`.
 
 - PNG öffnen, in die Zelle malen, unter demselben Namen speichern. Nach dem Neuladen ist es im Spiel zu sehen, Code und `version` bleiben, wie sie sind. Der Launcher holt ein geändertes Blatt beim nächsten Start und zeigt es, sobald man das Spiel danach öffnet. Nach dem Veröffentlichen auf GitHub Pages kann es bis zu 10 Minuten dauern.
 - Größe und Aufteilung des Blatts bleiben gleich, der Hintergrund bleibt durchsichtig, am Rand jeder Zelle bleiben ein paar Pixel frei.
 - Figuren bestehen aus Teilen, die sich einzeln bewegen. `figuren-farbe.png` hat dieselben Zellen wie `figuren.png` und legt fest, wo die Farbe des Spielers zu sehen ist.
-- Ein neues Bild: in `tiles/liste.js` eine Zelle eintragen, in `werkzeuge/sternreise.js` zeichnen, dann `node werkzeuge/kacheln.js sternreise <Name>`. Das ändert nur diese Zelle. Ohne Namen legt das Werkzeug nur fehlende Blätter an, vorhandene PNGs überschreibt es nie.
-- Weiter als Code gezeichnet: Planeten, Himmel, Karte und Logbuch (aus Zufallszahlen erzeugt), Boden und Tore des Felds, Funken und Splitter, der Tank und einfache Zeichen aus Linien, die ihre Farbe von der Welt bekommen.
+- Ein neues Bild: in `tiles/liste.js` eine Zelle eintragen, in `werkzeuge/sternreise.js` oder `werkzeuge/wortgarten.js` zeichnen, dann `node werkzeuge/kacheln.js sternreise <Name>` oder `node werkzeuge/kacheln.js wortgarten <Name>`. Das ändert nur diese Zelle. Ohne Namen legt das Werkzeug nur fehlende Blätter an, vorhandene PNGs überschreibt es nie.
+- Weiter als Code gezeichnet: Planeten, Himmel, Karte und Logbuch (aus Zufallszahlen erzeugt), Boden und Tore des Felds, Funken und Splitter, der Tank und einfache Zeichen aus Linien, die ihre Farbe von der Welt bekommen. Im Wortgarten außerdem die Buchstabensteine, die Gärten und die Landschaft, die Wolke und die Münze.
 
 ### Level zeichnen
 

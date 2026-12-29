@@ -18,5 +18,11 @@ function inset(key, x, y, size) {
   if (!$(id)) document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="${id}" href="${sheets[sheet]}" width="${wideOf(rows) * side}" height="${rows.length * side}" preserveAspectRatio="none"/></defs></svg>`);
   return `<svg class="inset ${sheet}" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${column * side + rim} ${row * side + rim} ${side - 2 * rim} ${side - 2 * rim}"><use href="#${id}"/></svg>`;
 }
+/* Ein quadratisches Bild auf eine Leinwand malen */
+const pics = Object.fromEntries(Object.entries(sheets).map(([sheet, src]) => [sheet, Object.assign(new Image(), {src})]));
+function drawTile(p, key, x, y, w, h) {
+  const {sheet, x: column, y: row} = SPOTS[key], [side] = TILES[sheet].cell, rim = side / 32;
+  p.drawImage(pics[sheet], column * side + rim, row * side + rim, side - 2 * rim, side - 2 * rim, x, y, w, h);
+}
 /* Die Seite (html.wait, siehe sprache.js) erscheint erst, wenn alle Blätter bereit sind, damit nirgends eine leere Stelle aufblitzt. Fehlt eines oder dauert es zu lange, geht es ohne weiter. */
-Promise.race([Promise.allSettled(Object.values(sheets).map(src => Object.assign(new Image(), {src}).decode())), new Promise(done => setTimeout(done, 4000))]).then(() => document.documentElement.classList.remove("wait"));
+Promise.race([Promise.allSettled(Object.values(pics).map(i => i.decode())), new Promise(done => setTimeout(done, 4000))]).then(() => document.documentElement.classList.remove("wait"));
