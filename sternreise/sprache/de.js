@@ -113,6 +113,7 @@ Object.assign(T, {
 
     free: {
       goal: "Erreiche das Punkteziel mit möglichst wenigen Zügen. Treibstoff brauchst du hier nicht.",
+      endless: "Mit „Endlos“ gibt es kein Ziel. Gezählt wird nur bis zur nächsten Münze.",
       boom: "Ein Extra neben einer Explosion zündet manchmal mit, und neue Steine fallen gern in Schwärmen.",
     },
 

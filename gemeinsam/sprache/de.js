@@ -300,6 +300,7 @@ Object.assign(T, {
   minutesLabel: "Zeit in Minuten",
   goalLabel: "Ziel in Punkten",
   soloGoal: "Punkteziel",
+  endless: "Endlos",
   levelLabel: "Schwierigkeit",
 
   // Schwierigkeiten

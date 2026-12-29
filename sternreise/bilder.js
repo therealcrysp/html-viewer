@@ -18,11 +18,11 @@ const gemArt = l => l === "f" ? RINGED : `<svg viewBox="0 0 40 40" aria-hidden="
 
 /* ---------- Extras ---------- */
 const twinkle = (x, y, r) => `M${x} ${y - r}Q${x + r * .14} ${y - r * .14} ${x + r} ${y}Q${x + r * .14} ${y + r * .14} ${x} ${y + r}Q${x - r * .14} ${y + r * .14} ${x - r} ${y}Q${x - r * .14} ${y - r * .14} ${x} ${y - r}z`; // Stern mit vier Zacken
-/* Die Rakete hat zwei Spitzen, weil sie in beide Richtungen fliegt */
-const ROCKET = sym(`<path d="M12.600 11.500C7.500 13.300 3.300 16 3.300 20s4.200 6.700 9.300 8.500zM27.400 11.500c5.100 1.800 9.300 4.500 9.300 8.500s-4.200 6.700-9.300 8.500z" ${fillOf("gold")} stroke="#a85f05" stroke-width="1.200" stroke-linejoin="round"/>
-<path d="M20 .8C25.600 5 28.300 10 28.300 15v10c0 5-2.700 10-8.300 14.200C14.400 35 11.700 30 11.700 25V15C11.700 10 14.400 5 20 .8z" ${fillOf("xhull")} stroke="#46578c" stroke-width="1.300" stroke-linejoin="round"/>
-${["", ' transform="rotate(180 20 20)"'].map(turn => `<path d="M20 .8c4.200 3.200 6.800 6.800 7.800 10.700-4.600-1.600-11-1.600-15.600 0C13.200 7.600 15.800 4 20 .8z" ${fillOf("xred")} stroke="#8e1230" stroke-width="1.200" stroke-linejoin="round"${turn}/>`).join("")}
-<circle cx="20" cy="20" r="5.300" ${fillOf("oglass")} stroke="#ffc638" stroke-width="2"/>${gleam("M17.200 19.500a3.200 3.200 0 0 1 2.300-2.400", 1.4, 1)}${gleam("M17.300 4.800c-1.300 1.400-2.200 2.700-2.800 4.100", 1.5, .75)}`);
+/* Eine Rakete mit Spitze nach oben: rote Nase vorn, Flossen und Flamme hinten. Als Extra fliegen zwei in Gegenrichtung, weil es in beide Richtungen feuert */
+const rocketShape = transform => `<g transform="${transform}" stroke-width="1.100" stroke-linejoin="round"><path d="M-4.600 26.500C-6 31-2 33.500 0 39.400C2 33.500 6 31 4.600 26.500z" ${fillOf("lava")} stroke="#c2360f"/><path d="M-2.300 27C-2.600 30-1 31.500 0 34C1 31.500 2.600 30 2.300 27z" fill="#fff6c4"/>
+<path d="M-5.500 18L-10 27.500V30.500L-4 27zM5.500 18L10 27.500V30.500L4 27z" ${fillOf("xgold")} stroke="#a85f05"/><path d="M0 .8C5 5 6.800 9.500 6.800 15L5.800 27.500H-5.800L-6.800 15C-6.800 9.500-5 5 0 .8z" ${fillOf("xhull")} stroke="#46578c"/>
+<path d="M0 .8C3 3.300 5 6.300 6.100 10Q0 8.400-6.100 10C-5 6.300-3 3.300 0 .8z" ${fillOf("xred")} stroke="#8e1230"/><circle cx="0" cy="17" r="3.300" ${fillOf("oglass")} stroke="#e58a10" stroke-width="1.300"/></g>`;
+const ROCKET = sym(rocketShape("translate(10.300 0)") + rocketShape("translate(29.700 40) rotate(180)")), FLYER = sym(rocketShape("translate(20 0) scale(1.200 1)")); // FLYER: die einzelne Rakete im Flug
 /* Sechs Perlen in den Farben der Steine kreisen um einen hellen Stern */
 const PULSAR = `<circle cx="20" cy="20" r="18.600" ${fillOf("onight")} stroke="#8f7bff" stroke-width="1.400"/><circle cx="20" cy="20" r="13" fill="none" stroke="#fff" stroke-width=".9" opacity=".35"/>${[..."adfceb"].map((l, i) => { const a = (i * 60 - 60) * Math.PI / 180; return `<circle cx="${(20 + 13 * Math.cos(a)).toFixed(1)}" cy="${(20 + 13 * Math.sin(a)).toFixed(1)}" r="3.700" ${fillOf(`o${l}`)} stroke="#12122f" stroke-width=".9"/>`; }).join("")}<path d="${twinkle(20, 20, 12.5)}" fill="#9fd4ff" opacity=".55" transform="rotate(45 20 20)"/><path d="${twinkle(20, 20, 11.5)}" ${fillOf("ostar")}/><circle cx="20" cy="20" r="4.300" fill="#fff"/>`;
 const ICON = {

@@ -196,6 +196,8 @@ Object.assign(T, {
     Von therealcrysp, github.com/therealcrysp/html-viewer, lizenziert unter Creative Commons Namensnennung - Nicht
     kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0),
     creativecommons.org/licenses/by-nc-sa/4.0/deed.de.
+    Ein Teil der Karten ist aus Cards Against Humanity (cardsagainsthumanity.com) übersetzt und verändert und steht
+    unter CC BY-NC-SA 2.0, creativecommons.org/licenses/by-nc-sa/2.0/deed.de. Mit dem Verlag hat das Spiel nichts zu tun.
     Ohne Garantie.
   `,
   guide: {

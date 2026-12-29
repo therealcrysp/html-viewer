@@ -4,7 +4,7 @@
 const KEY = "wortregen", SOLO_SETTINGS = "wortregen-einstellungen", soloSettings = {};
 const SOLO = {
   level: {...OPTIONS.level, game: true},
-  size: {...OPTIONS.size, game: true}, goal: {label: T.soloGoal, values: [600, 1200, 2400].map(n => [n, num(n)]), start: 1200, game: true}, extras: {...OPTIONS.extras, game: true},
+  size: {...OPTIONS.size, game: true}, goal: {label: T.soloGoal, values: [...[600, 1200, 2400].map(n => [n, num(n)]), [0, T.endless]], start: 1200, game: true}, extras: {...OPTIONS.extras, game: true},
   tips: OPTIONS.tips, wait: OPTIONS.wait, blue: OPTIONS.blue
 };
 const FORMER = {200: 600, 500: 1200, 1000: 2400}; // Punkteziele bis Fassung 18. Seit es ständig kracht, gibt es je Wort etwa das Doppelte

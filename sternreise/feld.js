@@ -103,7 +103,8 @@ function carry(cell, i, art, n, wait = 0) {
 }
 function stats() {
   showLongest(); if (state.goals) { showTank(); return countGoals(); }
-  countUp(shown); $("plate").style.setProperty("--part", Math.min(1, shown / state.goal)); $("goal").textContent = ` / ${num(state.goal)}`; $("count").textContent = num(state.count); renderRace();
+  const at = state.goal ? shown : pot, of = state.goal || perCoin(); // Endlos (goal 0): nur der Stand bis zur nächsten Münze
+  countUp(at); $("plate").style.setProperty("--part", Math.min(1, at / of)); $("goal").textContent = ` / ${num(of)}`; $("count").textContent = num(state.count); renderRace();
   const best = solo && !!bestSolo(); $("record-few").hidden = !best; if (best) $("few").textContent = T.moves(bestSolo());
   $("top").textContent = state.top ? `+${state.top}` : "–"; $("chain").textContent = state.chain > 1 ? `×${state.chain}` : "–";
 }

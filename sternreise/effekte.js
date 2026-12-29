@@ -144,9 +144,9 @@ async function launch(b) {
     if (b.kind !== COL && row + d >= 0 && row + d <= last) ways.push([90, last - col, b.cell + d * SIZE], [270, col, b.cell + d * SIZE]);
   }
   await Promise.all([beat(260), ...hits(b, c => 60 + speed * reachOf(b)(c)), ...ways.filter(([, far]) => far).map(async ([turn, far, from]) => {
-    const a = (turn - 90) * Math.PI / 180, span = (60 + speed * far) * pace(), x = from % SIZE + .5, y = (from / SIZE | 0) + .5; // Feuerschweif, passend zum Tempo der Rakete
-    for (let d = 0; d <= far + .3; d += .2) { const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, wait = span * (d / (far + .6)) ** .6; bit("glow", px, py, any(["#ffd23c", "#ffd23c", "#ff8b2b", "#ff4757"]), {size: .62, life: 460, wait}); bit(any(["dot", "twinkle", "strip"]), px, py, any(PARTY), {vx: around(-1.8, 1.8), vy: around(-2.4, 1), g: 6, size: around(.06, .13), life: around(420, 780), wait}); }
-    const rocket = effect("rocket", from), at = y => ({transform: `rotate(${turn}deg) translateY(${y}%) scale(1.1)`}); rocket.innerHTML = ROCKET;
+    const a = (turn - 90) * Math.PI / 180, span = (60 + speed * far) * pace(), x = from % SIZE + .5, y = (from / SIZE | 0) + .5; // Feuerschweif, kurz hinter der Rakete, damit man ihre Spitze sieht
+    for (let d = 0; d <= far + .3; d += .2) { const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, wait = span * (d / (far + .6)) ** .6 + 70 * pace(); bit("glow", px, py, any(["#ffd23c", "#ffd23c", "#ff8b2b", "#ff4757"]), {size: .62, life: 460, wait}); bit(any(["dot", "twinkle", "strip"]), px, py, any(PARTY), {vx: around(-1.8, 1.8), vy: around(-2.4, 1), g: 6, size: around(.06, .13), life: around(420, 780), wait}); }
+    const rocket = effect("rocket", from), at = y => ({transform: `rotate(${turn}deg) translateY(${y}%) scale(1.45)`}); rocket.innerHTML = FLYER;
     await rocket.animate([at(0), at(-far * 100 - 60)], {duration: (60 + speed * far) * pace(), easing: "ease-in", fill: "forwards"}).finished; rocket.remove();
   })]);
 }

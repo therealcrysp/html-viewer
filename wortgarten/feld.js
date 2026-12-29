@@ -107,7 +107,8 @@ function countUp(to) {
   const step = now => { const p = Math.min(1, (now - start) / 600); write(Math.round(from + (to - from) * (1 - (1 - p) ** 3))); if (p < 1) scoreRun = requestAnimationFrame(step); }; scoreRun = requestAnimationFrame(step);
 }
 function stats() {
-  countUp(Math.floor(state.score)); if (state.goals) countGoals(); $("goal").textContent = ` / ${num(state.goal)}`; $("count").textContent = num(state.count); $("plate").style.setProperty("--part", Math.min(1, state.score / state.goal) || 0); renderRace();
+  const at = Math.floor(state.goal === 0 ? pot : state.score), of = state.goal === 0 ? perCoin() : state.goal; // Endlos (goal 0): nur der Stand bis zur nächsten Münze
+  countUp(at); if (state.goals) countGoals(); $("goal").textContent = ` / ${num(of)}`; $("count").textContent = num(state.count); $("plate").style.setProperty("--part", Math.min(1, at / of) || 0); renderRace();
   const {longest, best} = state, chip = (tag, l) => { const e = document.createElement(tag), b = document.createElement("b"); b.textContent = l.points; e.append(l.word, b); return e; };
   $("records").hidden = !longest && !solo; $("records").classList.toggle("same", longest?.n === best?.n); if (!longest) { $("longest").textContent = "–"; $("longest").style.setProperty("--n", 1); $("longest-points").textContent = $("best").textContent = $("best-points").textContent = ""; }
   if (longest) for (const [id, l] of [["longest", longest], ["best", best]]) {

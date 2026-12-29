@@ -35,4 +35,8 @@ Die Wortlisten von Wortgarten stehen nicht unter CC BY-NC-SA 4.0, für sie gelte
 - **Deutsch** (`wortgarten/woerter/de.js` und `de-alle.js`): abgeleitet aus igerman98/Hunspell de_DE (GPL-2.0 oder GPL-3.0), german-pos-dict von LanguageTool (CC BY-SA 4.0), wordfreq (CC BY-SA 4.0) und all-the-german-words (MIT). Dazu kommen geläufige Namen aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt).
 - **Russisch** (`wortgarten/woerter/ru.js` und `ru-alle.js`): abgeleitet aus Hunspell ru_RU von Alexander I. Lebedev (BSD-3-Clause), wordfreq (CC BY-SA 4.0) und OpenCorpora (CC BY-SA 3.0). Dazu kommen Alltagswörter aus einer eigenen Sammlung. Als zusammengeführte Liste steht sie unter [CC BY-SA 4.0](LICENSE-Wortliste-Russisch.txt).
 
+## Ausgenommen: ein Teil der Karten von Quatschkopf
+
+Der zweite Stapel in `quatschkopf/karten/de.js` (`T.deck.cah`) ist aus dem Main Deck und der Family Edition von [Cards Against Humanity](https://www.cardsagainsthumanity.com) ins Deutsche übersetzt und verändert. Das Original steht unter [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/deed.de), diese Karten stehen deshalb unter derselben Lizenz. Quatschkopf hat mit Cards Against Humanity LLC nichts zu tun und wird vom Verlag weder unterstützt noch empfohlen.
+
 Dateien, die jemand mit dem App-Launcher öffnet, sind von dieser Lizenz nicht betroffen.

@@ -15,7 +15,7 @@ const CHAPTERS = {
   stones: {art: () => sampleGem("b"), parts: g => [tidbit(SWAPPED, g.swap), tidbit(trio("ddd"), g.match), tidbit(THING.score, g.points), tidbit('<b class="times">×2</b>', g.chain(Rules.MAX_FACTOR))]},
   gifts: {if: rules => rules.extras, art: () => ROCKET, parts: g => [make("p", "", g.leave), ...SHAPE.map(recipe)]},
   mixes: {if: rules => rules.extras, art: () => ICON["$"], parts: g => [tidbit(HAND, g.two), tidbit(ICON["@"], g.pulsar), tidbit(ICON["%"], g.comet), tidbit(ICON["*"], g.rest)]},
-  free: {only: "solo", art: () => THING.score, title: () => T.freeGame, parts: g => [tidbit(CHEQUERED, g.goal), tidbit(ICON["*"], g.boom), tidbit(stroke(SLIDERS), T.saveNote)]},
+  free: {only: "solo", art: () => THING.score, title: () => T.freeGame, parts: g => [tidbit(CHEQUERED, g.goal), tidbit(stroke("M7 8.500c-5 0-5 7 0 7 3 0 7-7 10-7 5 0 5 7 0 7-3 0-7-7-10-7z"), g.endless), tidbit(ICON["*"], g.boom), tidbit(stroke(SLIDERS), T.saveNote)]},
   shop: {only: "solo", art: () => make("i", "coin"), title: () => T.coinsShop, parts: g => [tidbit(make("i", "coin"), T.coinsNote), tidbit(ICON["*"], g.use), tidbit(ROCKET, g.turn)]},
   race: {only: "multi", art: () => racer(1), title: () => T.race, parts: (g, rules, inside) => [tidbit(racer(2, "shuttle"), g.start), tidbit(CHEQUERED, inside ? T.raceGoal(T.pts(rules.goal), T.within(rules.minutes)) : T.raceGoal()), tidbit(ENERGY, g.energy(Rules.HAY)), tidbit(racer(3, "robo"), g.help)]},
   net: NETWORK, about: ABOUT
