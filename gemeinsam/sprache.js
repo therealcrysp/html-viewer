@@ -5,7 +5,8 @@
 const packs = document.currentScript.dataset, LANGS = packs.sprachen?.split(" ") || ["de", "ru"], T = {};
 const LANG = packs.sprache || (() => { const key = "html-viewer-sprache"; let l = /^#\d{4}-[\da-f]{6}-(\w\w)\b/.exec(location.hash)?.[1]; try { if (l) sessionStorage.setItem(key, l); l = sessionStorage.getItem(key) || localStorage.getItem(key); } catch (e) {} return LANGS.includes(l) ? l : LANGS.includes("ru") && /^ru\b/i.test(navigator.language) ? "ru" : "de"; })();
 document.documentElement.lang = LANG;
-if (!packs.sprache) { document.documentElement.classList.add("wait"); for (const p of packs.pakete.split(" ")) document.write(`<script src="${p.replace("*", LANG)}"><\/script>`); }
+const tiled = document.querySelector("link[data-tiles]"); if (tiled || !packs.sprache) document.documentElement.classList.add("wait"); // tiled: Die Seite wartet auch auf ihre Bildblätter, siehe kacheln.js
+if (!packs.sprache) { for (const p of packs.pakete.split(" ")) document.write(`<script src="${p.replace("*", LANG)}"><\/script>`); }
 /* async = false: Sie laden gleichzeitig, laufen aber der Reihe nach */
 const later = () => packs.sprache ? Promise.resolve() : Promise.all(packs.spaeter.split(" ").map(p => new Promise((done, failed) => { const s = document.createElement("script"); s.async = false; s.src = p.replace("*", LANG); s.onload = done; s.onerror = failed; document.head.append(s); })));
 
@@ -27,5 +28,5 @@ function fillTexts(root = document.body) {
   while (walk.nextNode()) if (walk.currentNode.data.includes("{{") && walk.currentNode.parentNode.localName !== "script") open.push(walk.currentNode);
   for (const n of open) { const t = put(n.data); if (/[<&]/.test(t)) { const box = document.createElement("template"); box.innerHTML = t; n.replaceWith(box.content); } else n.data = t; }
   for (const e of root.querySelectorAll('[aria-label*="{{"]')) e.setAttribute("aria-label", put(e.getAttribute("aria-label")));
-  document.title = T.title; document.documentElement.classList.remove("wait");
+  document.title = T.title; if (!tiled) document.documentElement.classList.remove("wait");
 }
