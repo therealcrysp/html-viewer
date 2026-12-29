@@ -232,11 +232,11 @@ const createRules = (SIZE, level) => {
       for (const m of made) { state.cells[m.cell] = m.kind; gone.delete(m.cell); }
       const moves = (state.goals ? flow : collapse)(state, gone, n), to = new Map(moves.map(m => [m.from, m.to]));
       state.hay = state.hay.filter(c => !eaten.includes(c)).map(c => to.get(c));
-      steps.push({factor, groups, made, blasts, lit: lit.length, eaten, points, moves, cells: [...state.cells], hay: [...state.hay], ...(state.goals && {chips, home, thaws, swept, slimed: [...gone].some(c => old[c] === SLIME), have: state.goals.map(g => g.have)})});
+      steps.push({factor, groups, made, blasts, lit: lit.length, eaten, points, moves, cells: [...state.cells], hay: [...state.hay], ...(state.goals && {chips, home, thaws, swept, have: state.goals.map(g => g.have)})});
     }
   }
   /* Energie: Manche Steine tragen etwas, das beim Abräumen HAY Punkte extra bringt. Es fällt mit seinem Stein mit.
-     In Leveln ist Energie auch Treibstoff: Jeder Zug verbraucht 1, jede Energie bringt REFILL zurück. Wie viele Züge man hat, steht also nicht fest. */
+     In Leveln ist Energie auch Treibstoff: Jede bringt REFILL, und ein Zug, der welche holt, ist frei. Jeder andere verbraucht 1. Wie viele Züge man hat, steht also nicht fest. */
   const supply = ({goals, still}) => still ? [0, 1] : !goals ? [HAY_MAX, HAY_EVERY] : goals.some(g => g.type === "energy") ? [4, 28] : [1, 32]; // Höchstens so viele, eine neue nach so vielen Steinen
   const refill = steps => REFILL * steps.reduce((n, s) => n + s.eaten.length, 0); // So viel Treibstoff kommt dabei zurück
   function grow(state, fresh) {
@@ -247,11 +247,14 @@ const createRules = (SIZE, level) => {
   }
   const FORMS = [[COMET], [ROW, COL], [BOMB], [LASER], [RAINBOW], [NOVA]]; // Reihenfolge der Formen in state.forms
   const won = state => state.goals ? state.goals.every(g => g.have >= g.need) : state.score >= state.goal, blocked = state => !!state.goals && (state.still ? stuck(state) : !state.cells.some(l => loose(l) && l !== POD)), over = state => won(state) || !!state.goals && state.fuel <= 0 || blocked(state); // blocked: Hier hilft auch Mischen nicht mehr, zum Beispiel weil Schleim alles von oben absperrt
-  /* Wurde in einem Zug kein Schleim getroffen, verschluckt er einen Stein daneben. */
-  function creep(state, steps) {
-    if (!state.goals || won(state) || !state.cells.includes(SLIME) || steps.some(s => s.slimed)) return -1;
-    const next = ALL_CELLS.filter(c => isStone(state.cells[c]) && !state.hay.includes(c) && sides(c).some(x => state.cells[x] === SLIME)); if (!next.length) return -1;
-    const c = pick(state, next); state.cells[c] = SLIME; for (const g of state.goals) if (g.type === "slime") g.need++; return c;
+  /* Nach jedem Zug vermehrt sich jeder Schleim, der noch da ist: Er verschluckt einen Stein daneben. Liefert die neuen Felder. */
+  function creep(state) {
+    if (!state.goals || won(state)) return []; const fresh = [];
+    for (const c of ALL_CELLS.filter(c => state.cells[c] === SLIME)) {
+      const next = sides(c).filter(x => isStone(state.cells[x]) && !state.hay.includes(x)); if (!next.length) continue;
+      const to = pick(state, next); state.cells[to] = SLIME; fresh.push(to); for (const g of state.goals) if (g.type === "slime") g.need++;
+    }
+    return fresh;
   }
   /* Magma sinkt nach jedem Zug ein Feld. Was darunter liegt, schmilzt, auch Eis, Blöcke und Generatoren. Trifft er ein Extra, zündet es und nimmt ihn mit, ganz unten verglüht er. Auf Kraftfeldern, Kapseln und Frostlingen bleibt er liegen.
      Liefert die Schritte für die Anzeige, danach kann wieder etwas zusammenpassen. */
@@ -266,7 +269,7 @@ const createRules = (SIZE, level) => {
     chips.push(...collapseShields(state, gone)); tally(state, old, gone, {eaten, points, swept, chips});
     for (const {from, to} of sunk) if (to >= 0) { cells[from] = null; cells[to] = MAGMA; gone.delete(to); gone.delete(from); } // Von unten nach oben, so überholt keiner den anderen
     const moves = flow(state, gone), at = new Map(moves.map(m => [m.from, m.to])); state.hay = state.hay.filter(c => !eaten.includes(c)).map(c => at.get(c)); for (const r of roots) r.cell = at.get(r.cell);
-    return [{factor: 1, groups: [], made: [], blasts: [], lit: 0, eaten, points, moves, sunk, chips, home: [], thaws: [], swept, slimed: [...gone].some(c => old[c] === SLIME), cells: [...cells], hay: [...state.hay], have: state.goals.map(g => g.have)}, ...resolve(state, roots)];
+    return [{factor: 1, groups: [], made: [], blasts: [], lit: 0, eaten, points, moves, sunk, chips, home: [], thaws: [], swept, cells: [...cells], hay: [...state.hay], have: state.goals.map(g => g.have)}, ...resolve(state, roots)];
   }
   /* Der Frostling springt nach jedem Zug. Er tauscht mit einem Stein, und der friert ein. Dabei darf nichts von selbst zusammenpassen. */
   const FREEZE = 10; // Liegen schon so viele im Eis, kommt keiner mehr dazu
@@ -287,9 +290,9 @@ const createRules = (SIZE, level) => {
   function finish(state, steps, help) {
     steps.push(...sink(state)); const base = steps.reduce((n, s) => n + s.points, 0), extra = Math.max(0, Math.floor(help?.(base) || 0)), points = base + extra, chain = steps.length;
     state.score += points; state.count++; state.chain = Math.max(state.chain, chain); state.top = Math.max(state.top, points); for (const m of steps.flatMap(s => s.made)) state.forms[FORMS.findIndex(f => f.includes(m.kind))]++; measure(state, steps);
-    if (state.goals) state.fuel += refill(steps) - 1;
+    if (state.goals) state.fuel += refill(steps) || -1;
     grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0));
-    return {ok: true, steps, points, help: extra, chain, leaps: state.goals ? leap(state) : [], spread: creep(state, steps)};
+    return {ok: true, steps, points, help: extra, chain, leaps: state.goals ? leap(state) : [], spread: creep(state)};
   }
   const exists = c => Number.isInteger(c) && c >= 0 && c < CELLS;
   /* Zwei Extras getauscht: Sie wirken zusammen und stärker. */
@@ -318,10 +321,10 @@ const createRules = (SIZE, level) => {
     if (over(state) || !exists(cell) || !isExtra(state.cells[cell])) return no;
     return finish(state, resolve(state, [{kind: state.cells[cell], cell, cells: [], next: []}]), help);
   }
-  /* Setzt ein gekauftes Extra an die Stelle eines Steins. Der Stein verschwindet samt Energie und bringt nichts. Das kostet keinen Zug. */
+  /* Setzt ein gekauftes Extra an die Stelle eines Steins. Der Stein verschwindet samt Energie und bringt nichts. Das kostet einen Zug wie jeder andere, nur bewegt sich danach nichts. */
   function put(state, cell, kind) {
     if (over(state) || !state.extras || state.still || !exists(cell) || !isStone(state.cells[cell]) || !isExtra(kind)) return false;
-    state.cells[cell] = kind; state.hay = state.hay.filter(c => c !== cell); state.bought = (state.bought || 0) + 1; return true;
+    state.cells[cell] = kind; state.hay = state.hay.filter(c => c !== cell); state.bought = (state.bought || 0) + 1; state.count++; if (state.goals) state.fuel--; return true;
   }
   /* Level geschafft: Jeder übrige Treibstoff wird zu einem zufälligen Extra auf einem zufälligen Stein. Je stärker ein Extra, desto seltener kommt es. Gezündet werden sie gleich danach in finale().
      state.spare zählt mit, wie viele es waren. */
@@ -337,7 +340,7 @@ const createRules = (SIZE, level) => {
     const last = over(state) && (!state.still || won(state)) ? ALL_CELLS.filter(c => isExtra(state.cells[c])) : []; if (!last.length) return no;
     const done = won(state), steps = resolve(state, last.map(cell => ({kind: state.cells[cell], cell, cells: [], next: []})), [], false), points = steps.reduce((n, s) => n + s.points, 0);
     state.score += points; measure(state, steps); if (state.goals && !done) state.fuel += refill(steps); if (done) for (const s of steps) s.dry = true; // Nach dem Sieg wird nicht mehr getankt
-    grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0)); return {ok: true, steps, points, help: 0, chain: steps.length, leaps: [], spread: -1, done};
+    grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0)); return {ok: true, steps, points, help: 0, chain: steps.length, leaps: [], spread: [], done};
   }
   const ready = cells => !matches(cells).length && !stuck({cells});
   /* Mischt, bis nichts von selbst passt und wieder ein Zug möglich ist. Liefert die Herkunft jedes Steins. Gibt es mit diesen Steinen keine Lösung, werden einzelne ersetzt. */

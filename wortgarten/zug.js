@@ -56,12 +56,12 @@ async function blaze(roots, run) {
   const cols = columns([...cells, ...result.hits, ...result.picked, ...result.swept]), wet = arid.filter(c => !state.dry.includes(c)); hold(cols); wake(); tip = easy = null; shift(result.moves); save(); stats();
   say(`+${result.points}`, result.link > 1 ? T.link(result.link) : result.chain > 1 ? T.chain(result.chain, roots.length > 1) : NAME[result.blasts[0].kind], "good"); sayTimer = setTimeout(hint, 2200);
   plus(`+${result.points}`, roots); drip(result.points, roots[0]); if (roots.length < 2 && Math.max(result.chain, result.link) > 1) cheer(T.chainCheer(result.link > 1 ? result.link : result.chain)); if (result.link > 2) { sound.praise(Math.min(9, result.link)); spray(SIZE / 2, SIZE / 2, 10 * Math.min(6, result.link), RAINBOW, {speed: 7 + result.link, size: .11, life: 900}); } result.picked.forEach(c => burst(before[c], 200, "#ff6b9d"));
-  if (state.goals) { wither(result.swept.map(c => before[c]), 420); soak(wet, () => 350); collect(old, {letters, cells, hits: result.hits, cold: result.hits.filter(c => cold.includes(c)), wet, last: roots[0], time: () => 350}); refill(bales, result.dew, 400); } else bales.forEach(feed);
+  if (state.goals) { wither(result.swept.map(c => before[c]), 420); soak(wet, () => 350); collect(old, {letters, cells, hits: result.hits, cold: result.hits.filter(c => cold.includes(c)), wet, last: roots[0], time: () => 350}); refill(bales, 0, result.dew, 400); } else bales.forEach(feed);
   await Promise.all(result.blasts.map(async (b, i) => { if (i) await pause(Math.min(i * 150, 900)); if (own === round) await fire(b); })); if (own === round) release(cols);
 }
 /* Das Spiel ist zu Ende, aber es liegen noch Extras oder es sind Tropfen übrig: Aus Tropfen werden Extras, dann zünden alle. Danach ist settle noch einmal dran, vielleicht hat das den Tag gerettet. */
 async function outro() {
-  const own = round, won = Rules.won(state); busy = frozen = true; wake(); clearTimeout(sayTimer); gauge = state.fuel; const gifts = Rules.pour(state); if (gifts.length) save();
+  const own = round, won = Rules.won(state); busy = frozen = true; wake(); clearTimeout(sayTimer); const gifts = Rules.pour(state); if (gifts.length) save();
   say("", gifts.length ? T.spare(gifts.length) : won ? T.lastExtras : T.lastChance); cheer(won ? T.finale : T.allOut);
   if (gifts.length) { lively = true; await rain(gifts); if (own !== round) return; } sound.last();
   if (!calm.matches) for (const t of tiles) if (t && Rules.isExtra(t.kind)) t.firstChild.animate([{transform: "none"}, {transform: "scale(1.3) rotate(-9deg)"}, {transform: "scale(1.15) rotate(9deg)"}, {transform: "scale(1.35) rotate(-9deg)"}, {transform: "scale(1.1)"}], {duration: 720, easing: "ease-in-out"});
@@ -85,8 +85,8 @@ function topUp(goal, n) {
   if (calm.matches || !n || !goal) return; const b = goal.getBoundingClientRect(), e = make("div", "topup", `+${n}`); e.style.cssText = `left:${b.right + 12}px;top:${b.bottom + 8}px`; $("game").append(e);
   e.animate([{transform: "translate(-50%,-50%) scale(.3)", opacity: 0}, {transform: "translate(-50%,-50%) scale(1.5)", opacity: 1, offset: .25}, {transform: "translate(-50%,-50%)", opacity: 1, offset: .7}, {transform: "translate(-50%,40%)", opacity: 0}], {duration: 1100, easing: "ease-out", fill: "both"}).onfinish = () => e.remove();
 }
-/* Tau fliegt zur Wolke zurück, für jeden Tropfen einer */
-function refill(dew, more, wait) { const own = round; gauge = Math.max(0, state.fuel - more); countGoals(); if (dew.length) setTimeout(() => { if (own === round && state.goals) topUp($("fuel"), dew.length * Rules.DEW); }, wait + 560); dew.flatMap(t => Array(Rules.DEW).fill(t)).forEach((t, i) => { const [x, y] = spotOf(t); carry(Math.min(SIZE * SIZE - 1, Math.max(0, Math.floor(y) * SIZE + Math.floor(x))), $("tank").firstChild, DROP, wait + i * 90, () => { gauge = Math.min(state.fuel, gauge + 1); sound.drop(i); }); }); }
+/* Tau fliegt zur Wolke zurück, für jeden Tropfen einer. cost: So viel kostet der Zug selbst, more: so viel kommt an */
+function refill(dew, cost, more, wait) { const own = round; gauge -= cost; countGoals(); if (more) setTimeout(() => { if (own === round && state.goals) topUp($("fuel"), more); }, wait + 560); dew.flatMap(t => Array(Rules.DEW).fill(t)).slice(0, more).forEach((t, i) => { const [x, y] = spotOf(t); carry(Math.min(SIZE * SIZE - 1, Math.max(0, Math.floor(y) * SIZE + Math.floor(x))), $("tank").firstChild, DROP, wait + i * 90, () => { gauge++; sound.drop(i); }); }); }
 function help(points) {
   if (solo || !race || !room?.players) return 0;
   const others = room.players.filter(p => p.id !== me && !p.gone).map(p => p.score), ahead = others.filter(s => s > state.score).length;
@@ -103,12 +103,12 @@ function mark() {
   const good = settings.blue && Rules.isWord(list, letters) && letters.length >= Rules.MIN_LENGTH, gift = good && NAME[Rules.extraFor(state, letters.length)];
   if (good && !fits) sound.ready(); fits = good; $("field").classList.toggle("fits", good);
   const p = Rules.points(letters, Rules.bonus(state, path)); p.hay = hay; p.total += hay; p.help = help(p.total); p.total = Rules.gain(state, p.total + p.help);
-  say(letters.join(""), sum(p, gift || hay) + (gift ? T.withGift(gift) : "") + (state.goals && good && !state.still && letters.length >= Rules.RAINBOW_AT ? T.noCost : ""), good ? `good${letters.length >= Rules.RAINBOW_AT ? " bow" : ""}` : "");
+  say(letters.join(""), sum(p, gift || hay) + (gift ? T.withGift(gift) : "") + (state.goals && good && !state.still && (dew || letters.length >= Rules.RAINBOW_AT) ? T.noCost : ""), good ? `good${letters.length >= Rules.RAINBOW_AT ? " bow" : ""}` : "");
 }
 async function submit() {
   const tried = path, own = round; path = []; drag = null; refused = -1;
   if (tried.length < 2) { mark(); if (tried.length) hint(); idle(); return rest(); }
-  const used = tried.map(c => tiles[c]), star = tried.find(c => c === state.star), hay = state.hay, icy = [...state.frost || []], arid = state.dry || [];
+  const used = tried.map(c => tiles[c]), star = tried.find(c => c === state.star), hay = state.hay, icy = [...state.frost || []], arid = state.dry || [], {fuel} = state;
   const old = progress(), bee = state.bee, letters = {...state.cells}, before = tiles, result = Rules.play(lex, state, tried, help, Math.min(6e4, drawnAt - freeAt)), word = result.letters.join("");
   if (!result.ok) { mark(); say(word, tried.length < Rules.MIN_LENGTH ? T.tooShort(Rules.MIN_LENGTH) : T.notYet, "bad"); shake(); sound.no(); streak = 0; sayTimer = setTimeout(hint, 1800); idle(); return rest(); }
   freeAt = performance.now(); lively = true; const longest = solo && jot(word), {thawed = [], eaten = [], swept = [], leaps = []} = result; jumps.push(...leaps); state.lens = 0; showItems(); earn(result.points.total);
@@ -120,7 +120,7 @@ async function submit() {
   used.forEach((t, i) => { if (thawed.includes(tried[i])) { melt(t, i * step); t.classList.remove("on"); t.style.removeProperty("--ink"); } else burst(t, i * step, RAINBOW[i % 7]); sound.pop(5 + i, i * step / 1000); });
   hits.filter(c => !tried.includes(c)).forEach(c => crack(before[c], frail(letters[c]), Math.max(0, ...tried.map((t, i) => Rules.near(t, c) ? i * step + 90 : 0)))); picked.forEach(c => burst(before[c], 60, "#ff6b9d"));
   if (eaten.length) { setTimeout(() => own === round && sound.munch(), calm.matches ? 0 : time - 150); eaten.forEach(c => burst(before[c], time - 150, "#8fdc5a", true)); } wither(swept.map(c => before[c]), time * .6); soak(wet, c => Math.max(0, tried.indexOf(c)) * step + 90);
-  if (state.goals) { collect(old, {letters, cells: [...tried, ...eaten], hits, cold: hits.filter(c => icy.includes(c)), wet, last, bee, time: c => 80 + Math.max(0, tried.indexOf(c)) * step}); refill(bales, result.points.dew, 120); } else bales.forEach(feed);
+  if (state.goals) { collect(old, {letters, cells: [...tried, ...eaten], hits, cold: hits.filter(c => icy.includes(c)), wet, last, bee, time: c => 80 + Math.max(0, tried.indexOf(c)) * step}); refill(bales, result.points.dew - (state.fuel - fuel), result.points.dew, 120); } else bales.forEach(feed);
   /* Je länger das Wort, desto größer die Freude */
   streak = size >= 5 ? streak + 1 : 0; plus(`+${result.points.total}`, tried); drip(result.points.total, last); const lob = T.praise[Math.min(10, size)], line = longest && size > 5 ? T.newLongest : streak > 1 ? T.streak(streak) : "";
   if (lob) setTimeout(() => { if (own !== round) return; cheer(lob, line, size >= Rules.RAINBOW_AT ? 1500 : 1150, size >= Rules.RAINBOW_AT); sound.praise(Math.min(9, size - 2 + Math.min(3, streak))); if (size >= Rules.RAINBOW_AT) { vines(); for (const x of [.2, .5, .8]) spray(SIZE * x, SIZE / 2, 26, RAINBOW, {speed: 10, size: .12, life: 1100}); } else spray(SIZE / 2, SIZE / 2, 10 + 6 * Math.min(5, streak), RAINBOW, {speed: 7 + streak, size: .1, life: 900}); }, calm.matches ? 0 : time - 60);

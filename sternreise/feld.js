@@ -66,9 +66,9 @@ function groundArt(size, cells, {warps = [], dust = [], exits = [], pull = 0}) {
 const FORM_KIND = ["%", "-", "*", "x", "@", "$"];
 const goalArt = (g, from = g.have || 0) => g.type === "code" ? `<span class="pic folge">${[...g.what.slice(from, from + 3)].map(l => `<i class="${l}">${gemArt(l)}</i>`).join("")}</span>` : g.type === "color" ? `<span class="pic ${g.what}">${gemArt(g.what)}</span>` : `<span class="pic">${g.type === "form" ? ICON[FORM_KIND[g.what]] : g.type === "energy" ? ENERGY : PICTURE[g.type]}</span>`;
 const sentence = goals => { const t = T.tasks(goals); return t[0].toUpperCase() + t.slice(1); }, goalText = g => T.tasks([g]);
-let have = [], gauge = 0; // So weit sind Aufgaben und Treibstoff in der Anzeige
+let have = [], need = [], sent = [], gauge = 0; // So weit sind Aufgaben und Treibstoff in der Anzeige. Sie zählen erst, wenn das Eingesammelte ankommt. sent: was davon schon unterwegs oder da ist
 function showGoals() {
-  $("stage").parentNode.firstChild.data = daily ? "" : `${T.stage} `; $("stage").textContent = daily ? T.dailyShort : num(state.stage); $("where").textContent = daily ? dayDate(daily.day).toLocaleDateString(LOCALE, {day: "numeric", month: "long"}) : nameOf(state.stage); have = state.goals.map(g => g.have); gauge = state.fuel;
+  $("stage").parentNode.firstChild.data = daily ? "" : `${T.stage} `; $("stage").textContent = daily ? T.dailyShort : num(state.stage); $("where").textContent = daily ? dayDate(daily.day).toLocaleDateString(LOCALE, {day: "numeric", month: "long"}) : nameOf(state.stage); have = state.goals.map(g => g.have); sent = [...have]; need = state.goals.map(g => g.need); gauge = state.fuel;
   $("goals").replaceChildren(...state.goals.map(g => {
     const li = make("li"); li.innerHTML = `${goalArt(g)}<b></b>`; // Antippen sagt in einem Satz, was hier noch fehlt
     li.onclick = () => { if (drag) return; clearTimeout(sayTimer); say("", g.have < g.need ? `${sentence([{...g, need: g.need - g.have}])}.` : T.goalDone); sayTimer = setTimeout(hint, 4000); }; return li;
@@ -76,24 +76,30 @@ function showGoals() {
 }
 function countGoals() {
   state.goals.forEach((g, i) => {
-    const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; if (g.type === "code" && li.at !== have[i]) { li.at = have[i]; li.firstChild.outerHTML = goalArt(g, left ? have[i] : g.need - 1); }
+    const li = $("goals").children[i], left = Math.max(0, need[i] - have[i]); if (!li) return; if (g.type === "code" && li.at !== have[i]) { li.at = have[i]; li.firstChild.outerHTML = goalArt(g, left ? have[i] : need[i] - 1); }
     li.lastChild.textContent = left ? num(left) : "✓"; li.classList.toggle("done", !left); li.setAttribute("aria-label", left ? goalText({...g, need: left}) : T.goalDone);
   });
 }
 /* Der Tank ist ein Ring mit einem Strich je Treibstoff, im Rätsel mit einem je Zug. Was noch da ist, leuchtet. In der Lücke unten steht, was gezählt wird. */
 function showTank() {
-  const box = $("tank"), n = Math.max(state.tank, gauge, 1), key = `${n} ${!!state.still}`, step = 270 / n, gap = Math.min(5, step * .32), at = a => `${(32 + 26.5 * Math.cos(a * Math.PI / 180)).toFixed(2)} ${(32 + 26.5 * Math.sin(a * Math.PI / 180)).toFixed(2)}`;
+  const box = $("tank"), fuel = Math.max(0, gauge), n = Math.max(state.tank, fuel, 1), key = `${n} ${!!state.still}`, step = 270 / n, gap = Math.min(5, step * .32), at = a => `${(32 + 26.5 * Math.cos(a * Math.PI / 180)).toFixed(2)} ${(32 + 26.5 * Math.sin(a * Math.PI / 180)).toFixed(2)}`;
   if (box.dataset.key !== key) {
     box.dataset.key = key; box.querySelector("svg")?.remove(); const lines = Array.from({length: n}, (_, i) => `<path class="tick" d="M${at(135 + i * step + gap / 2)}A26.5 26.5 0 ${step - gap > 180 ? 1 : 0} 1 ${at(135 + (i + 1) * step - gap / 2)}"/>`).join("");
     box.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 64 64" aria-hidden="true">${lines}${state.still ? '<path class="turns" transform="translate(24 47.500) scale(.66)" d="M4 8.500h14l-4-4M20 16.500H6l4 4"/>' : '<path class="bolt" transform="translate(23.500 46.900) scale(.72)" d="M13.500 3.500L6 13.500h4.500L9 20.500l8.500-10.500H13z"/>'}</svg>`);
   }
-  box.querySelectorAll(".tick").forEach((e, i) => e.classList.toggle("lit", i < gauge)); box.classList.toggle("few", gauge <= 3 && !state.still && playing()); $("fuel").textContent = num(gauge); box.setAttribute("aria-label", state.still ? T.moves(gauge) : T.fuelN(gauge));
+  box.querySelectorAll(".tick").forEach((e, i) => e.classList.toggle("lit", i < fuel)); box.classList.toggle("few", fuel <= 3 && !state.still && playing()); $("fuel").textContent = num(fuel); box.setAttribute("aria-label", state.still ? T.moves(fuel) : T.fuelN(fuel));
 }
-/* Etwas Eingesammeltes fliegt zu seiner Aufgabe */
-function carry(cell, i, art, wait = 0) {
-  const li = $("goals").children[i]; if (calm.matches || !li) return; const f = $("field").getBoundingClientRect(), w = f.width / SIZE, b = li.firstChild.getBoundingClientRect(), e = make("div", "flying"), x = f.left + (cell % SIZE + .5) * w, y = f.top + ((cell / SIZE | 0) + .5) * w;
+/* Lässt e fliegen. land läuft erst bei der Ankunft, und das Ende eines Spiels wartet, bis alles gelandet ist. */
+const aloft = new Set(), arrived = () => Promise.all(aloft);
+function soar(e, frames, options, land) {
+  const own = round, trip = e.animate(frames, options).finished.then(() => { aloft.delete(trip); e.remove(); if (own === round) land(); }); aloft.add(trip);
+}
+function gain(i, n) { const open = have[i] < need[i]; have[i] += n; countGoals(); if (open && have[i] >= need[i]) reached($("goals").children[i]); }
+/* Etwas Eingesammeltes fliegt zu seiner Aufgabe und zählt dort n */
+function carry(cell, i, art, n, wait = 0) {
+  const li = $("goals").children[i]; if (calm.matches || !li) return gain(i, n); const f = $("field").getBoundingClientRect(), w = f.width / SIZE, b = li.firstChild.getBoundingClientRect(), e = make("div", "flying"), x = f.left + (cell % SIZE + .5) * w, y = f.top + ((cell / SIZE | 0) + .5) * w;
   e.innerHTML = art; e.style.cssText = `left:${x - 17}px;top:${y - 17}px`; $("game").append(e); const dx = b.left + b.width / 2 - x, dy = b.top + b.height / 2 - y;
-  e.animate([{transform: "scale(.9)", opacity: 1}, {transform: `translate(${dx * .2 + around(-24, 24)}px,${dy * .15 + 14}px) scale(1.35)`, opacity: 1, offset: .35, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.7)`, opacity: 1}], {duration: 620, delay: wait, easing: "ease-out", fill: "backwards"}).onfinish = () => { e.remove(); li.animate([{transform: "none"}, {transform: "scale(1.16)"}, {transform: "none"}], 200); };
+  soar(e, [{transform: "scale(.9)", opacity: 1}, {transform: `translate(${dx * .2 + around(-24, 24)}px,${dy * .15 + 14}px) scale(1.35)`, opacity: 1, offset: .35, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.7)`, opacity: 1}], {duration: 620, delay: wait, easing: "ease-out", fill: "backwards"}, () => { gain(i, n); li.animate([{transform: "none"}, {transform: "scale(1.16)"}, {transform: "none"}], 200); });
 }
 function stats() {
   showLongest(); if (state.goals) { showTank(); return countGoals(); }
@@ -113,7 +119,7 @@ function showLongest(n = record[0], hue = record[1]) {
   if (n > 3) sound.long(n); [...box.children].forEach((g, i) => g.animate([{transform: "scale(0) rotate(-90deg)"}, {transform: "scale(1.5)", offset: .6}, {transform: "none"}], {duration: 340, delay: i * 55, easing: "ease-out", fill: "backwards"}));
 }
 let record = [0, "a"]; // Längste Reihe in der Anzeige
-function clearField() { round++; queued = null; drag = null; chosen = -1; $("field").replaceChildren(); clearBits(); document.querySelector(".cheer")?.remove(); tiles = []; busy = true; }
+function clearField() { round++; queued = null; drag = null; chosen = -1; rolling = 0; aloft.clear(); $("field").replaceChildren(); clearBits(); document.querySelector(".cheer")?.remove(); tiles = []; busy = true; }
 /* moves: {from, to}. Je weiter der Weg, desto länger der Fall. */
 async function drop(moves, cells) {
   const next = [], falling = [], winding = []; let longest = 0;
@@ -151,7 +157,7 @@ async function deal() {
 const playing = () => solo ? !Rules.over(state) : !!race?.dealt && room?.phase === "race" && Date.now() < room.endsAt && !Rules.won(state);
 /* Alles liegt: mischen, wenn nichts mehr geht, sonst den wartenden Zug spielen. fresh: Es wurde gerade erst ausgeteilt, da gibt es nichts zu feiern. */
 async function settle(fresh = false) {
-  const own = round; showHay(state.hay); shown = state.score; record = [state.long || 0, state.hue || "a"]; purse = bag.coins; pot = bag[spare()]; showCoins(); stats();
+  const own = round; showHay(state.hay); shown = state.score; record = [state.long || 0, state.hue || "a"]; if (!rolling) purse = bag.coins; pot = bag[spare()]; showCoins(); stats(); if (!playing()) { await arrived(); if (own !== round) return; }
   if (playing() && Rules.stuck(state)) { say(T.noMove, T.mixing); await pause(700); if (own !== round) return; await mix(); if (own !== round) return; hint(); }
   const on = playing(), won = Rules.won(state); if (!on) { queued = null; select(-1); if (armed) arm(""); }
   if (!on && !fresh) {

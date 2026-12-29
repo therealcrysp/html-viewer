@@ -65,15 +65,15 @@ function sketch(base, stage, round, load = 1) { // load: Umfang der Aufgaben
   if (stage > INTRO.length && others.length && (chance(.25 + .6 * rise(stage)) || hard > 1)) kinds.push(pick(dice, others)); if (stage > 30 && hard > 1 && chance(.5)) kinds.push(pick(dice, others.filter(k => !kinds.includes(k)).concat("score"))); // Zwei Aufgaben auf einmal, bei sehr schweren auch drei
   const wants = k => kinds.includes(k), layers = () => stage < 6 ? 1 : pick(dice, stage < 16 ? [1, 1, 2] : stage < 30 ? [1, 2, 2, 3] : stage < 60 ? [2, 2, 3] : [2, 3, 3]), dust = [];
   const spots = (min, max, fits = free) => { for (let i = 0; i < 12; i++) { const f = PATTERNS[pick(dice, Object.keys(PATTERNS))], list = field.filter(c => fits(c) && f(c % size - m, row(c) - m, m)); if (list.length >= min && list.length <= max) return list; } return null; };
-  let magmas = 0;
+  let magmas = 0; const few = within(2, stage < 20 ? 2 : 3); // Schleim vermehrt sich mit jedem Zug, da reichen wenige
   if (form.name) { // Der Bauplan sagt, was wo steht. Was noch niemand kennt, bleibt weg
     const n = layers(), cast = {frost: wants("frost") || stage >= FROM.frost && chance(.7), block: wants("block") || stage >= FROM.block && chance(.8) || wants("dust") && stage > 3 && chance(.5), core: wants("core") || stage >= FROM.core && chance(.75), imp: wants("imp"), slime: wants("slime"), pod: wants("pod"), magma: stage >= FROM.magma && chance(.75) && !pull}, tough = stage > 24 && chance(.6);
-    signs.forEach((l, c) => { if ((l === "*" || l === "x") && wants("dust")) dust.push(c); const what = SIGNS[l]; if (!what || !cast[what]) return; cells[c] = {block: String(n), frost: FROST, core: l === "=" ? SHIELD : CORES[tough ? 1 : 0], imp: IMPS[2], slime: SLIME, pod: POD, magma: MAGMA}[what]; if (what === "magma") magmas++; });
+    signs.forEach((l, c) => { if ((l === "*" || l === "x") && wants("dust")) dust.push(c); const what = SIGNS[l]; if (!what || !cast[what]) return; cells[c] = {block: String(n), frost: FROST, core: l === "=" ? SHIELD : CORES[tough ? 1 : 0], imp: IMPS[2], slime: SLIME, pod: POD, magma: MAGMA}[what]; if (what === "magma") magmas++; }); mingle(dice, all.filter(c => cells[c] === SLIME)).slice(few).forEach(c => { cells[c] = null; });
   } else {
     if (wants("block") || wants("pod") && stage > 6 && chance(.6) || stage >= FROM.block && chance(.3)) { const list = kinds[0] === "block" && chance(.4) ? field.filter(c => free(c) && Math.abs(row(c) - m - (size % 2 ? 1 : .5)) < .1) : spots(4, 16); if (!list?.length) return null; const n = Math.max(layers(), kinds[0] === "block" && list.length < 12 ? 2 : 1); for (const c of list) cells[c] = String(n); } // Oft eine durchgehende Steinwand
     if (wants("dust")) dust.push(...spots(6, 18, c => cells[c] !== HOLE) || []); // Staub darf auch unter Blöcken liegen
     if (wants("frost") || stage >= FROM.frost && chance(.3)) for (const c of spots(wants("frost") ? 6 : 3, 14) || []) cells[c] = FROST;
-    if (wants("slime")) { const list = mingle(dice, field.filter(c => free(c) && row(c) > m)).slice(0, within(4 + Math.round(2 * trend(stage)), stage < 20 ? 6 : stage < 60 ? 8 : 10)); for (const c of list) cells[c] = SLIME; }
+    if (wants("slime")) { const list = mingle(dice, field.filter(c => free(c) && row(c) > m)).slice(0, few); for (const c of list) cells[c] = SLIME; }
     if (stage >= FROM.magma && chance(.2) && !pull) { magmas = within(1, 2); for (const c of mingle(dice, field.filter(c => top(c) && cells[c] === null)).slice(0, magmas)) cells[c] = MAGMA; }
   }
   if (wants("pod") && !cells.includes(POD)) for (const c of mingle(dice, field.filter(c => top(c) && cells[c] === null && !R.lowest(cells, c, warps) && row(c) < m)).slice(0, stage < 14 ? 2 : stage < 60 ? 3 : 4)) cells[c] = POD;
@@ -89,7 +89,7 @@ function sketch(base, stage, round, load = 1) { // load: Umfang der Aufgaben
     if (HURDLES[type]) goals.push({type, need: needOf(type, cells)});
     if (type === "code") { let code = ""; for (const n = Math.round((8 + 6 * more) * half); code.length < n;) code += pick(dice, R.COLORS.filter(l => l !== code.at(-1))); goals.push({type, what: code, need: code.length}); }
   }
-  const least = {slime: 4, pod: 2, dust: 5, frost: 5}; if (goals.some(g => g.need < (least[g.type] || 1))) return null;
+  const least = {slime: 2, pod: 2, dust: 5, frost: 5}; if (goals.some(g => g.need < (least[g.type] || 1))) return null;
   const turn = R.tilt(pull); // Der fertige Entwurf wird umgeklappt, so stimmt er für jede Schwerkraft
   return {stage, size, level, cells: all.map(c => cells[turn(c)]), goals: goals.slice(0, 4), hard, ...(form.name && {name: form.name}), ...(pull && {pull}), ...(dust.length && {dust: dust.map(turn)}), ...(warps.length && {warps}), ...(prisms && {prisms}), ...(magmas && {magmas})};
 }
@@ -104,6 +104,7 @@ function rehearse(plan, seed, most, look = 5) {
     const some = [...mingle(dice, R.options(state.cells)).slice(0, look).map(o => [o.a, o.b]), ...mingle(dice, state.cells.flatMap((l, c) => R.isExtra(l) ? [c] : [])).slice(0, 1).map(c => [c])]; let best = null, value = -1e9;
     for (const [a, b] of some) { const s = {...state, cells: [...state.cells], hay: [...state.hay], forms: [...state.forms], goals: state.goals.map(g => ({...g}))}, r = b === undefined ? R.tap(s, a) : R.play(s, a, b), v = r.ok ? worth(s) : -1e9; if (v > value) { best = s; value = v; } }
     if (!best) return null; used = Math.max(used, 1000 - state.fuel); Object.assign(state, best); state.goals.forEach((g, i) => { if (g.have >= g.need) ends[i] ||= state.count; }); if (R.won(state)) return {fuel: used, ends: ends.map(n => n / state.count)};
+    if (state.cells.filter(l => l === SLIME).length > plan.size * 2) return null; // Der Schleim hat das Feld überwuchert, das wird nichts mehr
   }
   return null;
 }
@@ -113,7 +114,7 @@ function* stageSteps(base, stage) {
   if (isPuzzle(base, stage)) { const plan = yield* puzzleSteps(base, stage); if (plan) return plan; }
   const high = rise(stage), mid = trend(stage), goal = hardOf(stage) ? 11 + 4 * mid : 5 + 8 * high, good = []; let load = 1;
   for (let round = 0; round < 90 && good.length < (stage < 4 ? 1 : DRAFTS); round++) {
-    const plan = sketch(base, stage, round, load), least = Math.round((goal - round / 5) * (plan?.goals.some(g => g.type === "energy") ? .65 : 1)); if (!plan) continue; // Findet sich lange nichts, genügt ein kürzeres Level. Energie tankt nach, dort reicht immer weniger
+    const plan = sketch(base, stage, round, load), least = Math.round((goal - round / 5) * (plan?.goals.some(g => g.type === "slime") ? .4 : plan?.goals.some(g => g.type === "energy") ? .65 : 1)); if (!plan) continue; // Findet sich lange nichts, genügt ein kürzeres Level. Energie tankt nach, dort reicht immer weniger
     const runs = [], ends = []; let failed = 0;
     for (let i = 0; i < REHEARSALS && failed < (runs.length ? 3 : 2) && !(i === 3 && Math.max(0, ...runs) < least); i++) { const run = rehearse(plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (run) { runs.push(run.fuel); ends.push(run.ends); } else failed++; yield; }
     if (failed > (runs.length ? 2 : 1)) { load *= .85; continue; } /* Nicht zu schaffen: der nächste Entwurf wird kleiner */ if (runs.length + failed < REHEARSALS) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < least || middle > 24 + 6 * mid) { load = Math.min(2, load * (middle < least ? 1.15 : .85)); continue; } // Zu leicht oder zu lang: der nächste wird größer oder kleiner

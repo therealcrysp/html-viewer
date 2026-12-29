@@ -246,14 +246,26 @@ Object.assign(T, {
 
   // „…“ möchte diese Adressen erreichen und kann dorthin alles schicken, was du in der App eingibst.
   // Erlaube es nur, wenn du der Datei vertraust.
-  // Danach startet die App neu.
   netText: name => paragraph`
     «${name}» хочет связаться с этими адресами и может отправить туда всё, что ты введёшь в приложении.
     Разрешай, только если доверяешь файлу.
-    После этого приложение перезапустится.
   `,
 
   keepOut: "Не пускать", // Gesperrt lassen
+
+  restartTitle: "Перезапустить приложение?", // App neu starten?
+
+  // „…“ kann die Adressen erst nach einem Neustart erreichen.
+  // Was du in der App noch nicht gespeichert hast, geht dabei verloren.
+  // Du kannst sie auch später neu starten, im Menü am Griff mit „Neu laden“.
+  restartText: name => paragraph`
+    «${name}» сможет связаться с этими адресами только после перезапуска.
+    Всё, что ещё не сохранено в приложении, пропадёт.
+    Перезапустить можно и позже: полоска у края, затем «Перезагрузить».
+  `,
+
+  later: "Позже", // Später
+  restart: "Перезапустить", // Neu starten
 
   // Die Auswahl gilt nur bis zum Schließen, sie konnte nicht gespeichert werden.
   netNotSaved: "Выбор действует только до закрытия, сохранить его не удалось.",

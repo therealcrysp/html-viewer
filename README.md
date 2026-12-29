@@ -20,10 +20,10 @@ Wörter aus Buchstabensteinen ziehen und damit Garten für Garten zum Blühen br
 - **Der Weg:** Eine Wolke zieht von Gegend zu Gegend, jede mit zehn Gärten, vom Bauerngarten über Seeufer und Waldlichtung bis zum Schlosspark. Danach kommen ohne Ende neue Gegenden dazu, zusammengesetzt aus denselben Bausätzen, aber mit eigenem Namen, eigenen Farben und anderer Reihenfolge. Ist ein Level geschafft, blüht sein Garten auf, und es geht einen Schritt weiter. Ist eine ganze Gegend geschafft, führt ein Flug über alle zehn Gärten. Das Gartenbuch zeigt, was schon alles blüht, und jede Gegend lässt sich von dort noch einmal überfliegen.
 - **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen. Es gibt siebzehn Arten von Aufgaben und dazu Eis, Samen, Unkraut, eingefrorene Buchstaben, trockene Erde, Wurzeln mit Ranken, Bienen, Knospen, Raupen und Frostwichtel. Gespeichert werden nur die Stufe und das laufende Level.
 - **Rätsel:** Hier fallen keine neuen Buchstaben nach, und mit ein bis drei Wörtern muss alles gelöst sein.
-- **Tropfen:** Jedes Wort kostet einen. Tau auf einem Buchstaben bringt drei zurück, Wörter ab sieben Buchstaben sind frei. Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld, der letzte leuchtet auf.
+- **Tropfen:** Jedes Wort kostet einen. Ein Wort mit Tau ist frei und bringt drei, Wörter ab sieben Buchstaben sind auch frei. Zu mindestens einem gesuchten Buchstaben liegt immer ein Wort im Feld, der letzte leuchtet auf.
 - **Hilfen:** Lösung und Tipps sind nie rückwärts zu lesen. Wer solche Wörter findet, darf sie trotzdem legen.
 - **Schwierigkeit:** Eine Welle, die immer weiter steigt. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer, danach fällt sie wieder ab.
-- **Extras und Münzen:** Lange Wörter hinterlassen Rakete, Bombe oder Gewitter. Ist ein Level geschafft, werden übrige Tropfen zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man an die Stelle eines Buchstabens setzt, oder gegen eine Lupe, die das längste Wort zieht. Echtes Geld kommt nirgends vor.
+- **Extras und Münzen:** Lange Wörter hinterlassen Rakete, Bombe oder Gewitter. Ist ein Level geschafft, werden übrige Tropfen zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man für einen Tropfen an die Stelle eines Buchstabens setzt, oder gegen eine Lupe, die das längste Wort zieht. Echtes Geld kommt nirgends vor.
 - **Freies Spiel:** Ohne Level, mit mehr langen Wörtern und vielen Kettenreaktionen.
 - **Jahreszeiten:** Frühling, Sommer, Halloween und Winter ändern Landschaft, Farben und Wetter.
 - **Russisch:** Es fallen russische Buchstaben mit eigenen Werten und eigenem Wortschatz: Alltagswörter wie im Deutschen und was Russischsprachige in Deutschland täglich brauchen. Ё zählt als Е.
@@ -33,11 +33,11 @@ Wörter aus Buchstabensteinen ziehen und damit Garten für Garten zum Blühen br
 Nachbarsteine tauschen, bis drei gleiche in einer Linie oder vier im Quadrat liegen. Sechs Formen (Quadrat, Vierer, L, T, Fünfer, Plus) hinterlassen je ein eigenes Extra.
 
 - **Der Weg:** Ein Raumschiff fliegt von Planet zu Planet durch Sektoren mit je zehn Planeten. Auf die ersten zehn Sektoren folgen ohne Ende neue mit eigenen Namen, Farben und Planeten. Ist ein Sektor geschafft, geht ein Flug über alle zehn Planeten, und im Logbuch lässt er sich jederzeit wiederholen.
-- **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Blöcken, Schleim, Kapseln, Sternenstaub, eingefrorenen Steinen, Generatoren mit Kraftfeld, Wurmlöchern, Prismen, sinkendem Magma und springenden Frostlingen. Dazu kommt ab und zu ein Level mit eigener Schwerkraft, in dem alles nach oben, links oder rechts fällt. Gespeichert werden nur die Stufe und das laufende Level.
+- **Level:** Ein Generator baut sie aus einer Startzahl und der Stufe, aus gezeichneten Bauplänen und eigenen Formen, mit Blöcken, Schleim, der sich nach jedem Zug vermehrt, Kapseln, Sternenstaub, eingefrorenen Steinen, Generatoren mit Kraftfeld, Wurmlöchern, Prismen, sinkendem Magma und springenden Frostlingen. Dazu kommt ab und zu ein Level mit eigener Schwerkraft, in dem alles nach oben, links oder rechts fällt. Gespeichert werden nur die Stufe und das laufende Level.
 - **Rätsel:** Hier fallen keine Steine nach, und mit ein bis drei Zügen muss alles gelöst sein.
-- **Treibstoff:** Jeder Zug kostet einen, ein Stein mit Energie bringt drei zurück.
+- **Treibstoff:** Jeder Zug kostet einen, mit Energie ist er frei und bringt drei.
 - **Schwierigkeit:** Eine Welle, die immer weiter steigt. Jedes fünfte Level ist schwer, jedes zehnte sehr schwer, danach fällt sie wieder ab.
-- **Extras und Münzen:** Rakete, Bombe, Laser, Komet, Nova und Pulsar zünden auch miteinander. Ist ein Level geschafft, wird übriger Treibstoff zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man an die Stelle eines Steins setzt. Echtes Geld kommt nirgends vor.
+- **Extras und Münzen:** Rakete, Bombe, Laser, Komet, Nova und Pulsar zünden auch miteinander. Ist ein Level geschafft, wird übriger Treibstoff zu zufälligen Extras, und alles zündet. Je 100 Punkte gibt es eine Goldmünze, im freien Spiel je 200. Im Shop tauscht man sie gegen Extras, die man für einen Zug an die Stelle eines Steins setzt. Echtes Geld kommt nirgends vor.
 - **Freies Spiel:** Ohne Level, mit mehr Kettenreaktionen.
 - **Welten:** Fünf zur Auswahl, Töne lassen sich abschalten.
 
@@ -49,7 +49,6 @@ Ein Partyspiel aus 38 kurzen Minispielen. Alle bekommen dieselben Aufgaben in de
 - **Fehler:** Nach einer kleinen Zwangspause kommt dasselbe Minispiel mit neuer Aufgabe. Jeder weitere Fehler dauert länger.
 - **Streiche:** Wer drei Minispiele hintereinander ohne Fehler schafft, darf der Person einen Streich spielen, die gerade führt: eine Torte zum Wegwischen, eine Entenparade, Wackelpudding, Seifenblasen, Spiegel, Kopfstand oder den Schrumpfstrahl. In der Lobby lassen sie sich abschalten.
 - **Allein:** Gegen die Uhr mit einer Bestzeit je Länge, als Ausdauer mit drei Leben, oder jedes Minispiel einzeln üben.
-- **Runde des Tages:** Jeden Tag fünf Minispiele, für alle dieselben. Der Kalender zählt die Tage in Folge und zeigt die Bestzeit von heute.
 - **Sprachen:** Wer Deutsch und wer Russisch spielt, kann zusammen antreten.
 
 ### Quatschkopf (`quatschkopf/`)

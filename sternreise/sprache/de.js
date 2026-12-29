@@ -34,7 +34,7 @@ Object.assign(T, {
   record: "Rekord",
   bestMove: "Bester Zug",
   chain: "Kette",
-  shopUse: "Einsetzen: Tippe das Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.",
+  shopUse: "Einsetzen: Tippe das Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll. Das kostet einen Zug.",
 
   // Welten
   worldNames: {
@@ -67,7 +67,7 @@ Object.assign(T, {
         Schaffst du alle Aufgaben, bevor der Tank leer ist, geht es weiter zum nächsten Planeten.
       `,
 
-      energy: n => `Räumst du einen Stein mit Energie ab, bekommst du ${n} Treibstoff zurück.`,
+      energy: n => `Räumst du einen Stein mit Energie ab, kostet der Zug nichts und bringt ${n} Treibstoff.`,
       code: "Farbfolge: Räume Gruppen in der gezeigten Reihenfolge. Andere Farben dazwischen schaden nicht.",
 
       riddle: paragraph`
@@ -119,7 +119,7 @@ Object.assign(T, {
     shop: {
       use: paragraph`
         Tippe ein Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.
-        Einen Zug kostet das nicht.
+        Das kostet einen Zug.
       `,
 
       turn: "Die Rakete räumt eine Spalte. Tippst du sie noch einmal an, räumt sie eine Reihe.",
@@ -157,7 +157,7 @@ Object.assign(T, {
       `,
     ],
 
-    energy: ["Energie", "Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, bekommst du 3 zurück."],
+    energy: ["Energie", "Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, kostet er nichts und bringt 3."],
 
     gift: [
       "Extras",
@@ -182,8 +182,8 @@ Object.assign(T, {
     slime: [
       "Schleim",
       paragraph`
-        Räume direkt daneben etwas ab.
-        Triffst du ihn in einem Zug nicht, verschluckt er einen weiteren Stein.
+        Räume direkt daneben etwas ab, und zwar schnell:
+        Nach jedem Zug verschluckt jeder Schleim einen weiteren Stein.
       `,
     ],
 
@@ -308,7 +308,7 @@ Object.assign(T, {
     ),
 
   fuelN: n => `${num(n)} Treibstoff`,
-  tankNote: (n, back) => `Noch ${num(n)} Treibstoff. Jeder Zug kostet 1, ein Stein mit Energie bringt ${back}.`,
+  tankNote: (n, back) => `Noch ${num(n)} Treibstoff. Jeder Zug kostet 1. Mit Energie ist er gratis und bringt ${back}.`,
   goalDone: "Geschafft", // eine einzelne Aufgabe
   moves: n => many(n, ["Zug", "Züge"]),
   riddle: "Rätsel",

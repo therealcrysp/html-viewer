@@ -172,9 +172,10 @@ test("Kapseln sind unten gerettet, Extras tun ihnen nichts", () => {
   const hit = staged(withRows({2: "cd&bcbe", 3: "bc*edcd"}), [{type: "pod", need: 1}]); L.tap(hit, 3 * 7 + 2); assert.ok(hit.cells.includes("&"));
 });
 
-test("Schleim wächst nur, wenn man ihn nicht trifft", () => {
-  const far = staged(withRows({0: "aabcbcd", 1: "edacdeb", 6: "bcedbsd"}), [{type: "slime", need: 1}]), f = L.play(far, 7 + 2, 2); assert.ok(f.ok); if (!f.steps.some(x => x.slimed)) { assert.ok(f.spread >= 0); assert.equal(far.cells.filter(l => l === "s").length, 2); assert.equal(far.goals[0].need, 2); }
-  const near = staged(withRows({5: "edacdeb", 6: "aabscbd"}), [{type: "slime", need: 1}]), n = L.play(near, 5 * 7 + 2, 6 * 7 + 2); assert.ok(n.steps[0].slimed); assert.equal(n.spread, -1); assert.ok(L.won(near));
+test("Jeder Schleim, der noch da ist, vermehrt sich nach jedem Zug", () => {
+  const far = staged(withRows({0: "aabcbcd", 1: "edacdeb", 6: "bcedbsd"}), [{type: "slime", need: 1}]), f = L.play(far, 7 + 2, 2); assert.ok(f.ok); assert.equal(f.spread.length, 1); assert.equal(far.cells.filter(l => l === "s").length, 2); assert.equal(far.goals[0].need, 2);
+  const two = staged(withRows({0: "aabcbcd", 1: "edacdeb", 4: "scdbeas", 6: "bcedbad"}), [{type: "slime", need: 2}]), t = L.play(two, 7 + 2, 2), left = two.goals[0].need - two.goals[0].have; assert.equal(t.spread.length, 2, "Jeder für sich"); assert.equal(two.cells.filter(l => l === "s").length, left);
+  const near = staged(withRows({5: "edacdeb", 6: "aabscbd"}), [{type: "slime", need: 1}]), n = L.play(near, 5 * 7 + 2, 6 * 7 + 2); assert.deepEqual(n.spread, []); assert.ok(L.won(near));
 });
 
 test("Farbfolge: nur die Farbe, die dran ist, zählt", () => {
@@ -183,9 +184,9 @@ test("Farbfolge: nur die Farbe, die dran ist, zählt", () => {
   assert.ok(!L.valid({...hit, goals: [{type: "code", what: "a?", need: 2, have: 0}]})); assert.ok(!L.valid({...hit, goals: [{type: "code", what: "a", need: 2, have: 0}]})); assert.ok(!L.valid({...hit, goals: [{type: "color", what: "z", need: 2, have: 0}]}));
 });
 
-test("Treibstoff: jeder Zug kostet 1, Energie bringt 3 zurück, leer ist Schluss", () => {
-  const rows = withRows({5: "edacdeb", 6: "aabcbcd"}), swap = [5 * 7 + 2, 6 * 7 + 2], dry = staged(rows, block(9)); let r = L.play(dry, ...swap); const eaten = m => 3 * m.steps.reduce((n, s) => n + s.eaten.length, 0); assert.equal(dry.fuel, 19 + eaten(r));
-  const fed = staged(rows, block(9), {hay: [42], fuel: 1}); r = L.play(fed, ...swap); assert.ok(r.steps[0].eaten.includes(42)); assert.equal(fed.fuel, eaten(r)); assert.ok(!L.over(fed), "Mit dem letzten Tropfen noch nachgetankt");
+test("Treibstoff: jeder Zug kostet 1, mit Energie ist er frei und bringt 3, leer ist Schluss", () => {
+  const rows = withRows({5: "edacdeb", 6: "aabcbcd"}), swap = [5 * 7 + 2, 6 * 7 + 2], dry = staged(rows, block(9)); let r = L.play(dry, ...swap); const eaten = m => 3 * m.steps.reduce((n, s) => n + s.eaten.length, 0); assert.equal(dry.fuel, 20 + (eaten(r) || -1));
+  const fed = staged(rows, block(9), {hay: [42], fuel: 1}); r = L.play(fed, ...swap); assert.ok(r.steps[0].eaten.includes(42)); assert.equal(fed.fuel, 1 + eaten(r)); assert.ok(!L.over(fed), "Mit dem letzten Tropfen noch nachgetankt");
   const s = staged(calmField, block(1), {fuel: 0}); assert.ok(L.over(s) && !L.won(s)); const o = L.options(s.cells)[0]; assert.equal(L.play(s, o.a, o.b).ok, false);
 });
 
@@ -194,10 +195,16 @@ test("Kometen suchen ihr Ziel zufällig, die Aufgaben spielen keine Rolle", () =
   assert.ok(seen.size > 20, `nur ${seen.size} verschiedene Ziele`);
 });
 
-test("Gekauftes Extra ersetzt einen Stein: kein Zug, keine Punkte, die Energie ist weg", () => {
+test("Gekauftes Extra ersetzt einen Stein: ein Zug, keine Punkte, die Energie ist weg", () => {
   const s = board({}, {hay: [at(3, 3), at(0, 0)]}); assert.ok(R.put(s, at(3, 3), R.BOMB)); assert.equal(s.cells[at(3, 3)], R.BOMB); assert.deepEqual(s.hay, [at(0, 0)]);
-  assert.deepEqual([s.score, s.count, s.bought], [0, 0, 1]); assert.ok(R.valid(s));
+  assert.deepEqual([s.score, s.count, s.bought], [0, 1, 1]); assert.ok(R.valid(s));
   const before = structuredClone(s); for (const [c, k] of [[at(3, 3), R.ROW], [-1, R.ROW], [64, R.ROW], [1.5, R.ROW], [0, "a"], [0, "1"], [0, ""]]) assert.equal(R.put(s, c, k), false); assert.deepEqual(s, before);
+});
+
+test("Der letzte Treibstoff für ein Extra: Es zündet noch, danach ist gewonnen oder verloren", () => {
+  for (const [need, won] of [[1, true], [500, false]]) {
+    const s = staged(calmField, [{type: "score", need}], {fuel: 1, hay: []}); assert.ok(L.put(s, 24, L.BOMB)); assert.equal(s.fuel, 0); assert.ok(L.over(s)); assert.equal(L.put(s, 0, L.BOMB), false, "Ohne Treibstoff geht keins mehr"); assert.ok(L.finale(s).ok); assert.equal(L.won(s), won); assert.ok(s.fuel || L.over(s));
+  }
 });
 
 test("Gekaufte Extras gibt es nur, wenn Extras erlaubt sind und das Spiel noch läuft", () => {

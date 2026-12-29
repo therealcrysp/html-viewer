@@ -8,8 +8,14 @@ const BAG = "wortregen-beutel", LENS = "?", GOODS = [
 ];
 const perCoin = () => solo && !trail ? 200 : 100, spare = () => solo && !trail ? "free" : "rest"; // spare: In diesem Fach liegt der Rest
 const bag = {coins: 0, rest: 0, free: 0, items: {}}, stock = kind => bag.items[kind] || 0;
-{ let b = {}; try { b = parse(localStorage.getItem(BAG)); } catch (e) {} bag.coins = whole(b.coins); bag.rest = Math.min(99, whole(b.rest)); bag.free = Math.min(199, whole(b.free)); for (const {kind} of GOODS) bag.items[kind] = whole(b.items?.[kind]); }
+{ let b = {}; try { b = parse(localStorage.getItem(BAG)); } catch (e) {} bag.coins = whole(b.coins); bag.rest = Math.min(99, whole(b.rest)); bag.free = Math.min(199, whole(b.free)); for (const {kind} of GOODS) bag.items[kind] = whole(b.items?.[kind]); bag.repaid = b.repaid === true; }
 const storeBag = () => { try { localStorage.setItem(BAG, JSON.stringify(bag)); } catch (e) {} };
+/* In den Fassungen 35 und 36 gab es „Mein Garten“. Was dort gekauft wurde, gibt es einmal in Münzen zurück. Der alte Stand bleibt liegen, repaid merkt sich, dass es erledigt ist. */
+if (!bag.repaid) {
+  const PRICES = {flowers: 10, bush: 10, sunflowers: 20, mushrooms: 20, tree: 30, lantern: 30, bench: 40, hive: 40, well: 60, pond: 80, fountain: 100, arbour: 150}; let old = {}, back = 0; try { old = parse(localStorage.getItem("wortregen-garten")); } catch (e) {}
+  for (const [kind, price] of Object.entries(PRICES)) back += price * (whole(old.shed?.[kind]) + (Array.isArray(old.beds) ? old.beds.filter(k => k === kind).length : 0));
+  if (back) { bag.coins += back; bag.repaid = true; storeBag(); }
+}
 let purse = bag.coins, pot = bag[spare()], chosen = "", wish = null; // purse und pot: Münzen und Rest, wie man sie gerade sieht. chosen: Dieses Extra kommt auf den nächsten angetippten Stein. wish: Der Stein fällt noch, es wartet auf ihn
 function earn(points) { if (daily) return; const box = spare(), each = perCoin(); bag[box] += points; const n = Math.floor(bag[box] / each); bag[box] -= n * each; bag.coins += n; if (n) state.gold = (state.gold || 0) + n; storeBag(); }
 let clinked = 0; const clink = () => { const now = performance.now(); if (now - clinked > 60) { clinked = now; sound.coin(); } };
@@ -38,13 +44,13 @@ function equip(kind) {
   chosen = kind; wish = null; path = []; mark(); showItems(); if (!kind) { hint(); if (!busy && playing()) settle(); return; }
   wake(); $("over").hidden = true; sound.arm(); clearTimeout(sayTimer); say("", T.aim(kind));
 }
-/* Das gewählte Extra landet auf dem Stein. Er verpufft, Punkte gibt es dafür nicht. */
+/* Das gewählte Extra landet auf dem Stein. Er verpufft, Punkte gibt es dafür nicht, und es kostet einen Tropfen. */
 async function insert(cell, kind) {
   const own = round, old = tiles[cell], cols = [cell % SIZE], x = cell % SIZE + .5, y = (cell / SIZE | 0) + .5;
   if (!stock(kind) || !Rules.put(state, cell, kind)) { sound.no(); if (old && !calm.matches) old.firstChild.animate([0, -7, 6, -4, 0].map(x => ({transform: `translateX(${x}%)`})), 220); return say("", old?.cold ? T.frozen : T.onlyLetter); }
   Rules.perch(lex, state); bag.items[kind]--; storeBag(); save(); hold(cols); chosen = ""; tip = easy = null; showItems(); wake(); sound.put();
   if (calm.matches) old.remove(); else old.firstChild.animate([{transform: "none", opacity: 1}, {transform: "scale(.2)", opacity: 0}], {duration: 170, easing: "ease-in", fill: "forwards"}).onfinish = () => old.remove();
-  spray(x, y, 9, ["#fff", "#c9d6e6"], {speed: 2.4, size: .09, life: 420, kinds: ["dot"]}); const t = tiles[cell] = makeTile(kind); t.at = cell; t.lock = true; place(t, cell); showHay(); say(NAME[kind], T.placed(kind), "good"); sayTimer = setTimeout(hint, 2600);
+  spray(x, y, 9, ["#fff", "#c9d6e6"], {speed: 2.4, size: .09, life: 420, kinds: ["dot"]}); const t = tiles[cell] = makeTile(kind); t.at = cell; t.lock = true; place(t, cell); showHay(); gauge--; stats(); say(NAME[kind], T.placed(kind), "good"); sayTimer = setTimeout(hint, 2600);
   if (!calm.matches) { t.style.zIndex = 3; const from = document.querySelector(`#items [data-kind="${kind}"]`).getBoundingClientRect(), to = t.getBoundingClientRect(); await t.firstChild.animate([{transform: `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(.9)`}, {transform: "translate(0,-55%) scale(1.7)", offset: .7, easing: "ease-in"}, {transform: "scale(1.15,.8)", offset: .9}, {transform: "none"}], {duration: 460, easing: "ease-out"}).finished; if (own !== round) return; t.style.zIndex = ""; sparks(cell); }
   t.lock = false; release(cols);
 }

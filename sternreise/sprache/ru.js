@@ -36,8 +36,8 @@ Object.assign(T, {
   bestMove: "Лучший ход", // Bester Zug
   chain: "Цепочка", // Kette
 
-  // Einsetzen: Tippe das Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.
-  shopUse: "Как использовать: нажми на бонус под полем, а потом на камешек, вместо которого он встанет.",
+  // Einsetzen: Tippe das Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll. Das kostet einen Zug.
+  shopUse: "Как использовать: нажми на бонус под полем, а потом на камешек, вместо которого он встанет. Это стоит один ход.",
 
   // Welten
   worldNames: {
@@ -72,8 +72,8 @@ Object.assign(T, {
         Выполни все задания, пока бак не опустел, и полетишь к следующей планете.
       `,
 
-      // Räumst du einen Stein mit Energie ab, bekommst du … Treibstoff zurück.
-      energy: n => `Камешек с энергией возвращает ${many(n, ["литр", "литра", "литров"])} топлива.`,
+      // Räumst du einen Stein mit Energie ab, kostet der Zug nichts und bringt … Treibstoff.
+      energy: n => `Убери камешек с энергией: ход будет бесплатным и даст ${many(n, ["литр", "литра", "литров"])} топлива.`,
 
       // Farbfolge: Räume Gruppen in der gezeigten Reihenfolge. Andere Farben dazwischen schaden nicht.
       code: "Порядок цветов: убирай группы так, как показано. Другие цвета между ними не мешают.",
@@ -149,10 +149,10 @@ Object.assign(T, {
 
     shop: {
       // Tippe ein Extra unter dem Feld an und dann den Stein, an dessen Stelle es soll.
-      // Einen Zug kostet das nicht.
+      // Das kostet einen Zug.
       use: paragraph`
         Нажми на бонус под полем, а потом на камешек, вместо которого он встанет.
-        Ход на это не тратится.
+        На это уходит один ход.
       `,
 
       // Die Rakete räumt eine Spalte. Tippst du sie noch einmal an, räumt sie eine Reihe.
@@ -206,8 +206,8 @@ Object.assign(T, {
       `,
     ],
 
-    // Energie: Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, bekommst du 3 zurück.
-    energy: ["Энергия", "Каждый ход тратит 1 литр топлива. Убери камешек с энергией — и получишь 3 литра обратно."],
+    // Energie: Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, kostet er nichts und bringt 3.
+    energy: ["Энергия", "Каждый ход тратит 1 литр топлива. Но ход с энергией бесплатный и даёт 3 литра."],
 
     // Extras: Vier oder mehr auf einmal lassen ein Extra liegen.
     // Tippe es an, dann zündet es: Die Rakete räumt ihre ganze Bahn.
@@ -233,13 +233,13 @@ Object.assign(T, {
       `,
     ],
 
-    // Schleim: Räume direkt daneben etwas ab.
-    // Triffst du ihn in einem Zug nicht, verschluckt er einen weiteren Stein.
+    // Schleim: Räume direkt daneben etwas ab, und zwar schnell:
+    // Nach jedem Zug verschluckt jeder Schleim einen weiteren Stein.
     slime: [
       "Слизь",
       paragraph`
-        Убери что-нибудь рядом с ней.
-        Если за ход её не задеть, она проглотит ещё один камешек.
+        Убирай камешки рядом с ней, и поскорее:
+        после каждого хода каждая слизь глотает ещё один камешек.
       `,
     ],
 
@@ -395,8 +395,8 @@ Object.assign(T, {
 
   fuelN: n => `${num(n)} л топлива`, // … Treibstoff
 
-  // Noch … Treibstoff. Jeder Zug kostet 1, ein Stein mit Energie bringt ….
-  tankNote: (n, back) => `Осталось ${num(n)} л топлива. Ход стоит 1 литр, а камешек с энергией даёт ${back}.`,
+  // Noch … Treibstoff. Jeder Zug kostet 1. Mit Energie ist er gratis und bringt ….
+  tankNote: (n, back) => `Осталось ${num(n)} л топлива. Ход стоит 1 литр. С энергией он бесплатный и даёт ${back}.`,
 
   goalDone: "Готово", // Geschafft (eine einzelne Aufgabe)
   moves: n => many(n, ["ход", "хода", "ходов"]), // Zug / Züge

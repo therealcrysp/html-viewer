@@ -56,17 +56,17 @@ function showHay(hay) {
     const e = make("span", "bale"); e.innerHTML = ENERGY; t.firstChild.append(e); if (!calm.matches) e.animate([{transform: "scale(0)"}, {transform: "scale(1.3)", offset: .7}, {transform: "none"}], {duration: 360, easing: "ease-out"});
   });
 }
-/* „+3“ steigt am Tank auf, wenn nachgetankt wird */
+/* „+3“ steigt am Tank auf, wenn der Treibstoff dort ankommt */
 function topUp(goal, n) {
   if (calm.matches || !n || !goal) return; const b = goal.getBoundingClientRect(), e = make("div", "topup", `+${n}`); e.style.cssText = `left:${b.right - 4}px;top:${b.top + 6}px`; $("game").append(e);
   e.animate([{transform: "translate(-50%,-50%) scale(.3)", opacity: 0}, {transform: "translate(-50%,-50%) scale(1.5)", opacity: 1, offset: .25}, {transform: "translate(-50%,-50%)", opacity: 1, offset: .7}, {transform: "translate(-50%,40%)", opacity: 0}], {duration: 1100, easing: "ease-out", fill: "both"}).onfinish = () => e.remove();
 }
 function feed(tile, i = 0) {
-  if (calm.matches) return; if (trail && i < Rules.REFILL - 1) feed(tile, i + 1); // Im Level fliegt für jeden Treibstoff ein Blitz
+  const fill = () => { if (trail) { gauge++; showTank(); } }; if (trail && i < Rules.REFILL - 1) feed(tile, i + 1); /* Im Level fliegt für jeden Treibstoff ein Blitz */ if (calm.matches) return fill();
   if (solo && !trail) return sparks(+tile.style.getPropertyValue("--c") + SIZE * tile.style.getPropertyValue("--r")); const goal = trail ? $("tank") : document.querySelector(".lane.me .racer"); if (!goal) return;
   const a = tile.getBoundingClientRect(), b = goal.getBoundingClientRect(), e = make("div", "flying"); e.innerHTML = ENERGY;
   e.style.cssText = `left:${a.left + a.width / 2 - 16}px;top:${a.top + a.height / 2 - 16}px`; $("game").append(e);
-  e.animate([{transform: "scale(.8)"}, {transform: "scale(1.5)", offset: .25}, {transform: `translate(${(trail ? b.left + b.width / 2 : b.right - 8) - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.6)`}], {duration: 750, delay: i * 110, easing: "ease-in-out", fill: "backwards"}).onfinish = () => {
-    e.remove(); if (trail) goal.animate([{transform: "none"}, {transform: "scale(1.1)"}, {transform: "none"}], 240); else goal.querySelector(".body")?.animate([{transform: "none"}, {transform: "translateY(-7px)"}, {transform: "none"}, {transform: "translateY(-4px)"}, {transform: "none"}], {duration: 520});
-  };
+  soar(e, [{transform: "scale(.8)"}, {transform: "scale(1.5)", offset: .25}, {transform: `translate(${(trail ? b.left + b.width / 2 : b.right - 8) - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.6)`}], {duration: 750, delay: i * 110, easing: "ease-in-out", fill: "backwards"}, () => {
+    fill(); if (trail) goal.animate([{transform: "none"}, {transform: "scale(1.1)"}, {transform: "none"}], 240); else goal.querySelector(".body")?.animate([{transform: "none"}, {transform: "translateY(-7px)"}, {transform: "none"}, {transform: "translateY(-4px)"}, {transform: "none"}], {duration: 520});
+  });
 }

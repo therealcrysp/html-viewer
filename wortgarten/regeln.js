@@ -298,7 +298,7 @@ const createRules = (SIZE, level) => {
   }
   /* ---- Level ----
      goals: Aufgaben {type, what, need, have}. Bei start, ladder und name merkt sich done, welche Buchstaben oder Längen schon erledigt sind, bei chain last, womit das nächste Wort beginnen muss.
-     Jedes Wort kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt DEW zurück, ein voller Regenbogen aus RAINBOW_AT Buchstaben kostet nichts. Wie viele Wörter man hat, steht also nicht fest. */
+     Jedes Wort kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt DEW, und das Wort kostet dann nichts, genauso wie ein voller Regenbogen aus RAINBOW_AT Buchstaben. Wie viele Wörter man hat, steht also nicht fest. */
   const RAINBOW_AT = 7, LISTED = new Set(["start", "ladder", "name"]), beside = c => [0, 2, 4, 6].map(d => GO[c][d]).filter(x => x >= 0);
   const highest = (cells, c) => { for (let x = c - SIZE; x >= 0; x -= SIZE) if (cells[x] !== HOLE) return false; return true; }, ground = (cells, c) => { for (let x = c + SIZE; x < CELLS; x += SIZE) if (cells[x] !== HOLE) return false; return true; }; // Unter diesem Feld kommt keines mehr
   const slot = (g, letters) => g.type === "start" ? [...g.what].findIndex((l, i) => !g.done[i] && l === letters[0]) : g.what.findIndex((n, i) => !g.done[i] && (letters.length === n || letters.length > n && n === Math.max(...g.what))); // Die größte Länge der Treppe erfüllt auch ein längeres Wort
@@ -447,7 +447,7 @@ const createRules = (SIZE, level) => {
     p.total = gain(state, p.exact = p.total); state.score = after(state, p.exact); state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
-    if (state.goals) { const wild = !hit.weed && eaten.length === food.length && state.cells.includes(WEED) ? spread(state) : -1; p.drops = state.still ? 0 : p.dew + (path.length >= RAINBOW_AT); state.fuel += p.drops - 1; hit.weed += eaten.length - food.length; tally(state, {letters: [...letters, ...food], word: letters, score: p.total, seed: bloom(state), dry, bee: +buzz, ...hit}); perch(lex, state); const leaps = leap(lex, state, hit.hits, true); stop(lex, state); return {ok: true, letters, points: p, extra, moves, wild, thawed, eaten, leaps, hits: hit.hits, swept: hit.swept, picked: hit.picked}; }
+    if (state.goals) { const wild = !hit.weed && eaten.length === food.length && state.cells.includes(WEED) ? spread(state) : -1; state.fuel += state.still ? -1 : p.dew || (path.length >= RAINBOW_AT ? 0 : -1); hit.weed += eaten.length - food.length; tally(state, {letters: [...letters, ...food], word: letters, score: p.total, seed: bloom(state), dry, bee: +buzz, ...hit}); perch(lex, state); const leaps = leap(lex, state, hit.hits, true); stop(lex, state); return {ok: true, letters, points: p, extra, moves, wild, thawed, eaten, leaps, hits: hit.hits, swept: hit.swept, picked: hit.picked}; }
     return {ok: true, letters, points: p, extra, moves};
   }
   /* Zündet ein Extra. Die Bombe trifft alle Nachbarn, die Rakete alles in ihrer Reihe und Spalte,
@@ -495,10 +495,10 @@ const createRules = (SIZE, level) => {
   function finale(lex, state) {
     const last = over(state) ? state.cells.flatMap((l, c) => isExtra(l) ? [c] : []) : []; return last.length ? light(lex, state, last) : {ok: false};
   }
-  /* Setzt ein gekauftes Extra an die Stelle eines Buchstabens. Der verschwindet samt Tau und bringt nichts. Einen Tropfen kostet das nicht. */
+  /* Setzt ein gekauftes Extra an die Stelle eines Buchstabens. Der verschwindet samt Tau und bringt nichts. Das zählt wie ein Wort und kostet einen Tropfen. */
   function put(state, cell, kind) {
     if (over(state) || !state.extras || state.still || !VALUES[state.cells[cell]] || isCold(state, cell) || !isExtra(kind)) return false;
-    state.cells[cell] = kind; state.hay = state.hay.filter(c => c !== cell); if (state.bee === cell) state.bee = -1; if (state.star === cell) { state.star = null; state.starNew = 0; } state.bought = (state.bought || 0) + 1; return true;
+    state.cells[cell] = kind; state.hay = state.hay.filter(c => c !== cell); if (state.bee === cell) state.bee = -1; if (state.star === cell) { state.star = null; state.starNew = 0; } state.bought = (state.bought || 0) + 1; state.count++; if (state.goals) state.fuel--; return true;
   }
   function light(lex, state, roots) {
     const done = won(state); // Nach dem Sieg kommen keine Tropfen mehr dazu, und es brennt nichts mehr weiter

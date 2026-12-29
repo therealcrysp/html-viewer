@@ -191,10 +191,19 @@ Object.assign(T, {
   netText: name => paragraph`
     „${name}“ möchte diese Adressen erreichen und kann dorthin alles schicken, was du in der App eingibst.
     Erlaube es nur, wenn du der Datei vertraust.
-    Danach startet die App neu.
   `,
 
   keepOut: "Gesperrt lassen",
+  restartTitle: "App neu starten?",
+
+  restartText: name => paragraph`
+    „${name}“ kann die Adressen erst nach einem Neustart erreichen.
+    Was du in der App noch nicht gespeichert hast, geht dabei verloren.
+    Du kannst sie auch später neu starten, im Menü am Griff mit „Neu laden“.
+  `,
+
+  later: "Später",
+  restart: "Neu starten",
   netNotSaved: "Die Auswahl gilt nur bis zum Schließen, sie konnte nicht gespeichert werden.",
   openLink: host => `${host} öffnen?`,
   mail: "E-Mail schreiben?",
