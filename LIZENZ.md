@@ -1,6 +1,6 @@
 # Lizenz
 
-„App-Launcher“ (früher „HTML-Öffner“) mit „Wortgarten“, „Sternreise“, „Blitzbirne“, „Quatschkopf“ und „Um die Ecke“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
+„App-Launcher“ (früher „HTML-Öffner“) mit den Spielen „Wortgarten“, „Sternreise“, „Blitzbirne“ und „Quatschkopf“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
 
 **[Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de)**
 
