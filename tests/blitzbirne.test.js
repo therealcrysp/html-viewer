@@ -1,8 +1,8 @@
 /* Minispiele und Serie von Blitzbirne ohne Browser prüfen: node --test tests/blitzbirne.test.js
    Jede Aufgabe wird aus einer Startzahl gewürfelt. Hier wird an vielen Startzahlen geprüft, dass sie lösbar ist und genau eine Antwort stimmt. */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {root, read, packOf, LANGS} = require("./laden.js"), {mazeWay, pay, frogWay, slingAim, CARS, BREWS} = require("./blitzbirne.loesen.js");
-const PARTS = ["gemeinsam/zeichnen.js", "blitzbirne/bilder.js", "blitzbirne/serie.js", "blitzbirne/buehne.js", ...fs.readdirSync(path.join(root, "blitzbirne/spiele")).map(f => `blitzbirne/spiele/${f}`)];
-const partyOf = lang => { const {T} = packOf(["gemeinsam/sprache/*.js", "blitzbirne/sprache/*.js"], lang); return {T, ...new Function("T", `${PARTS.map(read).join("\n")}; return {GAMES, KINDS, FOOD, STUFF, LEGS, HEADS, BEASTS, headArt, beastArt, thingArt, seriesOf, planOf, diceOf, guesses}`)(T)}; };
+const PARTS = ["gemeinsam/zeichnen.js", "blitzbirne/tiles/liste.js", "blitzbirne/bilder.js", "blitzbirne/serie.js", "blitzbirne/buehne.js", ...fs.readdirSync(path.join(root, "blitzbirne/spiele")).map(f => `blitzbirne/spiele/${f}`)];
+const partyOf = lang => { const {T} = packOf(["gemeinsam/sprache/*.js", "blitzbirne/sprache/*.js"], lang); return {T, ...new Function("T", `${PARTS.map(read).join("\n")}; return {GAMES, KINDS, FOOD, STUFF, LEGS, TILES, headArt, beastArt, tileArt, seriesOf, planOf, diceOf, guesses}`)(T)}; };
 const party = Object.fromEntries(LANGS.map(l => [l, partyOf(l)])), P = party.de, KEYS = Object.keys(P.GAMES);
 /* Viele ausgewürfelte Aufgaben eines Minispiels */
 const plans = (key, n = 400, from = P) => Array.from({length: n}, (_, i) => from.planOf(key, i * 7717 + 3, i % 15, i % 3)), once = (list, v) => list.filter(x => x === v).length === 1, distinct = list => new Set(list.map(x => JSON.stringify(x))).size === list.length;
@@ -25,11 +25,17 @@ test("Texte: Jedes Minispiel hat einen Namen und eine kurze Aufgabe, und nur die
   for (const {T, GAMES} of Object.values(party)) { assert.deepEqual(Object.keys(T.games).sort(), Object.keys(GAMES).sort()); for (const [key, [name, task]] of Object.entries(T.games)) { assert.ok(name.replace("|", "").length <= 18 && task.length <= 60, key); assert.ok(name.split(/[\s|]/).every(w => w.length <= 11), `${key}: langes Wort ohne |`); assert.match(GAMES[key].icon(), /<svg/); } }
 });
 
+test("Bilder: Jeder Name, den der Code nennt oder zusammensetzt, steht in tiles/liste.js", () => {
+  const {GAMES, KINDS, LEGS, FOOD, STUFF, TILES, headArt, beastArt, tileArt} = P, known = new Set(Object.values(TILES).flatMap(s => s.rows.flatMap(r => Object.keys(r)))); known.add("leg-farbe");
+  const art = [...Object.values(GAMES).map(g => g.icon()), ...KINDS.flatMap(k => [{}, {shut: true, open: true}].map(look => headArt(k, look))), ...Object.keys(LEGS).map(beastArt), ...[...FOOD, ...STUFF].map(tileArt)].join(""), code = PARTS.filter(f => /spiele|bilder/.test(f)).concat("blitzbirne/figuren.js", "blitzbirne/streiche.js", "blitzbirne/anleitung.js").map(read).join("");
+  for (const [, key] of [...art.matchAll(/#tile-([\w-]+)/g), ...code.matchAll(/\btile(?:Art)?\("([\w-]+)"/g)]) assert.ok(known.has(key), key);
+});
+
 test("Zählen: Schafe, Beine und Münzen gehen auf", () => {
   for (const {flock, right, offers} of plans("sheep")) { assert.equal(flock.filter(k => k === "sheep").length, right); chosen(offers, right, 4); assert.ok(right >= 5 && right <= 8 && flock.length <= 11 && Math.min(...offers) > 0); }
   for (const {crew, right, offers} of plans("legs")) { assert.equal(crew.reduce((n, k) => n + P.LEGS[k], 0), right); chosen(offers, right, 4); assert.ok(crew.length > 2 && crew.length < 5 && distinct(crew) && Math.min(...offers) > 0); }
   for (const {stops, right, offers} of plans("bus")) { let n = 0; for (const {on, off} of stops) { assert.ok(off <= n && on + off > 0); n += on - off; assert.ok(n > 0 && n < 9); } assert.equal(n, right); assert.equal(stops.length, 3); chosen(offers, right, 4); assert.ok(Math.min(...offers) > 0); }
-  for (const {purse, price, ware} of plans("coins")) { assert.ok(pay(purse, price), `${price} aus ${purse}`); assert.ok(price > 2 && P.FOOD[ware]); }
+  for (const {purse, price, ware} of plans("coins")) { assert.ok(pay(purse, price), `${price} aus ${purse}`); assert.ok(price > 2 && P.FOOD.includes(ware)); }
 });
 
 test("Suchen: Es gibt immer genau eine richtige Antwort", () => {
@@ -68,7 +74,7 @@ test("Denken: Alles lässt sich aus dem Bild erschließen", () => {
 });
 
 test("Buchstabensuppe: Zu jedem Bild gibt es in jeder Sprache ein Wort", () => {
-  for (const {T, HEADS, BEASTS, FOOD, STUFF} of Object.values(party)) for (const [key, word] of Object.entries(T.spell)) { assert.ok(HEADS[key] || BEASTS[key] || FOOD[key] || STUFF[key], key); assert.match(word, /^[A-ZÄÖÜА-ЯЁ]{3,7}$/, key); }
+  for (const {T, KINDS, LEGS, FOOD, STUFF} of Object.values(party)) for (const [key, word] of Object.entries(T.spell)) { assert.ok([...KINDS, ...Object.keys(LEGS), ...FOOD, ...STUFF].includes(key), key); assert.match(word, /^[A-ZÄÖÜА-ЯЁ]{3,7}$/, key); }
 });
 
 test("Anfassen: Labyrinth, Rohre, Kabel und Burger führen zum Ziel", () => {
@@ -78,7 +84,7 @@ test("Anfassen: Labyrinth, Rohre, Kabel und Burger führen zum Ziel", () => {
   for (const {base, turns, need} of plans("pipes")) { assert.ok(!flows(base.map((k, c) => spin(PIECES[k], turns[c]))), "schon fertig"); need.forEach((m, c) => { if (m) assert.ok([0, 1, 2, 3].some(n => spin(PIECES[base[c]], n) === m), "passt nicht"); }); assert.ok(flows(need)); }
   for (const {rows, ends, devices, lamp, right} of plans("cables")) { assert.equal(devices[lamp], "bulb"); assert.ok(distinct(devices)); assert.equal(ends[lamp], right); assert.deepEqual(rows.at(-1), ends); assert.deepEqual(rows[0], [0, 1, 2, 3]); for (const r of rows) assert.deepEqual([...r].sort(), [0, 1, 2, 3]); }
   for (const {layers, shelf} of plans("burger")) { assert.equal(layers.length, 5); assert.ok(distinct(shelf) && layers.every((k, i) => shelf.includes(k) && k !== layers[i - 1])); }
-  for (const {list} of plans("hungry")) { assert.equal(list.length, 7); assert.ok(distinct(list.map(x => x.kind))); for (const {kind, food} of list) assert.equal(food, kind in P.FOOD); }
+  for (const {list} of plans("hungry")) { assert.equal(list.length, 7); assert.ok(distinct(list.map(x => x.kind))); for (const {kind, food} of list) assert.equal(food, P.FOOD.includes(kind)); }
   for (const {spots} of plans("sling", 40)) { assert.equal(spots.length, 2); for (const s of spots) { assert.ok(s[0] < 88 && s[1] > 14 && s[1] < 80); assert.ok(slingAim(s).far < 2, `Hase bei ${s} ist nicht zu treffen`); } }
   for (const {guest} of plans("window")) assert.ok(P.KINDS.includes(guest));
 });
