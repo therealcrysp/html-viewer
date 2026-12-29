@@ -121,6 +121,9 @@ Object.assign(T, {
       // Erreiche das Punkteziel mit möglichst wenigen Wörtern. Tropfen gibt es hier nicht.
       goal: "Набери нужные очки как можно меньшим числом слов. Капель здесь нет.",
 
+      // Mit „Endlos“ gibt es kein Ziel. Gezählt wird nur bis zur nächsten Münze.
+      endless: "В режиме «Без конца» цели нет. Очки считаются только до следующей монеты.",
+
       // Ein Extra direkt neben deinem Wort zündet mit, und oft fallen brennende Extras nach.
       boom: "Бонус рядом с твоим словом срабатывает вместе с ним, а сверху часто падают горящие бонусы.",
     },

@@ -246,7 +246,7 @@ const createRules = (SIZE, level) => {
     const free = ALL_CELLS.filter(c => isStone(state.cells[c]) && !state.hay.includes(c)); if (free.length) state.hay.push(pick(state, free)); state.hayNew = 0;
   }
   const FORMS = [[COMET], [ROW, COL], [BOMB], [LASER], [RAINBOW], [NOVA]]; // Reihenfolge der Formen in state.forms
-  const won = state => state.goals ? state.goals.every(g => g.have >= g.need) : state.score >= state.goal, blocked = state => !!state.goals && (state.still ? stuck(state) : !state.cells.some(l => loose(l) && l !== POD)), over = state => won(state) || !!state.goals && state.fuel <= 0 || blocked(state); // blocked: Hier hilft auch Mischen nicht mehr, zum Beispiel weil Schleim alles von oben absperrt
+  const won = state => state.goals ? state.goals.every(g => g.have >= g.need) : state.goal > 0 && state.score >= state.goal, blocked = state => !!state.goals && (state.still ? stuck(state) : !state.cells.some(l => loose(l) && l !== POD)), over = state => won(state) || !!state.goals && state.fuel <= 0 || blocked(state); // blocked: Hier hilft auch Mischen nicht mehr, zum Beispiel weil Schleim alles von oben absperrt
   /* Nach jedem Zug vermehrt sich jeder Schleim, der noch da ist: Er verschluckt einen Stein daneben. Liefert die neuen Felder. */
   function creep(state) {
     if (!state.goals || won(state)) return []; const fresh = [];
@@ -289,7 +289,7 @@ const createRules = (SIZE, level) => {
   /* help: Aufholhilfe im Rennen, abhängig von den Punkten des Zugs */
   function finish(state, steps, help) {
     steps.push(...sink(state)); const base = steps.reduce((n, s) => n + s.points, 0), extra = Math.max(0, Math.floor(help?.(base) || 0)), points = base + extra, chain = steps.length;
-    state.score += points; state.count++; state.chain = Math.max(state.chain, chain); state.top = Math.max(state.top, points); for (const m of steps.flatMap(s => s.made)) state.forms[FORMS.findIndex(f => f.includes(m.kind))]++; measure(state, steps);
+    if (state.goal !== 0) state.score += points; state.count++; state.chain = Math.max(state.chain, chain); state.top = Math.max(state.top, points); for (const m of steps.flatMap(s => s.made)) state.forms[FORMS.findIndex(f => f.includes(m.kind))]++; measure(state, steps);
     if (state.goals) state.fuel += refill(steps) - 1;
     grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0));
     return {ok: true, steps, points, help: extra, chain, leaps: state.goals ? leap(state) : [], spread: creep(state)};
@@ -339,7 +339,7 @@ const createRules = (SIZE, level) => {
   function finale(state) {
     const last = over(state) && (!state.still || won(state)) ? ALL_CELLS.filter(c => isExtra(state.cells[c])) : []; if (!last.length) return no;
     const done = won(state), steps = resolve(state, last.map(cell => ({kind: state.cells[cell], cell, cells: [], next: []})), [], false), points = steps.reduce((n, s) => n + s.points, 0);
-    state.score += points; measure(state, steps); if (state.goals && !done) state.fuel += refill(steps); if (done) for (const s of steps) s.dry = true; // Nach dem Sieg wird nicht mehr getankt
+    if (state.goal !== 0) state.score += points; measure(state, steps); if (state.goals && !done) state.fuel += refill(steps); if (done) for (const s of steps) s.dry = true; // Nach dem Sieg wird nicht mehr getankt
     grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0)); return {ok: true, steps, points, help: 0, chain: steps.length, leaps: [], spread: [], done};
   }
   const ready = cells => !matches(cells).length && !stuck({cells});
@@ -374,7 +374,7 @@ const createRules = (SIZE, level) => {
   const what = {color: w => COLORS.includes(w), form: w => count(w) && w < FORMS.length, code: (w, need) => typeof w === "string" && w.length === need && [...w].every(l => COLORS.includes(l))};
   const staged = s => count(s.fuel) && count(s.tank) && count(s.stage) && s.goals.length > 0 && s.goals.every(g => Object.hasOwn(GOALS, g?.type) && count(g.need) && count(g.have) && g.have <= g.need && (!what[g.type] || what[g.type](g.what, g.need)));
   /* former: Stände der früheren Fassung ohne Formen, dort darf auch schon ein Quadrat liegen. Danach muss gemischt werden. */
-  const valid = (s, former) => !!s && typeof s === "object" && (!s.goals || Array.isArray(s.goals)) && s.level === LEVEL && s.goal > 0 && typeof s.extras === "boolean" && Number.isInteger(s.seed) && [s.score, s.count, s.chain, s.top, s.hayNew].every(count)
+  const valid = (s, former) => !!s && typeof s === "object" && (!s.goals || Array.isArray(s.goals)) && s.level === LEVEL && s.goal >= 0 && typeof s.extras === "boolean" && Number.isInteger(s.seed) && [s.score, s.count, s.chain, s.top, s.hayNew].every(count)
     && Array.isArray(s.hay) && s.hay.length <= supply(s)[0] && new Set(s.hay).size === s.hay.length && s.hay.every(exists) && Array.isArray(s.cells) && s.cells.length === CELLS && s.cells.every(l => isStone(l) || isExtra(l) || !!s.goals && (l === null || l === HOLE || l === POD || l === PRISM || l === MAGMA || isWall(l) || isIce(l) && COLORS.includes(melt(l)))) && (!s.goals || staged(s)) && Array.isArray(s.forms) && s.forms.length === FORMS.length && s.forms.every(count) && [s.long, s.bought, s.gold, s.spare].every(n => n === undefined || count(n)) && (s.wild === undefined || s.wild === true) && (s.dust === undefined || Array.isArray(s.dust) && new Set(s.dust).size === s.dust.length && s.dust.every(exists)) && (s.warps === undefined || Array.isArray(s.warps) && s.warps.every(w => Array.isArray(w) && w.length === 2 && w.every(exists))) && (s.still === undefined || s.still === true) && (s.pull === undefined || [1, 2, 3].includes(s.pull) && !s.warps && !s.magmas) && [s.prisms, s.prismNew, s.magmas, s.magmaNew].every(n => n === undefined || count(n)) && (former || !matches(s.cells).length);
   return {SIZE, LEVEL, COLORS, CELLS, REFILL, refill, ROW, COL, BOMB, RAINBOW, CROSS, WIDE, BLAST, LASERS, GIANT, ALL, COMET, LASER, NOVA, FORMS, HAY, HAY_MAX, HAY_EVERY, MAX_FACTOR, near, isExtra, isStone, isWall, loose, stays, above, below, matches, worth, options, stuck, won, over, blocked, lowest, tilt, play, tap, put, salute, finale, shuffle, create, valid};
 };

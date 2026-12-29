@@ -294,3 +294,7 @@ test("Zu Eis, Wurzeln, Erde, Knospen und Eingefrorenem liegt immer ein Wort bere
     const s = R.create(lex, b, {solo: true, plan: {stage: 3, fuel: 9, cells, goals: [{type, need: 2}], ...type === "dry" && {dry: spots}}}), near = type === "dry" || type === "frost" ? spots : spots.flatMap(R.beside); assert.ok(R.readable(lex.tips, s.cells).some(p => p.length >= R.MIN_LENGTH && p.some(c => near.includes(c))), `${type}, Feld ${b}`);
   }
 });
+
+test("Endlos (goal 0): nie gewonnen, keine Punktesumme, Wörter zählen weiter", () => {
+  const s = R.create(lex, 99, {solo: true, goal: 0, wild: true}), p = R.readable(lex.tips, s.cells).find(p => p.length >= R.MIN_LENGTH), r = R.play(lex, s, p); assert.ok(r.ok && r.points.total > 0); assert.ok(s.score < 1); assert.deepEqual([s.count, R.won(s), R.over(s), !!R.valid(copy(s))], [1, false, false, true]);
+});

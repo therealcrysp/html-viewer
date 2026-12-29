@@ -664,10 +664,10 @@ const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
    id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. keys: So beginnt alles, was sie speichert. net: Diese Adressen darf nur sie erreichen, ohne Angabe gilt STANDARD_NET. */
 const STANDARD = [
-  {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 38},
-  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 20},
+  {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 39},
+  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 21},
   {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 7},
-  {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 3},
+  {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 4},
   {file: "Restaurant_Finder.html", id: "umdieecke", former: ["Um die Ecke"], keys: /^restaurant-finder$/, net: ["overpass.private.coffee", "nominatim.openstreetmap.org", "places.googleapis.com", "maps.googleapis.com", "lh3.googleusercontent.com"], version: 3},
 ];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));

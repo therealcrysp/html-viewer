@@ -374,6 +374,7 @@ Object.assign(T, {
   minutesLabel: "Время в минутах", // Zeit in Minuten
   goalLabel: "Цель в очках", // Ziel in Punkten
   soloGoal: "Цель в очках", // Punkteziel
+  endless: "Без конца", // Endlos
   levelLabel: "Сложность", // Schwierigkeit
 
   // Schwierigkeiten

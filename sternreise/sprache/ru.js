@@ -143,6 +143,9 @@ Object.assign(T, {
       // Erreiche das Punkteziel mit möglichst wenigen Zügen. Treibstoff brauchst du hier nicht.
       goal: "Набери нужные очки как можно меньшим числом ходов. Топливо здесь не нужно.",
 
+      // Mit „Endlos“ gibt es kein Ziel. Gezählt wird nur bis zur nächsten Münze.
+      endless: "В режиме «Без конца» цели нет. Очки считаются только до следующей монеты.",
+
       // Ein Extra neben einer Explosion zündet manchmal mit, und neue Steine fallen gern in Schwärmen.
       boom: "Бонус рядом со взрывом иногда срабатывает сам, а новые камешки часто падают стайками.",
     },

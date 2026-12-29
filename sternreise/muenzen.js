@@ -15,7 +15,8 @@ function showCoins(bump) { for (const e of document.querySelectorAll("[data-coin
 /* Zeigt Punkte an, die gerade verdient wurden. Reichen sie für eine Münze, fliegt sie von dort in den Beutel. */
 function drip(points, cell) {
   if (daily) return;
-  pot += points; const n = Math.floor(pot / perCoin()); pot -= n * perCoin(); if (!n) return; const own = round, land = () => { if (own !== round) return; purse = Math.min(bag.coins, purse + 1); showCoins(true); }; if (!calm.matches && solo && $("coins").offsetWidth) rolling += n;
+  pot += points; const n = Math.floor(pot / perCoin()); pot -= n * perCoin(); if (solo && !trail && !state.goal) stats(); // Endlos zeigt oben den Stand bis zur nächsten Münze
+  if (!n) return; const own = round, land = () => { if (own !== round) return; purse = Math.min(bag.coins, purse + 1); showCoins(true); }; if (!calm.matches && solo && $("coins").offsetWidth) rolling += n;
   for (let i = 0; i < n; i++) if (calm.matches || !solo || !$("coins").offsetWidth) land(); else {
     const f = $("field").getBoundingClientRect(), w = f.width / SIZE, b = $("coins").getBoundingClientRect(), e = make("div", "flying money"), x = f.left + (cell % SIZE + .5) * w - 14, y = f.top + ((cell / SIZE | 0) + .5) * w - 14, dx = b.left + 6 - x, dy = b.top + 6 - y; e.style.cssText = `left:${x}px;top:${y}px`; $("game").append(e);
     e.animate([{transform: "scale(0)", opacity: 0}, {transform: `translate(${around(-26, 26)}px,-46px) scale(1.7) rotateY(180deg)`, opacity: 1, offset: .35, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.8) rotateY(540deg)`, opacity: 1}], {duration: 900, delay: 160 + i * 110, easing: "ease-out", fill: "backwards"}).onfinish = () => { e.remove(); if (own === round) rolling--; land(); clink(); };

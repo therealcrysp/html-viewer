@@ -128,7 +128,7 @@ test("Aufholhilfe kommt dazu, und nach dem Ziel ist Schluss", () => {
 
 test("Beschädigte Spielstände werden abgelehnt", () => {
   const s = R.create(5); assert.ok(R.valid(JSON.parse(JSON.stringify(s))));
-  for (const bad of [null, {}, {...s, cells: s.cells.slice(1)}, {...s, cells: s.cells.with(0, "?")}, {...s, forms: undefined}, {...s, forms: [1, 2]}, {...s, forms: [0, 0, 0, 0, 0, -1]}, {...s, cells: s.cells.map(() => "a")}, {...s, score: -1}, {...s, hay: [99]}, {...s, hay: [1, 1]}, {...s, level: "schwer"}, {...s, seed: "1"}, {...s, goal: 0}]) assert.ok(!R.valid(bad));
+  for (const bad of [null, {}, {...s, cells: s.cells.slice(1)}, {...s, cells: s.cells.with(0, "?")}, {...s, forms: undefined}, {...s, forms: [1, 2]}, {...s, forms: [0, 0, 0, 0, 0, -1]}, {...s, cells: s.cells.map(() => "a")}, {...s, score: -1}, {...s, hay: [99]}, {...s, hay: [1, 1]}, {...s, level: "schwer"}, {...s, seed: "1"}, {...s, goal: -1}]) assert.ok(!R.valid(bad));
 });
 
 test("Zehntausend Zufallszüge: das Feld bleibt immer gültig", () => {
@@ -314,4 +314,8 @@ test("Beschädigte Level werden abgelehnt", () => {
   const s = corner("dbcd", {}, [{type: "dust", need: 1}], {dust: [3], warps: [[14, 34]], prisms: 1, prismNew: 0, magmas: 1, magmaNew: 0, hop: 1}); /* hop steht noch in älteren Spielständen */ assert.ok(L.valid(s)); assert.ok(L.valid(JSON.parse(JSON.stringify(s))));
   for (const more of [{dust: [3, 3]}, {dust: [49]}, {dust: "3"}, {warps: [[1]]}, {warps: [[1, 99]]}, {warps: 5}, {still: false}, {prisms: -1}, {magmas: "x"}, {cells: s.cells.with(0, "G")}, {cells: s.cells.with(0, "z")}, {goals: [{type: "toString", need: 1, have: 0}]}]) assert.equal(L.valid({...s, ...more}), false, JSON.stringify(more).slice(0, 60));
   assert.equal(R.valid({...board({}), cells: base().with(0, "w")}), false, "Besondere Steine gibt es nur in Leveln");
+});
+
+test("Endlos (goal 0): nie gewonnen, keine Punktesumme, Züge zählen weiter", () => {
+  const s = R.create(1, {goal: 0, wild: true}), o = R.options(s.cells)[0], r = R.play(s, o.a, o.b); assert.ok(r.ok && r.points > 0); assert.deepEqual([s.score, s.count, R.won(s), R.over(s), R.valid(s)], [0, 1, false, false, true]);
 });

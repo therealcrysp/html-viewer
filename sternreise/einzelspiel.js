@@ -4,7 +4,7 @@
 const KEY = "steinrennen", SOLO_SETTINGS = "steinrennen-einstellungen", soloSettings = {};
 const SOLO = {
   level: {...OPTIONS.level, game: true},
-  size: {...OPTIONS.size, game: true}, goal: {label: T.soloGoal, values: [400, 800, 1600].map(n => [n, num(n)]), start: 800, game: true}, extras: {...OPTIONS.extras, game: true},
+  size: {...OPTIONS.size, game: true}, goal: {label: T.soloGoal, values: [...[400, 800, 1600].map(n => [n, num(n)]), [0, T.endless]], start: 800, game: true}, extras: {...OPTIONS.extras, game: true},
   tips: OPTIONS.tips, wait: OPTIONS.wait
 };
 const FORMER = {500: 400, 1000: 800, 2000: 1600, 1200: 400, 2400: 800, 4800: 1600}; // Punkteziele früherer Fassungen. Bis Fassung 6 krachte es seltener, danach bis Fassung 10 viel öfter als heute
