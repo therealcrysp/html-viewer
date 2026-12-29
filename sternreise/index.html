@@ -21,6 +21,11 @@
      Lizenziert unter CC BY-NC-SA 4.0 (Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen),
      ohne Garantie: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
      Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md -->
+<link rel="preload" as="image" href="tiles/steine.png" data-tiles="steine">
+<link rel="preload" as="image" href="tiles/extras.png" data-tiles="extras">
+<link rel="preload" as="image" href="tiles/hindernisse.png" data-tiles="hindernisse">
+<link rel="preload" as="image" href="tiles/figuren.png" data-tiles="figuren">
+<link rel="preload" as="image" href="tiles/figuren-farbe.png" data-tiles="figuren-farbe">
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="sternkarte.css">
 <link rel="stylesheet" href="spiel.css">
@@ -30,7 +35,7 @@
 </head>
 <body>
 <script src="vorab.js"></script>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ga" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ff9ab5"/><stop offset=".55" stop-color="#ff3d68"/><stop offset="1" stop-color="#e3154a"/></linearGradient><clipPath id="disc"><circle r="40"/></clipPath><radialGradient id="shade" cx=".34" cy=".3" r=".78"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#0a0420" stop-opacity=".12"/><stop offset="1" stop-color="#0a0420" stop-opacity=".72"/></radialGradient><linearGradient id="gb" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#8fdcff"/><stop offset=".55" stop-color="#2f95ff"/><stop offset="1" stop-color="#1f6af0"/></linearGradient><linearGradient id="gc" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#a5ffc4"/><stop offset=".55" stop-color="#26d07c"/><stop offset="1" stop-color="#0fae62"/></linearGradient><linearGradient id="gd" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff3a0"/><stop offset=".55" stop-color="#ffcf26"/><stop offset="1" stop-color="#ffab00"/></linearGradient><linearGradient id="ge" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#dcb0ff"/><stop offset=".55" stop-color="#a24dff"/><stop offset="1" stop-color="#7f2be8"/></linearGradient><linearGradient id="gf" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ffcb8f"/><stop offset=".55" stop-color="#ff8a26"/><stop offset="1" stop-color="#f56200"/></linearGradient><linearGradient id="gg" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#e3ebff"/><stop offset="1" stop-color="#b9c8f2"/></linearGradient></defs><defs id="clouds"></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="disc"><circle r="40"/></clipPath><radialGradient id="shade" cx=".34" cy=".3" r=".78"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#0a0420" stop-opacity=".12"/><stop offset="1" stop-color="#0a0420" stop-opacity=".72"/></radialGradient></defs><defs id="clouds"></defs></svg>
 <div id="sky" aria-hidden="true"></div>
 <main>
 <div id="home">
@@ -159,6 +164,8 @@
 <script src="bauplaene.js"></script>
 <script src="level.js"></script>
 <script src="../gemeinsam/zeichnen.js"></script>
+<script src="tiles/liste.js"></script>
+<script src="../gemeinsam/kacheln.js"></script>
 <script src="bilder.js"></script>
 <script src="feld.js"></script>
 <script src="toene.js"></script>

@@ -665,7 +665,7 @@ const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12
    id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. keys: So beginnt alles, was sie speichert. net: Diese Adressen darf nur sie erreichen, ohne Angabe gilt STANDARD_NET. */
 const STANDARD = [
   {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 39},
-  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 21},
+  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 22},
   {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 7},
   {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 4},
   {file: "Restaurant_Finder.html", id: "umdieecke", former: ["Um die Ecke"], keys: /^restaurant-finder$/, net: ["overpass.private.coffee", "nominatim.openstreetmap.org", "places.googleapis.com", "maps.googleapis.com", "lh3.googleusercontent.com"], version: 3},
@@ -688,7 +688,7 @@ function weave(app, s) {
   const script = ref => Object.assign(doc.createElement("script"), {textContent: text(ref)}), scripts = [...doc.querySelectorAll("script[src]")];
   for (const l of doc.querySelectorAll('link[rel="stylesheet"]')) l.replaceWith(Object.assign(doc.createElement("style"), {textContent: text(l.getAttribute("href"))}));
   for (const e of scripts) { const n = script(e.getAttribute("src")); if (e.dataset.pakete) { n.dataset.sprache = lang; n.dataset.ort = new URL(`${s.id}/`, location.href).href; e.after(...first.map(script)); } if (e === scripts.at(-1)) e.before(...late.map(script)); e.replaceWith(n); }
-  for (const l of doc.querySelectorAll("link")) l.remove();
+  for (const l of doc.querySelectorAll("link")) { const f = l.dataset.tiles && app.files.find(f => f.name === pathOf(s, l.getAttribute("href"))); if (f) l.setAttribute("href", `data:${typeOf(f)};base64,${base64(f.buffer)}`); else l.remove(); } // Bildblätter bleiben und bringen ihren Inhalt gleich mit
   const rule = doc.querySelector('meta[http-equiv="Content-Security-Policy"]'); rule.content = rule.content.replace("script-src 'self'", "script-src 'unsafe-inline'").replace("style-src 'self'", "style-src");
   return `<!doctype html>${doc.documentElement.outerHTML}`;
 }
@@ -712,14 +712,24 @@ function refresh(s) {
   return loads.get(s);
 }
 async function updateStandards() {
-  const list = await all("files"); await Promise.all(STANDARD.filter(s => (added(list, s)?.standard ?? s.version) !== s.version).map(refresh));
+  const list = await all("files"); await Promise.all(STANDARD.filter(s => (added(list, s)?.standard ?? s.version) !== s.version).map(refresh)); await updateTiles();
+}
+/* Bildblätter (tiles/*.png) darf man ändern, ohne die Fassung zu erhöhen. Der Launcher fragt deshalb nach, ob sie noch dieselben sind. Ohne Änderung kommt nur eine kurze Antwort ohne Bild. */
+async function updateTiles() {
+  for (const app of (await all("files")).filter(a => standardOf(a)?.version === a.standard)) {
+    const changed = new Map(), same = (a, b) => { const x = new Uint8Array(a), y = new Uint8Array(b); return x.length === y.length && x.every((v, i) => v === y[i]); };
+    await Promise.all(app.files.filter(f => /\/tiles\/[^/]+\.png$/.test(f.name)).map(async f => { const r = await fetch(f.name, {cache: "no-cache"}); if (!r.ok) return; const buffer = await r.arrayBuffer(); if (!same(buffer, f.buffer)) changed.set(f.name, buffer); }));
+    if (!changed.size) continue; const patch = files => files.map(f => changed.has(f.name) ? {...f, buffer: changed.get(f.name)} : f);
+    if (current?.name === app.name) current.files = patch(current.files); // Läuft sie gerade, zeigt sie die neuen Bilder beim nächsten Öffnen
+    const now = await get("files", app.name); if (now?.standard !== app.standard) continue; await put("files", app.name, {...now, files: patch(now.files)}); if (!current) await renderApps();
+  }
 }
 /* Auf dem Home-Bildschirm bleibt der Launcher oft tagelang im Speicher. Kehrt man nach einer Weile zurück, sieht er nach, ob es neue Fassungen gibt, und lädt sich dann selbst neu. */
 let checked = Date.now();
 async function checkVersions() {
   if (current || document.hidden || Date.now() - checked < 6e5) return; checked = Date.now();
   const text = await fetch("./", {cache: "no-cache"}).then(r => r.ok ? r.text() : "").catch(() => ""), versions = [...text.matchAll(/version: (\d+)\}/g)].map(m => m[1]).join();
-  if (versions && versions !== STANDARD.map(s => s.version).join() && !current && !loads.size && !document.querySelector("dialog[open]")) location.reload();
+  if (versions && versions !== STANDARD.map(s => s.version).join()) { if (!current && !loads.size && !document.querySelector("dialog[open]")) location.reload(); } else if (versions) updateTiles().catch(() => {});
 }
 document.addEventListener("visibilitychange", checkVersions);
 /* Karte eines Spiels. Auf der Startseite (play) geht es nach dem Laden gleich los, im Fenster hinter dem Plus kommt es nur dazu. */

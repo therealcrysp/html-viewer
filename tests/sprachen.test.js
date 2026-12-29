@@ -53,7 +53,7 @@ test("Russisch enthält kein Deutsch und Deutsch kein Russisch", () => {
 });
 
 test("Jeder verwendete Text steht in den Paketen", () => {
-  for (const name of ["launcher", ...APPS]) for (const file of name === "launcher" ? ["index.html"] : [`${name}/index.html`, ...scriptsOf(name).filter(f => !f.endsWith("bauplaene.js"))]) {
+  for (const name of ["launcher", ...APPS]) for (const file of name === "launcher" ? ["index.html"] : [`${name}/index.html`, ...scriptsOf(name).filter(f => !/(?:bauplaene|tiles\/liste)\.js$/.test(f))]) {
     const text = read(file);
     const keys = [...text.matchAll(/\{\{(\w+)\}\}/g), ...text.matchAll(/(?<![\w$.])T\.(\w+)/g)].map(m => m[1]);
     for (const k of keys) for (const l of Object.keys(packs[name])) assert.ok(k in packs[name][l], `${name}: ${k} aus ${file} fehlt auf ${l}`);
