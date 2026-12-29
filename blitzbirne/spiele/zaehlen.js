@@ -30,13 +30,13 @@
   };
 
   /* Münzen antippen, bis der Preis stimmt. Zu viel ist nicht schlimm, dann nimmt man wieder eine weg. */
-  const COINS = {1: "#f0a35c", 2: "#f0a35c", 5: "#dfe5f2", 10: "#ffd21f"}, money = n => sym(disc(50, 54, 42, INK, 42) + disc(50, 49, 42, COINS[n]) + `<circle cx="50" cy="49" r="33" fill="none" stroke="${INK}" stroke-width="2.4" opacity=".4"/>` + gleam("M18 44q3-16 17-21", 5, .8), 100);
+  const COINS = {1: "Copper", 2: "Copper", 5: "Silver", 10: "Gold"}, money = n => tileArt(`coin${COINS[n]}`);
   GAMES.coins = {
     kind: "count", icon: () => money(10),
-    plan(dice) { const purse = mixed(dice, [1, 1, 2, 2, 5, 5, 10, 10].filter((_, i) => i !== dice(8))), n = 3 + dice(2), price = purse.slice(0, n).reduce((a, b) => a + b, 0); return {ware: oneOf(dice, Object.keys(FOOD)), purse: mixed(dice, purse), price}; },
+    plan(dice) { const purse = mixed(dice, [1, 1, 2, 2, 5, 5, 10, 10].filter((_, i) => i !== dice(8))), n = 3 + dice(2), price = purse.slice(0, n).reduce((a, b) => a + b, 0); return {ware: oneOf(dice, FOOD), purse: mixed(dice, purse), price}; },
     play(stage, {ware, purse, price}) {
       stage.paint(full("#ffb0c9") + turnsOf(6, (_, i) => flat(`M${i * 17} 0h8.500v13q-4.250 6-8.500 0z`, "#ff5c9a") + flat(`M${i * 17 + 8.500} 0H${i * 17 + 17}v13q-4.250 6-8.500 0z`, "#fffaf0")) + full("#c98a50", "M0 60h100v8H0z") + full("#a8672f", "M0 68h100v3H0z") + full("#7a4a86", "M0 71h100v49H0z"));
-      const food = stage.put(thingArt(ware), 31, 43, 31), tag = stage.put(sym(blob("M4 50L26 22h66q4 0 4 4v48q0 4-4 4H26z", "#fffaf0") + disc(22, 50, 5, "#ff5c9a"), 100), 70, 41, 34, {name: "tag"}); tag.append(make("b", "", String(price))); stage.show(food);
+      const food = stage.put(tileArt(ware), 31, 43, 31), tag = stage.put(tileArt("priceTag"), 70, 41, 34, {name: "tag"}); tag.append(make("b", "", String(price))); stage.show(food);
       const paid = new Set(), sum = stage.write("0", 50, 81, 9, {name: "sum"}), list = purse.map((n, i) => { const wide = 4, row = i < wide ? 0 : 1, many = row ? purse.length - wide : Math.min(wide, purse.length); const e = stage.put(money(n), 50 + ((row ? i - wide : i) - (many - 1) / 2) * 23, row ? 111 : 95, 18, {name: "coinage", label: String(n), tap: () => {
         const on = !paid.has(i); on ? paid.add(i) : paid.delete(i); e.classList.toggle("on", on); sound.coin(); stage.beat(e, [{transform: "none"}, {transform: "translateY(-14%)"}, {transform: "none"}], 200); const total = [...paid].reduce((a, k) => a + purse[k], 0); sum.textContent = total; sum.classList.toggle("over", total > price); if (total === price) stage.win(food);
       }}); e.append(make("b", "", String(n))); return e; }); list.forEach((e, i) => stage.show(e, i * 35));
@@ -44,12 +44,12 @@
   };
 
   /* Der Bus hält dreimal. Wer von rechts kommt, steigt ein, wer nach links geht, ist ausgestiegen. */
-  const BUS = `<svg viewBox="0 0 160 92" aria-hidden="true">${blob("M5 78V18Q5 6 17 6h118q10 0 13 10l8 28v34z", "#ff5c9a")}${blob("M15 18h20v24H15zM41 18h20v24H41zM67 18h20v24H67zM125 18h11l8 24h-19z", "#7ed0ff")}${flat("M5 54h150v7H5z", "#fffaf0")}${blob("M93 18h25v60H93z", "#ffe27a")}${inked("M105.500 18v60", 2.400)}${[34, 137].map(x => disc(x, 78, 12, INK) + dot(x, 78, 5, "#c3cade")).join("")}${gleam("M20 24l8-3", 3, .8)}</svg>`;
+  const BUS = `<svg viewBox="0 0 160 92" aria-hidden="true">${tile("bus", 0, -34, 160)}</svg>`;
   GAMES.bus = {
     kind: "count", icon: () => BUS,
     plan(dice) { const stops = [{on: 2 + dice(3), off: 0}]; let right = stops[0].on; while (stops.length < 3) { const off = dice(Math.min(3, right)), on = dice(4); if (on + off && right + on - off < 9) { stops.push({on, off}); right += on - off; } } return {stops, right, offers: guesses(dice, right, {least: 1})}; },
     async play(stage, {stops, right, offers}) {
-      stage.paint(full("#8fe0ff") + full("#fff", "M10 16q3-9 12-7 5-7 14-2 9 0 9 7 0 5-6 5H15q-6 0-5-3z") + full("#8bd450", "M0 50q50-8 100 0v40H0z") + full("#5b5676", "M0 70h100v22H0z") + nib("M4 81h92", "#ffe98a", 1.6, ' stroke-dasharray="8 7"') + full("#79c440", "M0 92h100v28H0z")); const DOOR = [62.500, 58], bus = stage.put(BUS, 50, 52, 80), sign = stage.put(sym(inked("M50 40v56", 7) + disc(50, 26, 22, "#ffd21f") + `<text x="50" y="37" text-anchor="middle" font-size="31" font-weight="900" fill="${INK}">H</text>`, 100), 115, 56, 19, {z: 2}); let n = 0; const seats = [];
+      stage.paint(full("#8fe0ff") + full("#fff", "M10 16q3-9 12-7 5-7 14-2 9 0 9 7 0 5-6 5H15q-6 0-5-3z") + full("#8bd450", "M0 50q50-8 100 0v40H0z") + full("#5b5676", "M0 70h100v22H0z") + nib("M4 81h92", "#ffe98a", 1.6, ' stroke-dasharray="8 7"') + full("#79c440", "M0 92h100v28H0z")); const DOOR = [62.500, 58], bus = stage.put(BUS, 50, 52, 80), sign = stage.put(sym(tile("busStop") + `<text x="50" y="37" text-anchor="middle" font-size="31" font-weight="900" fill="${INK}">H</text>`, 100), 115, 56, 19, {z: 2}); let n = 0; const seats = [];
       const drive = to => { stage.beat(bus, [0, -2, 0, -2, 0].map(y => ({transform: `translateY(${y}%)`})), 480); return stage.glide(sign, to, 56, 480, {ease: "linear"}); };
       for (const {on, off} of stops) {
         stage.place(sign, 115, 56); await drive(93); for (let i = 0; i < off; i++) { const e = stage.put(headArt(seats.shift()), ...DOOR, 16, {name: "rider", z: 4}); sound.hop(0); stage.glide(e, -12, 86, 800, {high: 5}).then(() => e.remove()); await stage.wait(430); }
