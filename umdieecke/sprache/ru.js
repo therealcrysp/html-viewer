@@ -118,10 +118,21 @@ Object.assign(T, {
   always: "Круглосуточно", // Rund um die Uhr
   startRoute: "Проложить путь", // Route starten
   loadMore: "Загрузить фото и отзывы", // Fotos und Bewertungen laden
-  loadMoreNote: "Расходует твой лимит Google.", // Zählt zu deinem Google-Kontingent.
+
+  // Dafür wird ein Baustein von Google geladen. Das zählt zu deinem Google-Kontingent.
+  loadMoreNote: "Для этого загружается модуль Google. Это расходует твой лимит Google.",
+
   loading: "Загружается …", // Wird geladen …
-  nothingMore: "Для этого заведения нет фото и отзывов.", // Für dieses Lokal gibt es keine Fotos und Bewertungen.
-  photoBy: name => `Фото: ${name}`, // Foto: ${name}
+
+  // Der Baustein von Google lädt nicht. Prüfe deine Internetverbindung oder versuche es später noch einmal.
+  kitFailed: "Модуль Google не загружается. Проверь интернет или попробуй позже.",
+
+  // Google zeigt Fotos und Bewertungen gerade nicht. Prüfe, ob der Schlüssel stimmt und „Places UI Kit“ dafür
+  // eingeschaltet ist. Vielleicht ist auch das Tageslimit erreicht.
+  kitRefused: paragraph`
+    Google сейчас не показывает фото и отзывы. Проверь ключ и включена ли для него служба «Places UI
+    Kit». Возможно, исчерпан дневной лимит.
+  `,
 
   // So kürzt OpenStreetMap die Tage ab, links steht die Abkürzung
   days: {
@@ -232,23 +243,24 @@ Object.assign(T, {
   keyWrong: "Похоже, ключ с ошибкой. Скопируй его целиком.", // Dieser Schlüssel sieht nicht richtig aus. Bitte kopiere ihn vollständig.
   keyHow: "Как получить ключ", // So bekommst du einen Schlüssel
 
-  // Zum Ausprobieren: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Damit fehlen Bewertungen und
-  // Fotos von Nutzern, und die Zahl der Abfragen pro Tag ist begrenzt.
+  // Am einfachsten: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Fotos und Bewertungen lädst du damit
+  // in den Einzelheiten eines Lokals. Die Zahl der Abfragen pro Tag ist begrenzt.
   keyTry: paragraph`
-    Чтобы попробовать: бесплатный демо-ключ не требует платёжных данных. С ним нет отзывов и фото от
-    пользователей, а число запросов в день ограничено.
+    Проще всего: бесплатный демо-ключ не требует платёжных данных. Фото и отзывы с ним загружаются в
+    подробностях о заведении. Число запросов в день ограничено.
   `,
 
   keyTryLink: "Получить демо-ключ", // Demo-Schlüssel holen
-  keyFull: "С фото и отзывами:", // Mit Fotos und Bewertungen:
+  keyFull: "Чтобы запросов в день было больше:", // Für mehr Abfragen pro Tag:
 
   // Lege in der Google Cloud Console ein Projekt mit Rechnungskonto an.
   keyStep1: "Создай в Google Cloud Console проект с платёжным аккаунтом.",
 
-  keyStep2: "Включи там «Places API (New)».", // Schalte dort „Places API (New)“ ein.
+  // Schalte dort „Places API (New)“, „Maps JavaScript API“ und „Places UI Kit“ ein.
+  keyStep2: "Включи там «Places API (New)», «Maps JavaScript API» и «Places UI Kit».",
 
-  // Erstelle einen API-Schlüssel und beschränke ihn auf diesen Dienst, aber nicht auf Webseiten.
-  keyStep3: "Создай ключ API и ограничь его этой службой, но не веб-сайтами.",
+  // Erstelle einen API-Schlüssel und beschränke ihn auf diese Dienste, aber nicht auf Webseiten.
+  keyStep3: "Создай ключ API и ограничь его этими службами, но не веб-сайтами.",
 
   keyStep4: "Поставь дневной лимит, чтобы не было неожиданных расходов.", // Setze ein Tageslimit, damit keine unerwarteten Kosten entstehen.
   keyFullLink: "Открыть Google Cloud Console", // Google Cloud Console öffnen

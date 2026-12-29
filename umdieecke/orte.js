@@ -76,11 +76,6 @@ function fromGoogle(data, type) {
       week: listOf(p.currentOpeningHours?.weekdayDescriptions).slice(0, 7).map(l => plain(l)).filter(Boolean), open: typeof open === "boolean" ? open : null, extras: [], stars: starsOf(p.rating), count: Number.isInteger(p.userRatingCount) && p.userRatingCount > 0 ? p.userRatingCount : 0, price: PRICES[p.priceLevel] || 0}];
   });
 }
-function moreFromGoogle(data) {
-  return {about: plain(data?.editorialSummary?.text, 600), photos: listOf(data?.photos).slice(0, 4).filter(p => /^places\/[\w-]+\/photos\/[\w-]+$/.test(p?.name)).map(p => ({name: p.name, by: plain(p.authorAttributions?.[0]?.displayName)})),
-    reviews: listOf(data?.reviews).slice(0, 5).map(r => ({by: plain(r?.authorAttribution?.displayName), when: plain(r?.relativePublishTimeDescription), stars: starsOf(r?.rating), text: plain(r?.text?.text, 1500)})).filter(r => r.by && (r.text || r.stars))};
-}
-const photoLink = v => { try { const u = new URL(v); return u.protocol === "https:" && u.host === "lh3.googleusercontent.com" ? u.href : ""; } catch (e) { return ""; } };
 
 /* ---------- Einstellungen ----------
    Der Speicherplatz heißt noch wie in der ersten Fassung, so kommen Schlüssel und Auswahl von dort mit. Dienste sind nur an, wenn das ausdrücklich dort steht. */

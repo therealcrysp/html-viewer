@@ -38,9 +38,8 @@ function routeUrl(p) {
 }
 const row = (icon, ...content) => el("div", {className: "row"}, sign(icon), el("div", {}, ...content));
 const link = (href, text, className = "") => el("a", {href, textContent: text, className, target: "_blank", rel: "noopener noreferrer"});
-let shown = null; // Dieses Lokal ist gerade offen
 function openDetails(p) {
-  shown = p; const hours = hoursOf(p), rows = [row("walk", walkText(p.meters))];
+  const hours = hoursOf(p), rows = [row("walk", walkText(p.meters))];
   if (hours.length) rows.push(row("clock", ...stateOf(p).map(s => el("p", {}, s)), ...hours.map(l => el("p", {textContent: l}))));
   if (p.address) rows.push(row("pin", p.address)); if (p.phone) rows.push(row("phone", el("a", {href: `tel:${p.phone.replace(/[^\d+]/g, "")}`, textContent: p.phone}))); if (p.website) rows.push(row("web", link(p.website, new URL(p.website).hostname.replace(/^www\./, ""))));
   $("details-title").textContent = p.name;
@@ -49,18 +48,19 @@ function openDetails(p) {
   $("details-foot").replaceChildren(p.by ? link(routeUrl(p), T.startRoute, "button wide") : el("button", {type: "button", className: "wide", textContent: T.startRoute, onclick: () => toast(T.sampleRoute)}));
   $("details").showModal(); $("details").scrollTop = 0;
 }
+/* Googles Baustein für dieses Lokal. Einmal geladen, hängt er an p und fragt beim nächsten Öffnen nicht neu */
+const KIT = ["media", "rating", "summary", "type-specific-highlights", "popular-times", "review-summary", "reviews", "feature-list", "attribution"];
 function moreButton(p) {
-  const box = el("div", {id: "extra"}), b = el("button", {type: "button", className: "second wide", textContent: T.loadMore}); box.append(b, el("p", {className: "small", textContent: T.loadMoreNote}));
+  const box = el("div", {id: "extra"}), b = el("button", {type: "button", className: "second wide", textContent: T.loadMore}), note = el("p", {className: "small", textContent: T.loadMoreNote});
   b.onclick = async () => {
     b.disabled = true; b.textContent = T.loading;
-    try { p.more ||= await loadMore(p.id); if (shown === p) box.replaceChildren(...moreOf(p.more)); } catch (e) { toast(e instanceof SearchError ? e.message : T.searchFailed); b.disabled = false; b.textContent = T.loadMore; }
+    try {
+      await loadKit(); if (!box.isConnected) return;
+      const place = el("gmp-place-details-place-request"), view = el("gmp-place-details", {}, place, ...KIT.map(k => el(`gmp-place-${k}`))); place.setAttribute("place", p.id); view.querySelector("gmp-place-media").setAttribute("lightbox-preferred", "");
+      await new Promise((ok, no) => { view.addEventListener("gmp-load", ok); view.addEventListener("gmp-error", () => no(new SearchError(T.kitRefused))); box.replaceChildren(view); }); p.kit = view;
+    } catch (e) { b.disabled = false; b.textContent = T.loadMore; box.replaceChildren(el("p", {className: "error", role: "alert", textContent: e instanceof SearchError ? e.message : T.kitFailed}), b, note); }
   };
-  if (p.more) box.replaceChildren(...moreOf(p.more)); return box;
-}
-function moreOf({about, photos, reviews}) {
-  const pics = photos.map(f => { const i = el("img", {alt: "", crossOrigin: "anonymous", referrerPolicy: "no-referrer", loading: "lazy"}), box = el("figure", {}, i, ...f.by ? [el("figcaption", {textContent: T.photoBy(f.by)})] : []); i.onerror = () => box.remove(); i.src = f.url; return box; });
-  const list = [...about ? [el("p", {textContent: about})] : [], ...pics.length ? [el("div", {className: "photos"}, ...pics)] : [], ...reviews.map(r => el("article", {}, el("p", {className: "facts"}, el("b", {textContent: r.by}), ...r.when ? [` · ${r.when}`] : []), el("p", {className: "facts"}, ...ratingOf(r)), el("p", {textContent: r.text})))];
-  return list.length ? list : [el("p", {className: "small", textContent: T.nothingMore})];
+  box.append(...p.kit ? [p.kit] : [b, note]); return box;
 }
 const creditOf = by => by === "osm" ? [`${T.osmData} © `, link("https://www.openstreetmap.org/copyright", T.osmPeople)] : by === "google" ? ["Google Maps"] : [T.sampleNote];
 
