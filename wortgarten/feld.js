@@ -120,7 +120,7 @@ function stats() {
 }
 /* Eis auf einem Buchstaben: kommt mit dem Frostwichtel und schmilzt, wenn der Buchstabe in einem Wort vorkommt. tile.cold merkt es sich. */
 function freeze(tile, show = false) {
-  if (tile.cold) return; tile.cold = true; const e = make("span", "rime"); e.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><g class="hoar">${RIME}</g><g class="sheer">${GLASS}</g></svg>`; tile.firstChild.append(e); if (!show) return;
+  if (tile.cold) return; tile.cold = true; const e = make("span", "rime"); e.innerHTML = cut("rime") + cut("glass"); tile.firstChild.append(e); if (!show) return;
   sound.freeze(); const [x, y] = spotOf(tile); spray(x, y, 9, ["#fff", "#c9ecff"], {speed: 3, size: .11, life: 700, kinds: ["flake", "dot"]}); if (!calm.matches) e.animate([{transform: "scale(.9,0)", opacity: .4}, {transform: "scale(1,1.06)", opacity: 1, offset: .75}, {transform: "none"}], {duration: 480, easing: "ease-out"});
 }
 function melt(tile, delay = 0) {
@@ -129,7 +129,7 @@ function melt(tile, delay = 0) {
 }
 /* Die Biene gehört zu ihrem Stein und fällt mit ihm. Wird er gebraucht, fliegt sie auf und setzt sich auf den nächsten, sobald der liegt. */
 let roost = null, flier = null; // roost: Auf diesem Stein sitzt sie oder dorthin ist sie unterwegs. flier: solange sie in der Luft ist
-const beeOn = tile => { const [bee, honey] = ["bee", "nectar"].map(k => make("span", k)); bee.innerHTML = THING.bee; honey.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${NECTAR}</svg>`; tile.firstChild.append(honey, bee); return tile; }, beeOff = tile => tile.querySelectorAll(".bee,.nectar").forEach(e => e.remove()); // Unter der Biene läuft Honig über den Stein, daran sieht man, zu welchem sie gehört
+const beeOn = tile => { const [bee, honey] = ["bee", "nectar"].map(k => make("span", k)); bee.innerHTML = THING.bee; honey.innerHTML = cut("nectar"); tile.firstChild.append(honey, bee); return tile; }, beeOff = tile => tile.querySelectorAll(".bee,.nectar").forEach(e => e.remove()); // Unter der Biene läuft Honig über den Stein, daran sieht man, zu welchem sie gehört
 const midair = () => { const e = make("div", "tile flier"); e.append(make("i")); beeOn(e).querySelector(".nectar").remove(); return e; };
 function showBee() {
   const to = state?.goals && state.bee >= 0 ? tiles[state.bee] : null; if (to === roost && (to || !flier)) return; const own = round;
