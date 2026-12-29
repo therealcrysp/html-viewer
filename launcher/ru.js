@@ -46,6 +46,13 @@ Object.assign(T, {
       // Das Kartenspiel als Gruppenchat
       text: "Карты в общем чате, игра на немецком",
     },
+
+    umdieecke: {
+      title: "За углом", // Um die Ecke
+
+      // Restaurants, Cafés und Imbisse zu Fuß finden
+      text: "Рестораны, кафе и закусочные рядом",
+    },
   },
 
   /* ---------- Startseite ---------- */
@@ -55,13 +62,10 @@ Object.assign(T, {
   done: "Готово", // Fertig
   add: "Добавить", // Hinzufügen
   pickHtml: "Выбрать HTML-файл", // HTML-Datei auswählen
-  emptyTitle: "Во что сыграем?", // Worauf hast du Lust?
+  emptyTitle: "Чем займёмся?", // Worauf hast du Lust?
 
-  // Tippe auf ein Spiel, dann geht es los.
-  // Allein oder zusammen mit anderen.
-  emptyText: "Нажми на игру и играй, в одиночку или вместе с другими.",
-
-  moreGames: "Другие игры", // Weitere Spiele
+  emptyText: "Нажми на приложение, и начнём.", // Tippe auf eine App, dann geht es los.
+  moreGames: "Другие приложения", // Weitere Apps
   hide: "Скрыть", // Ausblenden
   isNew: "Новое или обновлено", // Neu oder aktualisiert (vorgelesen, wenn vor dem Namen ein blauer Punkt steht)
 
@@ -124,6 +128,7 @@ Object.assign(T, {
     Если устройства не сразу находят друг друга, помогает сервер Cloudflare, он видит только IP-адрес.
     Только если включить в игре «Соединяться через сервер», она идёт через серверы HiveMQ или EMQX.
     Имена, ходы и очки идут на устройства других игроков в зашифрованном виде.
+    «За углом» обращается только к службам, которые включены в его настройках. Там же написано, кто что получает.
   `,
 
   // Gehören Bilder, CSS oder Skripte als eigene Dateien dazu?
@@ -150,6 +155,7 @@ Object.assign(T, {
   reload: "Перезагрузить", // Neu laden
   allowNet: "Разрешить интернет", // Internet erlauben
   netStandard: "Интернет только для игры с другими", // Internet nur zum Spielen mit anderen
+  netChosen: "Интернет только для служб, включённых в приложении", // Internet nur für Dienste, die du in der App einschaltest
   netList: list => `Интернет: ${list.join(", ")}`, // Internet: …
   netNone: "Нет доступа к интернету", // Kein Zugriff aufs Internet
   peer: "Другие устройства, напрямую", // Andere Geräte, direkt verbunden
@@ -178,7 +184,7 @@ Object.assign(T, {
   // Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
   // Sie liegen dann wie Apps auf dieser Seite.
   aboutText: paragraph`
-    Здесь есть четыре игры, чтобы сыграть в свободную минуту, в одиночку или вместе с другими.
+    Здесь есть четыре игры, чтобы сыграть в свободную минуту, в одиночку или вместе с другими, и приложение, чтобы найти кафе рядом.
     А ещё сюда можно добавить свои небольшие программы: игру, список или калькулятор.
     Они будут лежать на этой странице, как приложения.
   `,

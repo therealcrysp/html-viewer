@@ -37,6 +37,11 @@ Object.assign(T, {
       title: "Quatschkopf",
       text: "Das Kartenspiel als Gruppenchat",
     },
+
+    umdieecke: {
+      title: "Um die Ecke",
+      text: "Restaurants, Cafés und Imbisse zu Fuß finden",
+    },
   },
 
   /* ---------- Startseite ---------- */
@@ -47,8 +52,8 @@ Object.assign(T, {
   add: "Hinzufügen",
   pickHtml: "HTML-Datei auswählen",
   emptyTitle: "Worauf hast du Lust?",
-  emptyText: "Tippe auf ein Spiel, dann geht es los. Allein oder zusammen mit anderen.",
-  moreGames: "Weitere Spiele",
+  emptyText: "Tippe auf eine App, dann geht es los.",
+  moreGames: "Weitere Apps",
   hide: "Ausblenden",
   isNew: "Neu oder aktualisiert", // Vorgelesen, wenn vor dem Namen ein blauer Punkt steht
 
@@ -92,6 +97,7 @@ Object.assign(T, {
     Finden sich eure Geräte nicht gleich, hilft ein Server von Cloudflare, der nur die IP-Adresse sieht.
     Nur wenn du im Spiel „Über Server verbinden“ einschaltest, läuft es über Server von HiveMQ oder EMQX.
     Namen, Spielzüge und Punkte gehen verschlüsselt an die Geräte deiner Mitspieler.
+    „Um die Ecke“ fragt nur Dienste, die du dort in den Einstellungen einschaltest. Was an wen geht, steht daneben.
   `,
 
   privacy5: "Gehören Bilder, CSS oder Skripte als eigene Dateien dazu? Dann wähle alle zusammen aus.",
@@ -114,6 +120,7 @@ Object.assign(T, {
   reload: "Neu laden",
   allowNet: "Internet erlauben",
   netStandard: "Internet nur zum Spielen mit anderen",
+  netChosen: "Internet nur für Dienste, die du in der App einschaltest",
   netList: list => `Internet: ${list.join(", ")}`,
   netNone: "Kein Zugriff aufs Internet",
   peer: "Andere Geräte, direkt verbunden",
@@ -136,7 +143,7 @@ Object.assign(T, {
 
   /* ---------- Wofür ist diese App ---------- */
   aboutText: paragraph`
-    Hier findest du vier Spiele für zwischendurch, allein oder zusammen mit anderen.
+    Hier findest du vier Spiele für zwischendurch, allein oder zusammen mit anderen, und eine App für Lokale in der Nähe.
     Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
     Sie liegen dann wie Apps auf dieser Seite.
   `,

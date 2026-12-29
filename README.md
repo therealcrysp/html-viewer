@@ -1,6 +1,6 @@
 # App-Launcher
 
-Vier Spiele auf einer Startseite, dazu jede eigene HTML-Datei (`.html`, `.htm`, `.htmltoapp`) als App. Läuft im Browser, auch in Safari auf dem iPhone und in Chrome auf Android:
+Vier Spiele und eine App für Lokale in der Nähe auf einer Startseite, dazu jede eigene HTML-Datei (`.html`, `.htm`, `.htmltoapp`) als App. Läuft im Browser, auch in Safari auf dem iPhone und in Chrome auf Android:
 https://therealcrysp.github.io/html-viewer/
 
 Ein Tipp auf ein Spiel lädt es einmal und startet es gleich. Danach steht es oben auf der Startseite, darunter das, was noch fehlt. Eigene Dateien kommen über das Plus dazu. Wer den Launcher zum Startbildschirm des Handys hinzufügt, startet ihn wie jede andere App im Vollbild. Wie das geht, zeigt ein Hinweis auf der Startseite.
@@ -61,6 +61,18 @@ Ein Kartenspiel als Gruppenchat für 2 bis 8 Personen, nur auf Deutsch. Reihum i
 - **Allein:** Im Gruppenchat mit zwei bis sieben automatischen Kontakten wie Oma Erna, Kevin und dem Chef, von denen jeder über etwas anderes lacht.
 - **Pinnwand:** Angepinnte Nachrichten bleiben dort hängen.
 
+### Um die Ecke (`umdieecke/`)
+
+Findet Restaurants, Cafés und Imbisse, die zu Fuß erreichbar sind, vom eigenen Standort oder einer Adresse aus. Dazu Öffnungszeiten, Telefon, Webseite und die Route in der Karten-App. Ein Beispiel zeigt alles ohne Internet.
+
+Alle Dienste sind von sich aus aus und haben in den Einstellungen je einen Schalter:
+
+- **OpenStreetMap:** fragt Private.coffee (Overpass), je Standort einmal für alle Arten. Es bekommt den auf etwa 1 km gerundeten Standort und den Umkreis. Entfernung, Auswahl und Reihenfolge rechnet das Gerät.
+- **Adressen:** Die eingegebene Adresse geht an Nominatim von OpenStreetMap.
+- **Google:** nur mit eigenem Schlüssel, für den „Places API (New)“ eingeschaltet ist. Zeigt auch Bewertungen, Preise und Fotos. Google bekommt den gerundeten Standort, den Umkreis und den Schlüssel.
+
+Der Standort wird nicht gespeichert. Schlüssel und Auswahl bleiben im Browser. Wer die frühere einzelne Datei `Restaurant_Finder.html` im Launcher hatte, behält beides.
+
 ### Für alle Spiele
 
 Wortgarten und Sternreise hießen bis Fassung 18 und 6 Wortregen und Steinrennen. Die Speicherplätze heißen weiter so, damit niemand seinen Spielstand verliert, und die alten Adressen leiten weiter.
@@ -85,6 +97,7 @@ Die mitgelieferten Spiele dürfen keine Nutzerdaten hochladen und keine personen
 - Nur in `sternreise/`: die Sektoren und Planeten (`sektoren.js`), die Sternkarte (`sternkarte.js`), das Logbuch (`logbuch.js`) und die Symbole (`bilder.js`)
 - `blitzbirne/`: die Minispiele nach Art sortiert in `spiele/`, ihre Reihenfolge (`serie.js`), die Bühne, auf der sie spielen (`buehne.js`), der Durchgang (`runde.js`), das Rennen (`rennen.js`), die Streiche (`streiche.js`), das Spiel allein (`allein.js`), Tiere, Essen und Dinge als Zeichnungen (`bilder.js`), die Figuren (`figuren.js`) und die Töne (`toene.js`)
 - `quatschkopf/`: die Fragen und Antworten (`karten/de.js`), die Regeln des Spiels (`regeln.js`), der Spielleiter (`leitung.js`), der Chat (`chat.js`), die Karten in der Hand (`hand.js`), die Pinnwand (`pinnwand.js`), das Ende (`schluss.js`), das Spiel zusammen (`gruppe.js`) und allein (`allein.js`), Köpfe und Bilder (`koepfe.js`, `bilder.js`) sowie Töne und Geräusche (`toene.js`, `geraeusche.js`)
+- `umdieecke/`: Rechnen und Prüfen fremder Angaben (`orte.js`), die Anfragen an die Dienste (`suche.js`), Karten und Einzelheiten (`anzeige.js`), Start und Einstellungen (`start.js`)
 
 ### Texte und Wörter ändern
 
@@ -102,16 +115,16 @@ In `blitzbirne/spiele/` steht jedes Minispiel als Eintrag in `GAMES`: `plan` wü
 
 ### Neue Fassung und weitere Sprachen
 
-Der Launcher lädt ein mitgeliefertes Spiel einmal mit allen Dateien und in allen Sprachen in den Browser und setzt es beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, die `sprache/`-Ordner der Spiele (Quatschkopf bleibt deutsch) und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, in `launcher/` dazu die Beschreibung (Kürzel`.webmanifest`), außerdem ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
+Der Launcher lädt ein mitgeliefertes Spiel einmal mit allen Dateien und in allen Sprachen in den Browser und setzt es beim Öffnen zusammen. Für eine neue Fassung in `index.html` bei `STANDARD` (dort steht unter `net`, wenn eine App andere Adressen erreichen darf) und in `angaben.js` des Spiels die `version` auf dieselbe Zahl erhöhen. Für eine weitere Sprache kommen in `launcher/`, `gemeinsam/sprache/`, die `sprache/`-Ordner der Spiele (Quatschkopf bleibt deutsch) und `wortgarten/woerter/` (dort zwei: Kürzel`.js` und Kürzel`-alle.js`) je eine Datei mit denselben Schlüsseln, in `launcher/` dazu die Beschreibung (Kürzel`.webmanifest`), außerdem ihr Kürzel in `gemeinsam/sprache.js` und die Flagge in `index.html`.
 
 ## Tests
 
-`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit von Wortgarten und Sternreise, die Kapitel ohne Ende, die Vorführungen, die Aufgaben aller Minispiele von Blitzbirne, Regeln, Karten und Spielleiter von Quatschkopf, den QR-Code der Einladung und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/verbindung.browser.js` prüft, dass sich zwei Geräte auch dann finden, wenn eines zwischendurch schläft, der Code zu früh kommt oder der Browser nur in einer Richtung einen Weg findet, dazu die Einladung mit QR-Code und Link. `node tests/wortregen.browser.js`, `node tests/steinrennen.browser.js` und `node tests/blitzbirne.browser.js` spielen je ein Spiel im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich Wortgarten, Sternreise und Blitzbirne auf Russisch in allen Bildschirmgrößen an. Alle fünf brauchen Playwright mit Chromium.
+`node --test tests/*.test.js` prüft Spielregeln, Levelgenerator und Schwierigkeit von Wortgarten und Sternreise, die Kapitel ohne Ende, die Vorführungen, die Aufgaben aller Minispiele von Blitzbirne, Regeln, Karten und Spielleiter von Quatschkopf, den QR-Code der Einladung, Rechnen und Anfragen von „Um die Ecke“ und die Sprachpakete. `node tests/launcher.browser.js` prüft den Launcher im Browser. `node tests/verbindung.browser.js` prüft, dass sich zwei Geräte auch dann finden, wenn eines zwischendurch schläft, der Code zu früh kommt oder der Browser nur in einer Richtung einen Weg findet, dazu die Einladung mit QR-Code und Link. `node tests/wortregen.browser.js`, `node tests/steinrennen.browser.js` und `node tests/blitzbirne.browser.js` spielen je ein Spiel im Browser durch, auch als Rennen mit drei Geräten. `node tests/sprachen.browser.js` sieht sich Wortgarten, Sternreise und Blitzbirne auf Russisch in allen Bildschirmgrößen an. `node tests/umdieecke.browser.js` prüft „Um die Ecke“ mit nachgestellten Diensten. Alle sechs brauchen Playwright mit Chromium.
 
 Mit einem Bilderordner und danach dem Namen eines Teils läuft nur dieser, so gehen alle auch gleichzeitig. Die Teile heißen in Wortgarten `frei`, `gesten`, `weg`, `aufgaben` und `zusammen`, in Sternreise `allein`, `extras`, `gesten`, `weg` und `zusammen`, in Blitzbirne `spiele`, `allein` und `zusammen`.
 
 ## Lizenz
 
-„App-Launcher“ mit „Wortgarten“, „Sternreise“, „Blitzbirne“ und „Quatschkopf“ von [therealcrysp](https://github.com/therealcrysp/html-viewer) ist lizenziert unter [Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Einzelheiten stehen in [LIZENZ.md](LIZENZ.md), der vollständige Text in [LICENSE](LICENSE).
+„App-Launcher“ mit „Wortgarten“, „Sternreise“, „Blitzbirne“, „Quatschkopf“ und „Um die Ecke“ von [therealcrysp](https://github.com/therealcrysp/html-viewer) ist lizenziert unter [Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de). Einzelheiten stehen in [LIZENZ.md](LIZENZ.md), der vollständige Text in [LICENSE](LICENSE).
 
 Ausgenommen sind die Wortlisten von Wortgarten. Sie stammen aus freien Wörterbüchern: die deutsche steht unter der [GPL-3.0](LICENSE-Wortliste-GPL-3.0.txt), die russische unter [CC BY-SA 4.0](LICENSE-Wortliste-Russisch.txt).
