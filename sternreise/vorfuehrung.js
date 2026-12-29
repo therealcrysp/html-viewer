@@ -7,7 +7,7 @@ const SCENES = {
   energy: {rows: "edea/bbdd/babe/dcad", moves: [[5, 9]], seed: 453, hay: [10]},
   gift: {rows: "ecce/becc/ccbc/dedd", moves: [[6, 10], [10]], seed: 694},
   block: {rows: "ecdd/cece/d22c/bcdc", moves: [[1, 5], [6, 7]], seed: 452},
-  slime: {rows: "acbd/cced/dbbe/sacb", moves: [[11, 15], [13, 14]], seed: 162}, // Erst daneben, dann getroffen
+  slime: {rows: "acbd/cced/dbbe/sacb", moves: [[11, 15], [13, 14]], seed: 4}, // Erst daneben, dann getroffen
   pod: {rows: "cead/e&cb/abad/ccbb", moves: [[9, 13], [10, 14]], seed: 819, exits: [12, 13, 14, 15]},
   dust: {rows: "dabb/abad/bdee/debb", moves: [[9, 13], [5, 9]], seed: 111, dust: [5, 6, 9, 10]},
   frost: {rows: "cedc/cddc/eDea/cade", moves: [[1, 2], [13, 14]], seed: 40},
@@ -35,7 +35,7 @@ async function mime([a, b]) {
   await guide(swap ? [a, b] : [a], i => { if (!i) return; putAt(stones[a], b, 240); putAt(stones[b], a, 240); [stones[a], stones[b]] = [stones[b], stones[a]]; });
   for (const step of result.steps) await unfold(step);
   for (const {from, to, cold} of result.leaps) { await linger(250); const [imp, stone] = [stones[from], stones[to]]; [stones[from], stones[to]] = [stone, imp]; leapTo(imp, stone, from, to); await linger(500); if (cold) { dress(stone, small.cells[from]); jolt(stone); } }
-  if (result.spread >= 0) { await linger(250); vanish(stones[result.spread], HUE(SLIME)); stones[result.spread] = appear(stoneAt(SLIME, result.spread)); await linger(300); }
+  if (result.spread.length) { await linger(250); for (const c of result.spread) { vanish(stones[c], HUE(SLIME)); stones[c] = appear(stoneAt(SLIME, c)); } await linger(300); }
 }
 /* Zeigt eine Runde: was sinkt, was verschwindet, was entsteht und was nachrutscht */
 async function unfold({sunk = [], blasts, chips, thaws, home, swept, eaten, made, moves, cells}) {

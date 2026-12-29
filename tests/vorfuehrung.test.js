@@ -14,7 +14,7 @@ test("Sternreise: Jede Szene zeigt genau, was sie soll", () => {
   once("swap"); assert.equal(once("energy")[0].steps[0].eaten.length, 1); assert.equal(digit(T.basics.energy[1]), R.REFILL);
   { const [a, b] = once("gift", true); assert.deepEqual(a.steps[0].made, [{cell: 10, kind: R.COL}]); assert.equal(b.steps[0].blasts.length, 1); }
   { const [a, b] = once("block"); assert.deepEqual(a.steps[0].chips.map(x => x.left), ["1", "1"]); assert.deepEqual(b.steps[0].chips.map(x => x.left), ["", ""]); }
-  { const [a, b] = once("slime"); assert.ok(a.spread >= 0); assert.equal(b.steps[0].chips.length, 2); assert.ok(!b.cells.includes("s")); }
+  { const [a, b] = once("slime"); assert.equal(a.spread.length, 1); assert.equal(b.steps[0].chips.length, 2); assert.ok(!b.cells.includes("s")); }
   { const [a, b] = run("pod"); seen.push("pod"); assert.equal(a.cells.indexOf("&"), 9); assert.equal(b.steps.length, 2); assert.equal(b.steps[1].home.length, 1); assert.ok(![...a.steps, ...b.steps.slice(1)].some(s => s.groups.length > 1)); }
   assert.deepEqual(once("dust").map(r => r.dust.length), [2, 0]);
   { const [a, b] = once("frost"); assert.deepEqual(a.steps[0].thaws, [9]); assert.equal(a.cells[9], "d"); assert.ok(b.steps[0].groups[0].cells.includes(9)); }
@@ -33,7 +33,7 @@ for (const lang of LANGS) test(`Wortgarten: Jede Szene zeigt genau, was sie soll
   assert.deepEqual(T.demoWords.map(w => w.length), [3, 3, 4]); for (const [i, w] of codes.entries()) assert.ok(easy.includes(w), T.demoWords[i]); assert.equal(T.demoRest.length, 13); for (const l of T.demoRest) assert.ok(R.VALUES[l], l);
   const lex = {...all, all: [...codes].sort()}, has = (r, test) => r.cells.some(test);
   const run = key => { const s = layOut(key); seen.push(key); return SCENES[key].moves.map(m => { if (Array.isArray(m)) assert.ok(R.isForward(m), key); const r = Array.isArray(m) ? R.play(lex, s, m) : R.trigger(lex, s, m); assert.ok(r.ok, `${key}: ${m}`); return {...r, cells: [...s.cells], dry: s.dry, frost: s.frost || [], bee: s.bee, goal: {...s.goals[0]}}; }); };
-  assert.equal(new Set(run("word").map(r => r.letters.join(""))).size, 2); assert.equal(run("dew")[0].points.drops, R.DEW); assert.equal(digit(T.basics.dew[1]), R.DEW);
+  assert.equal(new Set(run("word").map(r => r.letters.join(""))).size, 2); assert.equal(run("dew")[0].points.dew, R.DEW); assert.equal(digit(T.basics.dew[1]), R.DEW);
   { const [a, b] = run("gift"); assert.equal(a.extra, R.ROCKET); assert.equal(b.chain, 1); }
   { const [a, b] = run("block"); assert.deepEqual([a.hits.length, b.hits.length], [2, 2]); assert.ok(has(a, l => l === "1") && !has(b, l => "123".includes(l))); }
   { const [a, b] = run("seed"); assert.equal(a.cells[9], "&"); assert.equal(b.cells[13], "+"); }

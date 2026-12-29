@@ -48,58 +48,8 @@ Object.assign(T, {
   white: "Белые", // Weiß
   grey: "Серые", // Grautöne
 
-  // Im Spiel tippst du ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.
-  shopUse: "В игре нажми на бонус под полем, а потом на букву, вместо которой он встанет.",
-
-  /* ---------- Mein Garten ---------- */
-  myGarden: "Мой сад", // Mein Garten
-  nursery: "Садовая лавка", // Gärtnerei
-  nurseryNote: "Платишь своими золотыми монетами. Купленное остаётся у тебя.", // Bezahlt wird mit deinen Goldmünzen. Gekauftes bleibt dir.
-  shed: "Сарай", // Schuppen
-  putAway: "Убрать", // Wegräumen
-  gardenEmpty: "Пока всё свободно. Загляни в садовую лавку.", // Noch ist alles frei. Hol dir etwas in der Gärtnerei.
-  gardenHint: "Нажми на предмет, чтобы переставить или убрать его.", // Tippe auf etwas, um es zu versetzen oder wegzuräumen.
-  placeHint: name => `${name}: нажми на место, где это поставить.`, // …: Tippe auf den Platz, wo es hin soll.
-  moveHint: name => `${name}: нажми на новое место или убери.`, // …: Tippe auf den neuen Platz oder räume es weg.
-  bedLabel: (n, what) => `Место ${n}: ${what}`, // Platz …
-  bedFree: "свободно", // frei
-
-  guestbook: "Книга гостей", // Gästebuch
-  wasHere: "Уже в гостях бывали", // War schon zu Besuch
-  neverSeen: "Пока не заглядывали", // War noch nicht da
-  likes: what => `Манит: ${what}`, // Kommt gern: …
-  // Gäste: Frosch, Ente, Schmetterling, Bienen, Vogel, Eichhörnchen, Katze, Eule, Igel
-  visitors: {
-    frog: "Лягушка", duck: "Утка", butterfly: "Бабочка", bee: "Пчёлы", bird: "Птичка", squirrel: "Белка",
-    cat: "Кошка", owl: "Сова", hedgehog: "Ёжик",
-  },
-  visitorSays: {
-    frog: "Ква! У воды так хорошо сидеть.", // Quak! Am Wasser sitzt es sich herrlich.
-    duck: "Утка делает круг и довольно кивает.", // Die Ente dreht eine Runde und nickt zufrieden.
-    butterfly: "Бабочка лакомится твоими цветами.", // Der Schmetterling nascht an deinen Blüten.
-    bee: "Жу-жу! Пчёлам здесь вкусно.", // Summ, summ! Hier schmeckt es den Bienen.
-    bird: "Птичка поёт тебе песенку.", // Der Vogel zwitschert dir ein kleines Lied.
-    squirrel: "Белка спрятала здесь орешек.", // Das Eichhörnchen hat hier eine Nuss versteckt.
-    cat: "Кошка мурчит и устраивается поудобнее.", // Die Katze schnurrt und macht es sich gemütlich.
-    owl: "Уху! Сове нравится твой тёплый свет.", // Schuhu! Die Eule mag dein warmes Licht.
-    hedgehog: "Ёжик принюхивается: ему тут уютно.", // Der Igel schnuppert und fühlt sich hier wohl.
-  },
-
-  // Dinge für den eigenen Garten
-  decor: {
-    flowers: "Цветы", // Blumen
-    bush: "Цветущий куст", // Blütenbusch
-    sunflowers: "Подсолнухи", // Sonnenblumen
-    mushrooms: "Грибы", // Pilze
-    tree: "Дерево", // Baum
-    lantern: "Фонарь", // Laterne
-    bench: "Скамейка", // Bank
-    hive: "Улей", // Bienenstock
-    well: "Колодец", // Brunnenhaus
-    pond: "Пруд", // Teich
-    fountain: "Фонтан", // Springbrunnen
-    arbour: "Беседка", // Laube
-  },
+  // Im Spiel tippst du ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll. Das zählt wie ein Wort.
+  shopUse: "В игре нажми на бонус под полем, а потом на букву, вместо которой он встанет. Это считается как слово.",
 
   /* ---------- Spielregeln ----------
      Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
@@ -115,11 +65,11 @@ Object.assign(T, {
         Выполни все задания, пока облачко не опустело, и сад расцветёт.
       `,
 
-      // Ein Buchstabe mit Tau bringt … Tropfen zurück.
-      dew: n => `Буква с росой возвращает ${many(n, ["каплю", "капли", "капель"])}.`,
+      // Ein Buchstabe mit Tau im Wort bringt … Tropfen dazu.
+      dew: n => `Буква с росой в слове даёт ещё ${many(n, ["каплю", "капли", "капель"])}.`,
 
-      // Wörter ab … Buchstaben sind gratis. Extras zünden kostet auch nichts.
-      free: n => `Слова от ${n} букв бесплатные. Взрывать бонусы тоже бесплатно.`,
+      // Tippst du ein Extra an, kostet das auch einen Tropfen.
+      fire: "Взорвать бонус тоже стоит одну каплю.",
 
       // Fehlt nur noch ein Buchstabe, leuchtet er auf. Ein Wort damit liegt immer bereit.
       letter: "Когда не хватает одной буквы, она светится. Слово с ней всегда есть на поле.",
@@ -177,10 +127,10 @@ Object.assign(T, {
 
     shop: {
       // Tippe ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.
-      // Einen Tropfen kostet das nicht.
+      // Das kostet einen Tropfen.
       use: paragraph`
         Нажми на бонус под полем, а потом на букву, вместо которой он встанет.
-        Капля на это не тратится.
+        Это стоит одну каплю.
       `,
 
       // Die Lupe zieht das längste Wort für dich. Tippe auf die Kette, dann zählt es.
@@ -250,8 +200,8 @@ Object.assign(T, {
       `,
     ],
 
-    // Tau: Jedes Wort kostet 1 Tropfen. Nutzt du einen Buchstaben mit Tau, bekommst du 3 zurück.
-    dew: ["Роса", "Каждое слово стоит 1 каплю. Возьми в слово букву с росой — и получишь 3 капли обратно."],
+    // Tau: Jedes Wort kostet 1 Tropfen. Ein Buchstabe mit Tau bringt 3 dazu.
+    dew: ["Роса", "Каждое слово стоит 1 каплю. Буква с росой даёт ещё 3 капли."],
 
     // Extras: Lange Wörter lassen ein Extra liegen.
     // Tippe es an, dann zündet es: Die Rakete räumt ihre Reihe und ihre Spalte.
@@ -360,8 +310,8 @@ Object.assign(T, {
       `,
     ],
 
-    // Rätsel: Wenige Wörter, und nichts fällt nach. Gieße die ganze trockene Erde.
-    riddle: ["Загадка", "Слов мало, и новые буквы не падают. Полей всю сухую землю."],
+    // Rätsel: Wenige Züge, und nichts fällt nach. Gieße die ganze trockene Erde.
+    riddle: ["Загадка", "Ходов мало, и новые буквы не падают. Полей всю сухую землю."],
   },
 
   /* ---------- Einstellungen und erster Start ---------- */
@@ -566,7 +516,6 @@ Object.assign(T, {
   lastChance: "Капли закончились. Последний шанс: все бонусы!", // Keine Tropfen mehr. Letzte Chance: alle Extras!
   saved: "Росинка! Ты снова в игре.", // Ein Tautropfen! Du bist wieder im Spiel.
   withGift: name => ` и ${name.toLowerCase()}`, // und … (Extra, das ein Wort bringt)
-  noCost: ", бесплатно", // , kostet nichts (hinter einem langen Wort)
 
   // Ein Wort braucht mindestens … Buchstaben
   tooShort: n => `В слове должно быть хотя бы ${many(n, ["буква", "буквы", "букв"])}`,
@@ -589,14 +538,14 @@ Object.assign(T, {
   onceMore: "Ещё раз", // Noch einmal (nach einem verlorenen Level)
   dropsN: n => many(n, ["капля", "капли", "капель"]), // … Tropfen
 
-  // Noch … Tropfen. Jedes Wort kostet einen, ab … Buchstaben ist es gratis.
-  tankNote: (n, free) => `Осталось капель: ${num(n)}. Слово стоит одну, а от ${free} букв оно бесплатное.`,
+  // Noch … Tropfen. Jedes Wort und jedes Extra kostet einen. Tau bringt … dazu.
+  tankNote: (n, back) => `Осталось капель: ${num(n)}. Слово или бонус стоит одну. Роса даёт ещё ${back}.`,
 
-  wordsN: n => many(n, ["слово", "слова", "слов"]), // … Wörter (Vorrat in einem Rätsel)
+  movesN: n => many(n, ["ход", "хода", "ходов"]), // … Züge (Vorrat in einem Rätsel)
   riddle: "Загадка", // Rätsel
 
-  // Gieße mit … Wörtern alle trockenen Felder.
-  riddleTask: words => `Полей всю сухую землю. У тебя ${many(words, ["слово", "слова", "слов"])}.`,
+  // Gieße mit … Zügen alle trockenen Felder.
+  riddleTask: moves => `Полей всю сухую землю. У тебя ${many(moves, ["ход", "хода", "ходов"])}.`,
 
   news: "Новое в этом саду", // Neu in diesem Garten
   gotIt: "Поехали", // Los geht’s (Knopf unter den Neuigkeiten)

@@ -1,5 +1,5 @@
 /* Spielregeln von Wortgarten ohne Browser prüfen: node --test tests/*.test.js */
-const test = require("node:test"), assert = require("node:assert/strict"), {rulesOf, wordsOf} = require("./laden.js");
+const test = require("node:test"), assert = require("node:assert/strict"), {read, rulesOf, wordsOf} = require("./laden.js");
 const {createRules, makeStage, rulesFor, MOTTOS} = rulesOf("wortgarten", "createRules, makeStage, rulesFor, MOTTOS", "de");
 const packed = wordsOf("de"), {list} = packed;
 const words = createRules(8, "mittel").lexicon(list, packed.common, packed.hard, packed.easy), lexOf = level => ({...words, tips: words.deal[level].tips});
@@ -24,11 +24,11 @@ test("Freies Spiel: gleiche Startzahl, gleiches Feld, immer gültig", () => {
   }
 });
 
-test("Jedes Wort kostet einen Tropfen, Tau bringt drei zurück, ein voller Regenbogen kostet nichts", () => {
+test("Jedes Wort kostet einen Tropfen, auch ein voller Regenbogen, Tau bringt drei dazu", () => {
   let s = staged(plain, score); assert.equal(R.play(lex, s, row(7, 0, 5)).ok, true); assert.equal(s.fuel, 8);
   s = staged(plain, score, {hay: [at(7, 1)]}); const r = R.play(lex, s, row(7, 0, 5)); assert.equal(s.fuel, 11); assert.equal(r.points.dew, 3); assert.equal(r.points.hay, 0);
   s = staged({7: "BLUMENXQ", 6: "XXXXXXXQ"}, score); assert.ok(R.play(lex, s, row(7, 0, 6)).ok); assert.equal(s.fuel, 8);
-  s = staged({7: "GARTENSQ"}, score); if (R.isWord(list, [..."GARTENS"])) { assert.ok(R.play(lex, s, row(7, 0, 7)).ok); assert.equal(s.fuel, 9); }
+  s = staged({7: "GARTENSQ"}, score); if (R.isWord(list, [..."GARTENS"])) { assert.ok(R.play(lex, s, row(7, 0, 7)).ok); assert.equal(s.fuel, 8); }
   s = staged({7: "KARTOFFE", 6: "XQXQXQLX"}, score); assert.ok(R.play(lex, s, [...row(7, 0, 8).slice(0, 7), at(6, 6), at(7, 7)]).ok === R.isWord(list, [..."KARTOFFLE"]));
   s = staged(plain, score, {fuel: 0}); assert.ok(R.over(s) && !R.won(s)); assert.equal(R.play(lex, s, row(7, 0, 5)).ok, false);
   s.cells[0] = R.BOMB; assert.ok(R.over(s), "Auch mit Extra ist Schluss"); assert.equal(R.trigger(lex, s, 0).ok, false);
@@ -57,9 +57,11 @@ test("Aufgaben: Buchstaben, lange Wörter, Anfangsbuchstaben, Treppe", () => {
   s.cells.splice(at(7, 0), 6, ..."GARTEN"); R.play(lex, s, row(7, 0, 6)); assert.equal(s.goals[0].have, 5); const t = staged({7: "GARTENQX"}, [goals[3]]); R.play(lex, t, row(7, 0, 6)); assert.deepEqual(t.goals[0].done, [false, false, true], "Länger als die letzte Stufe zählt auch");
 });
 
-test("Extras: treffen Eis und Unkraut, zünden sich an, kosten keinen Tropfen", () => {
-  const s = staged({4: "...2#...", 5: "...*^...", 6: "........"}, [{type: "block", need: 1}, {type: "weed", need: 1}, {type: "boom", need: 4}]), r = R.trigger(lex, s, at(5, 3)); assert.ok(r.ok); assert.equal(r.chain, 2); assert.equal(s.fuel, 9);
+test("Extras: treffen Eis und Unkraut, zünden sich an, kosten einen Tropfen", () => {
+  const s = staged({4: "...2#...", 5: "...*^...", 6: "........"}, [{type: "block", need: 1}, {type: "weed", need: 1}, {type: "boom", need: 4}]), r = R.trigger(lex, s, at(5, 3)); assert.ok(r.ok); assert.equal(r.chain, 2); assert.equal(s.fuel, 8);
   assert.deepEqual(s.goals.map(g => g.have), [0, 1, 2]); assert.ok(s.cells.includes("1"));
+  for (const [more, left] of [[{fuel: 1}, 0], [{fuel: 1, hay: [at(5, 2)]}, 3]]) { const t = staged(plain, score, more); t.cells[at(5, 3)] = R.BOMB; assert.ok(R.trigger(lex, t, at(5, 3)).ok); assert.equal(t.fuel, left); assert.equal(R.over(t), !left, "Mit dem letzten Tropfen ist Schluss, außer es gibt Tau"); }
+  const u = staged({7: "SONNEQXQ"}, score, {fuel: 1, still: true}); u.cells[0] = u.cells[7] = R.BOMB; assert.ok(R.trigger(lex, u, 0).ok); assert.ok(R.over(u) && u.stuck, "Im Rätsel auch"); assert.equal(R.trigger(lex, u, 7).ok, false);
 });
 
 /* Ein Feld aus lauter Q, unten liegt ein Wort: Zu den Aufgaben passt nichts */
@@ -128,15 +130,28 @@ test("Am Ende zünden alle übrigen Extras von selbst und umsonst", () => {
   s = staged(plain, [{type: "boom", need: 1, have: 0}]); s.goals[0].have = 1; s.cells[0] = R.BOMB; assert.ok(R.won(s)); assert.ok(R.finale(lex, s).ok); assert.ok(R.won(s));
 });
 
-test("Ein gekauftes Extra ersetzt einen Buchstaben, ohne Punkte und ohne Tropfen", () => {
+test("Ein gekauftes Extra ersetzt einen Buchstaben, bringt keine Punkte und kostet einen Tropfen", () => {
   for (const kind of [R.BOMB, R.ROCKET, R.STORM]) {
     const s = staged(plain, score, {hay: [at(7, 1)], star: at(7, 1)}), old = copy(s); assert.equal(R.put(s, at(7, 1), kind), true);
-    assert.equal(s.cells[at(7, 1)], kind); assert.deepEqual([s.score, s.count, s.fuel, s.goals], [old.score, old.count, old.fuel, old.goals]); assert.ok(!s.hay.includes(at(7, 1))); assert.equal(s.star, null); assert.equal(s.bought, 1); assert.deepEqual(s.cells.filter((_, c) => c !== at(7, 1)), old.cells.filter((_, c) => c !== at(7, 1))); assert.ok(R.valid(copy(s)));
+    assert.equal(s.cells[at(7, 1)], kind); assert.deepEqual([s.score, s.count, s.fuel, s.goals], [old.score, old.count + 1, old.fuel - 1, old.goals]); assert.ok(!s.hay.includes(at(7, 1))); assert.equal(s.star, null); assert.equal(s.bought, 1); assert.deepEqual(s.cells.filter((_, c) => c !== at(7, 1)), old.cells.filter((_, c) => c !== at(7, 1))); assert.ok(R.valid(copy(s)));
     assert.equal(R.put(s, at(7, 1), kind), false, "Nicht auf ein Extra"); assert.ok(R.trigger(lex, s, at(7, 1)).ok);
   }
   for (const l of [HOLE, SEED, BLOOM, WEED, "1", "3"]) { const s = staged(plain, score); s.cells[at(7, 7)] = l; const old = copy(s); assert.equal(R.put(s, at(7, 7), R.BOMB), false, l); assert.deepEqual(s, old); }
   assert.equal(R.put(staged(plain, score, {fuel: 0}), at(7, 1), R.BOMB), false, "Nach dem Ende nicht mehr"); assert.equal(R.put(staged(plain, score), at(7, 1), "E"), false); assert.equal(R.put(staged(plain, score), 99, R.BOMB), false);
   const s = staged(plain, score); for (const wrong of [-1, 1.5, "2"]) assert.ok(!R.valid({...copy(s), bought: wrong}) && !R.valid({...copy(s), gold: wrong})); assert.ok(R.valid({...copy(s), bought: 2, gold: 7}));
+});
+
+test("Der letzte Tropfen für ein Extra: Es zündet noch, danach ist gewonnen oder verloren", () => {
+  for (const [need, won] of [[1, true], [50, false]]) {
+    const s = staged(plain, [{type: "boom", need}], {fuel: 1}); assert.ok(R.put(s, at(5, 5), R.ROCKET)); assert.equal(s.fuel, 0); assert.ok(R.over(s) && R.due(s)); assert.ok(R.finale(lex, s).ok); assert.equal(R.won(s), won); assert.ok(R.over(s) && !R.due(s));
+  }
+  const free = R.create(lex, 3, {solo: true, goal: 1e5}), cell = free.cells.findIndex((l, c) => R.VALUES[l] && !free.hay.includes(c)); assert.ok(R.put(free, cell, R.BOMB)); assert.equal(free.count, 1, "Im freien Spiel zählt es als Wort");
+});
+
+test("Käufe aus Mein Garten kommen genau einmal als Münzen zurück, der alte Stand bleibt liegen", () => {
+  const open = saved => new Function("localStorage", "parse", "whole", "solo", "trail", `${read("wortgarten/muenzen.js")}; return bag`)({getItem: k => saved[k] ?? null, setItem: (k, v) => { saved[k] = v; }}, t => { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }, n => Number.isInteger(n) && n >= 0 && n < 1e6 ? n : 0, false, false);
+  const garden = JSON.stringify({beds: ["bench", "", "pond", "quatsch"], shed: {bench: 1, flowers: 2, bush: -3, __proto__: 5}}), saved = {"wortregen-beutel": JSON.stringify({coins: 7}), "wortregen-garten": garden};
+  assert.equal(open(saved).coins, 7 + 40 + 80 + 40 + 20); assert.equal(open(saved).coins, 187, "nur einmal"); assert.equal(saved["wortregen-garten"], garden); assert.equal(open({}).coins, 0); for (const odd of ["", "[]", "{\"beds\":3,\"shed\":null}"]) assert.equal(open({"wortregen-garten": odd}).coins, 0);
 });
 
 test("Die Lupe findet das längste Wort und das mit den meisten Punkten", () => {

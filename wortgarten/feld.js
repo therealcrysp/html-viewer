@@ -53,9 +53,10 @@ const goalArt = g => g.type === "letter" ? `<span class="pic"><i style="--face:v
 const openOf = g => LIST.has(g.type) ? [...g.what].filter((_, i) => !g.done?.[i]) : [], goalText = g => T.goal[g.type](g, openOf(g));
 const sentence = goals => { if (!goals.length) return ""; const letters = goals.filter(g => g.type === "letter"), t = [...letters.length ? [T.collect(letters.map(g => `${g.need - (g.have || 0)} × ${g.what}`))] : [], ...goals.filter(g => g.type !== "letter").map(g => goalText(LIST.has(g.type) ? g : {...g, need: g.need - (g.have || 0)}))].join(T.then); return `${t[0].toUpperCase()}${t.slice(1)}.`; };
 const tintOf = l => { const t = BASE[l]; return t < 2 ? 1 : t < 4 ? 2 : t < 6 ? 3 : 4; };
-let have = [], gauge = 0, tide = 0; const onWay = new Set(); // So weit sind Aufgaben und Tropfen in der Anzeige. Sie zählen erst, wenn das Eingesammelte ankommt. onWay: Für diese Stellen einer Liste ist noch etwas unterwegs, „Aufgabe:Stelle“
+let have = [], gauge = 0, aloft = 0; const onWay = new Set(); // So weit sind Aufgaben und Tropfen in der Anzeige. Sie zählen erst, wenn das Eingesammelte ankommt. aloft: so viel davon fliegt noch. onWay: Für diese Stellen einer Liste ist noch etwas unterwegs, „Aufgabe:Stelle“
+const tally = () => { have = state.goals.map(g => g.have); gauge = state.fuel; onWay.clear(); countGoals(); };
 function showGoals() {
-  if (!state.goals) return; have = state.goals.map(g => g.have); gauge = state.fuel; onWay.clear();
+  if (!state.goals) return; tally();
   $("goals").replaceChildren(...state.goals.map(g => { const li = make("li", LIST.has(g.type) ? "listed" : ""); li.innerHTML = `${goalArt(g)}<span></span>`; li.onclick = () => { if (!drag) { say("", sentence([g.have < g.need ? g : {...g, have: 0}])); sayTimer = setTimeout(hint, 4000); } }; return li; })); countGoals(); fitRow($("goals"));
 }
 function countGoals() {
@@ -63,14 +64,17 @@ function countGoals() {
     const li = $("goals").children[i], left = Math.max(0, g.need - have[i]); if (!li) return; li.lastChild.textContent = LIST.has(g.type) ? "" : left || "✓"; li.setAttribute("aria-label", left ? sentence([{...g, have: have[i]}]) : T.goalDone);
     if (LIST.has(g.type)) li.querySelectorAll(".pic i").forEach((e, n) => e.classList.toggle("got", g.done[n] && !onWay.has(`${i}:${n}`))); if (g.type === "chain" && li.dataset.last !== (g.last || "")) { li.dataset.last = g.last || ""; li.firstChild.outerHTML = goalArt(g); if (g.last && lively && !calm.matches) li.querySelector("i").animate([{transform: "scale(0)"}, {transform: "scale(1.35)", offset: .6}, {transform: "none"}], {duration: 380, easing: "ease-out"}); fitRow($("goals")); } li.classList.toggle("done", !left); li.classList.toggle("almost", left === 1 && g.need > 1);
   });
-  $("fuel").textContent = gauge; $("tank").style.setProperty("--full", Math.min(1, gauge / state.tank)); $("tank").classList.toggle("few", gauge <= 3 && !state.still && playing()); $("tank").setAttribute("aria-label", T.dropsN(gauge)); $("stage").parentNode.firstChild.data = daily ? "" : `${T.stage} `; $("stage").textContent = daily ? T.dailyShort : num(state.stage); $("where").textContent = daily ? dayDate(daily.day).toLocaleDateString(LOCALE, {day: "numeric", month: "long"}) : gardenOf(state.stage); tend();
+  const fuel = Math.max(0, gauge); $("fuel").textContent = fuel; $("tank").style.setProperty("--full", Math.min(1, fuel / state.tank)); $("tank").classList.toggle("few", fuel <= 3 && !state.still && playing()); $("tank").setAttribute("aria-label", T.dropsN(fuel)); $("stage").parentNode.firstChild.data = daily ? "" : `${T.stage} `; $("stage").textContent = daily ? T.dailyShort : num(state.stage); $("where").textContent = daily ? dayDate(daily.day).toLocaleDateString(LOCALE, {day: "numeric", month: "long"}) : gardenOf(state.stage); tend();
 }
 /* Etwas Eingesammeltes fliegt vom Feld cell zu einer Aufgabe oder zur Wolke */
 function carry(cell, to, art, wait = 0, landed = () => {}) {
-  const own = round, wave = tide, land = () => { if (own === round && wave === tide && state.goals) { landed(); countGoals(); } }; /* Ist das Feld inzwischen zur Ruhe gekommen, ist schon alles gezählt */ if (calm.matches || !to) return land();
+  const own = round, land = () => { landed(); countGoals(); }; if (!state.goals) return; if (calm.matches || !to) return land();
   const f = $("field").getBoundingClientRect(), w = f.width / SIZE, b = to.getBoundingClientRect(), e = make("div", "flying dewy"), x = f.left + (cell % SIZE + .5) * w, y = f.top + ((cell / SIZE | 0) + .5) * w, dx = b.left + b.width / 2 - x, dy = b.top + b.height / 2 - y;
-  e.innerHTML = art; e.style.cssText = `left:${x - 16}px;top:${y - 16}px`; $("game").append(e);
-  e.animate([{transform: "scale(.8)", opacity: 0}, {transform: `translate(${around(-20, 20)}px,-10px) scale(1.5)`, opacity: 1, offset: .3, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.75)`, opacity: 1}], {duration: 620, delay: wait, easing: "ease-out", fill: "backwards"}).onfinish = () => { e.remove(); land(); to.animate([{transform: "none"}, {transform: "scale(1.18)"}, {transform: "none"}], 220); };
+  e.innerHTML = art; e.style.cssText = `left:${x - 16}px;top:${y - 16}px`; $("game").append(e); aloft++;
+  e.animate([{transform: "scale(.8)", opacity: 0}, {transform: `translate(${around(-20, 20)}px,-10px) scale(1.5)`, opacity: 1, offset: .3, easing: "ease-in"}, {transform: `translate(${dx}px,${dy}px) scale(.75)`, opacity: 1}], {duration: 620, delay: wait, easing: "ease-out", fill: "backwards"}).onfinish = () => {
+    e.remove(); if (own !== round) return; aloft--; land(); to.animate([{transform: "none"}, {transform: "scale(1.18)"}, {transform: "none"}], 220);
+    if (!aloft && !playing()) rest(); // Darauf hat das Ende gewartet
+  };
 }
 const progress = () => state.goals?.map(g => ({have: g.have, done: [...g.done || []]}));
 /* Verteilt auf die Aufgaben, was ein Wort oder Extra gebracht hat. was: Stand vorher aus progress(), letters: Feld → was dort lag, cells: abgeräumte Felder, hits: getroffene Hindernisse, cold: davon im Eis, wet: gegossene Felder, bee: Hier saß die Biene, time: wann das Feld platzt */
@@ -140,7 +144,7 @@ function soak(cells, time) {
 /* Sind alle Wurzeln weg, welken die Ranken */
 const wither = (list, start) => list.forEach((t, i) => crack(t, true, start + i * 45));
 const lies = cell => { const t = tiles[cell]; return !!t && t.at === cell && !t.lock && !t.fall; };
-function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); jumps = []; onWay.clear(); flier?.remove(); roost = flier = null; [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.plus,.flying").forEach(e => e.remove()); }
+function clearField() { dim(); round++; moving = 0; chosen = ""; wish = null; $("board").classList.remove("aim"); holds = Array(SIZE).fill(0); armed.clear(); jumps = []; onWay.clear(); aloft = 0; flier?.remove(); roost = flier = null; [...tiles, ...queue].forEach(t => t?.remove()); tiles = []; queue = []; busy = frozen = true; streak = 0; clearBits(); document.querySelectorAll(".cheer,.plus,.flying").forEach(e => e.remove()); }
 /* moves: {from, to}. Ordnet die Steine sofort neu, gefallen wird erst nach release. Der unterste neue Stein einer Spalte ist der, der schon über dem Feld wartet,
    die übrigen bleiben unsichtbar, bis sie an der Reihe sind. */
 function shift(moves) {
@@ -235,12 +239,12 @@ function deal() {
   clearField(); layGround(); shift(state.cells.map((_, to) => ({from: -Infinity, to})).filter(m => state.cells[m.to] !== HOLE && state.cells[m.to] !== EMPTY)); tiles.forEach((t, c) => { if (Rules.isCold(state, c)) freeze(t); }); const cols = [...Array(SIZE).keys()].filter(col => topRow(col) < SIZE); hold(cols); release(cols);
 }
 function settle() {
-  showHay();
+  showHay(); if (aloft && !playing()) return; // Erst kommt alles an, dann geht das Spiel zu Ende
   const seat = state.bee, swapped = playing() ? Rules.offer(lex, state) : []; if (state.bee !== seat) { save(); showBee(); } if (swapped.length) { save(); frozen = false; say("", T.newLetters); for (const c of swapped) turn(c, state.cells[c]); return; } // Danach ist settle noch einmal dran
   const dead = playing() ? Rules.mend(lex, state) : -1;
   if (dead >= 0) { save(); frozen = false; turn(dead); return; } // Danach ist settle noch einmal dran
-  if (Rules.due(state)) return outro();
-  const on = playing(); if (!on && chosen) equip(""); if (state.goals) { tide++; onWay.clear(); have = state.goals.map(g => g.have); gauge = state.fuel; countGoals(); } if (solo && !on) return finale();
+  if (state.goals && !aloft) tally(); if (Rules.due(state)) return outro();
+  const on = playing(); if (!on && chosen) equip(""); if (solo && !on) return finale();
   $("over").hidden = on && (state.cells.some(Rules.isExtra) || !!Rules.findWord(list, state.cells)); // Ein Extra ist immer noch ein Zug
   $("shuffle").hidden = !on; if (chosen) $("over").hidden = true;
   $("over-text").textContent = on ? T.noWord : Rules.won(state) ? homeText() : T.timeUp;

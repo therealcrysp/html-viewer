@@ -43,56 +43,7 @@ Object.assign(T, {
   white: "Weiß",
   grey: "Grautöne",
 
-  shopUse: "Im Spiel tippst du ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.",
-
-  /* ---------- Mein Garten ---------- */
-  myGarden: "Mein Garten",
-  nursery: "Gärtnerei",
-  nurseryNote: "Bezahlt wird mit deinen Goldmünzen. Gekauftes bleibt dir.",
-  shed: "Schuppen",
-  putAway: "Wegräumen",
-  gardenEmpty: "Noch ist alles frei. Hol dir etwas in der Gärtnerei.",
-  gardenHint: "Tippe auf etwas, um es zu versetzen oder wegzuräumen.",
-  placeHint: name => `${name}: Tippe auf den Platz, wo es hin soll.`,
-  moveHint: name => `${name}: Tippe auf den neuen Platz oder räume es weg.`,
-  bedLabel: (n, what) => `Platz ${n}: ${what}`,
-  bedFree: "frei",
-
-  guestbook: "Gästebuch",
-  wasHere: "War schon zu Besuch",
-  neverSeen: "War noch nicht da",
-  likes: what => `Kommt gern: ${what}`,
-  visitors: {
-    frog: "Frosch", duck: "Ente", butterfly: "Schmetterling", bee: "Bienen", bird: "Vogel", squirrel: "Eichhörnchen",
-    cat: "Katze", owl: "Eule", hedgehog: "Igel",
-  },
-  visitorSays: {
-    frog: "Quak! Am Wasser sitzt es sich herrlich.",
-    duck: "Die Ente dreht eine Runde und nickt zufrieden.",
-    butterfly: "Der Schmetterling nascht an deinen Blüten.",
-    bee: "Summ, summ! Hier schmeckt es den Bienen.",
-    bird: "Der Vogel zwitschert dir ein kleines Lied.",
-    squirrel: "Das Eichhörnchen hat hier eine Nuss versteckt.",
-    cat: "Die Katze schnurrt und macht es sich gemütlich.",
-    owl: "Schuhu! Die Eule mag dein warmes Licht.",
-    hedgehog: "Der Igel schnuppert und fühlt sich hier wohl.",
-  },
-
-  // Dinge für den eigenen Garten
-  decor: {
-    flowers: "Blumen",
-    bush: "Blütenbusch",
-    sunflowers: "Sonnenblumen",
-    mushrooms: "Pilze",
-    tree: "Baum",
-    lantern: "Laterne",
-    bench: "Bank",
-    hive: "Bienenstock",
-    well: "Brunnenhaus",
-    pond: "Teich",
-    fountain: "Springbrunnen",
-    arbour: "Laube",
-  },
+  shopUse: "Im Spiel tippst du ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll. Das zählt wie ein Wort.",
 
   /* ---------- Spielregeln ----------
      Kapitel zum Aufklappen, title ist die Überschrift. Vor jedem Satz steht ein Bild, das hängt am Namen des Eintrags.
@@ -106,8 +57,8 @@ Object.assign(T, {
         Schaffst du alle Aufgaben, bevor die Wolke leer ist, blüht der Garten auf.
       `,
 
-      dew: n => `Ein Buchstabe mit Tau bringt ${n} Tropfen zurück.`,
-      free: n => `Wörter ab ${n} Buchstaben sind gratis. Extras zünden kostet auch nichts.`,
+      dew: n => `Ein Buchstabe mit Tau im Wort bringt ${n} Tropfen dazu.`,
+      fire: "Tippst du ein Extra an, kostet das auch einen Tropfen.",
       letter: "Fehlt nur noch ein Buchstabe, leuchtet er auf. Ein Wort damit liegt immer bereit.",
 
       finale: paragraph`
@@ -148,7 +99,7 @@ Object.assign(T, {
     shop: {
       use: paragraph`
         Tippe ein Extra unter dem Feld an und dann den Buchstaben, an dessen Stelle es soll.
-        Einen Tropfen kostet das nicht.
+        Das kostet einen Tropfen.
       `,
 
       lens: "Die Lupe zieht das längste Wort für dich. Tippe auf die Kette, dann zählt es.",
@@ -201,7 +152,7 @@ Object.assign(T, {
       `,
     ],
 
-    dew: ["Tau", "Jedes Wort kostet 1 Tropfen. Nutzt du einen Buchstaben mit Tau, bekommst du 3 zurück."],
+    dew: ["Tau", "Jedes Wort kostet 1 Tropfen. Ein Buchstabe mit Tau bringt 3 dazu."],
 
     gift: [
       "Extras",
@@ -285,7 +236,7 @@ Object.assign(T, {
       `,
     ],
 
-    riddle: ["Rätsel", "Wenige Wörter, und nichts fällt nach. Gieße die ganze trockene Erde."],
+    riddle: ["Rätsel", "Wenige Züge, und nichts fällt nach. Gieße die ganze trockene Erde."],
   },
 
   /* ---------- Einstellungen und erster Start ---------- */
@@ -439,7 +390,6 @@ Object.assign(T, {
   lastChance: "Keine Tropfen mehr. Letzte Chance: alle Extras!",
   saved: "Ein Tautropfen! Du bist wieder im Spiel.",
   withGift: name => ` und ${name}`, // Extra, das ein Wort bringt
-  noCost: ", kostet nichts", // hinter einem langen Wort
   tooShort: n => `Ein Wort braucht mindestens ${n} Buchstaben`,
   notYet: "ist noch kein ganzes Wort",
   gain: (n, list) => `+${n} ${list.length ? `mit ${list.join(" und ")}` : "Punkte"}`,
@@ -455,10 +405,10 @@ Object.assign(T, {
   noDrops: "Keine Tropfen mehr",
   onceMore: "Noch einmal", // nach einem verlorenen Level
   dropsN: n => `${num(n)} Tropfen`,
-  tankNote: (n, free) => `Noch ${num(n)} Tropfen. Jedes Wort kostet einen, ab ${free} Buchstaben ist es gratis.`,
-  wordsN: n => many(n, ["Wort", "Wörter"]), // Vorrat in einem Rätsel
+  tankNote: (n, back) => `Noch ${num(n)} Tropfen. Jedes Wort und jedes Extra kostet einen. Tau bringt ${back} dazu.`,
+  movesN: n => many(n, ["Zug", "Züge"]), // Vorrat in einem Rätsel
   riddle: "Rätsel",
-  riddleTask: words => `Gieße mit ${many(words, ["Wort", "Wörtern"])} alle trockenen Felder.`,
+  riddleTask: moves => `Gieße mit ${many(moves, ["Zug", "Zügen"])} alle trockenen Felder.`,
   news: "Neu in diesem Garten",
   gotIt: "Los geht’s", // Knopf unter den Neuigkeiten
 

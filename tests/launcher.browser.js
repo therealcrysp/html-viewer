@@ -55,6 +55,7 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
   const load = async (page, html, name = "probe.html") => { await pick(page, name, html); await page.locator("#frame.ready").waitFor(); return appOf(page); };
   const home = async page => { await grip(page); await page.click("#menu-home"); await page.locator("#home").waitFor(); };
   const yes = async page => { await wait(550); await page.locator("#ask-yes:visible,#ask-go:visible").click(); };
+  const restart = page => page.locator("#ask[open] #ask-title", {hasText: "App neu starten?"}).waitFor();
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
   const GERMAN = /[äöüßÄÖÜ„]|(?<![A-Za-z])(?:der|die|das|und|ist|mit|von|für|dein|deine|Spiel|Spieler|Regeln|Allein|Zusammen|Level|Punkte|Abbrechen|Weiter|Neu)(?![A-Za-z])/;
   /* Holt ein Spiel wie jemand, der gerade erst anfängt: Auf der leeren Startseite geht es mit einem Tipp gleich los, sonst steckt es hinter dem Plus. */
@@ -147,10 +148,21 @@ const PEERS = { // WebRTC ohne Freigabe, auch über Umwege
       const html = doc(`<p id="o">…</p><script>const g=h=>fetch("https://"+h+"/w").then(r=>r.text(),()=>"gesperrt");Promise.all([g("api.example.test"),g("api.example.test")]).then(async a=>{o.textContent=a[0]+" / "+(a[0]==="Sonne"?await g("anders.example.test"):"-")})</script>`), app = await load(page, html);
       await app.getByText("gesperrt / -").waitFor(); await page.locator("#ask[open]").waitFor(); assert.deepEqual(await page.locator("#ask-list li").allTextContents(), ["api.example.test"]); await wait(300); await shot(page, "frage"); await page.click("#ask-no");
       await wait(200); await home(page); await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); await wait(900); assert.equal(await page.locator("#ask[open]").count(), 0, "keine zweite Frage"); assert.deepEqual(calls, []);
-      await grip(page); assert.ok(await page.evaluate(async () => { const d = document.querySelector("#ask"); document.querySelector("#menu-net").click(); while (!d.open) await new Promise(requestAnimationFrame); document.querySelector("#ask-yes").click(); return d.open; }), "zu frühes Tippen zählt nicht"); await yes(page);
+      await grip(page); assert.ok(await page.evaluate(async () => { const d = document.querySelector("#ask"); document.querySelector("#menu-net").click(); while (!d.open) await new Promise(requestAnimationFrame); document.querySelector("#ask-yes").click(); return d.open; }), "zu frühes Tippen zählt nicht"); await yes(page); await restart(page); await yes(page);
       await app.getByText("Sonne / gesperrt").waitFor(); assert.deepEqual([...new Set(calls)], ["api.example.test"]); await page.locator("#ask[open]").waitFor(); assert.deepEqual(await page.locator("#ask-list li").allTextContents(), ["anders.example.test"]); await page.click("#ask-no");
       await wait(200); await grip(page); assert.match(await page.textContent("#menu-info"), /^Internet: api\.example\.test$/); await page.click("#menu-home"); await page.click("#edit"); await page.locator(".app", {hasText: "Probe"}).click(); await wait(350); await shot(page, "details"); await page.click("#app-net"); await until(async () => await page.textContent("#app-web") === "Kein Zugriff aufs Internet", "Freigabe weg"); await page.click("#app-dialog [data-close]"); await page.click("#edit");
       calls.length = 0; await page.locator(".app", {hasText: "Probe"}).click(); await app.getByText("gesperrt / -").waitFor(); assert.deepEqual(calls, []);
+    },
+    async "Internet: Nach dem Erlauben läuft die App weiter, neu startet sie nur auf Wunsch"() {
+      const page = await device(), calls = []; await page.context().route(/example\.test/, r => { calls.push(new URL(r.request().url()).host); return r.fulfill({body: "Sonne", headers: {"access-control-allow-origin": "*"}}); });
+      const app = await load(page, doc(`<input id="i"><button id="a">A</button><button id="b">B</button><button id="c">C</button><p id="o"></p><script>const g=h=>fetch("https://"+h+".example.test/").then(r=>r.text(),()=>"gesperrt").then(t=>o.textContent=h+" "+t);for(const e of [a,b,c])e.onclick=()=>g(e.id)</script>`));
+      await app.locator("#i").fill("Mein Text"); const kept = async what => { await wait(400); assert.equal(await app.locator("#i").inputValue(), "Mein Text", what); };
+      for (const id of ["a", "b", "c"]) { // Auch nach zwei Mal „Später“ wird nach einer neuen Freigabe wieder gefragt
+        await app.locator(`#${id}`).click(); await page.locator("#ask-list li", {hasText: `${id}.example.test`}).waitFor(); await yes(page); await restart(page); await kept("Erlauben lädt nicht neu"); if (id === "a") await shot(page, "frage-neustart");
+        await page.click("#ask-no"); await kept("Später lädt nicht neu");
+      }
+      await app.locator("#a").click(); await app.getByText("a gesperrt").waitFor(); await wait(900); assert.equal(await page.locator("#ask[open]").count(), 0, "keine zweite Frage"); assert.deepEqual(calls, []); await kept("weiter dieselbe App");
+      await grip(page); await page.click("#menu-reload"); await until(async () => await app.locator("#i").inputValue().catch(() => "Mein Text") === "", "neu geladen"); await app.locator("#a").click(); await app.getByText("a Sonne").waitFor(); assert.deepEqual(calls, ["a.example.test"]);
     },
     async "Links, Dateien, Standort und Zwischenablage gehen nur über die Rückfrage"() {
       const page = await device({geolocation: {latitude: 52.5, longitude: 13.4}, permissions: ["geolocation", "clipboard-read", "clipboard-write"], acceptDownloads: true}), opened = []; await page.context().route(/example\.test/, r => r.fulfill({body: "<script>document.title=String(window.opener)</script>", contentType: "text/html"})); page.context().on("page", p => opened.push(p));

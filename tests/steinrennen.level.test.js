@@ -40,7 +40,7 @@ function check(R, s, before, r) {
     for (const list of Object.values(busy)) assert.equal(new Set(list).size, list.length, "Zwei Steine nie gleichzeitig auf einem Feld"); cells = next;
   }
   for (const {from, to, cold} of r.leaps) { assert.ok(/[pqr]/.test(cells[from])); cells = [...cells]; const stone = cells[to]; cells[to] = cells[from]; cells[from] = cold ? stone.toUpperCase() : stone; }
-  if (r.spread >= 0) cells = cells.with(r.spread, "s"); assert.deepEqual(s.cells, cells, "Die Schritte ergeben den Spielstand");
+  for (const c of r.spread) cells = cells.with(c, "s"); assert.deepEqual(s.cells, cells, "Die Schritte ergeben den Spielstand");
 }
 test("Zufallszüge in Leveln: das Feld bleibt immer gültig", () => {
   let r = 11, moves = 0; const rnd = n => (r = (r * 48271) % 2147483647) % n, seen = {warp: 0, sunk: 0, leaps: 0, thaws: 0, swept: 0};

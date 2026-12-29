@@ -58,15 +58,6 @@ Object.assign(T, {
   practise: "Тренировка", // Einzeln üben
   practiseNote: "Выбери мини-игру и играй сколько хочешь.", // Tippe ein Minispiel an und spiel es, so oft du willst.
 
-  /* ---------- Runde des Tages ----------
-     Diese Texte ersetzen die gleichnamigen aus gemeinsam/sprache. */
-  dailyTitle: "Раунд дня", // Runde des Tages
-  dailyShort: "Раунд дня", // Tagesrunde (auf dem Kalenderblatt)
-  dailyReward: () => "Пять мини-игр, сегодня у всех одинаковые.", // Fünf Minispiele, heute für alle dieselben.
-  dailyNoStreak: "Пройди раунд и начни серию.", // Schaff die Runde und beginne eine Serie.
-  dailyStamp: day => `${day}-е число, пройдено`, // …., geschafft (für die Vorlesefunktion)
-  dailyBest: time => `Твоё лучшее время сегодня: ${time}`, // Deine Bestzeit heute: …
-  building: "Сейчас начнём…", // Gleich geht es los …
   onceMore: "Ещё раз", // Noch einmal
 
   /* ---------- Lobby ---------- */
@@ -296,8 +287,6 @@ Object.assign(T, {
     solo: {
       // Allein spielst du gegen die Uhr. Für 5, 7, 10 und 15 Minispiele gibt es je eine Bestzeit.
       best: "В одиночку ты играешь на время. Для 5, 7, 10 и 15 мини-игр рекорд свой.",
-      // Jeden Tag gibt es eine Runde aus fünf Minispielen, für alle dieselbe. Der Kalender zählt deine Serie.
-      daily: "Каждый день новый раунд из пяти мини-игр, у всех одинаковый. Календарь считает твою серию.",
       // Bei der Ausdauer kommen die Minispiele ohne Ende. Nach drei Fehlern ist Schluss.
       endless: "На выносливость мини-игры идут без конца. После трёх ошибок игра окончена.",
       practise: "В разделе «Тренировка» можно попробовать каждую мини-игру.", // Unter „Einzeln üben“ kannst du jedes Minispiel ausprobieren.

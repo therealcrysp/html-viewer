@@ -7,7 +7,7 @@ const [ONE, TWO, THREE] = T.sampleWord; // Buchstaben für die Beispielsteine
 /* Kapitel: für wen es gilt, sein Bild und seine Sätze. g sind die Texte, rules die Einstellungen, nach denen gerade gespielt wird */
 const CHAPTERS = {
   way: {only: "solo", art: () => document.querySelector("#solo-go .cloudy").cloneNode(true), parts: g => [
-    tidbit(DROP, g.drop), tidbit(sampleStone(ONE, "hay dew"), g.dew(Rules.DEW)), tidbit(goalArt({type: "long", what: Rules.RAINBOW_AT}), g.free(Rules.RAINBOW_AT)), tidbit(HAND, T.askGoal),
+    tidbit(DROP, g.drop), tidbit(sampleStone(ONE, "hay dew"), g.dew(Rules.DEW)), tidbit(ICON[Rules.ROCKET], g.fire), tidbit(HAND, T.askGoal),
     tidbit(sampleStone(THREE, "wanted"), g.letter), tidbit(ICON[Rules.STORM], g.finale), tidbit(WAVES, g.hard)]},
   things: {only: "solo", art: () => THING[PICTURE.block], parts: g => { const box = make("div", "shelf"); box.append(...Object.keys(T.hurdles).map(k => showcase(k, THING[PICTURE[k]]))); return [make("p", "", T.tapToSee), box]; }},
   words: {art: () => sampleStone(TWO), parts: g => [tidbit(HAND, g.pull), tidbit(sampleStone(g.odd), g.spell), tidbit(sampleStone("K" in BASE ? "K" : "К"), g.value), tidbit('<span class="pic long"><i>×2</i></span>', g.double(Rules.DOUBLE_AT))]},

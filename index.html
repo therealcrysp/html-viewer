@@ -458,7 +458,10 @@ async function askNet(again) {
   const rest = list => list.filter(h => !hosts.includes(h));
   app.net = {allow: [...rest(allowed(app)), ...yes ? hosts : []], deny: [...rest(denied(app)), ...yes ? [] : hosts].slice(-100)};
   await put("files", app.name, app).catch(() => toast(T.netNotSaved));
-  if (yes && run === mine) reload();
+  if (!yes || run !== mine) return;
+  // Eine Freigabe wirkt erst in einem neuen Rahmen. Wann der kommt, entscheidet die Person, sonst wären ihre Eingaben weg.
+  mine.refused.restart = 0;
+  if (await ask("restart", {title: T.restartTitle, text: T.restartText(title), no: T.later, yes: T.restart}) && run === mine) reload();
 }
 function askLink(url) {
   let u; try { u = new URL(url); } catch (e) { return; }
@@ -661,9 +664,9 @@ const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12
    dann wird eine hinzugefügte App einmal aktualisiert. Daten, eigener Name und eigenes Symbol bleiben erhalten.
    id gehört zu den Texten in launcher/, file ist die Kennung der App im Speicher und bleibt für immer. former: So hieß sie früher, als sie noch eine einzelne Datei war. keys: So beginnt alles, was sie speichert. */
 const STANDARD = [
-  {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 36},
-  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 19},
-  {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 6},
+  {file: "Wortregen.html", id: "wortgarten", former: ["Wortgarten", "Wortregen"], keys: /^wort(?:regen|rennen)\b/, version: 37},
+  {file: "Steinrennen.html", id: "sternreise", former: ["Sternreise", "Steinrennen"], keys: /^steinrennen\b/, version: 20},
+  {file: "Blitzbirne.html", id: "blitzbirne", former: [], keys: /^blitzbirne\b/, version: 7},
   {file: "Quatschkopf.html", id: "quatschkopf", former: [], keys: /^quatschkopf\b/, version: 3},
 ];
 const isStandard = app => app.standard !== undefined, standardOf = app => isStandard(app) && STANDARD.find(s => s.file === mainName(app));

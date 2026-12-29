@@ -20,3 +20,7 @@ Die Hauptinstanz leitet an, Helfer arbeiten. Gewählt wird nach der Schwierigkei
 - Wenig Token und Zeit, aber Qualität, Stabilität, Leistung und Wartbarkeit gehen vor.
 - Bei unklaren Anforderungen erst analysieren und nachfragen.
 - Helfer dürfen Helfer einer zweiten Generation starten, wenn das Nutzen bringt; diese starten keine mehr.
+
+## Tests begrenzen
+- Helfer lassen nur die Tests laufen, die ihre Änderung betreffen, jeden höchstens einmal nach der letzten Änderung. Kein Gesamtlauf durch Helfer.
+- Vor der Veröffentlichung läuft ein einziger Lauf, ohne die Teile unveränderter Apps. Nach einem roten Test nur diesen wiederholen.

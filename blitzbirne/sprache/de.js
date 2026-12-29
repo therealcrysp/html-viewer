@@ -54,15 +54,6 @@ Object.assign(T, {
   practise: "Einzeln üben",
   practiseNote: "Tippe ein Minispiel an und spiel es, so oft du willst.",
 
-  /* ---------- Runde des Tages ----------
-     Diese Texte ersetzen die gleichnamigen aus gemeinsam/sprache. */
-  dailyTitle: "Runde des Tages",
-  dailyShort: "Tagesrunde", // auf dem Kalenderblatt
-  dailyReward: () => "Fünf Minispiele, heute für alle dieselben.",
-  dailyNoStreak: "Schaff die Runde und beginne eine Serie.",
-  dailyStamp: day => `${day}., geschafft`, // für die Vorlesefunktion
-  dailyBest: time => `Deine Bestzeit heute: ${time}`,
-  building: "Gleich geht es los …",
   onceMore: "Noch einmal",
 
   /* ---------- Lobby ---------- */
@@ -238,7 +229,6 @@ Object.assign(T, {
 
     solo: {
       best: "Allein spielst du gegen die Uhr. Für 5, 7, 10 und 15 Minispiele gibt es je eine Bestzeit.",
-      daily: "Jeden Tag gibt es eine Runde aus fünf Minispielen, für alle dieselbe. Der Kalender zählt deine Serie.",
       endless: "Bei der Ausdauer kommen die Minispiele ohne Ende. Nach drei Fehlern ist Schluss.",
       practise: "Unter „Einzeln üben“ kannst du jedes Minispiel ausprobieren.",
     },

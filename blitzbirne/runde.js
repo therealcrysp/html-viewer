@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- Der Durchgang ----------
    Eine Serie von Minispielen hintereinander. Geschafft geht es zum nächsten. Nach einem Fehler heißt es kurz warten, dann kommt dasselbe Minispiel mit neuen Werten. Bei der Karte vor jedem Minispiel darf man vortippen.
-   run: der eigene Stand. score zählt die geschafften Minispiele, count die Fehler, tries die Fehler beim laufenden Minispiel, streak die Minispiele in Folge ohne Fehler. list sind die Minispiele, only ist beim Üben das eine, daily der Tag der Tagesrunde. endless heißt Ausdauer: Jeder Fehler kostet eins von LIVES Leben, record ist der Bestwert davor.
+   run: der eigene Stand. score zählt die geschafften Minispiele, count die Fehler, tries die Fehler beim laufenden Minispiel, streak die Minispiele in Folge ohne Fehler. list sind die Minispiele, only ist beim Üben das eine. endless heißt Ausdauer: Jeder Fehler kostet eins von LIVES Leben, record ist der Bestwert davor.
    Alles, was wartet, prüft danach mit still(), ob es noch gebraucht wird. */
 const READING = 1900, AGAIN = 900, PENALTY = 1500, WORSE = 500, STREAK = 3, LIVES = 3, KEPT = `${GAME.id}-runde`;
 let run = null, stage = null; const rest = ms => new Promise(done => setTimeout(done, ms));
