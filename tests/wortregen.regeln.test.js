@@ -24,11 +24,11 @@ test("Freies Spiel: gleiche Startzahl, gleiches Feld, immer gültig", () => {
   }
 });
 
-test("Jedes Wort kostet einen Tropfen, mit Tau ist es frei und bringt drei, ein voller Regenbogen kostet nichts", () => {
+test("Jedes Wort kostet einen Tropfen, auch ein voller Regenbogen, Tau bringt drei dazu", () => {
   let s = staged(plain, score); assert.equal(R.play(lex, s, row(7, 0, 5)).ok, true); assert.equal(s.fuel, 8);
-  s = staged(plain, score, {hay: [at(7, 1)]}); const r = R.play(lex, s, row(7, 0, 5)); assert.equal(s.fuel, 12); assert.equal(r.points.dew, 3); assert.equal(r.points.hay, 0);
+  s = staged(plain, score, {hay: [at(7, 1)]}); const r = R.play(lex, s, row(7, 0, 5)); assert.equal(s.fuel, 11); assert.equal(r.points.dew, 3); assert.equal(r.points.hay, 0);
   s = staged({7: "BLUMENXQ", 6: "XXXXXXXQ"}, score); assert.ok(R.play(lex, s, row(7, 0, 6)).ok); assert.equal(s.fuel, 8);
-  s = staged({7: "GARTENSQ"}, score); if (R.isWord(list, [..."GARTENS"])) { assert.ok(R.play(lex, s, row(7, 0, 7)).ok); assert.equal(s.fuel, 9); }
+  s = staged({7: "GARTENSQ"}, score); if (R.isWord(list, [..."GARTENS"])) { assert.ok(R.play(lex, s, row(7, 0, 7)).ok); assert.equal(s.fuel, 8); }
   s = staged({7: "KARTOFFE", 6: "XQXQXQLX"}, score); assert.ok(R.play(lex, s, [...row(7, 0, 8).slice(0, 7), at(6, 6), at(7, 7)]).ok === R.isWord(list, [..."KARTOFFLE"]));
   s = staged(plain, score, {fuel: 0}); assert.ok(R.over(s) && !R.won(s)); assert.equal(R.play(lex, s, row(7, 0, 5)).ok, false);
   s.cells[0] = R.BOMB; assert.ok(R.over(s), "Auch mit Extra ist Schluss"); assert.equal(R.trigger(lex, s, 0).ok, false);
@@ -57,9 +57,11 @@ test("Aufgaben: Buchstaben, lange Wörter, Anfangsbuchstaben, Treppe", () => {
   s.cells.splice(at(7, 0), 6, ..."GARTEN"); R.play(lex, s, row(7, 0, 6)); assert.equal(s.goals[0].have, 5); const t = staged({7: "GARTENQX"}, [goals[3]]); R.play(lex, t, row(7, 0, 6)); assert.deepEqual(t.goals[0].done, [false, false, true], "Länger als die letzte Stufe zählt auch");
 });
 
-test("Extras: treffen Eis und Unkraut, zünden sich an, kosten keinen Tropfen", () => {
-  const s = staged({4: "...2#...", 5: "...*^...", 6: "........"}, [{type: "block", need: 1}, {type: "weed", need: 1}, {type: "boom", need: 4}]), r = R.trigger(lex, s, at(5, 3)); assert.ok(r.ok); assert.equal(r.chain, 2); assert.equal(s.fuel, 9);
+test("Extras: treffen Eis und Unkraut, zünden sich an, kosten einen Tropfen", () => {
+  const s = staged({4: "...2#...", 5: "...*^...", 6: "........"}, [{type: "block", need: 1}, {type: "weed", need: 1}, {type: "boom", need: 4}]), r = R.trigger(lex, s, at(5, 3)); assert.ok(r.ok); assert.equal(r.chain, 2); assert.equal(s.fuel, 8);
   assert.deepEqual(s.goals.map(g => g.have), [0, 1, 2]); assert.ok(s.cells.includes("1"));
+  for (const [more, left] of [[{fuel: 1}, 0], [{fuel: 1, hay: [at(5, 2)]}, 3]]) { const t = staged(plain, score, more); t.cells[at(5, 3)] = R.BOMB; assert.ok(R.trigger(lex, t, at(5, 3)).ok); assert.equal(t.fuel, left); assert.equal(R.over(t), !left, "Mit dem letzten Tropfen ist Schluss, außer es gibt Tau"); }
+  const u = staged({7: "SONNEQXQ"}, score, {fuel: 1, still: true}); u.cells[0] = u.cells[7] = R.BOMB; assert.ok(R.trigger(lex, u, 0).ok); assert.ok(R.over(u) && u.stuck, "Im Rätsel auch"); assert.equal(R.trigger(lex, u, 7).ok, false);
 });
 
 /* Ein Feld aus lauter Q, unten liegt ein Wort: Zu den Aufgaben passt nichts */

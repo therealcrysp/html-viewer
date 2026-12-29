@@ -65,11 +65,11 @@ Object.assign(T, {
         Выполни все задания, пока облачко не опустело, и сад расцветёт.
       `,
 
-      // Mit einem Buchstaben mit Tau kostet das Wort nichts und bringt … Tropfen.
-      dew: n => `Слово с росой бесплатное и даёт ${many(n, ["каплю", "капли", "капель"])}.`,
+      // Ein Buchstabe mit Tau im Wort bringt … Tropfen dazu.
+      dew: n => `Буква с росой в слове даёт ещё ${many(n, ["каплю", "капли", "капель"])}.`,
 
-      // Wörter ab … Buchstaben sind gratis. Extras zünden kostet auch nichts.
-      free: n => `Слова от ${n} букв бесплатные. Взрывать бонусы тоже бесплатно.`,
+      // Tippst du ein Extra an, kostet das auch einen Tropfen.
+      fire: "Взорвать бонус тоже стоит одну каплю.",
 
       // Fehlt nur noch ein Buchstabe, leuchtet er auf. Ein Wort damit liegt immer bereit.
       letter: "Когда не хватает одной буквы, она светится. Слово с ней всегда есть на поле.",
@@ -200,8 +200,8 @@ Object.assign(T, {
       `,
     ],
 
-    // Tau: Jedes Wort kostet 1 Tropfen. Mit einem Buchstaben mit Tau kostet es nichts und bringt 3.
-    dew: ["Роса", "Каждое слово стоит 1 каплю. А слово с росой бесплатное и даёт 3 капли."],
+    // Tau: Jedes Wort kostet 1 Tropfen. Ein Buchstabe mit Tau bringt 3 dazu.
+    dew: ["Роса", "Каждое слово стоит 1 каплю. Буква с росой даёт ещё 3 капли."],
 
     // Extras: Lange Wörter lassen ein Extra liegen.
     // Tippe es an, dann zündet es: Die Rakete räumt ihre Reihe und ihre Spalte.
@@ -310,8 +310,8 @@ Object.assign(T, {
       `,
     ],
 
-    // Rätsel: Wenige Wörter, und nichts fällt nach. Gieße die ganze trockene Erde.
-    riddle: ["Загадка", "Слов мало, и новые буквы не падают. Полей всю сухую землю."],
+    // Rätsel: Wenige Züge, und nichts fällt nach. Gieße die ganze trockene Erde.
+    riddle: ["Загадка", "Ходов мало, и новые буквы не падают. Полей всю сухую землю."],
   },
 
   /* ---------- Einstellungen und erster Start ---------- */
@@ -516,7 +516,6 @@ Object.assign(T, {
   lastChance: "Капли закончились. Последний шанс: все бонусы!", // Keine Tropfen mehr. Letzte Chance: alle Extras!
   saved: "Росинка! Ты снова в игре.", // Ein Tautropfen! Du bist wieder im Spiel.
   withGift: name => ` и ${name.toLowerCase()}`, // und … (Extra, das ein Wort bringt)
-  noCost: ", бесплатно", // , kostet nichts (hinter einem langen Wort)
 
   // Ein Wort braucht mindestens … Buchstaben
   tooShort: n => `В слове должно быть хотя бы ${many(n, ["буква", "буквы", "букв"])}`,
@@ -539,14 +538,14 @@ Object.assign(T, {
   onceMore: "Ещё раз", // Noch einmal (nach einem verlorenen Level)
   dropsN: n => many(n, ["капля", "капли", "капель"]), // … Tropfen
 
-  // Noch … Tropfen. Jedes Wort kostet einen, mit Tau oder ab … Buchstaben ist es gratis.
-  tankNote: (n, free) => `Осталось капель: ${num(n)}. Слово стоит одну, а с росой или от ${free} букв — ни одной.`,
+  // Noch … Tropfen. Jedes Wort und jedes Extra kostet einen. Tau bringt … dazu.
+  tankNote: (n, back) => `Осталось капель: ${num(n)}. Слово или бонус стоит одну. Роса даёт ещё ${back}.`,
 
-  wordsN: n => many(n, ["слово", "слова", "слов"]), // … Wörter (Vorrat in einem Rätsel)
+  movesN: n => many(n, ["ход", "хода", "ходов"]), // … Züge (Vorrat in einem Rätsel)
   riddle: "Загадка", // Rätsel
 
-  // Gieße mit … Wörtern alle trockenen Felder.
-  riddleTask: words => `Полей всю сухую землю. У тебя ${many(words, ["слово", "слова", "слов"])}.`,
+  // Gieße mit … Zügen alle trockenen Felder.
+  riddleTask: moves => `Полей всю сухую землю. У тебя ${many(moves, ["ход", "хода", "ходов"])}.`,
 
   news: "Новое в этом саду", // Neu in diesem Garten
   gotIt: "Поехали", // Los geht’s (Knopf unter den Neuigkeiten)

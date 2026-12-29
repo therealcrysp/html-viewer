@@ -298,7 +298,7 @@ const createRules = (SIZE, level) => {
   }
   /* ---- Level ----
      goals: Aufgaben {type, what, need, have}. Bei start, ladder und name merkt sich done, welche Buchstaben oder Längen schon erledigt sind, bei chain last, womit das nächste Wort beginnen muss.
-     Jedes Wort kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt DEW, und das Wort kostet dann nichts, genauso wie ein voller Regenbogen aus RAINBOW_AT Buchstaben. Wie viele Wörter man hat, steht also nicht fest. */
+     Jedes Wort und jedes angetippte Extra kostet einen Tropfen, state.fuel zählt sie. Ein Buchstabe mit Tau bringt DEW dazu. Wie viele Züge man hat, steht also nicht fest. */
   const RAINBOW_AT = 7, LISTED = new Set(["start", "ladder", "name"]), beside = c => [0, 2, 4, 6].map(d => GO[c][d]).filter(x => x >= 0);
   const highest = (cells, c) => { for (let x = c - SIZE; x >= 0; x -= SIZE) if (cells[x] !== HOLE) return false; return true; }, ground = (cells, c) => { for (let x = c + SIZE; x < CELLS; x += SIZE) if (cells[x] !== HOLE) return false; return true; }; // Unter diesem Feld kommt keines mehr
   const slot = (g, letters) => g.type === "start" ? [...g.what].findIndex((l, i) => !g.done[i] && l === letters[0]) : g.what.findIndex((n, i) => !g.done[i] && (letters.length === n || letters.length > n && n === Math.max(...g.what))); // Die größte Länge der Treppe erfüllt auch ein längeres Wort
@@ -424,10 +424,10 @@ const createRules = (SIZE, level) => {
   const bonus = (state, cells) => state.star !== null && cells.includes(state.star) ? STAR - VALUES[state.cells[state.star]] : 0;
   const fodder = (state, cells) => cells.filter(c => state.hay.includes(c)).length;
   const won = state => state.goals ? state.goals.every(g => g.have >= g.need) : state.score >= state.goal;
-  /* Ein Rätsel ist zu Ende, wenn kein Wort mehr übrig oder keines mehr zu finden ist und kein Extra mehr liegt. state.stuck merkt es sich nach jedem Zug.
+  /* Ein Rätsel ist zu Ende, wenn kein Tropfen mehr übrig ist oder kein Wort mehr zu finden ist und kein Extra mehr liegt. state.stuck merkt es sich nach jedem Zug.
      blocked: Hier hilft auch Mischen nicht mehr, weil kaum noch Buchstaben da sind. */
-  const stop = (lex, state) => { if (state.still) state.stuck = !won(state) && !state.cells.some(isExtra) && (state.fuel <= 0 || !findWord(lex.all, state.cells)); };
-  const blocked = state => !!state.goals && (state.still ? !!state.stuck : !state.cells.some(isExtra) && state.cells.filter(l => VALUES[l]).length < MIN_LENGTH), over = state => won(state) || !!state.goals && !state.still && state.fuel <= 0 || blocked(state); // Was dann noch an Extras liegt, zündet in finale() von selbst
+  const stop = (lex, state) => { if (state.still) state.stuck = !won(state) && (state.fuel <= 0 || !state.cells.some(isExtra) && !findWord(lex.all, state.cells)); };
+  const blocked = state => !!state.goals && (state.still ? !!state.stuck : !state.cells.some(isExtra) && state.cells.filter(l => VALUES[l]).length < MIN_LENGTH), over = state => won(state) || !!state.goals && state.fuel <= 0 || blocked(state); // Was dann noch an Extras liegt, zündet in finale() von selbst
   /* Der Punktestand zählt Bruchteile mit, sichtbar ist er immer abgerundet. Liefert, um wie viel der sichtbare Stand steigt. */
   const after = (state, points) => Math.round((state.score + points) * 100) / 100, gain = (state, points) => Math.floor(after(state, points)) - Math.floor(state.score);
   function play(lex, state, path, help, ms = 0) { // ms: so lange hat der Spieler gesucht
@@ -447,7 +447,7 @@ const createRules = (SIZE, level) => {
     p.total = gain(state, p.exact = p.total); state.score = after(state, p.exact); state.count++; 
     const entry = {n: state.count, word: letters.join(""), points: p.total}; record(state, entry);
     state.last = [entry, ...state.last].slice(0, 12); // 10 zum Anzeigen und Platz für die beiden Rekorde
-    if (state.goals) { const wild = !hit.weed && eaten.length === food.length && state.cells.includes(WEED) ? spread(state) : -1; state.fuel += state.still ? -1 : p.dew || (path.length >= RAINBOW_AT ? 0 : -1); hit.weed += eaten.length - food.length; tally(state, {letters: [...letters, ...food], word: letters, score: p.total, seed: bloom(state), dry, bee: +buzz, ...hit}); perch(lex, state); const leaps = leap(lex, state, hit.hits, true); stop(lex, state); return {ok: true, letters, points: p, extra, moves, wild, thawed, eaten, leaps, hits: hit.hits, swept: hit.swept, picked: hit.picked}; }
+    if (state.goals) { const wild = !hit.weed && eaten.length === food.length && state.cells.includes(WEED) ? spread(state) : -1; state.fuel += p.dew - 1; hit.weed += eaten.length - food.length; tally(state, {letters: [...letters, ...food], word: letters, score: p.total, seed: bloom(state), dry, bee: +buzz, ...hit}); perch(lex, state); const leaps = leap(lex, state, hit.hits, true); stop(lex, state); return {ok: true, letters, points: p, extra, moves, wild, thawed, eaten, leaps, hits: hit.hits, swept: hit.swept, picked: hit.picked}; }
     return {ok: true, letters, points: p, extra, moves};
   }
   /* Zündet ein Extra. Die Bombe trifft alle Nachbarn, die Rakete alles in ihrer Reihe und Spalte,
@@ -473,7 +473,11 @@ const createRules = (SIZE, level) => {
     }
     return {blasts, queue, gone, hits, worth};
   }
-  const trigger = (lex, state, cell) => over(state) || !isExtra(state.cells[cell]) ? {ok: false} : light(lex, state, [cell]);
+  /* Zündet ein angetipptes Extra. In Leveln kostet das einen Tropfen, erst zum Schluss in finale() ist es umsonst. */
+  function trigger(lex, state, cell) {
+    if (over(state) || !isExtra(state.cells[cell])) return {ok: false};
+    if (state.goals) state.fuel--; return light(lex, state, [cell]);
+  }
   /* Freies Spiel (state.wild): Hier soll es krachen. Räumt ein Wort Buchstaben direkt neben einem Extra ab, springt der Funke über. Und unter den neuen Buchstaben fallen brennende Extras mit, die beim Landen zünden, was wieder neue bringt.
      state.fuse enthält die Felder aller Extras, die gleich von selbst zünden, state.link das wievielte Glied der Kette zuletzt gezündet hat. Je länger die Kette, desto seltener kommt noch etwas nach. */
   const SPARKS = [[MINI, 30], [BOMB, 34], [ROCKET, 28], [STORM, 8]];

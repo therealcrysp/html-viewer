@@ -236,7 +236,7 @@ const createRules = (SIZE, level) => {
     }
   }
   /* Energie: Manche Steine tragen etwas, das beim Abräumen HAY Punkte extra bringt. Es fällt mit seinem Stein mit.
-     In Leveln ist Energie auch Treibstoff: Jede bringt REFILL, und ein Zug, der welche holt, ist frei. Jeder andere verbraucht 1. Wie viele Züge man hat, steht also nicht fest. */
+     In Leveln ist Energie auch Treibstoff: Jeder Zug verbraucht 1, jede Energie bringt REFILL dazu. Wie viele Züge man hat, steht also nicht fest. */
   const supply = ({goals, still}) => still ? [0, 1] : !goals ? [HAY_MAX, HAY_EVERY] : goals.some(g => g.type === "energy") ? [4, 28] : [1, 32]; // Höchstens so viele, eine neue nach so vielen Steinen
   const refill = steps => REFILL * steps.reduce((n, s) => n + s.eaten.length, 0); // So viel Treibstoff kommt dabei zurück
   function grow(state, fresh) {
@@ -290,7 +290,7 @@ const createRules = (SIZE, level) => {
   function finish(state, steps, help) {
     steps.push(...sink(state)); const base = steps.reduce((n, s) => n + s.points, 0), extra = Math.max(0, Math.floor(help?.(base) || 0)), points = base + extra, chain = steps.length;
     state.score += points; state.count++; state.chain = Math.max(state.chain, chain); state.top = Math.max(state.top, points); for (const m of steps.flatMap(s => s.made)) state.forms[FORMS.findIndex(f => f.includes(m.kind))]++; measure(state, steps);
-    if (state.goals) state.fuel += refill(steps) || -1;
+    if (state.goals) state.fuel += refill(steps) - 1;
     grow(state, steps.reduce((n, s) => n + s.moves.filter(m => m.from < 0).length, 0));
     return {ok: true, steps, points, help: extra, chain, leaps: state.goals ? leap(state) : [], spread: creep(state)};
   }

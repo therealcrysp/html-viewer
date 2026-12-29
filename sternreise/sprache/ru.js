@@ -72,8 +72,8 @@ Object.assign(T, {
         Выполни все задания, пока бак не опустел, и полетишь к следующей планете.
       `,
 
-      // Räumst du einen Stein mit Energie ab, kostet der Zug nichts und bringt … Treibstoff.
-      energy: n => `Убери камешек с энергией: ход будет бесплатным и даст ${many(n, ["литр", "литра", "литров"])} топлива.`,
+      // Räumst du einen Stein mit Energie ab, kommen … Treibstoff dazu.
+      energy: n => `Убери камешек с энергией и получи ещё ${many(n, ["литр", "литра", "литров"])} топлива.`,
 
       // Farbfolge: Räume Gruppen in der gezeigten Reihenfolge. Andere Farben dazwischen schaden nicht.
       code: "Порядок цветов: убирай группы так, как показано. Другие цвета между ними не мешают.",
@@ -206,8 +206,8 @@ Object.assign(T, {
       `,
     ],
 
-    // Energie: Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, kostet er nichts und bringt 3.
-    energy: ["Энергия", "Каждый ход тратит 1 литр топлива. Но ход с энергией бесплатный и даёт 3 литра."],
+    // Energie: Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, kommen 3 dazu.
+    energy: ["Энергия", "Каждый ход тратит 1 литр топлива. Убери камешек с энергией и получи ещё 3."],
 
     // Extras: Vier oder mehr auf einmal lassen ein Extra liegen.
     // Tippe es an, dann zündet es: Die Rakete räumt ihre ganze Bahn.
@@ -395,8 +395,8 @@ Object.assign(T, {
 
   fuelN: n => `${num(n)} л топлива`, // … Treibstoff
 
-  // Noch … Treibstoff. Jeder Zug kostet 1. Mit Energie ist er gratis und bringt ….
-  tankNote: (n, back) => `Осталось ${num(n)} л топлива. Ход стоит 1 литр. С энергией он бесплатный и даёт ${back}.`,
+  // Noch … Treibstoff. Jeder Zug kostet 1. Energie bringt … dazu.
+  tankNote: (n, back) => `Осталось ${num(n)} л топлива. Ход стоит 1 литр. Энергия даёт ещё ${back}.`,
 
   goalDone: "Готово", // Geschafft (eine einzelne Aufgabe)
   moves: n => many(n, ["ход", "хода", "ходов"]), // Zug / Züge

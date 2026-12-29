@@ -91,7 +91,7 @@ const calendar = createCalendar({store: "wortregen-kalender", play: openDaily});
 useSize(8);
 for (let i = 0; i < 22; i++) { const e = make("i"); e.style.cssText = `--x:${around(-2, 104).toFixed(1)}%;--z:${around(.7, 1.3).toFixed(2)};--w:${around(-10, 0).toFixed(2)}s`; $("weather").append(e); }
 for (const id of ["tank", "rover"]) $(id).prepend(document.querySelector("#solo-go .cloudy").cloneNode(true));
-$("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.RAINBOW_AT)); sayTimer = setTimeout(hint, 4000); };
+$("tank").onclick = () => { if (drag || !state?.goals) return; clearTimeout(sayTimer); say("", state.still ? T.riddleTask(gauge) : T.tankNote(gauge, Rules.DEW)); sayTimer = setTimeout(hint, 4000); };
 
 for (const b of [$("create"), $("enter"), $("resume-go"), $("solo-go"), calendar.button]) b.disabled = true;
 showPet(); drawScene(); if (isFresh() && !INVITED[1]) openSetup(); else showHome(); followInvite();

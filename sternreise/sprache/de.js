@@ -67,7 +67,7 @@ Object.assign(T, {
         Schaffst du alle Aufgaben, bevor der Tank leer ist, geht es weiter zum nächsten Planeten.
       `,
 
-      energy: n => `Räumst du einen Stein mit Energie ab, kostet der Zug nichts und bringt ${n} Treibstoff.`,
+      energy: n => `Räumst du einen Stein mit Energie ab, kommen ${n} Treibstoff dazu.`,
       code: "Farbfolge: Räume Gruppen in der gezeigten Reihenfolge. Andere Farben dazwischen schaden nicht.",
 
       riddle: paragraph`
@@ -157,7 +157,7 @@ Object.assign(T, {
       `,
     ],
 
-    energy: ["Energie", "Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, kostet er nichts und bringt 3."],
+    energy: ["Energie", "Jeder Zug verbraucht 1 Treibstoff. Räumst du einen Stein mit Energie ab, kommen 3 dazu."],
 
     gift: [
       "Extras",
@@ -308,7 +308,7 @@ Object.assign(T, {
     ),
 
   fuelN: n => `${num(n)} Treibstoff`,
-  tankNote: (n, back) => `Noch ${num(n)} Treibstoff. Jeder Zug kostet 1. Mit Energie ist er gratis und bringt ${back}.`,
+  tankNote: (n, back) => `Noch ${num(n)} Treibstoff. Jeder Zug kostet 1. Energie bringt ${back} dazu.`,
   goalDone: "Geschafft", // eine einzelne Aufgabe
   moves: n => many(n, ["Zug", "Züge"]),
   riddle: "Rätsel",

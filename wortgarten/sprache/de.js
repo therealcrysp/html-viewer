@@ -57,8 +57,8 @@ Object.assign(T, {
         Schaffst du alle Aufgaben, bevor die Wolke leer ist, blüht der Garten auf.
       `,
 
-      dew: n => `Mit einem Buchstaben mit Tau kostet das Wort nichts und bringt ${n} Tropfen.`,
-      free: n => `Wörter ab ${n} Buchstaben sind gratis. Extras zünden kostet auch nichts.`,
+      dew: n => `Ein Buchstabe mit Tau im Wort bringt ${n} Tropfen dazu.`,
+      fire: "Tippst du ein Extra an, kostet das auch einen Tropfen.",
       letter: "Fehlt nur noch ein Buchstabe, leuchtet er auf. Ein Wort damit liegt immer bereit.",
 
       finale: paragraph`
@@ -152,7 +152,7 @@ Object.assign(T, {
       `,
     ],
 
-    dew: ["Tau", "Jedes Wort kostet 1 Tropfen. Mit einem Buchstaben mit Tau kostet es nichts und bringt 3."],
+    dew: ["Tau", "Jedes Wort kostet 1 Tropfen. Ein Buchstabe mit Tau bringt 3 dazu."],
 
     gift: [
       "Extras",
@@ -236,7 +236,7 @@ Object.assign(T, {
       `,
     ],
 
-    riddle: ["Rätsel", "Wenige Wörter, und nichts fällt nach. Gieße die ganze trockene Erde."],
+    riddle: ["Rätsel", "Wenige Züge, und nichts fällt nach. Gieße die ganze trockene Erde."],
   },
 
   /* ---------- Einstellungen und erster Start ---------- */
@@ -390,7 +390,6 @@ Object.assign(T, {
   lastChance: "Keine Tropfen mehr. Letzte Chance: alle Extras!",
   saved: "Ein Tautropfen! Du bist wieder im Spiel.",
   withGift: name => ` und ${name}`, // Extra, das ein Wort bringt
-  noCost: ", kostet nichts", // hinter einem langen Wort
   tooShort: n => `Ein Wort braucht mindestens ${n} Buchstaben`,
   notYet: "ist noch kein ganzes Wort",
   gain: (n, list) => `+${n} ${list.length ? `mit ${list.join(" und ")}` : "Punkte"}`,
@@ -406,10 +405,10 @@ Object.assign(T, {
   noDrops: "Keine Tropfen mehr",
   onceMore: "Noch einmal", // nach einem verlorenen Level
   dropsN: n => `${num(n)} Tropfen`,
-  tankNote: (n, free) => `Noch ${num(n)} Tropfen. Jedes Wort kostet einen, mit Tau oder ab ${free} Buchstaben ist es gratis.`,
-  wordsN: n => many(n, ["Wort", "Wörter"]), // Vorrat in einem Rätsel
+  tankNote: (n, back) => `Noch ${num(n)} Tropfen. Jedes Wort und jedes Extra kostet einen. Tau bringt ${back} dazu.`,
+  movesN: n => many(n, ["Zug", "Züge"]), // Vorrat in einem Rätsel
   riddle: "Rätsel",
-  riddleTask: words => `Gieße mit ${many(words, ["Wort", "Wörtern"])} alle trockenen Felder.`,
+  riddleTask: moves => `Gieße mit ${many(moves, ["Zug", "Zügen"])} alle trockenen Felder.`,
   news: "Neu in diesem Garten",
   gotIt: "Los geht’s", // Knopf unter den Neuigkeiten
 

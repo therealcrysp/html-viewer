@@ -75,7 +75,7 @@ async function act(a, b) {
     if (!result.ok) { swap(a, b); await pause(ms); if (own !== round) return; x.style.zIndex = ""; return settle(); }
     x.style.zIndex = "";
   } else if (!result.ok) { busy = false; return idle(); } else save();
-  if (state.goals && !Rules.refill(result.steps)) { gauge--; stats(); } // Holt er Energie, ist der Zug frei
+  if (state.goals) { gauge--; stats(); } // Der Zug ist verbraucht, nachgetankt wird, sobald Energie ankommt
   for (const [i, step] of result.steps.entries()) { await show(step, i + 1, from); if (own !== round) return; }
   if (result.help) { shown += result.help; drip(result.help, 0); $("info").textContent = [$("info").textContent, T.catchUp(result.help)].filter(Boolean).join(" · "); }
   if (result.leaps?.length) { await hopOff(result.leaps); if (own !== round) return; }

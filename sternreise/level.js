@@ -118,10 +118,10 @@ function* stageSteps(base, stage) {
     const runs = [], ends = []; let failed = 0;
     for (let i = 0; i < REHEARSALS && failed < (runs.length ? 3 : 2) && !(i === 3 && Math.max(0, ...runs) < least); i++) { const run = rehearse(plan, diceOf(base, stage, round, i + 1).seed, LONGEST); if (run) { runs.push(run.fuel); ends.push(run.ends); } else failed++; yield; }
     if (failed > (runs.length ? 2 : 1)) { load *= .85; continue; } /* Nicht zu schaffen: der nächste Entwurf wird kleiner */ if (runs.length + failed < REHEARSALS) continue; runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (middle < least || middle > 24 + 6 * mid) { load = Math.min(2, load * (middle < least ? 1.15 : .85)); continue; } // Zu leicht oder zu lang: der nächste wird größer oder kleiner
-    const ease = [2 - 1.2 * high, 1.2 - .6 * mid, .8 - .4 * mid][plan.hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Nie weniger als bei seinem besten Versuch, bei schweren beim zweitbesten, zu schaffen ist es also immer
+    const ease = [2.5 - 1.75 * high, 1.27 - .6 * mid, .95 - .4 * mid][plan.hard]; // So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Nie weniger als bei seinem besten Versuch, bei schweren (nicht sehr schweren) beim zweitbesten, zu schaffen ist es also immer
     /* Schön ist ein Level, in dem viel Verschiedenes steckt, in dem mehrere Aufgaben etwa gleichzeitig fertig werden und in dem Glück nicht alles entscheidet */
     const even = ends.reduce((n, e) => n + Math.min(...e), 0) / ends.length, luck = (runs.at(-1) - runs[0]) / middle, charm = 1.1 * Math.min(4, partsIn(plan).length) + !!plan.name + 1.5 * even - luck;
-    good.push({charm, plan: {...plan, fuel: Math.min(LONGEST + 5, Math.max(plan.hard ? 8 : 11, runs[plan.hard ? 1 : 0], Math.ceil(middle * ease)))}});
+    good.push({charm, plan: {...plan, fuel: Math.min(LONGEST + 5, Math.max(plan.hard ? 8 : 11, runs[plan.hard === 1 ? 1 : 0], Math.ceil(middle * ease)))}});
   }
   if (good.length) return good.reduce((a, b) => b.charm > a.charm ? b : a).plan;
   return {stage, size: 7, level: "leicht", cells: Array(49).fill(null), goals: [{type: "color", what: "a", need: 20}, {type: "color", what: "b", need: 20}], hard: 0, fuel: 25}; // Kommt praktisch nie vor

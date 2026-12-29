@@ -109,10 +109,10 @@ function rehearse(lex, plan, seed, most, look = 3) {
   const R = rulesFor(plan.size, plan.level), own = {...lex, tips: lex.deal[plan.level].tips}, dice = {seed: seed | 0}; let used = 1;
   const state = R.create(own, seed, {solo: true, trial: true, plan: {...plan, fuel: 999}}); state.light = true;
   while (state.count < most) {
-    const extra = state.cells.findIndex(R.isExtra); if (extra >= 0) { R.trigger(own, state, extra); if (R.won(state)) return used; }
+    const extra = state.cells.findIndex(R.isExtra); if (extra >= 0) { used = Math.max(used, 1000 - state.fuel); R.trigger(own, state, extra); if (R.won(state)) return used; } // Vor jedem Zug muss noch ein Tropfen da sein
     R.offer(own, state); const words = R.readable(own.tips, state.cells).filter(p => p.length >= R.MIN_LENGTH); if (!words.length) { R.shuffle(own, state); if (!roll(dice)) return 0; state.count++; continue; }
     const path = mingle(dice, words.filter((p, i) => !i || p.length < 5 || roll(dice) < SEEN[Math.min(7, p.length)])).slice(0, look).map(p => [p, R.promise(state, p)]).reduce((a, b) => b[1] > a[1] ? b : a)[0];
-    if (!R.play(own, state, path).ok) return 0; used = Math.max(used, 999 - state.fuel); if (R.won(state)) return used;
+    used = Math.max(used, 1000 - state.fuel); if (!R.play(own, state, path).ok) return 0; if (R.won(state)) return used;
   }
   return 0;
 }
@@ -128,7 +128,7 @@ function* stageSteps(lex, base, stage) {
     if (failed > 1) { load *= .85; continue; } // Nicht zu schaffen: der nächste Entwurf wird kleiner
     runs.sort((a, b) => a - b); const middle = runs[runs.length >> 1]; if (runs.length + failed < REHEARSALS || middle < least) { load = Math.min(2.5, load * 1.2); continue; } // Zu leicht: der nächste wird größer
     /* So viel mehr oder weniger, als der Proberoboter im Mittel brauchte. Je mehr das Glück mitredet, desto mehr gibt es dazu. Nie weniger als bei seinem besten Versuch und nie weniger, als Wörter verlangt sind: Zu schaffen ist es also immer. */
-    const ease = [1.88 - 1.1 * high, 1 - .45 * mid, .78 - .3 * mid][hard], luck = (runs.at(-2) - middle) * [.6, .25, .1][hard], tricky = plan.goals.map(g => KNACK[g.type] || 1), knack = Math.max(...tricky) > 1 ? Math.max(...tricky) : tricky.reduce((a, b) => a + b) / tricky.length;
+    const ease = [1.88 - 1.1 * high, 1.25 - .45 * mid, .95 - .3 * mid][hard], luck = (runs.at(-2) - middle) * [.6, .25, .1][hard], tricky = plan.goals.map(g => KNACK[g.type] || 1), knack = Math.max(...tricky) > 1 ? Math.max(...tricky) : tricky.reduce((a, b) => a + b) / tricky.length;
     const words = Math.max(0, ...plan.goals.map(g => EACH.includes(g.type) ? g.need : 0)) + (hard ? 1 : 2);
     const charm = 1.1 * Math.min(4, partsIn(plan).length) + !!plan.name - (runs.at(-1) - runs[0]) / middle; // Schön ist ein Level, in dem viel Verschiedenes steckt und Glück nicht alles entscheidet
     good.push({charm, plan: {...plan, fuel: Math.min(LONGEST + 8, Math.max(hard ? 8 - hard : stage < 5 ? 12 : Math.round(11 - 4 * mid), runs[0], words, Math.ceil((middle * ease + luck) * knack)))}});
@@ -138,39 +138,39 @@ function* stageSteps(lex, base, stage) {
 }
 function makeStage(lex, base, stage) { const steps = stageSteps(lex, base, stage); for (;;) { const {done, value} = steps.next(); if (done) return value; } }
 /* ---------- Rätsel ----------
-   Ein festes Beet, ein bis drei Wörter, und nichts wächst nach. Alle trockenen Felder müssen gegossen werden, das geht nur mit den richtigen Wörtern.
+   Ein festes Beet, zwei oder drei Züge, und nichts wächst nach. Ein Zug ist ein Wort oder ein angetipptes Extra. Alle trockenen Felder müssen gegossen werden, das geht nur mit den richtigen Wörtern.
    Der Generator legt Buchstaben aus, spielt alle gut lesbaren Wortfolgen durch und merkt sich, welche Felder jede erreicht. Dann sucht er eine besondere aus, am liebsten eine, die erst ein Extra baut und es dann zündet, und trocknet Felder aus, die sonst kaum eine schafft.
    So gibt es immer eine Lösung, und irgendein Wort genügt nicht. way enthält die Lösung: je Zug den Weg des Worts oder das Feld des Extras. */
 const isPuzzle = (base, stage) => { if (stage <= FIRST.length) return FIRST[stage - 1] === "puzzle"; const block = Math.floor(stage / 5); return stage % 5 === 1 + Math.floor(roll(diceOf(base, 23, block)) * 4) && (block % 3 > 0 || stage < 30); }; // Zwischen zwei schweren Leveln liegt meistens eins
 function* puzzleSteps(lex, base, stage) {
-  const words = stage < 9 ? 1 : oneOf(diceOf(base, stage, 5), stage < 25 ? [1, 2, 2] : [2, 2, 3]), good = [];
-  for (let round = 0; round < 60 && good.length < 4; round++) { const plan = yield* riddle(lex, diceOf(base, stage, 900 + round), stage, words); if (plan) good.push(plan); yield; }
+  const turns = stage < 9 ? 2 : oneOf(diceOf(base, stage, 5), stage < 25 ? [2, 2, 3] : [2, 3, 3]), good = [];
+  for (let round = 0; round < 60 && good.length < 4; round++) { const plan = yield* riddle(lex, diceOf(base, stage, 900 + round), stage, turns); if (plan) good.push(plan); yield; }
   return good.length ? good.reduce((a, b) => b.charm > a.charm ? b : a) : null;
 }
-function* riddle(lex, dice, stage, words) {
-  const chance = p => roll(dice) < p, size = oneOf(dice, words > 2 ? [6, 6] : [6, 7]), R = rulesFor(size, "leicht"), own = {...lex, tips: lex.deal.leicht.tips}, wide = size - oneOf(dice, [0, 0, 1]), cells = Array(size * size).fill(HOLE), high = Array.from({length: size}, (_, k) => k < wide ? 3 + Math.floor(roll(dice) * (size > 6 ? 3 : 2)) : 0), tall = Math.max(...high) + 1;
+function* riddle(lex, dice, stage, turns) {
+  const chance = p => roll(dice) < p, size = oneOf(dice, turns > 2 ? [6, 6] : [6, 7]), R = rulesFor(size, "leicht"), own = {...lex, tips: lex.deal.leicht.tips}, wide = size - oneOf(dice, [0, 0, 1]), cells = Array(size * size).fill(HOLE), high = Array.from({length: size}, (_, k) => k < wide ? 3 + Math.floor(roll(dice) * (size > 6 ? 3 : 2)) : 0), tall = Math.max(...high) + 1;
   /* Säulen verschiedener Höhe, darüber freie Felder. Die Buchstaben legt das Spiel selbst so aus, dass Wörter darin stecken. */
   for (let k = 0; k < wide; k++) for (let r = Math.max(0, size - tall); r < size; r++) cells[r * size + k] = size - r > high[k] ? HOLE : null;
   if (cells.filter(l => l === null).length < 18) return null; const deal = R.create(own, Math.floor(roll(dice) * 1e9), {solo: true, trial: true, plan: {stage, fuel: 9, cells, goals: [{type: "long", what: 5, need: 9}]}});
   for (let k = 0; k < wide; k++) for (let r = Math.max(0, size - tall); r < size; r++) if (size - r > high[k]) deal.cells[r * size + k] = EMPTY;
   const letters = c => R.VALUES[deal.cells[c]], some = mingle(dice, deal.cells.flatMap((l, c) => letters(c) ? [c] : [])), low = some.filter(c => c >= size * (size - 2));
   if (stage > 9 && chance(.4)) for (const c of low.slice(0, 2)) deal.cells[c] = ICE[0]; if (stage > FROM.bud && chance(.35)) deal.cells[some.find(c => letters(c)) ?? 0] = BUDS[0]; if (stage > 10 && chance(.25)) { const c = some.find(c => letters(c) && c >= size && deal.cells[c - size] === EMPTY); if (c) deal.cells[c] = WORM; }
-  const field = deal.cells.flatMap((l, c) => l === HOLE || l === EMPTY || l === WORM ? [] : [c]), plan = {stage, size, level: "leicht", cells: deal.cells, goals: [{type: "dry", need: field.length}], dry: field, hard: 0, still: true, fuel: words, ...(deal.cells.some(l => l === WORM || l === BUDS[0]) && {prize: oneOf(dice, [R.ROCKET, R.ROCKET, R.BOMB, R.BOMB, R.STORM])})}, leaves = []; let spent = 0; // prize: das Extra von Raupe und Knospe
+  const field = deal.cells.flatMap((l, c) => l === HOLE || l === EMPTY || l === WORM ? [] : [c]), plan = {stage, size, level: "leicht", cells: deal.cells, goals: [{type: "dry", need: field.length}], dry: field, hard: 0, still: true, fuel: turns, ...(deal.cells.some(l => l === WORM || l === BUDS[0]) && {prize: oneOf(dice, [R.ROCKET, R.ROCKET, R.BOMB, R.BOMB, R.STORM])})}, leaves = []; let spent = 0; // prize: das Extra von Raupe und Knospe
   /* Alle Folgen aus Wörtern und gezündeten Extras. rich: So viel steckt drin, ein selbst gebautes und gezündetes Extra zählt am meisten */
   function* go(state, path, rich) {
-    const extras = state.cells.flatMap((l, c) => R.isExtra(l) ? [[c]] : []), all = [...extras, ...state.fuel > 0 ? R.readable(own.tips, state.cells).filter(p => p.length >= R.MIN_LENGTH) : []]; if (all.length > 40) { spent = 1e9; return; }
+    const extras = state.cells.flatMap((l, c) => R.isExtra(l) ? [[c]] : []), all = [...extras, ...R.readable(own.tips, state.cells).filter(p => p.length >= R.MIN_LENGTH)]; if (all.length > 40) { spent = 1e9; return; }
     for (const step of all) {
       if (spent > 900) return; const s = {...state, cells: [...state.cells], dry: [...state.dry], last: [], goals: state.goals.map(g => ({...g}))}, r = step.length > 1 ? R.play(own, s, step) : R.trigger(own, s, step[0]); if (!r.ok) continue; if (++spent % 24 === 0) yield;
-      const way = [...path, step], n = rich + (step.length > 1 ? .4 * (step.length - 3) + (r.eaten.length > 0) : 3 + r.chain); leaves.push({way, left: new Set(s.dry), rich: n, words: words - s.fuel}); if (!R.won(s) && (s.fuel > 0 || s.cells.some(R.isExtra))) yield* go(s, way, n);
+      const way = [...path, step], n = rich + (step.length > 1 ? .4 * (step.length - 3) + (r.eaten.length > 0) : 3 + r.chain); leaves.push({way, left: new Set(s.dry), rich: n}); if (!R.over(s)) yield* go(s, way, n);
     }
   }
   yield* go(R.create(own, 1, {solo: true, plan}), [], 0); if (spent > 900 || leaves.length < 6) return null;
-  const last = leaves.filter(x => x.words === words).sort((a, b) => b.rich - a.rich).slice(0, 10); let best = null;
+  const last = leaves.filter(x => x.way.length === turns).sort((a, b) => b.rich - a.rich).slice(0, 10); let best = null;
   for (const x of last) {
     const reach = field.filter(c => !x.left.has(c)); if (reach.length < 5) continue; let rivals = leaves.filter(y => !x.way.every((m, i) => m === y.way[i]) && !y.way.every((m, i) => m === x.way[i])), dry = [];
     while (dry.length < Math.min(10, reach.length)) { const c = reach.filter(c => !dry.includes(c)).map(c => [rivals.filter(y => !y.left.has(c)).length, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; dry.push(c[1]); rivals = rivals.filter(y => !y.left.has(c[1])); if (!rivals.length && dry.length > 4) break; }
-    const first = new Set(rivals.map(y => String(y.way[0]))); first.add(String(x.way[0])); if (rivals.some(y => y.words < words) || rivals.length > 2 + leaves.length / 40 || first.size > 2) continue; // Mit weniger Wörtern geht es nicht, und höchstens zwei Anfänge führen ans Ziel
-    const {way, rich} = leaves.filter(y => y.way.every((m, i) => m === x.way[i]) && !dry.some(c => y.left.has(c))).reduce((a, b) => b.way.length < a.way.length ? b : a), used = way.filter(m => m.length > 1).length, charm = rich - rivals.length * .3 + partsIn(plan).length; if (used === words && (!best || charm > best.charm)) best = {charm, dry, way}; // way: ohne überflüssige Züge am Ende
+    const first = new Set(rivals.map(y => String(y.way[0]))); first.add(String(x.way[0])); if (rivals.some(y => y.way.length < turns) || rivals.length > 2 + leaves.length / 40 || first.size > 2) continue; // Mit weniger Zügen geht es nicht, und höchstens zwei Anfänge führen ans Ziel
+    const {way, rich} = x, charm = rich - rivals.length * .3 + partsIn(plan).length; if (!leaves.some(y => y.way.length < turns && !dry.some(c => y.left.has(c))) && (!best || charm > best.charm)) best = {charm, dry, way}; // Kein Zug am Ende ist überflüssig
   }
   return best && best.charm > 3 ? {...plan, dry: best.dry, goals: [{type: "dry", need: best.dry.length}], way: best.way, charm: best.charm} : null;
 }
@@ -180,7 +180,7 @@ const HELP = [{most: .45, gifts: 4}, {most: .24, gifts: 2}, {most: .18, gifts: 1
 const needOf = (type, cells) => cells.filter(HURDLES[type]).reduce((n, l) => n + (type === "gnome" ? 1 + GNOMES.indexOf(l) : 1), 0); // Beim Wichtel zählt jedes Leben
 function softer(plan, tries) {
   if (!tries) return plan;
-  if (plan.still) { // Rätsel: ein trockenes Feld weniger, zuerst die kniffligsten, jedes dritte Mal stattdessen ein Wort mehr
+  if (plan.still) { // Rätsel: ein trockenes Feld weniger, zuerst die kniffligsten, jedes dritte Mal stattdessen ein Zug mehr
     const n = plan.dry.length, off = Math.min(n - 1, tries - Math.floor(tries / 3)), dry = plan.dry.slice(off); return {...plan, dry, goals: [{...plan.goals[0], need: dry.length}], fuel: plan.fuel + Math.floor(tries / 3)};
   }
   const {most, gifts} = HELP[plan.hard], cells = [...plan.cells], thick = c => (layersOf(cells[c])?.indexOf(cells[c]) || 0) + 1, order = mingle(diceOf(plan.stage, 31), cells.map((_, c) => c));
