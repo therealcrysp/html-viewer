@@ -57,6 +57,7 @@ function readKey() { const key = $("key").value.trim(), good = !key || KEY.test(
 $("key").oninput = () => { if (!$("key-error").hidden || KEY.test($("key").value.trim())) readKey(); }; $("key").onchange = readKey; $("key").onkeydown = e => { if (e.key === "Enter") $("key").blur(); };
 $("maps").onchange = e => { settings.maps = e.target.value; save(); };
 $("settings").addEventListener("close", () => {
+  if (kitKey && kitKey !== (settings.google ? settings.key : "")) return location.reload(); // Googles Baustein behält seinen Schlüssel, bis die Seite neu lädt
   drawPrivacy(); const next = waiting; if (!$("results").hidden) { if (!sample && before !== source() + settings.key) { found = {}; show(); } return; }
   if (next && source() && (!next.address || settings.address)) { waiting = null; next.next(); }
 });
@@ -74,5 +75,5 @@ $("locate").onclick = locate; $("demo").onclick = () => begin(null, T.samplePlac
 $("address-form").onsubmit = e => { e.preventDefault(); $("address").blur(); goToAddress(); };
 $("back").onclick = () => { turn++; position = null; found = {}; batch = []; $("list").replaceChildren(); $("results").hidden = true; $("start").hidden = false; scrollTo(0, 0); $("locate").focus({preventScroll: true}); };
 $("open-settings").onclick = $("need-go").onclick = openSettings;
-for (const id of ["settings", "details"]) sheet($(id)); $("details").addEventListener("close", () => { shown = null; });
+for (const id of ["settings", "details"]) sheet($(id));
 drawPrivacy();

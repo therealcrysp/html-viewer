@@ -87,9 +87,8 @@ test("Adresse: nur Nominatim bekommt die Herkunft der Website", async () => {
 test("Die Hosts in net, Sicherheitsrichtlinie und suche.js stimmen überein", () => {
   const net = JSON.parse(read("index.html").match(/id: "umdieecke".*?net: (\[[^\]]*\])/)[1]).sort();
   const rule = read("umdieecke/index.html").match(/Content-Security-Policy" content="([^"]+)"/)[1], csp = [...rule.matchAll(/https:\/\/([^\s;]+)/g)].map(m => m[1]).sort();
-  /* Bilder von Google nennt nicht suche.js, sondern photoLink in orte.js. Er prüft jede Adresse, bevor sie in die Seite kommt. */
-  const used = [...read("umdieecke/suche.js").matchAll(/https:\/\/([a-z\d.-]+)/g)].map(m => m[1]).concat(read("umdieecke/orte.js").match(/u\.host === "([^"]+)"/)[1]);
-  assert.deepEqual(csp, net); assert.deepEqual([...new Set(used)].sort(), net);
+  const used = [...read("umdieecke/suche.js").matchAll(/https:\/\/([a-z\d.-]+)/g)].map(m => m[1]).concat("lh3.googleusercontent.com"); // Von dort holt Googles Baustein seine Bilder
+  assert.deepEqual([...new Set(csp)], net); assert.deepEqual([...new Set(used)].sort(), net);
 });
 
 test("Die Fassung ist in angaben.js und im Launcher dieselbe", () => {

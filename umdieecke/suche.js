@@ -1,6 +1,6 @@
 "use strict";
 /* ---------- Suche ----------
-   Nur diese Datei spricht mit anderen Servern. Jede Anfrage geht durch ask() und nur hinaus, wenn ihr Schalter an ist. */
+   Nur diese Datei spricht mit anderen Servern. Jede Anfrage geht durch ask() und nur hinaus, wenn ihr Schalter an ist. Googles Baustein lädt loadKit() unter derselben Bedingung. */
 class SearchError extends Error {}
 async function ask(service, url, {fails = T.searchFailed, ...options} = {}) {
   if (!settings[service]) throw new SearchError(T.isOff);
@@ -27,26 +27,32 @@ async function searchOsm(at) {
   return {places: fromOsm(data), full: []};
 }
 
-const GOOGLE = "https://places.googleapis.com/v1/", FIELDS = ["id", "displayName", "location", "shortFormattedAddress", "primaryTypeDisplayName", "rating", "userRatingCount", "priceLevel", "currentOpeningHours", "websiteUri", "nationalPhoneNumber"];
-async function askGoogle(path, fields, body) {
-  try { return await ask("google", GOOGLE + path, {method: body ? "POST" : "GET", headers: {"X-Goog-Api-Key": settings.key, ...fields && {"X-Goog-FieldMask": fields}, ...body && {"Content-Type": "application/json"}}, body: body && JSON.stringify(body)}); }
+const GOOGLE = "https://places.googleapis.com/v1/places:searchNearby", FIELDS = ["id", "displayName", "location", "shortFormattedAddress", "primaryTypeDisplayName", "rating", "userRatingCount", "priceLevel", "currentOpeningHours", "websiteUri", "nationalPhoneNumber"];
+async function askGoogle(body) {
+  try { return await ask("google", GOOGLE, {method: "POST", headers: {"X-Goog-Api-Key": settings.key, "X-Goog-FieldMask": FIELDS.map(f => `places.${f}`).join(), "Content-Type": "application/json"}, body: JSON.stringify(body)}); }
   catch (e) { if (e.status) e.message = e.status === 429 ? T.googleLimit : e.status < 500 ? T.googleRefused : T.searchFailed; throw e; }
 }
 /* Je Art die beliebtesten und die nächsten, weil Google je Anfrage höchstens 20 nennt. Erst die beliebten in Googles Reihenfolge, dann was noch fehlt. */
 async function searchGoogle(at) {
-  const mask = FIELDS.map(f => `places.${f}`).join(), circle = {center: {latitude: at.lat, longitude: at.lng}, radius: reach(MINUTES.at(-1))};
+  const circle = {center: {latitude: at.lat, longitude: at.lng}, radius: reach(MINUTES.at(-1))};
   const kinds = await Promise.all(Object.keys(KINDS).map(async type => {
-    const answers = await Promise.all(["POPULARITY", "DISTANCE"].map(rankPreference => askGoogle("places:searchNearby", mask, {...KINDS[type].google, maxResultCount: 20, rankPreference, languageCode: LANG, locationRestriction: {circle}})));
+    const answers = await Promise.all(["POPULARITY", "DISTANCE"].map(rankPreference => askGoogle({...KINDS[type].google, maxResultCount: 20, rankPreference, languageCode: LANG, locationRestriction: {circle}})));
     const [popular, near] = answers.map(data => fromGoogle(data, type)), known = new Set(popular.map(p => p.id));
     return {type, places: [...popular, ...near.filter(p => !known.has(p.id))], full: answers.some(data => listOf(data.places).length >= 20)};
   }));
   return {places: kinds.flatMap(k => k.places), full: kinds.filter(k => k.full).map(k => k.type)};
 }
-/* Kostet bei Google extra, deshalb erst auf Wunsch */
-async function loadMore(id) {
-  const more = moreFromGoogle(await askGoogle(`places/${id}?languageCode=${LANG}`, "photos,reviews,editorialSummary"));
-  more.photos = (await Promise.all(more.photos.map(async p => ({...p, url: photoLink((await askGoogle(`${p.name}/media?maxWidthPx=800&skipHttpRedirect=true`).catch(() => ({}))).photoUri)})))).filter(p => p.url);
-  return more;
+/* Fotos und Bewertungen zeigt Googles eigener Baustein „Places UI Kit“. Mit dem kostenlosen Demo-Schlüssel gibt es sie nur dort, die Places API lässt sie dann einfach weg.
+   Sein Skript kommt erst auf Wunsch, fragt selbst weiter bei Google an und holt die Bilder von lh3.googleusercontent.com. Es nimmt je Seitenaufruf nur einen Schlüssel an, kitKey merkt sich welchen. */
+let kit = null, kitKey = "";
+function loadKit() {
+  if (source() !== "google") return Promise.reject(new SearchError(T.isOff));
+  return kit ||= new Promise((ok, no) => {
+    /* Im Launcher öffnen sich die Links im Baustein sonst nicht, weil er sie in verschlossenen Schatten legt */
+    const attach = Element.prototype.attachShadow; Element.prototype.attachShadow = function (o) { return attach.call(this, {...o, mode: "open"}); };
+    kitKey = settings.key; window.kitReady = () => google.maps.importLibrary("places").then(ok, no); setTimeout(no, 20000);
+    const s = document.createElement("script"); s.onerror = no; s.src = `https://maps.googleapis.com/maps/api/js?${new URLSearchParams({key: kitKey, loading: "async", language: LANG, v: "weekly", callback: "kitReady"})}`; document.head.append(s);
+  }).catch(() => { kit = null; throw new SearchError(T.kitFailed); });
 }
 
 /* Ist Google an, gilt nur Google. Ohne Schlüssel wird dann gar nicht gesucht. */

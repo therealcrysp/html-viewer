@@ -109,10 +109,18 @@ Object.assign(T, {
   always: "Rund um die Uhr",
   startRoute: "Route starten",
   loadMore: "Fotos und Bewertungen laden",
-  loadMoreNote: "Zählt zu deinem Google-Kontingent.",
+  loadMoreNote: "Dafür wird ein Baustein von Google geladen. Das zählt zu deinem Google-Kontingent.",
   loading: "Wird geladen …",
-  nothingMore: "Für dieses Lokal gibt es keine Fotos und Bewertungen.",
-  photoBy: name => `Foto: ${name}`,
+
+  kitFailed: paragraph`
+    Der Baustein von Google lädt nicht. Prüfe deine Internetverbindung oder versuche es später noch
+    einmal.
+  `,
+
+  kitRefused: paragraph`
+    Google zeigt Fotos und Bewertungen gerade nicht. Prüfe, ob der Schlüssel stimmt und „Places UI Kit“
+    dafür eingeschaltet ist. Vielleicht ist auch das Tageslimit erreicht.
+  `,
 
   // So kürzt OpenStreetMap die Tage ab, links steht die Abkürzung
   days: {
@@ -217,15 +225,15 @@ Object.assign(T, {
   keyHow: "So bekommst du einen Schlüssel",
 
   keyTry: paragraph`
-    Zum Ausprobieren: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Damit fehlen
-    Bewertungen und Fotos von Nutzern, und die Zahl der Abfragen pro Tag ist begrenzt.
+    Am einfachsten: Der kostenlose Demo-Schlüssel braucht keine Zahlungsdaten. Fotos und Bewertungen
+    lädst du damit in den Einzelheiten eines Lokals. Die Zahl der Abfragen pro Tag ist begrenzt.
   `,
 
   keyTryLink: "Demo-Schlüssel holen",
-  keyFull: "Mit Fotos und Bewertungen:",
+  keyFull: "Für mehr Abfragen pro Tag:",
   keyStep1: "Lege in der Google Cloud Console ein Projekt mit Rechnungskonto an.",
-  keyStep2: "Schalte dort „Places API (New)“ ein.",
-  keyStep3: "Erstelle einen API-Schlüssel und beschränke ihn auf diesen Dienst, aber nicht auf Webseiten.",
+  keyStep2: "Schalte dort „Places API (New)“, „Maps JavaScript API“ und „Places UI Kit“ ein.",
+  keyStep3: "Erstelle einen API-Schlüssel und beschränke ihn auf diese Dienste, aber nicht auf Webseiten.",
   keyStep4: "Setze ein Tageslimit, damit keine unerwarteten Kosten entstehen.",
   keyFullLink: "Google Cloud Console öffnen",
   route: "Route",
