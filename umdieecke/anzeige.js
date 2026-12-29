@@ -27,9 +27,33 @@ const dots = (...parts) => parts.flat().flatMap((p, i) => i ? [" · ", p] : [p])
 const hoursOf = p => p.week.length ? p.week : p.hours.split(";").map(r => r.trim()).filter(Boolean).map(r => r.replace(/^24\/7$/, T.always).replace(/\b(?:Mo|Tu|We|Th|Fr|Sa|Su|PH|SH|off|closed)\b/g, d => T.days[d]).replace(/,(?=\S)/g, ", "));
 
 function card(p) {
-  const pic = el("span", {className: `pic ${p.type}`}, sign(p.type)), facts = dots(ratingOf(p), p.price ? "€".repeat(p.price) : [], kindText(p));
+  const google = p.by === "google", pic = el("span", {className: `pic ${p.type}${google ? " photo" : ""}`}, sign(p.type)), facts = dots(ratingOf(p), p.price ? "€".repeat(p.price) : [], kindText(p));
   const b = el("button", {type: "button", className: "card"}, pic, el("span", {className: "text"}, el("b", {textContent: p.name}), el("span", {className: "facts"}, ...facts), el("span", {className: "walk"}, sign("walk"), ...dots(walkText(p.meters), stateOf(p)))));
-  b.onclick = () => openDetails(p); return b;
+  b.onclick = () => openDetails(p); const item = el("div", {className: "item"}, b); if (!google) return item;
+  /* Das Bild liegt über dem Symbol. Ein Tipp darauf öffnet die Einzelheiten, nur Googles eigene Knöpfe behalten ihre Wirkung */
+  item.onclick = e => { if (!e.composedPath().some(n => n.matches?.("a, button, dialog"))) openDetails(p); };
+  const view = found.photos?.get(p.id); if (view) item.append(view); else { item.fill = () => preview(p, item); watcher.observe(item); }
+  return item;
+}
+
+/* ---------- Vorschaubilder ----------
+   Jedes kostet eine Abfrage bei Google. Deshalb erst, wenn die Karte kurz zu sehen ist, und je Lokal nur einmal bis zur nächsten Suche. */
+const watcher = new IntersectionObserver(entries => { for (const {target, isIntersecting} of entries) { clearTimeout(target.timer); if (isIntersecting) target.timer = setTimeout(() => { watcher.unobserve(target); target.fill(); }, 300); } });
+function kitView(tag, id, parts) { const place = el("gmp-place-details-place-request"); place.setAttribute("place", id); return el(tag, {}, place, ...parts.map(k => el(`gmp-place-${k}`))); }
+/* Google bietet keine Fassung nur mit Bild. „Google Maps“ mit dem Knopf daneben muss sichtbar bleiben, weg sind nur Link, Linie und Ränder. Heißen sie dort einmal anders, sind sie wieder da. */
+const ONLY_PHOTO = ".actions-main, hr { display: none !important; } .basic-info { padding: 0 !important; } .basic-info gmp-internal-attribution { margin: 0 !important; }";
+async function preview(p, item) {
+  const mine = found, fail = e => { if (mine === found && !mine.noPhotos) toast(e.message); mine.noPhotos = true; }; if (mine.noPhotos) return; // Lehnt Google einmal ab, wird nicht weiter gefragt
+  try { await loadKit(); } catch (e) { return fail(e); }
+  if (mine !== found || !item.isConnected) return;
+  const view = kitView("gmp-place-details-compact", p.id, ["media", "attribution"]); (mine.photos ||= new Map()).set(p.id, view);
+  view.addEventListener("gmp-error", () => fail(new SearchError(T.kitRefused)));
+  view.addEventListener("gmp-load", () => { view.shadowRoot.append(el("style", {textContent: ONLY_PHOTO})); requestAnimationFrame(() => {
+    /* Ohne Foto malt Google ein graues Muster, dann bleibt lieber unser Symbol */
+    const inside = view.querySelector("gmp-place-media").shadowRoot?.querySelector("gmp-internal-collage")?.shadowRoot, look = () => view.classList.toggle("ready", !inside?.querySelector(".default-image"));
+    look(); if (inside) new MutationObserver(look).observe(inside, {childList: true, subtree: true});
+  }); });
+  item.append(view);
 }
 
 /* ---------- Einzelheiten ---------- */
@@ -56,7 +80,7 @@ function moreButton(p) {
     b.disabled = true; b.textContent = T.loading;
     try {
       await loadKit(); if (!box.isConnected) return;
-      const place = el("gmp-place-details-place-request"), view = el("gmp-place-details", {}, place, ...KIT.map(k => el(`gmp-place-${k}`))); place.setAttribute("place", p.id); view.querySelector("gmp-place-media").setAttribute("lightbox-preferred", "");
+      const view = kitView("gmp-place-details", p.id, KIT); view.querySelector("gmp-place-media").setAttribute("lightbox-preferred", "");
       await new Promise((ok, no) => { view.addEventListener("gmp-load", ok); view.addEventListener("gmp-error", () => no(new SearchError(T.kitRefused))); box.replaceChildren(view); }); p.kit = view;
     } catch (e) { b.disabled = false; b.textContent = T.loadMore; box.replaceChildren(el("p", {className: "error", role: "alert", textContent: e instanceof SearchError ? e.message : T.kitFailed}), b, note); }
   };

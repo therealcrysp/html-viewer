@@ -70,7 +70,7 @@ $("rank").append(new Option(T.byPopularity, "POPULARITY"), new Option(T.byDistan
 $("types").onclick = e => { if (e.target.value) { settings.type = e.target.value; save(); show(); } };
 $("minutes").onclick = e => { if (e.target.value) { settings.minutes = +e.target.value; save(); show(); } };
 $("rank").onchange = e => { settings.rank = e.target.value; save(); show(); };
-$("retry").onclick = show; $("more").onclick = () => { const n = $("list").childElementCount; addCards(); $("list").children[n]?.focus({preventScroll: true}); };
+$("retry").onclick = show; $("more").onclick = () => { const n = $("list").childElementCount; addCards(); $("list").children[n]?.firstElementChild.focus({preventScroll: true}); };
 $("locate").onclick = locate; $("demo").onclick = () => begin(null, T.samplePlace);
 $("address-form").onsubmit = e => { e.preventDefault(); $("address").blur(); goToAddress(); };
 $("back").onclick = () => { turn++; position = null; found = {}; batch = []; $("list").replaceChildren(); $("results").hidden = true; $("start").hidden = false; scrollTo(0, 0); $("locate").focus({preventScroll: true}); };

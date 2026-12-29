@@ -10,13 +10,19 @@ const osm = (id, amenity, name, walk) => ({type: "node", id, lat: north(walk), l
 const ELEMENTS = [osm(1, "restaurant", "Fern 520", 520), osm(2, "restaurant", "Mittel 390", 390), osm(3, "restaurant", "Nah 150", 150), osm(4, "cafe", "Café Eins", 200), osm(5, "cafe", "Café Zwei", 700), osm(6, "fast_food", "Imbiss Eins", 300)];
 const google = (id, name, walk, count) => ({id, displayName: {text: name}, location: {latitude: north(walk), longitude: HERE.longitude}, rating: 4.5, userRatingCount: count});
 
-/* Googles Baustein, soweit die App ihn nutzt: fragt nach den Einzelheiten und zeigt Foto und Bewertung in verschlossenem Schatten. Mit WRONG lehnt er ab, wie das echte Skript bei einem falschen Schlüssel */
+/* Googles Baustein, soweit die App ihn nutzt: fragt nach den Einzelheiten und zeigt Foto und Bewertung in verschlossenem Schatten, in der kleinen Fassung nur das Foto. g2 hat keins. Mit WRONG lehnt er ab, wie das echte Skript bei einem falschen Schlüssel */
 const WRONG = "AIza-Falscher_Schluessel_012345";
 const KIT = `const key = new URL(document.currentScript.src).searchParams.get("key"); window.google = {maps: {importLibrary: async () => {
   customElements.define("gmp-place-details", class extends HTMLElement { async connectedCallback() {
     if (this.shown) return; this.shown = true; const id = this.querySelector("gmp-place-details-place-request").getAttribute("place"), has = k => this.querySelector("gmp-place-" + k);
     await fetch("https://places.googleapis.com/$rpc/google.maps.places.v1.Places/GetPlace", {method: "POST", headers: {"X-Goog-Api-Key": key}, body: id}); if (key === "${WRONG}") return this.dispatchEvent(new Event("gmp-error"));
     this.attachShadow({mode: "closed"}).innerHTML = (has("media") ? '<img src="https://lh3.googleusercontent.com/bild">' : "") + (has("reviews") ? '<article>Sehr gut</article><a href="https://maps.google.com/?cid=1" target="_blank">Google</a>' : ""); this.dispatchEvent(new Event("gmp-load"));
+  } });
+  customElements.define("gmp-place-details-compact", class extends HTMLElement { async connectedCallback() {
+    if (this.shown) return; this.shown = true; const id = this.querySelector("gmp-place-details-place-request").getAttribute("place");
+    await fetch("https://places.googleapis.com/$rpc/google.maps.places.v1.Places/GetPlace", {method: "POST", headers: {"X-Goog-Api-Key": key}, body: "klein " + id}); if (key === "${WRONG}") return this.dispatchEvent(new Event("gmp-error"));
+    const inner = this.querySelector("gmp-place-media").attachShadow({mode: "closed"}).appendChild(document.createElement("gmp-internal-collage")).attachShadow({mode: "closed"}); inner.innerHTML = id === "g2" ? '<svg class="default-image"></svg>' : '<img src="https://lh3.googleusercontent.com/bild" style="display: block; width: 112px; height: 75px">';
+    this.attachShadow({mode: "closed"}).innerHTML = '<slot></slot><div class="actions-main"><a href="https://maps.google.com/?cid=1">Maps</a></div><gmp-internal-attribution><span>Google Maps</span><button>i</button></gmp-internal-attribution>'; this.dispatchEvent(new Event("gmp-load"));
   } });
 }}}; window[new URL(document.currentScript.src).searchParams.get("callback")]();`;
 
@@ -43,7 +49,7 @@ function answer(request) {
     await context.route(u => u.hostname !== "localhost", route => { const r = route.request(); sent.push({method: r.method(), url: r.url(), headers: r.headers(), body: r.postData() || ""}); return route.fulfill(answer(r)); });
     const page = await context.newPage(); page.setDefaultTimeout(8000); page.on("pageerror", e => problems.push(e.message)); page.on("download", d => downloads.push(d.url())); await page.goto(url + start);
     const to = host => sent.filter(r => new URL(r.url).host === host);
-    return {context, page, sent, overpass: () => to("overpass.private.coffee"), nominatim: () => to("nominatim.openstreetmap.org"), google: () => to("places.googleapis.com"), kit: () => to("maps.googleapis.com")};
+    return {context, page, sent, overpass: () => to("overpass.private.coffee"), nominatim: () => to("nominatim.openstreetmap.org"), google: () => to("places.googleapis.com").filter(r => r.url.endsWith(":searchNearby")), details: () => to("places.googleapis.com").filter(r => r.url.endsWith("/GetPlace")).map(r => r.body), kit: () => to("maps.googleapis.com")};
   }
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
   const flip = async (app, ...ids) => { await app.locator("#open-settings").click(); for (const id of ids) await app.locator("label.switch", {has: app.locator(`#${id}`)}).click(); };
@@ -92,19 +98,37 @@ function answer(request) {
       for (const r of google()) { assert.equal(r.headers["x-goog-api-key"], KEY); assert.match(r.body, /"latitude":52\.52,"longitude":13\.41\}/); assert.doesNotMatch(r.url + r.body, /13\.405/); }
       assert.deepEqual(await names(page), ["Beliebt 400", "Nahe 100"]); await page.selectOption("#rank", "DISTANCE"); assert.deepEqual(await names(page), ["Nahe 100", "Beliebt 400"]);
       for (const value of ["POPULARITY", "DISTANCE", "POPULARITY"]) await page.selectOption("#rank", value);
-      await page.locator("#types button", {hasText: "Cafés"}).click(); await page.locator("#types button", {hasText: "Restaurants"}).click(); await page.locator("#minutes button", {hasText: "5 Min."}).first().click(); await listed(page); await settle(page); assert.equal(sent.length, 6, "Filter und Sortierung fragen nicht neu");
-      assert.ok(sent.every(r => r.headers["x-goog-api-key"] === KEY && !r.url.includes(KEY)));
+      await page.locator("#types button", {hasText: "Cafés"}).click(); await page.locator("#types button", {hasText: "Restaurants"}).click(); await page.locator("#minutes button", {hasText: "5 Min."}).first().click(); await listed(page); await settle(page); assert.equal(google().length, 6, "Filter und Sortierung fragen nicht neu");
+      assert.ok(google().every(r => r.headers["x-goog-api-key"] === KEY && !r.url.includes(KEY)));
     },
-    async "Fotos und Bewertungen kommen auf Wunsch aus Googles Baustein"() {
-      const {page, google, kit} = await device(); await flip(page, "google"); await page.fill("#key", WRONG); await page.press("#key", "Enter"); await shut(page); await page.click("#locate"); await listed(page); const card = page.locator("#list .card").first();
-      await card.click(); await settle(page); assert.equal(kit().length, 0, "Erst auf Wunsch"); await page.click("#extra button"); await page.locator("#extra .error").waitFor(); assert.match(await text(page, "#extra .error"), /Schlüssel stimmt/); await shot(page, "baustein-abgelehnt");
+    async "Vorschaubilder: je Lokal eine Abfrage, ohne Foto das Symbol, ein Tipp öffnet die Einzelheiten"() {
+      const {page, details, kit} = await device(); await flip(page, "google"); await page.fill("#key", KEY); await page.press("#key", "Enter"); await shut(page); await page.click("#locate"); await listed(page);
+      const view = page.locator("#list gmp-place-details-compact"); await page.locator("#list .ready").waitFor(); await until(() => details().length === 2); await settle(page); assert.deepEqual(details().sort(), ["klein g1", "klein g2"]); assert.equal(kit().length, 1);
+      assert.equal(await page.locator("#list .ready").count(), 1); assert.ok(await page.locator("#list .pic").nth(1).isVisible(), "Ohne Foto bleibt das Symbol"); assert.ok(await view.first().locator("gmp-internal-attribution").isVisible()); assert.ok(await view.first().locator("a").isHidden()); await shot(page, "vorschaubilder"); await fits(page, "Vorschaubilder");
+      await view.first().locator("img").click(); await page.locator("#details[open]").waitFor(); assert.equal(await text(page, "#details-title"), "Beliebt 400"); await page.click("#details [data-close]"); await page.locator("#details").waitFor({state: "hidden"});
+      await view.first().locator("button").click(); await settle(page); assert.ok(await page.locator("#details").isHidden(), "Googles Knopf gehört Google");
+      await page.selectOption("#rank", "DISTANCE"); await page.locator("#types button", {hasText: "Cafés"}).click(); await page.locator("#types button", {hasText: "Restaurants"}).click(); await page.locator("#list .ready").waitFor(); await page.waitForTimeout(800); assert.equal(details().length, 2, "Filter und Sortierung laden keine Bilder neu");
+      await page.click("#back"); await page.click("#locate"); await until(() => details().length === 4);
+    },
+    async "Vorschaubilder erst beim Hinscrollen, nach einer Ablehnung keine weiteren und nur eine Meldung"() {
+      for (const [key, seen] of [[KEY, 20], [WRONG, 0]]) {
+        const {context, page, details} = await device(); await context.route(/searchNearby/, r => r.fulfill({status: 200, headers: {"access-control-allow-origin": "*"}, contentType: "application/json", body: JSON.stringify({places: r.request().postDataJSON().includedTypes ? Array.from({length: 20}, (_, i) => google(`p${i}`, `Lokal ${i}`, 100 + i, 99 - i)) : []})}));
+        await flip(page, "google"); await page.fill("#key", key); await page.press("#key", "Enter"); await shut(page); await page.click("#locate"); await listed(page); await page.waitForTimeout(1200); const first = details().length; assert.ok(first > 0 && first < 7, `Zuerst nur, was zu sehen ist: ${first}`);
+        if (!seen) { assert.match(await text(page, "#toast"), /Tageslimit/); await page.evaluate(() => { document.getElementById("toast").hidden = true; }); }
+        for (let i = 0; i < 20; i++) { await page.locator("#list .item").nth(i).scrollIntoViewIfNeeded(); await page.waitForTimeout(400); } assert.equal(details().length, seen || first);
+        if (!seen) { assert.ok(await page.locator("#toast").isHidden(), "Nur eine Meldung"); assert.ok(await page.locator("#list .pic").last().isVisible()); }
+      }
+    },
+    async "Mehr Fotos und Bewertungen kommen auf Wunsch aus Googles Baustein"() {
+      const {page, details, kit} = await device(), large = () => details().filter(b => !b.startsWith("klein")); await flip(page, "google"); await page.fill("#key", WRONG); await page.press("#key", "Enter"); await shut(page); await page.click("#locate"); await listed(page); const card = page.locator("#list .card").first();
+      await card.click(); await settle(page); assert.equal(large().length, 0, "Erst auf Wunsch"); await page.click("#extra button"); await page.locator("#extra .error").waitFor(); assert.match(await text(page, "#extra .error"), /Schlüssel stimmt/); await shot(page, "baustein-abgelehnt");
       await page.click("#details [data-close]"); await page.locator("#details").waitFor({state: "hidden"}); await flip(page); await page.fill("#key", KEY); await page.press("#key", "Enter"); await page.click("#settings [data-close]"); await page.locator("#start").waitFor(); // Ein neuer Schlüssel gilt erst nach dem Neuladen
       await page.click("#locate"); await card.click(); await page.click("#extra button"); await page.locator("#extra article").waitFor(); await page.waitForFunction(() => document.querySelector("#extra gmp-place-details").shadowRoot.querySelector("img").naturalWidth); await shot(page, "baustein");
-      assert.equal(kit().length, 2); const q = new URL(kit()[1].url).searchParams; assert.equal(q.get("key"), KEY); assert.equal(q.get("language"), "de"); assert.equal(kit()[1].headers.referer, undefined); assert.equal(google().at(-1).body, "g1"); const n = google().length;
-      await page.click("#details [data-close]"); await page.locator("#details").waitFor({state: "hidden"}); await card.click(); await page.locator("#extra article").waitFor(); await settle(page); assert.equal(google().length, n, "Einmal geladen, bleibt es da");
+      assert.equal(kit().length, 2); const q = new URL(kit()[1].url).searchParams; assert.equal(q.get("key"), KEY); assert.equal(q.get("language"), "de"); assert.equal(kit()[1].headers.referer, undefined); assert.equal(large().at(-1), "g1"); const n = large().length;
+      await page.click("#details [data-close]"); await page.locator("#details").waitFor({state: "hidden"}); await card.click(); await page.locator("#extra article").waitFor(); await settle(page); assert.equal(large().length, n, "Einmal geladen, bleibt es da");
     },
     async "Lädt Googles Skript nicht, steht da warum"() {
-      const {context, page} = await device(); await context.route(/maps\.googleapis/, r => r.abort()); await flip(page, "google"); await page.fill("#key", KEY); await page.press("#key", "Enter"); await shut(page); await page.click("#locate"); await listed(page);
+      const {context, page} = await device(); await context.route(/maps\.googleapis/, r => r.abort()); await flip(page, "google"); await page.fill("#key", KEY); await page.press("#key", "Enter"); await shut(page); await page.click("#locate"); await listed(page); await page.locator("#toast").waitFor(); assert.match(await text(page, "#toast"), /Baustein von Google lädt nicht/);
       await page.click("#list .card"); await page.click("#extra button"); await page.locator("#extra .error").waitFor(); assert.match(await text(page, "#extra .error"), /Baustein von Google lädt nicht/); assert.ok(await page.locator("#extra button").isEnabled());
     },
     async "A11: Russisch und Deutsch nach der Gerätesprache"() {
