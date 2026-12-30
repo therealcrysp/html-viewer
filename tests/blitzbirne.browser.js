@@ -80,7 +80,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
       });
       await step("Als Standardapp im App-Launcher", async () => {
         const p = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, locale: "de-DE"}).then(c => c.newPage()); p.on("pageerror", e => problems.push(`Launcher ${e.message}`)); await p.goto(url); await p.locator("#more").waitFor(); await shot(p, "launcher"); await p.locator("#offers .standard", {hasText: "Blitzbirne"}).click();
-        const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#gallery [data-key='legs']").click(); await app.locator("#card").click({timeout: 15000}); await app.locator("#scene .option").first().waitFor(); await wait(500); await shot(p, "launcher-spiel");
+        const app = p.frameLocator("#frame iframe").frameLocator("iframe"); await app.locator("#solo-go").click(); await app.locator("#gallery [data-key='legs']").click(); await app.locator("#scene .option").first().waitFor(); await wait(500); await shot(p, "launcher-spiel");
         await app.locator("#menu").click(); await app.locator("#lengths input[value='10']").evaluate(e => e.click()); await wait(400); await grip(p); await p.click("#menu-home"); await p.locator(".app", {hasText: "Blitzbirne"}).click(); await app.locator("#solo-go").click(); assert.equal(await app.locator("#lengths input:checked").getAttribute("value"), "10", "Gemerkt über das Schließen hinaus");
         assert.equal(+source("index.html").match(/file: "Blitzbirne\.html".*?version: (\d+)/)[1], game, "Fassung in beiden Dateien gleich"); await p.context().close();
       });
