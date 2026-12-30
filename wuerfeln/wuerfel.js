@@ -6,6 +6,7 @@ const Dice = (() => {
   const FRONT = ["rotateX(0deg)", "rotateY(-90deg)", "rotateX(-90deg)", "rotateX(90deg)", "rotateY(90deg)", "rotateY(180deg)"];
   const TILT = [-9, 7, -4, 11, -7], SHAKE = 350, STAGGER = 70, FALL = 750, CARRY = 80;
   let shown = null, rolling = null;
+  let line = []; // Behaltene Würfel in der Reihenfolge, in der sie in die Ablage kamen
 
   const pips = (tag, className, value) => {
     const side = make(tag, className);
@@ -31,7 +32,7 @@ const Dice = (() => {
   /* Wohin der Würfel gehört, gemessen im Brett */
   function spot(g, i, where) {
     const list = where === "table" ? "#felt > i" : where === "kept" ? "#tray i" : g.rolls > 0 ? "#rim > i" : "#cup";
-    const target = document.querySelectorAll(list)[where === "cup" && !g.rolls ? 0 : i];
+    const target = document.querySelectorAll(list)[where === "cup" && !g.rolls ? 0 : where === "kept" ? line.indexOf(i) : i];
     const box = $("board").getBoundingClientRect(), to = target.getBoundingClientRect(), die = dice[i];
     return {x: to.left + to.width / 2 - box.left - die.offsetWidth / 2, y: to.top + to.height / 2 - box.top - die.offsetHeight / 2,
       turn: where === "table" ? TILT[(i + g.toss) % 5] : 0};
@@ -41,6 +42,9 @@ const Dice = (() => {
   function layout(g) {
     if (!$("board").offsetWidth) return;
     const place = shownPlace(g);
+    /* Die Ablage füllt sich von links, ohne Lücken */
+    line = line.filter(i => place[i] === "kept");
+    place.forEach((spot, i) => { if (spot === "kept" && !line.includes(i)) line.push(i); });
     /* Beim Zuschauen wandern die behaltenen Würfel nacheinander in die Ablage, so sieht man die Entscheidung */
     let carried = 0;
     dice.forEach((die, i) => {
@@ -96,6 +100,7 @@ const Dice = (() => {
     const loudHere = solo || mine(g);
     if (calm.matches || !visible) { if (visible && loudHere) sound.hit(); return; }
     if (loudHere) sound.shake();
+    for (const die of thrown) die.classList.add("falling");
     $("cup").animate({transform: ["rotate(0deg)", "rotate(-16deg)", "rotate(14deg)", "rotate(-14deg)", "rotate(12deg)", "rotate(105deg)", "rotate(0deg)"]},
       {duration: SHAKE + 250, easing: "ease-in-out"});
     const height = $("felt").offsetHeight + 60, runs = [];
@@ -119,14 +124,18 @@ const Dice = (() => {
     const run = rolling = {toss: g.toss, turn: g.turn};
     dice.forEach(die => { die.disabled = true; });
     $("roll").disabled = $("keep").disabled = true;
-    Promise.all(runs.map(a => a.finished)).then(() => { if (rolling !== run) return; rolling = null; if (seen) showGame(seen); }, () => {});
+    Promise.all(runs.map(a => a.finished)).then(() => { if (rolling !== run) return; rolling = null; land(); if (seen) showGame(seen); }, () => {});
   }
+
+  /* Liegende Würfel werden flach gezeichnet, so zeigt jeder Browser sicher die gewertete Zahl */
+  const land = () => { for (const die of dice) die.classList.remove("falling"); };
 
   function stop() {
     rolling = null;
+    land();
     for (const die of dice) for (const a of die.getAnimations({subtree: true})) a.cancel();
   }
-  function reset() { stop(); shown = null; }
+  function reset() { stop(); shown = null; line = []; }
 
   $("roll").onclick = () => { if (seen && !rolling) act({do: "roll", place: shownPlace(seen)}); };
   $("keep").onclick = () => { if (seen && !rolling) act({do: "keep"}); };

@@ -125,6 +125,9 @@ Object.assign(T, {
 
   /* ---------- Die Beraterin Nini ---------- */
   coach: "Nini",
+  autoPlay: "Zug spielen",
+  autoStop: "Stopp",
+  coachBack: "Zurücklegen:",
   coachName: "Beraterin Nini",
   coachLoading: "Ich rechne noch …",
   coachStuck: "Mein Rechenschieber klemmt auf diesem Gerät.",

@@ -17,8 +17,13 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 #rim { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); height: 52px; } #rim > i { border-bottom: 3px dashed #3a231355; }
 #tray { padding: 3px 6px 6px; border-radius: 18px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--ink); } #tray h2 { margin: 0; font-size: 14px; line-height: 1.3; text-align: center; }
 #tray > div { display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--die) + 4px); } #tray i { margin: 2px 3px; border-radius: 12px; border: 2px dashed #3a231355; }
-#coach { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; min-height: 44px; }
-#coach.on { height: 108px; }
+#coach #hint { grid-area: 1 / 1; } #coach-switch { grid-area: 1 / 2; }
+#coach { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; min-height: 44px; }
+#coach.on { height: 108px; grid-template-rows: auto auto; align-content: center; row-gap: 4px; }
+#coach.on #coach-switch { grid-area: 1 / 2; } #coach.on #tip { grid-area: 1 / 1 / 3 / 2; }
+#auto { grid-area: 2 / 2; width: 52px; min-height: 44px; margin: 0; padding: 2px; border-radius: 12px; --face: var(--sun); --h: 3px; font-size: 11px; line-height: 1.15; }
+#auto[aria-pressed=true] { --face: var(--paper); }
+#tip .undo { font-weight: 700; color: var(--red); }
 #coach-switch { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; min-height: 48px; margin: 0; padding: 1px 2px; border-radius: 14px; --face: var(--paper); --h: 3px; font-size: 11px; line-height: 1; }
 #coach-switch .face { width: 30px; height: 31px; } #coach-switch small { font-size: 11px; }
 #coach-switch[aria-pressed=false] .face { filter: grayscale(1); opacity: .5; } #coach-switch[aria-pressed=true] { --face: var(--sun); }
@@ -41,9 +46,14 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 .side b, .mini b { place-self: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
 .f1 { transform: translateZ(var(--half)); } .f2 { transform: rotateY(90deg) translateZ(var(--half)); } .f3 { transform: rotateX(90deg) translateZ(var(--half)); } .f4 { transform: rotateX(-90deg) translateZ(var(--half)); } .f5 { transform: rotateY(-90deg) translateZ(var(--half)); } .f6 { transform: rotateY(180deg) translateZ(var(--half)); }
 .side.f1 b { background: var(--red); }
+/* In Ruhe ohne 3D: nur die gewertete Seite, flach nach vorn */
+.die:not(.falling) .cube { transform: none !important; transform-style: flat; }
+.die:not(.falling) .side { visibility: hidden; transform: none; }
+.die[data-value="1"]:not(.falling) .f1, .die[data-value="2"]:not(.falling) .f2, .die[data-value="3"]:not(.falling) .f3, .die[data-value="4"]:not(.falling) .f4, .die[data-value="5"]:not(.falling) .f5, .die[data-value="6"]:not(.falling) .f6 { visibility: visible; }
 .die[data-place=kept] .side { background: #fff0c2; }
 /* Der Rat: ein goldener Schein um den Würfel, nicht als filter, der würde den 3D-Körper flach drücken */
 .die.tip { box-shadow: 0 0 0 4px #ffd23f, 0 0 14px 8px #ffd23fcc; }
+.die.undo { box-shadow: 0 0 0 4px var(--red); outline: 2px dashed #fff; outline-offset: -2px; }
 
 /* Blockseite. --row teilt die Höhe auf 16 Zeilen auf, ab 360 × 640 ist alles ohne Rollen zu sehen. */
 #card { --row: clamp(25px, (var(--high) - var(--safe-t) - var(--safe-b) - 190px) / 16, 35px); flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: none; box-shadow: none; }

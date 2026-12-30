@@ -4,7 +4,8 @@ const COACH_KEY = `${GAME.id}-berater`;
 const Coach = (() => {
   const SHOWN = 3, LEAST = 0.01, ALSO = 2;
   const switches = document.querySelectorAll("[data-coach]");
-  let on = false, ok = null, known = null, advice = null;
+  const PACE = 900;
+  let on = false, ok = null, known = null, advice = null, playing = null; // playing: dieser Zug läuft von selbst
   try { on = localStorage.getItem(COACH_KEY) === "an"; } catch (e) {}
 
   const load = () => Advice.ready().then(done => { ok = done; if (seen) showGame(seen); });
@@ -19,6 +20,8 @@ const Coach = (() => {
   function start() {
     $("coach-switch").querySelector(".prof").append(profFace());
     for (const b of switches) b.onclick = toggle;
+    $("auto").onclick = () => { if (!seen) return; playing = playing === seen.turn ? null : seen.turn; showGame(seen); };
+    setInterval(follow, PACE);
     press();
     if (on) load();
   }
@@ -40,17 +43,47 @@ const Coach = (() => {
   const head = (...parts) => { const p = make("p", "head"); p.append(...parts); return p; };
   const row = (label, ...values) => { const p = make("p", "way"); p.append(make("span", "", label), ...values.map(v => make("span", "", v))); return p; };
 
+  /* Würfel, die gerade behalten sind und laut Rat zurück in den Becher sollen */
+  function back(a, g) {
+    const place = shownPlace(g), want = Advice.pick(a.hold, g.dice, place);
+    return place.map((spot, i) => spot === "kept" && !want[i]);
+  }
+
+  /* Ein Schritt nach Ninis Rat: würfeln, umlegen, behalten oder eintragen */
+  function follow() {
+    const g = seen;
+    if (playing === null || !g) return;
+    if (!on || !ok || !mine(g) || g.turn !== playing) { if (!g || !mine(g) || g.turn !== playing || !on) playing = null; return; }
+    if (Dice.rolling() || locked() || $("game").hidden || document.hidden || document.querySelector("dialog[open]")) return;
+    const card = Rules.active(g).card, left = Rules.ROLLS - g.rolls, place = shownPlace(g);
+    if (g.kept) return act({do: "write", f: Advice.fields(card, g.dice)[0].field});
+    if (!g.rolls) return act({do: "roll", place});
+    const a = left > 0 ? think(card, g.dice, left) : null;
+    if (!a || a.stop) return act({do: "keep"});
+    const want = Advice.pick(a.hold, g.dice, place), next = place.map((spot, i) => want[i] ? "kept" : spot === "kept" ? "cup" : spot);
+    if (next.every((spot, i) => spot === place[i])) return act({do: "roll", place});
+    draft = {turn: g.turn, toss: g.toss, place: next};
+    act({do: "place", place: next});
+    showGame(seen);
+  }
+
   /* Die Möglichkeiten beim Eintragen, das Beste zuerst */
   const entries = list => list.slice(0, SHOWN).map((e, i) => row(T.fields[e.field], T.points(e.points), i ? T.coachMinus(comma(e.loss)) : ""));
   function take(card, dice, stop) {
     const list = Advice.fields(card, dice), best = list[0], name = T.fields[best.field];
     return [head(!best.points ? T.coachStrike(name) : (stop ? T.coachStop : T.coachTake)(name, best.points)), ...entries(list)];
   }
-  function go(a) {
+  function go(a, g) {
+    const gone = back(a, g), returns = gone.includes(true);
     const held = a.hold.some(n => n > 0), out = [held ? head(T.coachHold, small(a.hold), T.coachOn) : head(T.coachNone)];
-    out.push(...a.chances.filter(c => c.chance >= LEAST).slice(0, SHOWN).map(c => row(c.field === null ? T.coachCross : T.fields[c.field],
+    if (returns) {
+      const p = make("p", "way undo");
+      p.append(make("span", "", T.coachBack), small(g.dice.filter((d, i) => gone[i]).reduce((n, d) => (n[d - 1]++, n), [0, 0, 0, 0, 0, 0])));
+      out.push(p);
+    }
+    out.push(...a.chances.filter(c => c.chance >= LEAST).slice(0, returns ? SHOWN - 1 : SHOWN).map(c => row(c.field === null ? T.coachCross : T.fields[c.field],
       T.coachPercent(Math.round(c.chance * 100)), T.coachAverage(Math.round(c.points)))));
-    if (a.other && a.other.loss < ALSO) {
+    if (!returns && a.other && a.other.loss < ALSO) {
       const p = make("p", "way also");
       p.append(make("span", "", T.coachElse), a.other.hold.some(n => n > 0) ? small(a.other.hold) : make("span", "", T.coachElseNone),
         make("span", "", T.coachMinus(comma(a.other.loss))));
@@ -63,22 +96,27 @@ const Coach = (() => {
     const mineNow = on && mine(g), dice = [...document.querySelectorAll("#board .die")];
     $("coach").classList.toggle("on", mineNow);
     $("tip").hidden = !mineNow; $("hint").hidden = mineNow;
-    for (const e of [...dice, $("roll"), $("keep")]) e.classList.remove("tip");
+    for (const e of [...dice, $("roll"), $("keep")]) e.classList.remove("tip", "undo");
+    $("auto").hidden = !mineNow; $("auto").disabled = !ok;
+    const running = mineNow && playing === g.turn;
+    $("auto").setAttribute("aria-pressed", running);
+    $("auto").textContent = running ? T.autoStop : T.autoPlay;
     if (!mineNow) return;
     const card = Rules.active(g).card, left = Rules.ROLLS - g.rolls, falling = Dice.rolling();
     const wait = ok === null ? T.coachLoading : !ok ? T.coachStuck : falling ? T.coachWait : "";
-    redraw("tip", [wait, card, g.dice, g.rolls, g.kept], () => {
+    redraw("tip", [wait, card, g.dice, g.rolls, g.kept, shownPlace(g)], () => {
       if (wait) return [head(wait)];
       if (!g.rolls) return [head(T.coachStart), make("p", "", T.coachGoal(Math.round(Advice.goal(card))))];
       if (g.kept || left <= 0) return take(card, g.dice, false);
       const a = think(card, g.dice, left);
-      return a.stop ? take(card, g.dice, true) : go(a);
+      return a.stop ? take(card, g.dice, true) : go(a, g);
     });
     if (wait || !g.rolls || g.kept) return;
     const a = left > 0 ? think(card, g.dice, left) : null;
     if (!a || a.stop) { $("keep").classList.add("tip"); return; }
     $("roll").classList.add("tip");
     Advice.pick(a.hold, g.dice, shownPlace(g)).forEach((yes, i) => dice[i].classList.toggle("tip", yes));
+    back(a, g).forEach((yes, i) => dice[i].classList.toggle("undo", yes));
   }
 
   /* Das empfohlene Feld, sobald eingetragen wird */
