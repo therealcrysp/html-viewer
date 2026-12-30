@@ -101,6 +101,7 @@ Object.assign(T, {
   onWay: n => `auf Feld ${n}`,
   atGoalField: n => `im Ziel auf Platz ${n}`,
   standIn: "Bot vertritt",
+  botPlays: "Ein Bot spielt für dich. Tippe, um weiterzuspielen.",
   endRound: "Runde beenden",
 
   /* ---------- Am Ende ---------- */

@@ -8,6 +8,17 @@ const mine = g => g.phase !== "over" && Rules.active(g).id === myId();
 const idle = () => !working && !queue.length && !!shown && shown.n === seen.n;
 const inGoal = p => p.at.filter(a => a >= 40).length;
 
+/* Wer wegen Untätigkeit vertreten wird, meldet sich mit einem Tipp zurück */
+const benched = () => !solo && !!seen?.cast.find(isMe)?.auto;
+let quietUntil = 0, wokeAt = 0;
+
+/* Eine Tat mit unpassender Nummer: Der Gastgeber weckt nur, gewürfelt oder gezogen wird nicht */
+function wakeUp() {
+  if (!net || room?.phase !== "race" || Date.now() - wokeAt < 1000) return;
+  wokeAt = Date.now();
+  net.act({do: "roll", n: -1});
+}
+
 /* Wurde in diesem Zug schon gewürfelt? Nach einer 6 bleibt man dran, und wer ruht, hat dann weniger als drei Würfe. */
 function rolledThisTurn(g) {
   if (g.phase !== "roll") return true;
@@ -88,12 +99,12 @@ function draw(running) {
   $("who-name").textContent = g.phase === "over" ? T.over : my ? T.yourTurn : T.turnOf(nameOf(player));
   $("who-round").textContent = self ? T.inGoal(inGoal(self)) : "";
   $("mat").className = `p${player.tint}`;
-  const may = free && my && !locked();
+  const may = free && my && !locked() && !benched();
   $("roll").disabled = !(may && g.phase === "roll");
   $("roll").textContent = my && g.phase === "roll" && g.left > 1 ? T.rollLeft(g.left) : T.rollDie;
   if (running !== undefined) $("hint").textContent = running;
   if (working) return;
-  $("hint").textContent = hintOf(g);
+  $("hint").textContent = benched() && g.phase !== "over" ? T.botPlays : hintOf(g);
   Board.show(g, may && g.phase === "rolled" ? Rules.moves(g) : null);
   Dice.show(g.die, rolledThisTurn(g));
   if (my && heard !== g.turn) sound.turn();
@@ -103,7 +114,7 @@ function draw(running) {
 function closeGame() {
   take++;
   seen = shown = busy = news = heard = lastN = null;
-  queue = []; working = false; waiting = [];
+  queue = []; working = false; waiting = []; quietUntil = 0;
   Board.reset(); Dice.reset();
   $("hint").textContent = "";
   $("roll").disabled = true;
@@ -112,6 +123,9 @@ const openGame = () => closeGame();
 
 /* Alles, was man im Spiel tun kann, läuft hier durch */
 function act(m) {
+  /* Der Tipp, der geweckt hat, tut sonst nichts */
+  if (Date.now() < quietUntil) return;
+  if (benched()) return wakeUp();
   if (!seen || !idle() || !mine(seen) || locked()) return;
   m = {...m, n: seen.n};
   if (solo) { if (own && Lead.perform(own, 0, m)) soloMoved(); return; }
@@ -123,5 +137,6 @@ function act(m) {
 }
 $("roll").onclick = () => act({do: "roll"});
 Board.onPick = k => act({do: "go", k});
-/* Im Spiel führt Wischen nie hinaus (gemeinsam/ansichten.js) */
-$("game").addEventListener("touchstart", e => e.stopPropagation(), {passive: true});
+$("game").addEventListener("pointerdown", () => { if (!benched()) return; quietUntil = Date.now() + 600; wakeUp(); }, true);
+/* Im Spiel führt Wischen nie hinaus, auch nicht neben dem Spiel (gemeinsam/ansichten.js) */
+document.body.addEventListener("touchstart", e => { if (!$("game").hidden) e.stopPropagation(); }, {passive: true});

@@ -50,9 +50,9 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
   const record = (page, i) => page.evaluate(i => {
     window.track = [];
     const look = () => {
-      const world = $("world").getBoundingClientRect(), field = $("field").getBoundingClientRect(), r = document.querySelector(`.pawn[data-i="${i}"]`).getBoundingClientRect(), cell = world.width / 11;
-      const x = r.left + r.width / 2, y = r.bottom - cell * .28;
-      track.push({scale: new DOMMatrix(getComputedStyle($("world")).transform).a, x: (x - world.left) / cell, y: (y - world.top) / cell,
+      const world = $("world").getBoundingClientRect(), field = $("field").getBoundingClientRect(), r = document.querySelector(`.pawn[data-i="${i}"]`).getBoundingClientRect(), cell = world.width / 11.8;
+      const x = r.left + r.width / 2, y = r.bottom - cell * .3;
+      track.push({scale: new DOMMatrix(getComputedStyle($("world")).transform).a, x: (x - world.left) / cell - .4, y: (y - world.top) / cell - .4,
         inside: x >= field.left - 1 && x <= field.right + 1 && y >= field.top - 1 && y <= field.bottom + 1,
         edge: world.left > field.left + 1 || world.top > field.top + 1 || world.right < field.right - 1 || world.bottom < field.bottom - 1});
       if (track.length < 600) window.tracking = requestAnimationFrame(look);
@@ -66,7 +66,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
       let page;
       await step("Start mit einem und mit drei Bots", async () => {
         page = await device("Allein");
-        await solo(page, 1); assert.equal((await g(page)).cast.length, 2); await page.click("#settings-open"); await page.click("#end"); await page.locator("#path").waitFor();
+        await solo(page, 1); assert.equal((await g(page)).cast.length, 2); for (const id of ["#menu", "#leave-game"]) assert.equal(await page.locator(id).isVisible(), false, id); await page.click("#settings-open"); await page.click("#end"); await page.locator("#path").waitFor();
         await page.click("#path-back"); await page.click("#solo-go"); await page.locator("#solo-options input").nth(2).evaluate(e => e.click()); await page.click("#solo-start"); await page.click("#confirm-yes, dialog[open] button:not(.second):not([data-close])").catch(() => {});
         await page.locator("#game").waitFor(); assert.equal((await g(page)).cast.length, 4);
         assert.equal(await page.locator(".pawn:not([hidden])").count(), 16); assert.equal(await page.locator(".sign:not([hidden])").count(), 4);
@@ -124,6 +124,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
       await step("Reduzierte Bewegung: keine Fahrt", async () => {
         await page.emulateMedia({reducedMotion: "reduce"}); await setUp(page, [[3, 20, -1, -1]]); await toss(page, 5); await ready(page); await wait(500); await tap(page, pawn(page, 0, 0));
         await wait(100); assert.equal(await page.evaluate(() => [$("field"), $("mat")].flatMap(e => e.getAnimations({subtree: true})).length), 0); assert.equal((await g(page)).cast[0].at[0], 8);
+        assert.equal(await page.locator("#world .mark").count(), 1, "Zielfeld bleibt kurz markiert"); await until(async () => !await page.locator("#world .mark").count(), "Markierung verschwindet");
         await page.emulateMedia({reducedMotion: "no-preference"});
       });
       await step("Partie bis zur Siegerehrung und noch einmal", async () => {
@@ -138,7 +139,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
       await step("Passt in alle Bildschirmgrößen", async () => {
         for (const [width, height] of [[360, 640], [640, 360], [320, 568]]) {
           const size = `${width}x${height}`, page = await device(size, {viewport: {width, height}, isMobile: true});
-          await solo(page, 3); await setUp(page, [[3, 14, 42, -1], [38, 5, -1, -1], [0, 43, -1, -1], [33, 40, -1, -1]]); await wait(600);
+          await solo(page, 3); await setUp(page, [[3, 19, 42, -1], [38, 5, -1, -1], [0, 43, -1, -1], [33, 40, -1, -1]]); await wait(600);
           const bad = () => page.evaluate(() => {
             const out = [], box = e => e.getBoundingClientRect(), parts = ["field", "mat", "hint", "roll", "who", "settings-open"].map(id => [id, box($(id))]);
             if (document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight) out.push("Seite rollt");
@@ -150,6 +151,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
             if (circles.length !== 72) out.push(`${circles.length} Felder`);
             for (const e of [...circles, ...document.querySelectorAll(".sign:not([hidden])")]) { const r = box(e); if (r.left < field.left - 1 || r.top < field.top - 1 || r.right > field.right + 1 || r.bottom > field.bottom + 1) out.push(`${e.getAttribute("class")} außerhalb des Felds`); }
             for (const e of document.querySelectorAll(".sign:not([hidden])")) { if (e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow !== "ellipsis") out.push("Name abgeschnitten"); if (box(e).height < 12) out.push("Schild zu klein"); }
+            for (const e of document.querySelectorAll(".pawn:not([hidden])")) if (box(e).top < field.top - .5) out.push("Stein oben abgeschnitten");
             if (box($("roll")).height < 63) out.push("Knopf zu niedrig");
             if ($("roll").scrollWidth > $("roll").clientWidth) out.push("Knopf läuft über");
             return out;
@@ -160,6 +162,13 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
           await setUp(page, [[43, 42, 41, 38]]); await toss(page, 2); await page.locator("#result[open]").waitFor(); await wait(1200); await shot(page, `${size}-ende`);
           await page.context().close();
         }
+      });
+      await step("Quer führt Wischen neben dem Spiel nicht aus der Partie", async () => {
+        const page = await device("Quer", {viewport: {width: 844, height: 390}, isMobile: true}); await solo(page, 1); await wait(600);
+        const cdp = await page.context().newCDPSession(page), touch = (type, x) => cdp.send("Input.dispatchTouchEvent", {type, touchPoints: x === undefined ? [] : [{x, y: 200}]});
+        assert.ok((await page.locator("#game").boundingBox()).x > 10, "neben dem Spiel ist Platz");
+        await touch("touchStart", 5); for (let n = 1; n <= 10; n++) { await touch("touchMove", 5 + 40 * n); await wait(16); } await touch("touchEnd"); await wait(600);
+        assert.ok(await page.locator("#game").isVisible()); await page.context().close();
       });
       await step("Die Schrift lädt und kennt jedes Zeichen der Texte", async () => {
         const page = await device("Schrift"); assert.ok(await page.evaluate(async () => { await document.fonts.load('700 16px "Comic Relief"', "Würfel"); return document.fonts.check('700 16px "Comic Relief"', "Würfel"); }));
@@ -205,6 +214,20 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         await until(async () => { await anna.evaluate(id => { const off = room.game.table.off; if (off[id]) off[id] = Date.now() - 41000; }, benId); return auto(); }, "vertreten", 40000);
         ben = watch(await context.newPage(), "Ben"); await ben.goto(`${url}rauswurf/`); await loaded(ben); await ben.click("#resume-go"); await ben.locator("#game").waitFor();
         await until(async () => !await auto(), "wieder selbst");
+      });
+      await step("Wer untätig war, meldet sich mit einem Tipp zurück, ohne zu würfeln", async () => {
+        for (const [name, page] of [["Ben", ben], ["Anna", anna]]) {
+          assert.equal(await page.locator("#leave-game").isVisible(), false);
+          const id = await page.evaluate(() => me), auto = () => anna.evaluate(id => room.game.table.g.cast.find(p => p.id === id).auto, id);
+          if (name === "Anna") { await anna.reload(); await loaded(anna); await anna.click("#resume-go"); await anna.locator("#game").waitFor(); await anna.waitForFunction(() => net?.ready); }
+          await anna.evaluate(id => { const t = room.game.table; t.g.phase = "roll"; t.g.turn = t.g.cast.findIndex(p => p.id === id); t.g.left = 1; t.g.last = null; t.g.runs = 0; t.g.n++; t.idle = [id]; t.g.cast[t.g.turn].auto = true; t.at = Date.now() + 1e9; moved(); }, id);
+          await until(async () => await page.textContent("#hint") === T.botPlays, `${name}: Hinweis`);
+          await wait(500); const before = (await table()).toss; await tap(page, page.locator("#roll"));
+          await until(async () => !await auto(), `${name}: zurück`); await wait(500); assert.equal((await table()).toss, before, `${name}: nicht gewürfelt`);
+          await until(async () => await page.textContent("#hint") !== T.botPlays, `${name}: Hinweis weg`);
+          await anna.evaluate(() => { room.game.table.at = Date.now() + 500; });
+        }
+        await wait(700); // Kurz nach dem Wecken zählt noch kein Wurf
       });
       await step("Ende bei beiden", async () => {
         await ready(anna);

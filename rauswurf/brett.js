@@ -2,16 +2,18 @@
 /* Das Brett: Boden, Schilder, 16 Kegel und die Kamerafahrt, die dem laufenden Stein folgt. */
 const Board = (() => {
   const ZOOM = 2.2, SIZE = 11, REACH = 1.3;
+  /* Rand rundum, sonst werden die Kegel der obersten Reihe abgeschnitten */
+  const RIM = .4, SPAN = SIZE + 2 * RIM;
   /* Viertel 0 liegt unten links, jedes weitere entsteht durch Drehen im Uhrzeigersinn */
   const turned = ([x, y], q) => { for (let i = 0; i < q; i++) [x, y] = [10 - y, x]; return [x, y]; };
   const WAY = [[4, 10], [4, 9], [4, 8], [4, 7], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 5]];
   const PATH = [0, 1, 2, 3].flatMap(q => WAY.map(c => turned(c, q)));
   const GOAL = [[5, 9], [5, 8], [5, 7], [5, 6]], YARD = [[.9, 7.9], [2.1, 7.9], [.9, 9.1], [2.1, 9.1]];
   const field = $("field"), world = $("world");
-  let side = 0, shown = null, marks = null, floorKey = "", running = null, flash = 0;
+  let side = 0, shown = null, marks = null, floorKey = "", running = null, flash = 0, mark = null;
 
   const floor = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  floor.setAttribute("viewBox", `0 0 ${SIZE} ${SIZE}`); floor.setAttribute("aria-hidden", "true");
+  floor.setAttribute("viewBox", `${-RIM} ${-RIM} ${SPAN} ${SPAN}`); floor.setAttribute("aria-hidden", "true");
   const signs = [0, 1, 2, 3].map(() => make("p", "sign"));
   const pawns = [...Array(16).keys()].map(i => {
     const e = button("", "pawn"), hop = make("span", "hop");
@@ -29,13 +31,13 @@ const Board = (() => {
     const [x, y] = pos < 0 ? turned(YARD[k], q) : pos < 40 ? PATH[(q * 10 + pos) % 40] : turned(GOAL[pos - 40], q);
     return [x + .5, y + .5];
   }
-  const unit = () => side * ZOOM / SIZE;
-  const spot = ([x, y], lift = 0) => { const c = unit(); return `translate(${x * c - c * .99 / 2}px,${(y - lift) * c + c * .3 - c * 1.2}px)`; };
+  const unit = () => side * ZOOM / SPAN;
+  const spot = ([x, y], lift = 0) => { const c = unit(); return `translate(${(x + RIM) * c - c * .99 / 2}px,${(y - lift + RIM) * c + c * .3 - c * 1.2}px)`; };
   const overview = () => `translate(0px,0px) scale(${1 / ZOOM})`;
   /* Kamera auf einen Punkt, so begrenzt, dass nie über den Rand hinaus zu sehen ist */
   function camera([x, y], dx = 0, dy = 0) {
     const c = unit(), limit = v => Math.min(0, Math.max(side - side * ZOOM, v));
-    return `translate(${limit(side / 2 - x * c + dx)}px,${limit(side / 2 - y * c + dy)}px) scale(1)`;
+    return `translate(${limit(side / 2 - (x + RIM) * c + dx)}px,${limit(side / 2 - (y + RIM) * c + dy)}px) scale(1)`;
   }
 
   function size() {
@@ -48,7 +50,7 @@ const Board = (() => {
   function drawFloor(g) {
     const owner = q => g.cast.find(p => quarter(g, p) === q), tone = q => owner(q) ? `p${owner(q).tint}` : "free";
     const dot = ([x, y], cls, r = .43) => `<circle class="${cls}" cx="${x + .5}" cy="${y + .5}" r="${r}"/>`;
-    let out = `<rect class="base" x=".04" y=".04" width="10.92" height="10.92" rx=".5"/><path class="trail" d="M${PATH.map(([x, y]) => `${x + .5} ${y + .5}`).join("L")}z"/>`;
+    let out = `<rect class="base" x="-.36" y="-.36" width="11.72" height="11.72" rx=".6"/><path class="trail" d="M${PATH.map(([x, y]) => `${x + .5} ${y + .5}`).join("L")}z"/>`;
     for (const q of [0, 1, 2, 3]) {
       const [x, y] = turned([1.5, 8.5], q);
       out += `<rect class="home ${tone(q)}" x="${x - .7}" y="${y - .7}" width="2.4" height="2.4" rx=".6"/>`;
@@ -88,13 +90,13 @@ const Board = (() => {
       sign.textContent = nameOf(p);
       sign.className = `sign q${q} p${p.tint}${p === me && g.phase !== "over" ? " turn" : ""}${p.auto ? " auto" : ""}`;
     }
-    drawMarks(marks ? marks.map(k => cell(g, me, Rules.landing(g, k), k)) : []);
+    const targets = marks ? marks.map(k => cell(g, me, Rules.landing(g, k), k)) : [];
+    drawMarks(mark ? [...targets, mark] : targets);
   }
 
   /* Stand ohne Bewegung; allowed: Steine, die man antippen darf */
   function show(g, allowed = null) {
     shown = g; marks = allowed;
-    clearTimeout(flash);
     const key = JSON.stringify([g.cast.map(p => [p.id, p.spot, p.tint]), g.cast.find(isMe)?.spot ?? 0]);
     if (key !== floorKey) { floorKey = key; drawFloor(g); }
     if (!side || side !== field.clientWidth) size();
@@ -109,16 +111,19 @@ const Board = (() => {
     place();
   }
 
-  function reset() { stop(); clearTimeout(flash); shown = marks = null; floorKey = ""; }
+  const unflash = () => { clearTimeout(flash); mark = null; };
+  function reset() { stop(); unflash(); shown = marks = null; floorKey = ""; }
 
   /* Zug g.last zeigen. Stein und Kamera laufen auf derselben Zeitleiste. */
   function run(g) {
     stop();
+    unflash();
     show(g);
     const last = g.last, i = g.cast.findIndex(p => p.id === last.id), p = g.cast[i];
     const goal = cell(g, p, last.to, last.k);
     if (calm.matches || document.hidden || !side) {
-      if (side) { drawMarks([goal]); flash = setTimeout(() => drawMarks([]), 900); }
+      /* Als Zustand gemerkt, sonst löscht das nächste Zeichnen die Markierung sofort */
+      mark = goal; place(); flash = setTimeout(() => { mark = null; place(); }, 900);
       return Promise.resolve();
     }
     const home = cell(g, p, -1, last.k);
@@ -154,7 +159,7 @@ const Board = (() => {
       play(victim, [{transform: spot(goal), offset: 0}, {transform: spot(goal), offset: flyFrom, easing: "ease-out"},
         {transform: spot(middle, 2.2), offset: (flyFrom + flyTo) / 2, easing: "ease-in"}, {transform: spot(back), offset: flyTo}, {transform: spot(back), offset: 1}]);
       play(victim.firstChild, [{transform: "rotate(0deg)", offset: 0}, {transform: "rotate(0deg)", offset: flyFrom}, {transform: "rotate(720deg)", offset: flyTo}, {transform: "rotate(720deg)", offset: 1}]);
-      boom.style.transform = `translate(${(goal[0] - .9) * unit()}px,${(goal[1] - 1.2) * unit()}px) scale(0)`;
+      boom.style.transform = `translate(${(goal[0] - .9 + RIM) * unit()}px,${(goal[1] - 1.2 + RIM) * unit()}px) scale(0)`;
       play(boom, [{transform: boom.style.transform, offset: 0}, {transform: boom.style.transform, offset: off(arrive)},
         {transform: boom.style.transform.replace("scale(0)", "scale(1)"), offset: off(arrive + 120)},
         {transform: boom.style.transform.replace("scale(0)", "scale(1.15) rotate(20deg)"), offset: off(arrive + 360)}, {transform: boom.style.transform, offset: off(arrive + 520)}, {transform: boom.style.transform, offset: 1}]);
@@ -173,7 +178,7 @@ const Board = (() => {
   field.onclick = e => {
     if (!marks || running) return;
     const own = e.target.closest?.(".pawn");
-    let best = null, near = REACH * field.clientWidth / SIZE;
+    let best = null, near = REACH * field.clientWidth / SPAN;
     if (e.detail === 0) best = own && !own.disabled ? own : null;
     else for (const pawn of pawns) {
       if (pawn.hidden || pawn.disabled) continue;
