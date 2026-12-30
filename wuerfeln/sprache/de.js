@@ -1,5 +1,5 @@
 "use strict";
-/* TEXTE VON KNIFFEL, DEUTSCH
+/* TEXTE VON WÜRFELN, DEUTSCH
 
    SO ÄNDERST DU EINEN TEXT
    1. Ändere nur, was zwischen "…" oder zwischen `…` steht. Davor steht der Name des Eintrags, der bleibt.
@@ -12,11 +12,11 @@
    Dieses Spiel gibt es nur auf Deutsch.
 
    Danach die version um eins erhöhen, sonst behalten schon hinzugefügte Apps den alten Text:
-   in index.html bei STANDARD und in kniffel/angaben.js, beide Male dieselbe Zahl.
+   in index.html bei STANDARD und in wuerfeln/angaben.js, beide Male dieselbe Zahl.
 */
 Object.assign(T, {
-  title: "Kniffel",
-  logo: "KNIFFEL", // Schriftzug aus Würfelsteinen
+  title: "Würfeln",
+  logo: "WÜRFELN", // Schriftzug aus Würfelsteinen
 
   /* ---------- Startseite ---------- */
   solo: "Allein",
@@ -89,6 +89,10 @@ Object.assign(T, {
   lastRoll: "Das war dein letzter Wurf.",
   allKept: "Alle fünf behalten. Übernimm den Wurf.",
   watching: name => `${name} würfelt …`,
+  shaking: name => `${name} schüttelt den Becher …`,
+  thinking: (n, all, name) => `Wurf ${n} von ${all}: ${name} überlegt …`,
+  holding: (n, all, name, held) => `Wurf ${n} von ${all}: ${name} behält ${held} Würfel`,
+  seeking: name => `${name} sucht ein Feld aus …`,
   tapField: "Tippe ein Feld an",
   dieLabel: (value, spot) => `Würfel mit ${value}, ${spot}`,
   spots: {
@@ -98,7 +102,7 @@ Object.assign(T, {
   },
 
   /* ---------- Der Block ---------- */
-  blockLabel: "Kniffelblock",
+  blockLabel: "Würfelblock",
   fields: ["Einer", "Zweier", "Dreier", "Vierer", "Fünfer", "Sechser", "Dreierpasch", "Viererpasch", "Full House", "Kleine Straße",
     "Große Straße", "Jackpot", "Chance"],
   notes: ["nur 1er", "nur 2er", "nur 3er", "nur 4er", "nur 5er", "nur 6er", "alle Augen", "alle Augen", "25", "30", "40", "5 Gleiche: 50",
@@ -110,7 +114,36 @@ Object.assign(T, {
   standIn: "Bot vertritt",
   strikeAsk: field => `${field} streichen? Dort steht dann eine 0.`,
   strike: "Streichen",
-  kniffelShout: "Jackpot!",
+  jackpotShout: "Jackpot!",
+  wrote: (name, points, field) => `${name}: ${many(points, ["Punkt", "Punkte"])}, ${field}`,
+  youWrote: (points, field) => `Du: ${many(points, ["Punkt", "Punkte"])}, ${field}`,
+  struck: (name, field) => `${name} streicht ${field}`,
+  youStruck: field => `Du streichst ${field}`,
+  points: n => many(n, ["Punkt", "Punkte"]),
+
+  /* ---------- Der Berater, Professor Pasch ---------- */
+  coach: "Berater",
+  coachName: "Berater Professor Pasch",
+  coachLoading: "Ich rechne noch …",
+  coachStuck: "Mein Rechenschieber klemmt auf diesem Gerät.",
+  coachWait: "Hmm, mal sehen …",
+  coachStart: "Würfle los!",
+  coachGoal: n => `Du landest im Schnitt bei ${n} Punkten.`,
+  coachHold: "Halte", // davor vor den kleinen Würfeln
+  coachOn: "und würfle weiter!", // danach
+  coachNone: "Alles zurück in den Becher!",
+  coachStop: (field, points) => `Behalten! ${field}, ${many(points, ["Punkt", "Punkte"])}.`,
+  coachTake: (field, points) => `Nimm ${field}, ${many(points, ["Punkt", "Punkte"])}.`,
+  coachStrike: field => `Streiche am besten ${field}.`,
+  coachElse: "Auch gut:",
+  coachElseNone: "alles neu",
+  coachCross: "Streichen",
+  coachPercent: n => `${n} %`,
+  coachAverage: n => `Ø ${n}`,
+  coachMinus: n => `−${n}`,
+  coachTip: field => `Tipp: ${field}`,
+  coachTipStrike: field => `Tipp: ${field} streichen`,
+  coachMark: "Tipp",
 
   /* ---------- Am Ende ---------- */
   again: "Noch einmal",
@@ -141,6 +174,11 @@ Object.assign(T, {
       back: "Ein behaltener Würfel darf auch später wieder zurück: antippen.",
       keep: "Mit „Behalten“ oder nach dem dritten Wurf trägst du in ein freies Feld ein.",
       win: "Nach 13 Runden gewinnt, wer die meisten Punkte hat.",
+      coach: paragraph`
+        Der Berater, Professor Pasch, rechnet auf möglichst viele Punkte. Prozent sagt, wie oft ein Feld herauskommt,
+        Ø, wie viele Punkte es dann im Schnitt sind. Eine Minuszahl heißt: So viele Punkte kostet das im Schnitt bis
+        zum Ende. Würfeln bleibt trotzdem Glück.
+      `,
     },
     sheet: {
       title: "Der Block",
@@ -153,6 +191,7 @@ Object.assign(T, {
     multi: {
       title: "Zusammen spielen",
       turn: "Reihum würfelt jeder am eigenen Handy, alle sehen den Block.",
+      watch: "Man sieht den anderen beim Würfeln zu. Den Berater schaltet jeder für sich.",
       away: "Wer 40 Sekunden weg ist oder 90 Sekunden nichts tut, wird von einem Bot vertreten, bis er wieder selbst etwas tut.",
     },
   },

@@ -4,7 +4,7 @@ const Dice = (() => {
   const PIPS = [[5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
   /* Drehung, bei der die Zahl vorne liegt, Index ist Zahl - 1 */
   const FRONT = ["rotateX(0deg)", "rotateY(-90deg)", "rotateX(-90deg)", "rotateX(90deg)", "rotateY(90deg)", "rotateY(180deg)"];
-  const TILT = [-9, 7, -4, 11, -7], SHAKE = 350, STAGGER = 70, FALL = 750;
+  const TILT = [-9, 7, -4, 11, -7], SHAKE = 350, STAGGER = 70, FALL = 750, CARRY = 80;
   let shown = null, rolling = null;
 
   const pips = (tag, className, value) => {
@@ -41,7 +41,12 @@ const Dice = (() => {
   function layout(g) {
     if (!$("board").offsetWidth) return;
     const place = shownPlace(g);
-    dice.forEach((die, i) => { die.dataset.place = place[i]; });
+    /* Beim Zuschauen wandern die behaltenen Würfel nacheinander in die Ablage, so sieht man die Entscheidung */
+    let carried = 0;
+    dice.forEach((die, i) => {
+      die.style.transitionDelay = !mine(g) && place[i] === "kept" && die.dataset.place !== "kept" ? `${carried++ * CARRY}ms` : "";
+      die.dataset.place = place[i];
+    });
     dice.forEach((die, i) => { die.style.transform = at(spot(g, i, place[i])); });
   }
 
@@ -59,7 +64,8 @@ const Dice = (() => {
       die.classList.toggle("gone", g.rolls === 0);
       die.disabled = !canTap(g) || !!rolling;
     });
-    layout(g);
+    /* Während des Falls wird nicht umgelegt, sonst springen die Würfel. Am Ende wird neu gezeichnet. */
+    if (!rolling) layout(g);
     if (fresh && g.rolls > 0) throwDice(g, visible);
     const busyNow = !!rolling || !free;
     $("board").classList.toggle("mine", my);
@@ -69,15 +75,27 @@ const Dice = (() => {
     $("keep").hidden = !my || g.kept || g.rolls === 0;
     $("keep").classList.toggle("big", left <= 0);
     $("keep").disabled = busyNow;
-    $("hint").textContent = g.phase !== "roll" ? "" : !my ? T.watching(nameOf(Rules.active(g))) : g.kept ? T.tapField : g.rolls === 0 ? T.firstRoll
+    $("hint").textContent = g.phase !== "roll" ? "" : !my ? watching(g, place) : g.kept ? T.tapField : g.rolls === 0 ? T.firstRoll
       : left <= 0 ? T.lastRoll : place.every(p => p === "kept") ? T.allKept : T.tapDice;
+    Coach.render(g);
+  }
+
+  /* Was die Person am Becher gerade tut */
+  function watching(g, place) {
+    const name = nameOf(Rules.active(g)), held = place.filter(p => p === "kept").length;
+    if (g.kept) return T.seeking(name);
+    if (rolling) return T.watching(name);
+    if (!g.rolls) return T.shaking(name);
+    return held ? T.holding(g.rolls, Rules.ROLLS, name, held) : T.thinking(g.rolls, Rules.ROLLS, name);
   }
 
   /* Der Becher schüttelt und kippt, dann fallen die geworfenen Würfel. Die Zahl steht schon fest. */
   function throwDice(g, visible) {
     const thrown = dice.filter((die, i) => g.place[i] === "table");
-    if (calm.matches || !visible) { if (visible) sound.hit(); return; }
-    sound.shake();
+    /* Zusammen klingt es nur bei der Person, die würfelt, sonst scheppern im selben Raum alle Handys */
+    const loudHere = solo || mine(g);
+    if (calm.matches || !visible) { if (visible && loudHere) sound.hit(); return; }
+    if (loudHere) sound.shake();
     $("cup").animate({transform: ["rotate(0deg)", "rotate(-16deg)", "rotate(14deg)", "rotate(-14deg)", "rotate(12deg)", "rotate(105deg)", "rotate(0deg)"]},
       {duration: SHAKE + 250, easing: "ease-in-out"});
     const height = $("felt").offsetHeight + 60, runs = [];
@@ -96,10 +114,11 @@ const Dice = (() => {
       const turn = (x, y, z) => `rotateX(${x}deg) rotateY(${y}deg) rotateZ(${z}deg) ${FRONT[g.dice[i] - 1]}`;
       cube.animate({transform: [turn(-720 - 360 * (i % 2), 360 * (i % 3 - 1), -360), turn(0, 0, 0)]},
         {duration: FALL * .82, delay, easing: "cubic-bezier(.2,.5,.4,1)", fill: "backwards"});
-      sound.hit((delay + FALL * .55) / 1000);
+      if (loudHere) sound.hit((delay + FALL * .55) / 1000);
     });
     const run = rolling = {toss: g.toss, turn: g.turn};
     dice.forEach(die => { die.disabled = true; });
+    $("roll").disabled = $("keep").disabled = true;
     Promise.all(runs.map(a => a.finished)).then(() => { if (rolling !== run) return; rolling = null; if (seen) showGame(seen); }, () => {});
   }
 
@@ -112,5 +131,5 @@ const Dice = (() => {
   $("roll").onclick = () => { if (seen && !rolling) act({do: "roll", place: shownPlace(seen)}); };
   $("keep").onclick = () => { if (seen && !rolling) act({do: "keep"}); };
   const relayout = () => { if (!rolling) layout(seen); };
-  return {render, reset, pips, relayout};
+  return {render, reset, pips, relayout, rolling: () => !!rolling};
 })();

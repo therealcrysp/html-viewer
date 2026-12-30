@@ -38,8 +38,8 @@ Object.assign(T, {
       text: "Das Kartenspiel als Gruppenchat",
     },
 
-    kniffel: {
-      title: "Kniffel",
+    wuerfeln: {
+      title: "Würfeln",
       text: "Der Würfelklassiker mit echtem Block",
     },
 

@@ -1,6 +1,6 @@
-/* Den Berater von Kniffel ohne Browser prüfen: node --test tests/kniffel.berater.test.js */
+/* Den Berater von Würfeln ohne Browser prüfen: node --test tests/wuerfeln.berater.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), {read} = require("./laden.js");
-const load = (...files) => new Function(`${files.map(f => read(`kniffel/${f}.js`)).join(";\n")}; return {Rules, Advice}`)();
+const load = (...files) => new Function(`${files.map(f => read(`wuerfeln/${f}.js`)).join(";\n")}; return {Rules, Advice}`)();
 const {Rules, Advice} = load("regeln", "strategie", "berater");
 let seed = 5;
 const random = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

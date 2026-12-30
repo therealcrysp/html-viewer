@@ -1,7 +1,7 @@
 "use strict";
-/* Der Berater von Kniffel: die genau gerechnete beste Strategie bis zum Spielende. Ohne Seite, Speicher und Texte.
+/* Der Berater von Würfeln: die genau gerechnete beste Strategie bis zum Spielende. Ohne Seite, Speicher und Texte.
    V(mask, u) sind die erwarteten Punkte, die von hier an noch dazukommen: mask = belegte Felder, u = Summe oben, höchstens 63.
-   Die Werte aller Zustände stehen gepackt in strategie.js (erzeugt von werkzeuge/kniffel.js). */
+   Die Werte aller Zustände stehen gepackt in strategie.js (erzeugt von werkzeuge/wuerfeln.js). */
 const Advice = (() => {
   const FULL = 210, ALL = 462, SIZE = 8192 * 64, STEPS = 20, CLOSE = 0.03, NEED = 63, BONUS = 35;
   let tables = null, table = null, loading = null;

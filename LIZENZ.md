@@ -1,6 +1,6 @@
 # Lizenz
 
-„App-Launcher“ (früher „HTML-Öffner“) mit „Wortgarten“, „Sternreise“, „Blitzbirne“, „Quatschkopf“, „Kniffel“ und „Um die Ecke“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
+„App-Launcher“ (früher „HTML-Öffner“) mit „Wortgarten“, „Sternreise“, „Blitzbirne“, „Quatschkopf“, „Würfeln“ und „Um die Ecke“ von [therealcrysp](https://github.com/therealcrysp/html-viewer), © 2026, ist lizenziert unter
 
 **[Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de)**
 
@@ -39,8 +39,8 @@ Die Wortlisten von Wortgarten stehen nicht unter CC BY-NC-SA 4.0, für sie gelte
 
 Der zweite Stapel in `quatschkopf/karten/de.js` (`T.deck.cah`) ist aus dem Main Deck, der Family Edition, den Erweiterungen (Expansions) sowie kleineren Paketen und Sonderausgaben von [Cards Against Humanity](https://www.cardsagainsthumanity.com) ins Deutsche übersetzt und verändert. Das Original steht unter [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/deed.de), diese Karten stehen deshalb unter derselben Lizenz. Quatschkopf hat mit Cards Against Humanity LLC nichts zu tun und wird vom Verlag weder unterstützt noch empfohlen.
 
-## Ausgenommen: die Schrift von Kniffel
+## Ausgenommen: die Schrift von Würfeln
 
-Die Schrift in `kniffel/schrift.css` ist Comic Relief von The Comic Relief Project Authors. Sie steht nicht unter CC BY-NC-SA 4.0, sondern unter der [SIL Open Font License 1.1](kniffel/schrift-lizenz.txt).
+Die Schrift in `wuerfeln/schrift.css` ist Comic Relief von The Comic Relief Project Authors. Sie steht nicht unter CC BY-NC-SA 4.0, sondern unter der [SIL Open Font License 1.1](wuerfeln/schrift-lizenz.txt).
 
 Dateien, die jemand mit dem App-Launcher öffnet, sind von dieser Lizenz nicht betroffen.

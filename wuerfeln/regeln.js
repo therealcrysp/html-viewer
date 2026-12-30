@@ -1,5 +1,5 @@
 "use strict";
-/* Die Regeln von Kniffel: Wertung, Würfellage und Zugfolge. Ohne Seite, Speicher und Texte. */
+/* Die Regeln von Würfeln: Wertung, Würfellage und Zugfolge. Ohne Seite, Speicher und Texte. */
 const Rules = (() => {
   const FIELDS = 13, ROLLS = 3, PLACES = ["table", "kept", "cup"], PHASES = ["roll", "wrote", "over"];
   const five = value => Array(5).fill(value);

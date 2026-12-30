@@ -1,5 +1,5 @@
 "use strict";
-/* Die Gegner von Kniffel: welche Würfel behalten und wo eintragen. Rechnet genau, ohne Simulation. */
+/* Die Gegner von Würfeln: welche Würfel behalten und wo eintragen. Rechnet genau, ohne Simulation. */
 const Bots = (() => {
   /* Üblicher Durchschnitt je Feld */
   const PAR = [2.1, 5.3, 8.6, 12.2, 15.7, 19.2, 21.7, 13.1, 22.6, 29.5, 32.7, 16.9, 22];

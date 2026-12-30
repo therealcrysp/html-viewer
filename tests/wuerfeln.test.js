@@ -1,9 +1,9 @@
-/* Regeln, Bots und Leitung von Kniffel ohne Browser prüfen: node --test tests/kniffel.test.js
+/* Regeln, Bots und Leitung von Würfeln ohne Browser prüfen: node --test tests/wuerfeln.test.js
    Uhr und Zufall stellt der Test selbst, damit ganze Spiele in einem Augenblick vorbei sind. */
 const test = require("node:test"), assert = require("node:assert/strict"), {read} = require("./laden.js");
 function load(seed = 1) {
   const clock = {at: 1e12}, FakeDate = {now: () => clock.at};
-  const x = new Function("Date", "cleanName", "cleanPet", `${["regeln", "bots", "leitung"].map(f => read(`kniffel/${f}.js`)).join(";\n")}; return {Rules, Bots, Lead}`)(
+  const x = new Function("Date", "cleanName", "cleanPet", `${["regeln", "bots", "leitung"].map(f => read(`wuerfeln/${f}.js`)).join(";\n")}; return {Rules, Bots, Lead}`)(
     FakeDate, n => String(n ?? "").slice(0, 12), p => typeof p === "string" && p ? p : "brille");
   let s = seed;
   x.Rules.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -148,7 +148,7 @@ test("Ganze Spiele laufen bis zum Ende", () => {
     const x = load(humans * 10 + bots);
     let t = x.Lead.open({people: people(humans), bots});
     assert.equal(t.g.cast.length, humans + bots);
-    assert.equal(t.fast, bots <= 2 ? 1 : 0.6);
+    assert.equal(t.fast, bots <= 2 ? 1 : 0.75);
     play(x, t, {until: () => t.g.turn === 5});
     const stored = copy(t);
     assert.deepEqual(stored, t);
@@ -228,4 +228,26 @@ test("Bots erreichen im Schnitt 180 bis 240 Punkte", () => {
   }
   console.log("Schnitt der Bots:", total / 200);
   assert.ok(total / 200 >= 180 && total / 200 <= 240, String(total / 200));
+});
+
+test("Bots lassen Zeit zum Zuschauen", () => {
+  for (const bots of [2, 5]) {
+    const x = load(bots), t = x.Lead.open({people: [], bots});
+    let rolled = 0, placed = null, toss = 0, place = "", shown = 0;
+    while (t.g.phase !== "over") {
+      x.clock.at += 50;
+      x.Lead.tick(t);
+      const g = t.g, now = x.clock.at;
+      if (g.toss !== toss) {
+        if (placed) { assert.ok(now - placed >= 700, `Wurf ${now - placed} ms nach der Auswahl`); shown++; }
+        toss = g.toss; rolled = now; placed = null;
+      } else if (g.phase === "roll" && g.rolls && String(g.place) !== place) {
+        assert.ok(now - rolled >= 2000, `Auswahl ${now - rolled} ms nach dem Wurf`);
+        placed = now;
+      }
+      if (g.phase !== "roll") placed = null;
+      place = String(g.place);
+    }
+    assert.ok(shown > 10);
+  }
 });

@@ -21,6 +21,13 @@ function face(id, kind = pet) {
   return box;
 }
 const faceOf = p => { const box = face(p.id, p.bot ? BOT_FACE[p.bot] : petOf(p)); box.className = `face p${p.id}`; return box; };
+/* Professor Pasch, der Berater: die Brille in Violett mit Doktorhut. Nicht in PETS, sonst wäre er wählbar. */
+const profFace = () => {
+  const box = face(6, "brille");
+  box.querySelector("svg").insertAdjacentHTML("beforeend", '<g stroke="#3a2313" stroke-width="3" stroke-linejoin="round" fill="#2b2b35">'
+    + '<path d="M33 24v9q17 8 34 0v-9"/><path d="M50 7l36 12-36 12-36-12z"/><path d="M84 20v18" fill="none" stroke="#ffd23f"/></g>');
+  return box;
+};
 const nameOf = p => p.bot ? T.bots[p.bot] : p.name || T.player(p.id + 1);
 const isMe = p => p.id === myId();
 const PET = `${GAME.id}-figur`; let pet = GAME.pet; try { pet = cleanPet(localStorage.getItem(PET)); } catch (e) {}

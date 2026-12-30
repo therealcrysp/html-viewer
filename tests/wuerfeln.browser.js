@@ -1,8 +1,8 @@
-/* Kniffel im echten Browser prüfen: node tests/kniffel.browser.js [Ordner für Bilder] [allein|aussehen|zusammen]
+/* Würfeln im echten Browser prüfen: node tests/wuerfeln.browser.js [Ordner für Bilder] [allein|aussehen|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
 const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, serve, read, broker} = require("./laden.js");
-const shots = process.argv[2], part = process.argv[3], {T} = packOf(["gemeinsam/sprache/*.js", "kniffel/sprache/de.js"], "de");
+const shots = process.argv[2], part = process.argv[3], {T} = packOf(["gemeinsam/sprache/*.js", "wuerfeln/sprache/de.js"], "de");
 const wait = ms => new Promise(done => setTimeout(done, ms));
 async function until(test, what, ms = 20000) { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) { const v = await test(); if (v) return v; } throw new Error(`Zeit abgelaufen: ${what}`); }
 
@@ -14,7 +14,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
     page.on("console", m => { if (m.type() === "error" && !/favicon|WebSocket|Blocked autofocusing/.test(m.text())) problems.push(`${name} ${m.text()}`); });
     return page;
   }
-  async function device(name, {at = `${url}kniffel/`, ...more} = {}) {
+  async function device(name, {at = `${url}wuerfeln/`, ...more} = {}) {
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, locale: "de-DE", ...more}), page = watch(await context.newPage(), name);
     await office.attach(context); await page.goto(at); await loaded(page); return page;
   }
@@ -77,6 +77,39 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         await page.reload(); await loaded(page); await page.click("#solo-go"); await page.click("#solo-resume"); await page.locator("#game").waitFor();
         assert.deepEqual((await g(page)).cast.map(p => p.card), before.cast.map(p => p.card));
       });
+      await step("Beim Bot-Zug sieht man Würfel, Auswahl und Eintrag, der Block von Hand bleibt", async () => {
+        await page.evaluate(() => { own = null; keepTable(); }); await page.click("#menu"); await page.click("#path-back"); await solo(page, 1);
+        await page.evaluate(() => { Bots.hold = () => [true, true, false, false, false]; });
+        const side = () => page.getAttribute("#game", "data-side");
+        const myEntry = async () => { await throwDice(page); await page.click("#keep"); await page.locator("#block button.best").first().click(); };
+        await myEntry(); assert.equal(await side(), "card");
+        await until(async () => (await flying(page)).length === 5, "der Bot würfelt"); assert.equal(await side(), "dice"); assert.ok(await page.locator("#board").isVisible());
+        const first = await toss(page);
+        await page.waitForFunction(() => document.querySelectorAll(".die[data-place=kept]").length === 2); assert.equal(await toss(page), first, "erst die Auswahl, dann der Wurf");
+        assert.ok(await page.locator(".die[data-i='0']").isDisabled()); await shot(page, "zuschauen");
+        await page.waitForFunction(() => own.g.phase === "wrote" && $("game").dataset.side === "card");
+        await page.waitForFunction(() => own.g.phase === "roll" && !Rules.active(own.g).bot && $("game").dataset.side === "dice");
+        await myEntry(); await page.waitForFunction(() => own.g.phase === "roll" && Rules.active(own.g).bot); await page.click("#side");
+        await page.evaluate(() => { window.sides = new Set(); window.spy = new MutationObserver(() => { if (Rules.active(own.g).bot) sides.add($("game").dataset.side); }); spy.observe($("game"), {attributes: true}); });
+        await page.waitForFunction(() => own.g.phase === "roll" && !Rules.active(own.g).bot && $("game").dataset.side === "dice");
+        assert.deepEqual(await page.evaluate(() => { spy.disconnect(); return [...sides].filter(s => s !== "card"); }), [], "bleibt beim Block");
+      });
+      await step("Der Berater: anfangs aus, rät beim Würfeln und Eintragen, verrät nichts im Fall, bleibt gemerkt", async () => {
+        await page.evaluate(() => { own = null; keepTable(); }); await page.click("#menu"); await page.click("#path-back"); await solo(page, 2);
+        const pressed = () => page.getAttribute("#coach-switch", "aria-pressed"), marked = () => page.locator(".die.tip").evaluateAll(list => list.map(d => +d.dataset.i));
+        assert.equal(await pressed(), "false"); await throwDice(page); assert.equal(await page.locator("#tip").isVisible(), false); assert.deepEqual(await marked(), []);
+        await page.click("#coach-switch"); await page.waitForFunction(() => Advice.loaded);
+        await page.evaluate(() => { own.g.dice = [5, 5, 5, 2, 1]; showGame(own.g); });
+        assert.deepEqual(await marked(), [0, 1, 2]); const text = await page.textContent("#tip"); assert.ok(text.includes(T.fields[4]) && text.includes(T.coachPercent(77)), text);
+        assert.ok(await page.locator("#roll.tip").count()); await shot(page, "berater");
+        const falling = await page.evaluate(() => { $("roll").click(); return [$("tip").textContent, document.querySelectorAll(".tip:not(#tip)").length]; });
+        assert.deepEqual(falling, [T.coachWait, 0]); await settled(page); await until(() => page.evaluate(() => !$("keep").disabled), "Würfel liegen");
+        await page.click("#keep"); await page.locator("#block").waitFor(); assert.equal(await page.locator("#block .tip").count(), 1);
+        await page.reload(); await loaded(page); await page.click("#solo-go"); await page.click("#solo-resume"); await page.locator("#game").waitFor();
+        assert.equal(await pressed(), "true"); await page.locator("#block .tip").waitFor();
+        await page.click("#settings-open"); await page.click("#settings [data-coach]"); await page.keyboard.press("Escape");
+        assert.equal(await pressed(), "false"); assert.equal(await page.locator(".tip:not(#tip)").count(), 0); assert.equal(await page.locator("#tip").isVisible(), false);
+      });
       await step("Partie bis zur Siegerehrung und noch einmal", async () => {
         await page.evaluate(() => { const t = own.g; for (const p of t.cast) p.card = p.card.map((v, f) => f === 12 ? null : v ?? 0); Object.assign(t, {turn: 12 * t.cast.length, phase: "roll", rolls: 0, kept: false, dice: [1, 1, 1, 1, 1], place: ["cup", "cup", "cup", "cup", "cup"], last: null}); own.at = 0; openGame(); showGame(t); });
         await throwDice(page); await page.click("#keep"); await page.locator("#block button.open").click(); await hurry(page);
@@ -105,8 +138,10 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
           assert.deepEqual(await bad(), [], `${size} Würfel`); await shot(page, `${size}-wuerfel`);
           assert.equal(await page.textContent("#roll"), T.roll(2)); await throwDice(page); assert.deepEqual(await bad(), [], `${size} noch 1`); await shot(page, `${size}-wuerfel-2`);
           await page.click("#keep"); await page.locator("#block button.open").first().waitFor(); await settled(page); await shot(page, `${size}-block`);
-          const wide = await page.evaluate(() => [...document.querySelectorAll("#pad, #block th, #block td")].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => `${e.tagName} ${e.textContent.slice(0, 30)}`));
+          const wide = await page.evaluate(() => [...document.querySelectorAll("#block th, #block td")].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => `${e.tagName} ${e.textContent.slice(0, 30)}`));
           assert.deepEqual(wide, [], `${size} Block`);
+          assert.ok(await page.evaluate(() => [...document.querySelectorAll("#block thead th:not(.corner)")].every(th => th.getBoundingClientRect().width >= 75.5)), `${size}: breite Spalten`);
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${size}: die Seite rollt nicht quer`);
           if (width === 360) assert.ok(await page.evaluate(() => $("pad").scrollHeight <= $("pad").clientHeight && document.querySelectorAll("#block tbody tr").length === 16), `${size}: alle 13 Felder samt Summen ohne Rollen`);
           /* Mit dem Finger nach oben wischen, bis unten */
           const cdp = await page.context().newCDPSession(page), r = await page.locator("#pad").boundingBox(), x = Math.round(r.x + 40), low = r.y + r.height - 8;
@@ -116,12 +151,50 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
           await until(seen, `${size}: Gesamtsumme durch Wischen erreichbar`, 5000); await shot(page, `${size}-block-unten`);
           for (const f of [11, 12]) await page.locator(`#block td[data-player="0"][data-field="${f}"] button`).click({trial: true});
           assert.ok(await page.locator("#game").isVisible(), "Wischen führt nicht aus der Partie");
+          /* Ganz nach rechts gerollt stehen Feldnamen und eigene Spalte noch links, die Köpfe passen zu ihren Spalten */
+          assert.deepEqual(await page.evaluate(() => {
+            const pad = $("pad"); pad.scrollTo({left: pad.scrollWidth, behavior: "auto"});
+            const left = e => Math.round(e.getBoundingClientRect().left - pad.getBoundingClientRect().left);
+            const heads = [...document.querySelectorAll("#block thead th")], cells = [...document.querySelector("#block tbody tr").children];
+            const names = heads[0].getBoundingClientRect().width;
+            return [pad.scrollLeft > 0 || pad.scrollWidth <= pad.clientWidth + 1, left(cells[0]), Math.abs(left(cells[1]) - names) <= 1, heads.every((h, i) => Math.abs(left(h) - left(cells[i])) <= 1)];
+          }), [true, 0, true, true], `${size}: stehende Spalten`);
+          /* Mit dem Finger nach rechts wischen, wo der Block waagerecht rollt */
+          if (await page.evaluate(() => $("pad").scrollWidth > $("pad").clientWidth)) {
+            const y = r.y + 80, side = (type, x) => cdp.send("Input.dispatchTouchEvent", {type, touchPoints: x === undefined ? [] : [{x, y}]});
+            await side("touchStart", r.x + 60); for (let n = 1; n <= 10; n++) { await side("touchMove", r.x + 60 + 22 * n); await wait(16); } await side("touchEnd"); await wait(600);
+            assert.ok(await page.locator("#game").isVisible(), "Wischen nach rechts verlässt die Partie nicht");
+          }
+          /* Wer dran ist, kommt ganz ins Bild */
+          await page.evaluate(() => { own.at = Date.now() + 1e9; });
+          for (const i of [3, 5, 1, 4, 0]) {
+            await page.evaluate(i => { Object.assign(own.g, {turn: i, phase: "roll", rolls: 0, kept: false, place: Array(5).fill("cup")}); showGame(own.g); if ($("game").dataset.side !== "card") $("side").click(); }, i);
+            await until(() => page.evaluate(() => { const head = document.querySelector("#block th.turn").getBoundingClientRect(), pad = $("pad").getBoundingClientRect(), own = document.querySelector("#block thead th.own"); return head.right <= pad.right + 1 && (document.querySelector("#block th.turn") === own || head.left >= own.getBoundingClientRect().right - 1); }), `${size}: Spalte ${i} im Bild`, 5000);
+            if (i === 3) await shot(page, `${size}-block-dran`);
+          }
+          /* Mit Berater */
+          await page.evaluate(() => { $("coach-switch").click(); if ($("game").dataset.side !== "dice") $("side").click(); });
+          await page.waitForFunction(() => Advice.loaded); await throwDice(page);
+          const coach = () => page.evaluate(() => {
+            const out = [], box = $("coach").getBoundingClientRect(), tip = $("tip");
+            if (box.left < 0 || box.right > innerWidth + .5 || box.bottom > innerHeight + .5 || box.top < 0) out.push("Berater liegt außerhalb");
+            if (tip.scrollHeight > tip.clientHeight + 1 || [...tip.querySelectorAll("p")].some(p => p.scrollWidth > p.clientWidth + 1)) out.push("Rat läuft über");
+            for (const e of document.querySelectorAll("#cup-row, #tray, #felt, #actions")) { const r = e.getBoundingClientRect(); if (Math.min(r.right, box.right) - Math.max(r.left, box.left) > 2 && Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top) > 2) out.push(`Berater überlappt ${e.id}`); }
+            return out;
+          });
+          for (const [name, dice] of [["weiter", [5, 5, 5, 2, 1]], ["auch", [2, 3, 4, 4, 6]], ["halten", [6, 6, 6, 6, 6]]]) {
+            await page.evaluate(dice => { own.g.dice = dice; showGame(own.g); }, dice); await settled(page);
+            await shot(page, `${size}-berater-${name}`); assert.deepEqual([...await bad(), ...await coach()], [], `${size} Berater ${name}`);
+          }
+          await page.click("#keep"); await page.locator("#block .tip").waitFor(); await settled(page); await shot(page, `${size}-berater-block`);
+          assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#strip, #block th, #block td")].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 30))), [], `${size} Block mit Tipp`);
+          if (width === 360) assert.ok(await page.evaluate(() => $("pad").scrollHeight <= $("pad").clientHeight + 1), `${size}: mit Berater ohne Rollen`);
           await page.context().close();
         }
       });
       await step("Die Schrift lädt und kennt jedes Zeichen der Texte", async () => {
         const page = await device("Schrift"); assert.ok(await page.evaluate(async () => { await document.fonts.load('700 16px "Comic Relief"', "Würfel"); return document.fonts.check('700 16px "Comic Relief"', "Würfel"); }));
-        const ranges = [...read("kniffel/schrift.css").matchAll(/unicode-range:\s*([^;}]+)/g)].flatMap(m => m[1].split(",").map(s => s.trim().slice(2).split("-").map(h => parseInt(h, 16))));
+        const ranges = [...read("wuerfeln/schrift.css").matchAll(/unicode-range:\s*([^;}]+)/g)].flatMap(m => m[1].split(",").map(s => s.trim().slice(2).split("-").map(h => parseInt(h, 16))));
         const all = await page.evaluate(() => { const out = [], walk = v => { if (typeof v === "string") out.push(v); else if (typeof v === "function") { for (const a of [[3, 5], ["Anna", "Ben"], [["Anna"], 2]]) try { walk(v(...a)); } catch (e) {} } else if (v && typeof v === "object") Object.values(v).forEach(walk); }; walk(T); return out.join("").replace(/<[^>]*>|&\w+;/g, ""); });
         assert.deepEqual([...new Set(all)].filter(c => c >= " " && !ranges.some(([a, b = a]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b)), []);
         await page.context().close();
@@ -151,6 +224,17 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         await ben.evaluate(() => { net.act({do: "roll", r: seen.turn, n: seen.toss, place: seen.place}); net.act({do: "keep", r: seen.turn, n: seen.toss}); }); await wait(800);
         assert.equal(JSON.stringify(await hostG()), before);
       });
+      await step("Ben und Cem sehen Annas Auswahl, der Berater bleibt bei Anna", async () => {
+        await anna.waitForFunction(() => !$("keep").disabled);
+        const kept = page => page.locator(".die[data-place=kept]").evaluateAll(list => list.map(d => +d.dataset.i)), before = (await hostG()).toss;
+        const all = (want, what) => until(async () => (await Promise.all([ben, cem].map(kept))).every(k => String(k) === want), what);
+        await anna.click(".die[data-i='1']"); await anna.click(".die[data-i='3']"); await all("1,3", "Auswahl bei den anderen");
+        await anna.click(".die[data-i='1']"); await all("3", "zurückgelegt");
+        assert.equal((await hostG()).toss, before); assert.ok(await ben.locator(".die[data-i='3']").isDisabled());
+        await anna.click("#coach-switch"); await anna.locator("#tip .head").waitFor();
+        assert.equal(await ben.getAttribute("#coach-switch", "aria-pressed"), "false"); assert.equal(await ben.locator("#tip").isVisible(), false);
+        assert.doesNotMatch(await ben.evaluate(() => JSON.stringify(room.game.view)), /coach|berater|tip/i); await anna.click("#coach-switch");
+      });
       await step("Die Punkte von Anna erscheinen bei Ben", async () => {
         await anna.waitForFunction(() => !$("keep").disabled); await anna.click("#keep"); await anna.locator("#block td[data-field='12'] button").click();
         const points = (await hostG()).cast[0].card[12]; assert.ok(points >= 5);
@@ -167,7 +251,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         const context = ben.context(); await ben.close();
         const auto = () => anna.evaluate(id => room.game.table.g.cast.find(p => p.id === id).auto, benId);
         await until(async () => { await anna.evaluate(id => { const off = room.game.table.off; if (off[id]) off[id] = Date.now() - 41000; }, benId); return auto(); }, "vertreten", 40000);
-        ben = watch(await context.newPage(), "Ben"); await ben.goto(`${url}kniffel/`); await loaded(ben); await ben.click("#resume-go"); await ben.locator("#game").waitFor();
+        ben = watch(await context.newPage(), "Ben"); await ben.goto(`${url}wuerfeln/`); await loaded(ben); await ben.click("#resume-go"); await ben.locator("#game").waitFor();
         await until(async () => !await auto(), "wieder selbst"); await together([anna, ben], "gleicher Stand");
       });
     }

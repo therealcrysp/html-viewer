@@ -1,4 +1,4 @@
-/* Kniffel: ein warmer Holztisch, grüner Filz, cremefarbenes Papier, rote und blaue Akzente, dicke Umrisse. --p ist die Farbe eines Spielers. */
+/* Würfeln: ein warmer Holztisch, grüner Filz, cremefarbenes Papier, rote und blaue Akzente, dicke Umrisse. --p ist die Farbe eines Spielers. */
 :root {
   color-scheme: light; --ink: #3a2313; --sun: #ffd166; --red: #e4463a; --blue: #2f6fd6; --felt: #1f7a4d; --paper: #fff8e7;
   --text: var(--ink); --bg: var(--paper); --muted: #75573d; --board: #ffe3a6; --panel: #fdeecb; --accent: #b8281d; --on: #fff; --line: var(--ink); /* Namen, die bedienung.css braucht */
@@ -38,7 +38,7 @@ label.field { display: block; margin-bottom: 16px; font-weight: 700; } label.fie
 :is(.code, .tiles) i:nth-child(1) { --c: #ff8fbf; } :is(.code, .tiles) i:nth-child(2) { --c: #ffd84a; } :is(.code, .tiles) i:nth-child(3) { --c: #63e0cf; } :is(.code, .tiles) i:nth-child(4) { --c: #83c8ff; }
 
 /* Figuren */
-.p0 { --p: #4a94ff; } .p1 { --p: #ff5a54; } .p2 { --p: #43bd58; } .p3 { --p: #ffa126; } .p4 { --p: #b06cf5; } .p5 { --p: #1cc4bb; }
+.p0 { --p: #4a94ff; } .p1 { --p: #ff5a54; } .p2 { --p: #43bd58; } .p3 { --p: #ffa126; } .p4 { --p: #b06cf5; } .p5 { --p: #1cc4bb; } .p6 { --p: #8e5bd6; }
 .p10 { --p: #ff8fbf; } .p11 { --p: #b9a08a; } .p12 { --p: #7d8fd6; } .p13 { --p: #ffd93b; } .p14 { --p: #b7d63a; }
 .face { display: block; } .face svg { display: block; width: 100%; height: 100%; overflow: visible; } .face :is(.leg, .arm, .body) { transform-box: view-box; }
 fieldset { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; } legend { margin-bottom: 10px; padding: 0; } :is(#pet-card, #path) legend { font-size: 23px; line-height: 1.15; } #pet-card .petset { margin: 0; }

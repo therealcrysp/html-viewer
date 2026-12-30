@@ -1,6 +1,6 @@
 "use strict";
 /* Die Partie auf dem Bildschirm, allein wie zusammen: gezeigter Stand, eigene Auswahl, Seitenwechsel und Kopfzeile. */
-let seen = null, draft = null, busy = null, mode = null;
+let seen = null, draft = null, busy = null, mode = null, peek = false;
 const myId = () => solo ? 0 : me;
 const mine = g => g.phase === "roll" && Rules.active(g).id === myId();
 const shownPlace = g => draft && draft.turn === g.turn && draft.toss === g.toss ? draft.place : g.place;
@@ -11,13 +11,15 @@ const locked = () => !!busy && busy.key === keyOf(seen) && Date.now() < busy.unt
 const stale = g => draft.turn !== g.turn || draft.toss !== g.toss || !!g.cast.find(isMe)?.auto
   || draft.place.some((spot, i) => spot === "table" && g.place[i] !== "table");
 
-/* Von selbst: Mein Zug beginnt bei den Würfeln, sonst zeigt sich der Block. Von Hand gewechselt gilt bis zum nächsten Mal. */
+/* Von selbst: Gewürfelt wird am Tisch, eingetragen auf dem Block. Von Hand gewechselt gilt bis zum nächsten Mal,
+   beim Zuschauen bleibt der Block, bis man selbst dran ist oder von Hand zurückwechselt. */
 function autoSide(g) {
-  if (g.phase !== "roll") return;
-  const next = !mine(g) ? "watch" : g.kept ? `enter ${g.turn}` : `throw ${g.turn}`;
+  const my = mine(g), next = my ? g.kept ? `enter ${g.turn}` : `throw ${g.turn}`
+    : g.phase === "roll" ? `watch ${g.turn}` : g.phase === "wrote" ? `wrote ${g.turn}` : mode;
   if (next === mode) return;
-  mode = next; if (next.startsWith("throw")) sound.turn();
-  setSide(next.startsWith("throw") ? "dice" : "card");
+  mode = next; if (my) peek = false;
+  if (next.startsWith("throw")) sound.turn();
+  setSide(next.startsWith("throw") || next.startsWith("watch") && !peek ? "dice" : "card");
 }
 function setSide(side) {
   $("game").dataset.side = side;
@@ -39,7 +41,7 @@ function showGame(g) {
 }
 
 function closeGame() {
-  seen = draft = busy = mode = null;
+  seen = draft = busy = mode = null; peek = false;
   Dice.reset(); Block.reset();
 }
 function openGame() { closeGame(); setSide("dice"); }
@@ -55,5 +57,9 @@ function act(m) {
   net.act(m);
   if (!net.host) showGame(seen);
 }
-$("side").onclick = () => { setSide($("game").dataset.side === "dice" ? "card" : "dice"); if (seen) Dice.render(seen); };
+$("side").onclick = () => {
+  const side = $("game").dataset.side === "dice" ? "card" : "dice";
+  peek = side === "card" && !!seen && !mine(seen);
+  setSide(side); if (seen) showGame(seen);
+};
 new ResizeObserver(() => { if (seen) Dice.relayout(); }).observe($("board"));

@@ -6,18 +6,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src https://192.168.255.253 https://172.31.255.253 https://10.255.255.253 wss://0.peerjs.com wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#a8672f">
-<title>Kniffel</title>
+<title>Würfeln</title>
 <link rel="icon" href="symbol.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="symbol.png">
 <!-- So sieht ein verschickter Link aus. Die Vorschau entsteht ohne Skripte, deshalb steht ihr Text hier. -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kniffel">
+<meta property="og:title" content="Würfeln">
 <meta property="og:description" content="Der Würfelklassiker mit echtem Block, allein gegen Bots oder zusammen für bis zu 6 Personen">
-<meta property="og:image" content="https://therealcrysp.github.io/html-viewer/kniffel/vorschau.jpg">
+<meta property="og:image" content="https://therealcrysp.github.io/html-viewer/wuerfeln/vorschau.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<!-- Kniffel, Copyright (c) 2026 therealcrysp, https://github.com/therealcrysp/html-viewer
+<!-- Würfeln, Copyright (c) 2026 therealcrysp, https://github.com/therealcrysp/html-viewer
      Lizenziert unter CC BY-NC-SA 4.0 (Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen),
      ohne Garantie: https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
      Einzelheiten: https://github.com/therealcrysp/html-viewer/blob/main/LIZENZ.md -->
@@ -86,19 +86,23 @@
   <div id="felt"><i></i><i></i><i></i><i></i><i></i></div>
   <div id="cup-row"><span id="cup" aria-hidden="true"><svg viewBox="0 0 60 70"><path d="M8 10h44l-6 54H14z" fill="#c0392b" stroke="#3a2313" stroke-width="4" stroke-linejoin="round"/><ellipse cx="30" cy="10" rx="22" ry="6" fill="#7d2318" stroke="#3a2313" stroke-width="4"/><path d="M13 30h34M15 48h30" stroke="#ffd166" stroke-width="4"/></svg></span><span id="rim"><i></i><i></i><i></i><i></i><i></i></span></div>
   <div id="tray"><h2>{{tray}}</h2><div><i></i><i></i><i></i><i></i><i></i></div></div>
-  <p id="hint"></p>
+  <div id="coach">
+    <button id="coach-switch" type="button" data-coach aria-label="{{coachName}}"><span class="prof"></span><small>{{coach}}</small></button>
+    <p id="hint"></p>
+    <div id="tip" aria-live="polite" hidden></div>
+  </div>
   <div id="actions"><button id="roll" type="button"></button><button id="keep" type="button">{{keep}}</button></div>
 </div>
 <div id="card">
   <div id="strip"></div>
   <div id="pad"><table id="block" aria-label="{{blockLabel}}"></table></div>
 </div>
-<p id="shout" aria-hidden="true" hidden>{{kniffelShout}}</p>
+<p id="shout" aria-hidden="true" hidden>{{jackpotShout}}</p>
 </div>
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <div class="top"><h2 id="settings-title">{{menu}}</h2><button type="button" data-close>{{done}}</button></div>
-  <div class="tray"><button id="fresh" class="for-solo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg>{{restart}}</button><button type="button" data-rules><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg>{{rules}}</button><button type="button" data-mute aria-label="{{sounds}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="loud" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="hush" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span></span></button></div>
+  <div class="tray"><button id="fresh" class="for-solo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15"/></svg>{{restart}}</button><button type="button" data-rules><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg>{{rules}}</button><button type="button" data-mute aria-label="{{sounds}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="loud" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="hush" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span></span></button><button type="button" data-coach><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 9L12 5l9.500 4-9.500 4zM7 11.500V16q5 3 10 0v-4.500M21.500 9v6"/></svg>{{coach}}</button></div>
   <div id="more-settings" class="sheet"></div>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">
@@ -127,10 +131,13 @@
 <script src="toene.js"></script>
 <script src="figuren.js"></script>
 <script src="regeln.js"></script>
+<script src="strategie.js"></script>
+<script src="berater.js"></script>
 <script src="bots.js"></script>
 <script src="leitung.js"></script>
 <script src="wuerfel.js"></script>
 <script src="block.js"></script>
+<script src="tipp.js"></script>
 <script src="partie.js"></script>
 <script src="schluss.js"></script>
 <script src="gruppe.js"></script>

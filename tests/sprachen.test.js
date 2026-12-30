@@ -1,6 +1,6 @@
 /* Sprachpakete ohne Browser prüfen: node --test tests/sprachen.test.js */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), {root, read, packOf, rulesOf, wordsOf, LANGS} = require("./laden.js");
-const APPS = ["wortgarten", "sternreise", "blitzbirne", "quatschkopf", "kniffel", "umdieecke"], GROUPS = {launcher: [""], ...Object.fromEntries(APPS.map(g => [g, g === "umdieecke" ? [g] : ["gemeinsam", g]]))} /* Um die Ecke ist kein Spiel und hat nur eigene Texte */;
+const APPS = ["wortgarten", "sternreise", "blitzbirne", "quatschkopf", "wuerfeln", "umdieecke"], GROUPS = {launcher: [""], ...Object.fromEntries(APPS.map(g => [g, g === "umdieecke" ? [g] : ["gemeinsam", g]]))} /* Um die Ecke ist kein Spiel und hat nur eigene Texte */;
 /* Alle Skripte eines Spiels, so wie seine Seite sie lädt */
 const scriptsOf = game => [...read(`${game}/index.html`).matchAll(/<script src="([^"]+)"/g)].map(m => path.join(game, m[1])).filter(f => !f.endsWith("sprache.js"));
 const fileOf = (part, lang) => part ? `${part}/sprache/${lang}.js` : `launcher/${lang}.js`;
@@ -44,7 +44,7 @@ test("Wortlisten vertragen Änderungen von Hand", () => {
 });
 
 test("Russisch enthält kein Deutsch und Deutsch kein Russisch", () => {
-  const known = /^(?:HTML|CSS|JavaScript|localStorage|GitHub|Pages|Safari|Creative|Commons|Wi|Fi|IP|QR|Internet|Android|iPhone|peerjs|Cloudflare|HiveMQ|EMQX|Chrome|VPN|DNS|com|therealcrysp|Quatschkopf|Kniffel|OpenStreetMap|Nominatim|Private|coffee|Google|Places|API|New|Maps|UI|Kit|Cloud|Console|Apple|iOS|Anna|Ben|undefined|NaN)$/i; // Die letzten vier kommen aus den Beispielen
+  const known = /^(?:HTML|CSS|JavaScript|localStorage|GitHub|Pages|Safari|Creative|Commons|Wi|Fi|IP|QR|Internet|Android|iPhone|peerjs|Cloudflare|HiveMQ|EMQX|Chrome|VPN|DNS|com|therealcrysp|Quatschkopf|Würfeln|OpenStreetMap|Nominatim|Private|coffee|Google|Places|API|New|Maps|UI|Kit|Cloud|Console|Apple|iOS|Anna|Ben|undefined|NaN)$/i; // Die letzten vier kommen aus den Beispielen
   for (const [name, p] of Object.entries(packs)) {
     let n = 0; for (const [way, text] of texts(p.ru || {})) { if (/^\.(?:letters\.codes|licenceNote)/.test(way)) continue; n++; const plain = text.replace(/<[^>]*>/g, " ").replace(/&\w+;/g, " "); for (const w of plain.match(/[A-Za-zÄÖÜäöüß]{2,}/g) || []) assert.match(w, known, `${name}${way}: ${text.slice(0, 120)}`); assert.doesNotMatch(plain, way.endsWith("()") ? /[„ß]/ : /[„ß]|undefined|NaN|\[object/, `${name}${way}`); }
     for (const [way, text] of texts(p.de)) { assert.doesNotMatch(text, /[А-Яа-яЁё]/, `${name}${way}`); if (!way.endsWith("()")) assert.doesNotMatch(text, /undefined|NaN|\[object/, `${name}${way}`); }

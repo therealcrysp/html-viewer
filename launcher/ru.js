@@ -47,8 +47,8 @@ Object.assign(T, {
       text: "Карты в общем чате, игра на немецком",
     },
 
-    kniffel: {
-      title: "Kniffel", // Kniffel
+    wuerfeln: {
+      title: "Würfeln", // Würfeln
 
       // Der Würfelklassiker mit echtem Block
       text: "Кости и настоящий блокнот, игра на немецком",

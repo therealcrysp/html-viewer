@@ -9,4 +9,4 @@ for (const b of mutes) b.onclick = () => { loud = !loud; try { localStorage.setI
   const logo = document.querySelector(".logo"), line = make("span", "line");
   line.append(...bricks(T.logo)); logo.append(face(1, "krone"), line);
 }
-showPet(); showHome(); followInvite();
+Coach.start(); showPet(); showHome(); followInvite();

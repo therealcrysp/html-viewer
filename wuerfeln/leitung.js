@@ -1,8 +1,8 @@
 "use strict";
-/* Die Leitung von Kniffel: führt auf dem eigenen oder dem Gastgebergerät den Stand, die Bots und die Vertretung. */
+/* Die Leitung von Würfeln: führt auf dem eigenen oder dem Gastgebergerät den Stand, die Bots und die Vertretung. */
 const Lead = (() => {
   const KINDS = ["oma", "paul", "kapitaen", "zoe", "opa"];
-  const AWAY = 40000, IDLE = 90000, SHOWN = 1600, PAUSE = 700, THROW = 1900, THROW_MIN = 1500;
+  const AWAY = 40000, IDLE = 90000, SHOWN = 1600, PAUSE = 700, PICK = 1000, THROW = 2300, THROW_MIN = 2000;
   const ACTS = {
     place: (g, id, m) => Rules.place(g, id, m.place),
     roll: (g, id, m) => Rules.roll(g, id, m.place),
@@ -19,7 +19,7 @@ const Lead = (() => {
       const [kind] = pool.splice(Math.floor(Rules.random() * pool.length), 1);
       cast.push({id: 10 + KINDS.indexOf(kind), name: "", pet: "", bot: kind});
     }
-    return {g: Rules.create(cast), at: Date.now() + PAUSE, want: null, fast: n <= 2 ? 1 : 0.6, off: {}, gone: [], idle: [], wait: null};
+    return {g: Rules.create(cast), at: Date.now() + PAUSE, want: null, fast: n <= 2 ? 1 : 0.75, off: {}, gone: [], idle: [], wait: null};
   }
 
   /* Wer untätig vertreten wurde, ist mit seiner nächsten Tat zurück */
@@ -74,7 +74,7 @@ const Lead = (() => {
     const places = g.place.map((spot, i) => hold[i] ? "kept" : spot === "kept" ? "cup" : spot);
     if (places.some((spot, i) => spot !== g.place[i])) {
       Rules.place(g, p.id, places);
-      return wait(PAUSE);
+      return wait(PICK);
     }
     throwDice(places);
   }
