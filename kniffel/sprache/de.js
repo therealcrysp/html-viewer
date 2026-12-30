@@ -101,7 +101,7 @@ Object.assign(T, {
   blockLabel: "Kniffelblock",
   fields: ["Einer", "Zweier", "Dreier", "Vierer", "Fünfer", "Sechser", "Dreierpasch", "Viererpasch", "Full House", "Kleine Straße",
     "Große Straße", "Jackpot", "Chance"],
-  notes: ["nur 1er", "nur 2er", "nur 3er", "nur 4er", "nur 5er", "nur 6er", "alle Augen", "alle Augen", "25", "30", "40", "50",
+  notes: ["nur 1er", "nur 2er", "nur 3er", "nur 4er", "nur 5er", "nur 6er", "alle Augen", "alle Augen", "25", "30", "40", "5 Gleiche: 50",
     "alle Augen"],
   sumRow: "Summe",
   bonusRow: "Bonus",
@@ -147,12 +147,13 @@ Object.assign(T, {
       bonus: "Ab 63 Punkten in den oberen sechs Feldern gibt es 35 Punkte Bonus.",
       full: "Full House sind drei Gleiche und zwei andere Gleiche.",
       streets: "Die kleine Straße hat vier Zahlen in Folge, die große fünf.",
+      jackpot: "Jackpot sind fünf gleiche Würfel und bringt 50 Punkte.",
       strike: "Passt nichts, trägst du irgendwo eine 0 ein. Das Feld ist dann gestrichen.",
     },
     multi: {
       title: "Zusammen spielen",
       turn: "Reihum würfelt jeder am eigenen Handy, alle sehen den Block.",
-      away: "Wer 40 Sekunden weg ist, wird von einem Bot vertreten und kann jederzeit zurückkommen.",
+      away: "Wer 40 Sekunden weg ist oder 90 Sekunden nichts tut, wird von einem Bot vertreten, bis er wieder selbst etwas tut.",
     },
   },
 });

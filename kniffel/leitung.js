@@ -2,7 +2,7 @@
 /* Die Leitung von Kniffel: führt auf dem eigenen oder dem Gastgebergerät den Stand, die Bots und die Vertretung. */
 const Lead = (() => {
   const KINDS = ["oma", "paul", "kapitaen", "zoe", "opa"];
-  const AWAY = 40000, SHOWN = 1600, PAUSE = 700, THROW = 1900, THROW_MIN = 1500;
+  const AWAY = 40000, IDLE = 90000, SHOWN = 1600, PAUSE = 700, THROW = 1900, THROW_MIN = 1500;
   const ACTS = {
     place: (g, id, m) => Rules.place(g, id, m.place),
     roll: (g, id, m) => Rules.roll(g, id, m.place),
@@ -19,13 +19,35 @@ const Lead = (() => {
       const [kind] = pool.splice(Math.floor(Rules.random() * pool.length), 1);
       cast.push({id: 10 + KINDS.indexOf(kind), name: "", pet: "", bot: kind});
     }
-    return {g: Rules.create(cast), at: Date.now() + PAUSE, want: null, fast: n <= 2 ? 1 : 0.6, off: {}, gone: []};
+    return {g: Rules.create(cast), at: Date.now() + PAUSE, want: null, fast: n <= 2 ? 1 : 0.6, off: {}, gone: [], idle: [], wait: null};
   }
 
-  /* Eine Tat ausführen; r und n müssen zum jetzigen Stand passen */
+  /* Wer untätig vertreten wurde, ist mit seiner nächsten Tat zurück */
+  function wake(t, id) {
+    if (!t.idle?.includes(id)) return false;
+    t.idle = t.idle.filter(other => other !== id);
+    if (t.wait) t.wait.since = Date.now();
+    const p = human(t, id);
+    if (p) p.auto = t.gone.includes(id);
+    return true;
+  }
+
+  /* Wer am Zug und verbunden ist, aber nichts tut, wird vertreten. Nur wenn mehrere Menschen mitspielen. */
+  function watch(t, now, online) {
+    const g = t.g, p = Rules.active(g);
+    if (g.cast.filter(q => !q.bot && !t.gone.includes(q.id)).length < 2) { t.idle = []; t.wait = null; return; }
+    t.idle ??= [];
+    if (g.phase !== "roll" || p.bot || t.gone.includes(p.id) || !online(p.id)) { t.wait = null; return; }
+    if (t.wait?.turn !== g.turn) t.wait = {turn: g.turn, since: now};
+    else if (now - t.wait.since > IDLE && !t.idle.includes(p.id)) t.idle.push(p.id);
+  }
+
+  /* Eine Tat ausführen; r und n müssen zum jetzigen Stand passen. Auch eine verspätete Tat beendet die Vertretung. */
   function perform(t, id, m) {
-    if (!m || typeof m.do !== "string" || !Object.hasOwn(ACTS, m.do) || m.r !== t.g.turn || m.n !== t.g.toss) return false;
-    if (!ACTS[m.do](t.g, id, m)) return false;
+    if (!m || typeof m.do !== "string" || !Object.hasOwn(ACTS, m.do)) return false;
+    const woke = wake(t, id);
+    if (m.r !== t.g.turn || m.n !== t.g.toss || !ACTS[m.do](t.g, id, m)) return woke;
+    if (t.wait && Rules.active(t.g).id === id) t.wait.since = Date.now();
     if (m.do === "write") t.at = Date.now() + SHOWN;
     return true;
   }
@@ -62,6 +84,7 @@ const Lead = (() => {
     const g = t.g, now = Date.now();
     if (g.phase === "over") return false;
     let changed = false;
+    watch(t, now, online);
     for (const p of g.cast) {
       if (p.bot) continue;
       let away = t.gone.includes(p.id);
@@ -70,6 +93,7 @@ const Lead = (() => {
         t.off[p.id] ??= now;
         away ||= now - t.off[p.id] > AWAY;
       }
+      away ||= !!t.idle?.includes(p.id);
       if (p.auto !== away) { p.auto = away; changed = true; }
     }
     if (now < t.at) return changed;
@@ -98,6 +122,7 @@ const Lead = (() => {
     if (p) {
       t.gone = t.gone.filter(other => other !== id);
       delete t.off[id];
+      t.idle = (t.idle || []).filter(other => other !== id);
       p.auto = false;
     }
     return true;
@@ -124,7 +149,9 @@ const Lead = (() => {
         && (want === null || Number.isInteger(want.toss) && Array.isArray(want.hold) && want.hold.length === 5
           && want.hold.every(h => typeof h === "boolean"))
         && !!off && typeof off === "object" && !Array.isArray(off) && Object.values(off).every(Number.isFinite)
-        && Array.isArray(gone) && gone.every(Number.isInteger);
+        && Array.isArray(gone) && gone.every(Number.isInteger)
+        && (t.idle === undefined || Array.isArray(t.idle) && t.idle.every(Number.isInteger))
+        && (t.wait == null || Number.isInteger(t.wait.turn) && Number.isFinite(t.wait.since));
     } catch { return false; }
   }
 

@@ -6,7 +6,7 @@ const CHAPTERS = {
   sheet: {art: () => stroke("M5 3.500h14v17H5zM9 8h6M9 12h6M9 16h6"), parts: g => {
     const list = make("ul", "fields");
     list.append(...T.fields.map((name, i) => { const row = make("li"); row.append(make("b", "", name), make("span", "", T.notes[i])); return row; }));
-    return [list, ...[g.bonus, g.full, g.streets, g.strike].map(text => make("p", "", text))];
+    return [list, ...[g.bonus, g.full, g.streets, g.jackpot, g.strike].map(text => make("p", "", text))];
   }},
   multi: {only: "multi", art: () => face(3, "hase"), parts: g => [tidbit(face(0, "katze"), g.turn), tidbit(face(4, "pirat"), g.away)]},
   net: NETWORK, about: ABOUT

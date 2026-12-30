@@ -179,6 +179,25 @@ test("Abwesende werden nach 40 Sekunden vertreten und kommen zurück", () => {
   play(x, t);
 });
 
+test("Untätige werden nach 90 Sekunden vertreten, die nächste Tat beendet das, allein nie", () => {
+  const x = load(9), t = x.Lead.open({people: people(2), bots: 0}), id = x.Rules.active(t.g).id, person = () => t.g.cast.find(p => p.id === id);
+  const run = seconds => { for (let i = 0; i < seconds * 4; i++) { x.clock.at += 250; x.Lead.tick(t); } };
+  run(60);
+  assert.equal(act(x, t, id, {do: "roll"}), true);
+  run(89);
+  assert.equal(person().auto, false);
+  run(2);
+  assert.equal(person().auto, true);
+  assert.ok(x.Lead.valid(copy(t)));
+  assert.equal(x.Lead.perform(t, id, {do: "keep", r: -1, n: 0}), true, "auch eine verspätete Tat zählt");
+  assert.equal(person().auto, false);
+  run(5);
+  assert.equal(person().auto, false);
+  const solo = x.Lead.open({people: people(1), bots: 1}), own = () => solo.g.cast.find(p => !p.bot);
+  for (let i = 0; i < 1200; i++) { x.clock.at += 250; x.Lead.tick(solo); }
+  assert.equal(own().auto, false);
+});
+
 test("Bots wählen sinnvoll und schnell", () => {
   const x = load(), card = Array(13).fill(null);
   x.Rules.random = () => 0;

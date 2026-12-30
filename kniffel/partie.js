@@ -7,6 +7,10 @@ const shownPlace = g => draft && draft.turn === g.turn && draft.toss === g.toss 
 const keyOf = g => `${g.turn}.${g.toss}.${g.kept}.${g.phase}`;
 const locked = () => !!busy && busy.key === keyOf(seen) && Date.now() < busy.until;
 
+/* Die eigene Auswahl gilt nur, solange sie zum Stand passt: derselbe Wurf, nichts zurück auf den Filz, keine Vertretung */
+const stale = g => draft.turn !== g.turn || draft.toss !== g.toss || !!g.cast.find(isMe)?.auto
+  || draft.place.some((spot, i) => spot === "table" && g.place[i] !== "table");
+
 /* Von selbst: Mein Zug beginnt bei den Würfeln, sonst zeigt sich der Block. Von Hand gewechselt gilt bis zum nächsten Mal. */
 function autoSide(g) {
   if (g.phase !== "roll") return;
@@ -25,7 +29,8 @@ function setSide(side) {
 
 function showGame(g) {
   if (!g) return;
-  seen = g; autoSide(g);
+  seen = g; if (draft && stale(g)) draft = null;
+  autoSide(g);
   if (mine(g) && g.kept) setSide("card");
   $("side").disabled = mine(g) && g.kept;
   $("who-name").textContent = g.phase === "over" ? T.over : Rules.active(g).id === myId() ? T.yourTurn : T.turnOf(nameOf(Rules.active(g)));
