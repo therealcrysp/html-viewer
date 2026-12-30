@@ -118,6 +118,7 @@ const Coach = (() => {
   function render(g) {
     const mineNow = on && mine(g), dice = [...document.querySelectorAll("#board .die")];
     $("coach").classList.toggle("on", mineNow);
+    $("coach").classList.toggle("stays", on); // Eingeschaltet behält Ninis Platz immer dieselbe Größe
     $("tip").hidden = !mineNow; $("hint").hidden = mineNow;
     for (const e of [...dice, $("roll"), $("keep")]) e.classList.remove("tip", "undo");
     const running = on && (endless || mineNow && playing === g.turn);
