@@ -3,6 +3,9 @@
 {
   const full = (color, d = "M0 0h100v120H0z") => flat(d, color);
 
+  /* Jedes Bild selbst setzen: Als Animation von translate verschwanden Mücken und Frosch auf manchen Handys zeitweise */
+      const fly = (stage, e, x, y, ms, high) => new Promise(done => { const from = e.at; let past = 0; stage.every(dt => { if (e.hit) return false; past += dt; const k = Math.min(1, past / ms), s = (1 - Math.cos(Math.PI * k)) / 2; stage.place(e, from.x + (x - from.x) * s, from.y + (y - from.y) * s - high * 4 * s * (1 - s)); if (k < 1) return true; done(); return false; }); });
+
   /* Mücken klatschen, aber nicht den Marienkäfer */
   const bug = kind => sym(`<g class="wings">${tile("bugWings")}</g>` + tile(kind), 100);
   GAMES.flies = {
@@ -10,9 +13,9 @@
     plan: dice => ({flies: 6 + dice(2), beetles: 2, seed: dice(1e6)}),
     play(stage, {flies, beetles, seed}) {
       const dice = diceOf(seed); stage.paint(full("#ffd1a3") + full("#ffc48a", "M0 0h50v40H0zM50 40h50v40H50z") + full("#fff", "M12 8h34v30H12z") + `<path d="M12 8h34v30H12zM29 8v30M12 23h34" fill="#bdeeff" stroke="${INK}" stroke-width="2"/>` + full("#7a4a86", "M0 98h100v22H0z") + full("#5b3568", "M0 98h100v3H0z")); let left = flies;
-      const roam = async (e, slow) => { while (stage.on && !e.hit) { const x = 10 + dice() * 80, y = 12 + dice() * 88, far = Math.hypot(x - e.at.x, y - e.at.y); e.firstChild.style.transform = x < e.at.x ? "scaleX(-1)" : ""; await stage.glide(e, x, y, (260 + far * 17) * slow, {high: dice() * 8 - 2}); if (!dice(3)) await stage.wait(160); } };
+      const roam = async (e, slow) => { while (stage.on && !e.hit) { const x = 10 + dice() * 80, y = 12 + dice() * 88, far = Math.hypot(x - e.at.x, y - e.at.y); e.firstChild.style.transform = x < e.at.x ? "scaleX(-1)" : ""; await fly(stage, e, x, y, (260 + far * 17) * slow, dice() * 8 - 2); if (!dice(3)) await stage.wait(160); } };
       range(flies + beetles).forEach(i => { const bad = i >= flies, e = stage.put(bug(bad ? "beetle" : "gnat"), 15 + dice() * 70, 15 + dice() * 80, bad ? 18 : 17, {name: "bug", label: T.option(i + 1), tap: () => {
-        e.hit = true; const b = e.getBoundingClientRect(), {x, y} = stage.at({clientX: b.left + b.width / 2, clientY: b.top + b.height / 2}); e.getAnimations().forEach(a => a.cancel()); stage.place(e, x, y); sound.clap();
+        e.hit = true; const b = e.getBoundingClientRect(), {x, y} = stage.at({clientX: b.left + b.width / 2, clientY: b.top + b.height / 2}); stage.place(e, x, y); sound.clap();
         if (bad) return stage.lose(e); e.classList.add("flat"); e.innerHTML = tileArt("splat"); stage.beat(e, [{transform: "scale(1.5)"}, {transform: "none"}], 160); if (!--left) stage.win(e);
       }}); roam(e, bad ? 1.25 : 1); });
     }
@@ -57,7 +60,7 @@
     play(stage, {lanes}) {
       const ROWS = [110, 93, 76, 59, 42, 25, 8], ROAD = [1, 2, 4, 5]; stage.paint(full("#8bd450") + full("#5b5676", "M0 67h100v35H0zM0 16h100v35H0z") + nib("M2 84.500h96M2 33.500h96", "#ffe98a", 1.6, ' stroke-dasharray="8 7"') + nib("M0 67h100M0 102h100M0 16h100M0 51h100", "#fff", 1.4) + [[10, 58], [88, 60], [24, 112], [80, 110], [14, 7], [86, 8]].map(([x, y]) => dot(x, y, 3.500, "#5fae33") + dot(x + 4, y + 1, 2.600, "#ff8fbf")).join(""));
       const cars = lanes.flatMap((l, i) => { const w = CARS[l.kind], n = Math.ceil((WIDE + w * 2) / l.gap) + 1; return range(n).map(k => { const e = stage.put(`<svg viewBox="-2 -3 98 44" aria-hidden="true">${tile(`${l.kind}Car`, -1, -29, 96)}</svg>`, 0, ROWS[ROAD[i]] - 1, w, {name: "car"}); if (l.way < 0) e.firstChild.style.transform = "scaleX(-1)"; return {e, l, w, row: ROAD[i], span: n * l.gap, x: l.from + k * l.gap}; }); });
-      const frog = stage.put(FROG, 50, ROWS[0], 16, {name: "frog", z: 3}); let row = 0, busy = false; stage.put("", 50, 60, 100, {name: "pad-all", label: T.hop, tap: () => { if (busy || row >= 6) return; busy = true; row++; sound.hop(row); stage.glide(frog, 50, ROWS[row], 130, {high: 2}).then(() => { busy = false; if (row === 6) stage.win(frog); }); }});
+      const frog = stage.put(FROG, 50, ROWS[0], 16, {name: "frog", z: 3}); let row = 0, busy = false; stage.put("", 50, 60, 100, {name: "pad-all", label: T.hop, tap: () => { if (busy || row >= 6) return; busy = true; row++; sound.hop(row); fly(stage, frog, 50, ROWS[row], 130, 2).then(() => { busy = false; if (row === 6) stage.win(frog); }); }});
       stage.every(dt => { if (!stage.open) return stage.on; for (const c of cars) { c.x = (c.x + c.l.speed * dt / 1000) % c.span; const x = c.l.way > 0 ? c.x - c.w : WIDE + c.w - c.x; c.e.style.translate = spotted(x, ROWS[c.row] - 1); if (c.row === row && Math.abs(x - 50) < c.w / 2 + 4) { sound.honk(); stage.beat(frog, [{transform: "none"}, {transform: "scale(1.5, .25)"}], 120, {fill: "forwards"}); stage.lose(); } } });
     }
   };
