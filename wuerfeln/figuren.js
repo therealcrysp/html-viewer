@@ -23,7 +23,8 @@ function face(id, kind = pet) {
 const faceOf = p => { const box = face(p.id, p.bot ? BOT_FACE[p.bot] : petOf(p)); box.className = `face p${p.id}`; return box; };
 /* Nini, die Beraterin: braunes Haar mit geflochtenem Pferdeschwanz und braune runde Brille. Nicht in PETS, sonst wäre sie wählbar. */
 const profFace = () => {
-  const box = face(6, "keine"), svg = box.querySelector("svg"), hair = 'fill="#8a5230" stroke="#3a2313" stroke-width="3" stroke-linejoin="round"';
+  const box = face(6, "keine"); box.style.setProperty("--p", "#ffd3ae");
+  const svg = box.querySelector("svg"), hair = 'fill="#8a5230" stroke="#3a2313" stroke-width="3" stroke-linejoin="round"';
   const plait = [[80, 25, -35], [87, 34, 30], [87, 45, -30], [89, 56, 30], [88, 66, -30]]
     .map(([x, y, turn]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="8" transform="rotate(${turn} ${x} ${y})"/>`).join("");
   svg.insertAdjacentHTML("beforeend", `<g ${hair}><path d="M16 45Q11 13 50 13t34 32Q72 40 66 29Q48 43 16 45z"/>${plait}<path d="M87 76q-7 8-4 16 5-4 6-2 7-7 3-15z"/></g>`
