@@ -1,6 +1,6 @@
 "use strict";
 /* Die Partie auf dem Bildschirm, allein wie zusammen: gezeigter Stand, eigene Auswahl, Seitenwechsel und Kopfzeile. */
-let seen = null, draft = null, busy = null, mode = null, peek = false;
+let seen = null, draft = null, busy = null, mode = null, peek = false, benched = false;
 const myId = () => solo ? 0 : me;
 const mine = g => g.phase === "roll" && Rules.active(g).id === myId();
 const shownPlace = g => draft && draft.turn === g.turn && draft.toss === g.toss ? draft.place : g.place;
@@ -8,7 +8,7 @@ const keyOf = g => `${g.turn}.${g.toss}.${g.kept}.${g.phase}`;
 const locked = () => !!busy && busy.key === keyOf(seen) && Date.now() < busy.until;
 
 /* Die eigene Auswahl gilt nur, solange sie zum Stand passt: derselbe Wurf, nichts zurück auf den Filz, keine Vertretung */
-const stale = g => draft.turn !== g.turn || draft.toss !== g.toss || !!g.cast.find(isMe)?.auto
+const stale = g => draft.turn !== g.turn || draft.toss !== g.toss 
   || draft.place.some((spot, i) => spot === "table" && g.place[i] !== "table");
 
 /* Von selbst: Gewürfelt wird am Tisch, eingetragen auf dem Block. Von Hand gewechselt gilt bis zum nächsten Mal,
@@ -31,7 +31,10 @@ function setSide(side) {
 
 function showGame(g) {
   if (!g) return;
-  seen = g; if (draft && stale(g)) draft = null;
+  /* Nur beim Beginn der Vertretung verwerfen: Wer zurückkommt, darf schon wieder wählen, bevor der Stand es weiß */
+  const auto = !!g.cast.find(isMe)?.auto, taken = auto && !benched;
+  benched = auto;
+  seen = g; if (draft && (taken || stale(g))) draft = null;
   autoSide(g);
   if (mine(g) && g.kept) setSide("card");
   $("side").disabled = mine(g) && g.kept;
@@ -41,7 +44,7 @@ function showGame(g) {
 }
 
 function closeGame() {
-  seen = draft = busy = mode = null; peek = false;
+  seen = draft = busy = mode = null; peek = benched = false;
   Dice.reset(); Block.reset();
 }
 function openGame() { closeGame(); setSide("dice"); }

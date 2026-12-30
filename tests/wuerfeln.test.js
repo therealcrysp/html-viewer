@@ -251,3 +251,16 @@ test("Bots lassen Zeit zum Zuschauen", () => {
     assert.ok(shown > 10);
   }
 });
+
+test("Stand das führende Gerät still, zählt das nicht als Untätigkeit; neu verbinden startet die Frist neu", () => {
+  const x = load(9), t = x.Lead.open({people: people(2), bots: 0}), id = x.Rules.active(t.g).id, person = () => t.g.cast.find(p => p.id === id);
+  const run = seconds => { for (let i = 0; i < seconds * 4; i++) { x.clock.at += 250; x.Lead.tick(t); } };
+  run(1);
+  x.clock.at += 120000;
+  x.Lead.tick(t);
+  assert.equal(person().auto, false);
+  run(85);
+  x.Lead.back(t, id);
+  run(10);
+  assert.equal(person().auto, false);
+});

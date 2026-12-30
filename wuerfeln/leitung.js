@@ -2,7 +2,7 @@
 /* Die Leitung von Würfeln: führt auf dem eigenen oder dem Gastgebergerät den Stand, die Bots und die Vertretung. */
 const Lead = (() => {
   const KINDS = ["oma", "paul", "kapitaen", "zoe", "opa"];
-  const AWAY = 40000, IDLE = 90000, SHOWN = 1600, PAUSE = 700, PICK = 1000, THROW = 2300, THROW_MIN = 2000;
+  const AWAY = 40000, IDLE = 90000, GAP = 5000, SHOWN = 1600, PAUSE = 700, PICK = 1000, THROW = 2300, THROW_MIN = 2000;
   const ACTS = {
     place: (g, id, m) => Rules.place(g, id, m.place),
     roll: (g, id, m) => Rules.roll(g, id, m.place),
@@ -35,6 +35,10 @@ const Lead = (() => {
   /* Wer am Zug und verbunden ist, aber nichts tut, wird vertreten. Nur wenn mehrere Menschen mitspielen. */
   function watch(t, now, online) {
     const g = t.g, p = Rules.active(g);
+    /* Stand das führende Gerät still (Schlaf, Neuladen), zählt die Lücke nicht als Untätigkeit */
+    const gap = now - (t.seen ?? now);
+    t.seen = now;
+    if (t.wait && gap > GAP) t.wait.since += gap;
     if (g.cast.filter(q => !q.bot && !t.gone.includes(q.id)).length < 2) { t.idle = []; t.wait = null; return; }
     t.idle ??= [];
     if (g.phase !== "roll" || p.bot || t.gone.includes(p.id) || !online(p.id)) { t.wait = null; return; }
@@ -124,6 +128,7 @@ const Lead = (() => {
       delete t.off[id];
       t.idle = (t.idle || []).filter(other => other !== id);
       p.auto = false;
+      if (t.wait && Rules.active(t.g).id === id) t.wait.since = Date.now();
     }
     return true;
   }
