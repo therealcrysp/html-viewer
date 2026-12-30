@@ -100,7 +100,7 @@ Object.assign(T, {
   /* ---------- Der Block ---------- */
   blockLabel: "Kniffelblock",
   fields: ["Einer", "Zweier", "Dreier", "Vierer", "Fünfer", "Sechser", "Dreierpasch", "Viererpasch", "Full House", "Kleine Straße",
-    "Große Straße", "Kniffel", "Chance"],
+    "Große Straße", "Jackpot", "Chance"],
   notes: ["nur 1er", "nur 2er", "nur 3er", "nur 4er", "nur 5er", "nur 6er", "alle Augen", "alle Augen", "25", "30", "40", "50",
     "alle Augen"],
   sumRow: "Summe",
@@ -110,7 +110,7 @@ Object.assign(T, {
   standIn: "Bot vertritt",
   strikeAsk: field => `${field} streichen? Dort steht dann eine 0.`,
   strike: "Streichen",
-  kniffelShout: "Kniffel!",
+  kniffelShout: "Jackpot!",
 
   /* ---------- Am Ende ---------- */
   again: "Noch einmal",
