@@ -109,7 +109,7 @@ const CHECKS = {
     await guest.locator(".card.server input").uncheck(); const from = office.mail.length; await until(() => host.evaluate(() => !net.ways().length), "Der Umweg endet", 25000); assert(office.mail.slice(from).every(m => m.room.endsWith("/1")), "Der Gast schickt sofort nichts mehr"); await wait(500); const n = office.mail.length; await wait(3000); assert.equal(office.mail.length, n, "Danach geht nichts mehr über den Server");
   },
   async "Der Schalter steht in jedem Spiel im Menü, ist aus und bleibt, wie man ihn stellt"({url, device, loaded, shot}) {
-    for (const game of ["wortgarten", "sternreise", "blitzbirne", "quatschkopf", "wuerfeln"]) {
+    for (const game of ["wortgarten", "sternreise", "blitzbirne", "quatschkopf", "wuerfeln", "rauswurf"]) {
       const page = await device("", {at: `${url}${game}/`}), box = page.locator("#settings .server input"); await page.evaluate(() => $("settings").showModal()); assert.equal(await box.isChecked(), false); await box.check(); await wait(400); await shot(page, `schalter-${game}`); await page.reload(); await loaded(page); assert.deepEqual(await page.evaluate(() => [viaServer, document.querySelector("#settings .server input").checked]), [true, true]);
       await page.evaluate(() => $("settings").showModal()); await box.uncheck(); assert.equal(await page.evaluate(() => Object.keys(localStorage).some(k => k.endsWith("-server"))), false); await page.close();
     }

@@ -1,0 +1,59 @@
+/* Rauswurf im Spiel: Kopfzeile, quadratisches Brett, darunter Würfel, Hinweis und Knopf. */
+main:has(> #game:not([hidden])) { padding: calc(var(--safe-t) + 8px) 0 calc(var(--safe-b) + 8px); }
+body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
+#game { --side: min(100vw - 8px, 460px, var(--high) - var(--safe-t) - var(--safe-b) - 220px); position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100vw - 8px, 460px); height: calc(var(--high) - var(--safe-t) - var(--safe-b) - 16px); margin: auto; }
+#game > header { flex: none; align-self: stretch; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 4px; }
+#who { flex: 1; min-width: 0; margin: 0; padding: 3px 8px; border-radius: 16px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--ink); text-align: center; line-height: 1.2; }
+#who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; } #who small { display: block; font-size: 13px; color: var(--muted); }
+#net { position: absolute; z-index: 800; left: 50%; top: 58px; width: max-content; max-width: 90%; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; box-shadow: var(--edge); font-size: 14px; text-align: center; }
+
+/* Brett. #world ist 2,2-mal so groß und in der Gesamtansicht verkleinert, so bleibt es herangezoomt scharf */
+#field { flex: none; position: relative; width: var(--side); height: var(--side); overflow: hidden; overflow: clip; border-radius: 18px; background: #f2e6c4; touch-action: manipulation; isolation: isolate; }
+#world { --cell: 70px; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#world > svg { display: block; width: 100%; height: 100%; }
+.base { fill: #f2e6c4; stroke: var(--ink); stroke-width: .08; } .trail { fill: none; stroke: #16343a55; stroke-width: .14; }
+.way, .goal, .yard { fill: #fffdf4; stroke: var(--ink); stroke-width: .07; }
+.way.start:not(.free), .goal:not(.free) { fill: var(--p); } .yard:not(.free) { fill: color-mix(in srgb, var(--p) 45%, #fff); }
+.home { fill: color-mix(in srgb, var(--p) 75%, #fff); stroke: var(--ink); stroke-width: .07; }
+.free.home { fill: #c9c6b8; } .way.free, .goal.free, .yard.free { fill: #dedbcf; }
+.mark { fill: #ffd23f88; stroke: var(--ink); stroke-width: .1; stroke-dasharray: .24 .13; }
+.sign { position: absolute; z-index: 200; width: max-content; max-width: calc(var(--cell) * 3.8); height: calc(var(--cell) * .62); margin: 0; padding: 0 calc(var(--cell) * .18); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: calc(var(--cell) * .25); background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); font-size: calc(var(--cell) * .4); font-weight: 700; line-height: calc(var(--cell) * .62); transform: translateX(-50%); }
+.sign.turn { background: var(--p); box-shadow: inset 0 0 0 4px var(--ink), 0 0 calc(var(--cell) * .35) #fff; } .sign.auto { opacity: .5; }
+.sign.q0 { left: calc(var(--cell) * 2); top: calc(var(--cell) * 10.2); } .sign.q1 { left: calc(var(--cell) * 2); top: calc(var(--cell) * .02); }
+.sign.q2 { left: calc(var(--cell) * 9); top: calc(var(--cell) * .02); } .sign.q3 { left: calc(var(--cell) * 9); top: calc(var(--cell) * 10.2); }
+.pawn, .pawn:active, .pawn:disabled { position: absolute; left: 0; top: 0; width: calc(var(--cell) * .99); height: calc(var(--cell) * 1.2); min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; transition: none; }
+.pawn:disabled { pointer-events: none; }
+.pawn .hop, .pawn .face { display: block; width: 100%; height: 100%; }
+.pawn.can::before { content: ""; position: absolute; left: -6%; right: -6%; bottom: -8%; height: 40%; border-radius: 50%; background: #fff9; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
+.pawn .hop { position: relative; } .pawn.can .face { animation: wag .8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes wag { from { transform: rotate(-9deg); } to { transform: rotate(9deg) translateY(-6%); } }
+.boom { position: absolute; z-index: 600; left: 0; top: 0; width: calc(var(--cell) * 1.8); height: calc(var(--cell) * 1.8); transform: scale(0); pointer-events: none; } .boom svg { display: block; width: 100%; height: 100%; }
+
+/* Unten */
+#desk { flex: 1; align-self: stretch; display: grid; grid-template: "mat hint" 1fr "mat roll" auto / auto minmax(0, 1fr); gap: 8px 14px; min-height: 130px; padding: 0 6px 6px; }
+#mat { grid-area: mat; align-self: end; display: grid; place-items: center; width: 108px; height: 108px; border-radius: 26px; background: var(--p, var(--paper)); box-shadow: var(--edge), 0 6px 0 var(--ink); }
+#hint { grid-area: hint; align-self: center; display: grid; place-content: center; min-height: 2.6em; margin: 0; padding: 4px 10px; border-radius: 16px; background: var(--paper); box-shadow: var(--edge); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; }
+#roll { grid-area: roll; min-height: 66px; padding: 6px 8px; color: #fff; font-size: 21px; white-space: nowrap; } #roll:disabled { color: var(--muted); }
+
+/* Würfel */
+.die { --die: 64px; position: relative; width: var(--die); height: var(--die); perspective: 500px; }
+.die.off { opacity: .45; }
+.spin { position: absolute; inset: 4px; perspective: 500px; }
+.cube { --half: calc((var(--die) - 8px) / 2); position: absolute; inset: 0; transform-style: preserve-3d; }
+.side { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; border-radius: 10px; background: #fffdf6; box-shadow: inset 0 0 0 3px var(--ink), inset 0 -5px 0 3px #dbe5d0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.side b { place-self: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
+.f1 { transform: translateZ(var(--half)); } .f2 { transform: rotateY(90deg) translateZ(var(--half)); } .f3 { transform: rotateX(90deg) translateZ(var(--half)); } .f4 { transform: rotateX(-90deg) translateZ(var(--half)); } .f5 { transform: rotateY(-90deg) translateZ(var(--half)); } .f6 { transform: rotateY(180deg) translateZ(var(--half)); }
+.side.f1 b { background: var(--red); }
+/* In Ruhe ohne 3D: nur die gewertete Seite, flach nach vorn */
+.die:not(.falling) .cube { transform: none !important; transform-style: flat; }
+.die:not(.falling) .side { visibility: hidden; transform: none; }
+.die[data-value="1"]:not(.falling) .f1, .die[data-value="2"]:not(.falling) .f2, .die[data-value="3"]:not(.falling) .f3, .die[data-value="4"]:not(.falling) .f4, .die[data-value="5"]:not(.falling) .f5, .die[data-value="6"]:not(.falling) .f6 { visibility: visible; }
+
+/* Quer gehalten: links das Brett, rechts Kopf, Hinweis, Würfel, Knopf */
+@media (orientation: landscape) and (max-height: 520px) {
+  main > #game:not([hidden]) { --side: min(var(--high) - var(--safe-t) - var(--safe-b) - 16px, 100vw - 220px); display: grid; grid-template: "field head" auto "field desk" minmax(0, 1fr) / auto minmax(0, 1fr); column-gap: 12px; width: min(100vw - 16px, 760px); height: calc(var(--high) - var(--safe-t) - var(--safe-b) - 16px); min-height: 0; margin: auto; }
+  main > #game > #field { grid-area: field; align-self: center; }
+  main > #game > header { grid-area: head; }
+  main > #game > #desk { grid-area: desk; grid-template: "hint" auto "mat" 1fr "roll" auto / minmax(0, 1fr); min-height: 0; }
+  #mat { justify-self: center; align-self: center; width: 90px; height: 90px; }
+}

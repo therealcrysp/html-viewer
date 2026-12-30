@@ -54,6 +54,13 @@ Object.assign(T, {
       text: "Кости и настоящий блокнот, игра на немецком",
     },
 
+    rauswurf: {
+      title: "Rauswurf", // Rauswurf
+
+      // Würfeln, laufen, rauswerfen
+      text: "Бросай, ходи, выбивай, игра на немецком",
+    },
+
     umdieecke: {
       title: "За углом", // Um die Ecke
 

@@ -43,6 +43,11 @@ Object.assign(T, {
       text: "Der Würfelklassiker mit echtem Block",
     },
 
+    rauswurf: {
+      title: "Rauswurf",
+      text: "Würfeln, laufen, rauswerfen",
+    },
+
     umdieecke: {
       title: "Um die Ecke",
       text: "Restaurants, Cafés und Imbisse zu Fuß finden",
