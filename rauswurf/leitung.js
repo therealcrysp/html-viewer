@@ -1,7 +1,7 @@
 "use strict";
 /* Die Leitung von Rauswurf: führt auf dem eigenen oder dem Gastgebergerät den Stand, die Bots und die Vertretung. */
 const Lead = (() => {
-  const KINDS = ["rita", "siggi", "hanne", "kalle"];
+  const KINDS = ["rita", "siggi", "hanne", "kalle"], ANIMALS = ["papagei", "krabbe", "schildkroete"];
   const PACE = {throw: 900, in: 250, step: 190, hit: 600, out: 320, buy: 900};
   const AWAY = 40000, IDLE = 90000, GAP = 5000, PAUSE = 700;
   const ACTS = {
@@ -14,15 +14,30 @@ const Lead = (() => {
   /* Dauer der Fahrt zu einem Zug; das Herausziehen zählt als zwei Schritte */
   const span = last => last.from <= -2 ? PACE.buy : PACE.in + (last.from === -1 ? 2 : last.to - last.from) * PACE.step + (last.hit ? PACE.hit : 0) + PACE.out;
 
+  /* Farben vergeben: Der Wunsch steht am Ende der Figur („krabbe2“). Wer in der Reihe zuerst kommt, bekommt ihn, die anderen die nächste freie. */
+  function paint(people) {
+    const want = people.map(p => +(/[0-3]$/.exec(p.pet)?.[0] ?? p.id) % 4);
+    const tints = want.map((w, i) => want.indexOf(w) === i ? w : -1);
+    return tints.map((tint, i) => {
+      for (let step = 1; tint < 0; step++) if (!tints.includes((want[i] + step) % 4)) tint = (want[i] + step) % 4;
+      return tints[i] = tint;
+    });
+  }
+
   /* people: [{id, name, pet}], bots: gewünschte Zahl der Gegner, rule: "russian" oder klassisch */
   function open({people, bots, rule}) {
-    const pool = [...KINDS], cast = people.map(p => ({id: p.id, name: p.name, pet: p.pet, bot: "", tint: p.id}));
-    const tints = [0, 1, 2, 3].filter(tint => !cast.some(p => p.tint === tint));
+    const tints = paint(people), pool = [...KINDS];
+    const cast = people.map((p, i) => ({id: p.id, name: p.name, pet: String(p.pet ?? "").replace(/[0-3]$/, ""), bot: "", tint: tints[i]}));
+    const free = [0, 1, 2, 3].filter(tint => !tints.includes(tint));
+    /* Bots bekommen reihum die Tiere, die niemand gewählt hat */
+    const left = ANIMALS.filter(a => !cast.some(p => p.pet === a)), animals = left.length ? left : ANIMALS;
     const n = Math.max(0, Math.min(bots, 4 - cast.length, pool.length));
     for (let i = 0; i < n; i++) {
       const [kind] = pool.splice(Math.floor(Rules.random() * pool.length), 1);
-      cast.push({id: 10 + KINDS.indexOf(kind), name: "", pet: "", bot: kind, tint: tints[i]});
+      cast.push({id: 10 + KINDS.indexOf(kind), name: "", pet: animals[i % animals.length], bot: kind, tint: free[i]});
     }
+    /* Die Farben liegen im Uhrzeigersinn auf den Ecken, in dieser Folge wird auch gezogen */
+    cast.sort((a, b) => a.tint - b.tint);
     return {g: Rules.create(cast, rule), at: Date.now() + PAUSE, off: {}, gone: [], idle: [], wait: null};
   }
 
@@ -170,5 +185,5 @@ const Lead = (() => {
 
   const winners = t => Rules.ranking(t.g).filter(p => p.rank === 1).map(p => p.id);
 
-  return {KINDS, PACE, span, open, perform, tick, leave, back, look, readLook, valid, winners};
+  return {KINDS, PACE, span, paint, open, perform, tick, leave, back, look, readLook, valid, winners};
 })();

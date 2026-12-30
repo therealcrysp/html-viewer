@@ -2,9 +2,13 @@
 /* Allein, mit oder ohne Bots: Dieses Gerät führt die Partie selbst. Sie bleibt gespeichert, bis sie zu Ende ist oder eine neue beginnt. */
 const TABLE = `${GAME.id}-allein`, WISHES = `${GAME.id}-auswahl`;
 const SOLO_BOTS = {label: T.botsLabel, start: 2, values: [1, 2, 3].map(n => [n, String(n)])};
-let own = null, wish = SOLO_BOTS.start;
-try { const n = parse(localStorage.getItem(WISHES)).bots; if (SOLO_BOTS.values.some(([v]) => v === n)) wish = n; } catch (e) {}
-try { const k = parse(localStorage.getItem(TABLE)); if (k.version === GAME.version && Lead.valid(k.t) && k.t.g.phase !== "over") own = k.t; } catch (e) {}
+const SOLO_RULE = {label: T.ruleLabel, start: "classic", values: RULES};
+let own = null;
+const wish = {bots: SOLO_BOTS.start, rule: SOLO_RULE.start};
+/* Ein alter Eintrag kennt nur die Bots */
+try { const w = parse(localStorage.getItem(WISHES)); for (const [key, o] of [["bots", SOLO_BOTS], ["rule", SOLO_RULE]]) if (o.values.some(([v]) => v === w[key])) wish[key] = w[key]; } catch (e) {}
+/* Auch Partien aus früheren Fassungen laden weiter, ob sie taugen, prüft die Leitung */
+try { const k = parse(localStorage.getItem(TABLE)); if (k.version >= 1 && k.version <= GAME.version && Lead.valid(k.t) && k.t.g.phase !== "over") own = k.t; } catch (e) {}
 const keepTable = () => { try { own ? localStorage.setItem(TABLE, JSON.stringify({version: GAME.version, t: own})) : localStorage.removeItem(TABLE); } catch (e) {} };
 
 function noteSolo() { $("solo-note").textContent = own ? T.soloOpen(own.g.turn + 1) : T.soloNote; }
@@ -13,13 +17,15 @@ function showSolo() {
 }
 function noteOpen() {
   $("open-game").hidden = !own; if (!own) return;
-  $("open-name").textContent = T.openName; $("open-note").textContent = T.turnNo(own.g.turn + 1);
+  $("open-name").textContent = T.openName; $("open-note").textContent = T.openNote(own.g.rule === "russian" ? T.russian : T.classic, own.g.turn + 1);
 }
-$("solo-options").append(setting("bots", SOLO_BOTS, "solo-bots", n => { wish = n; try { localStorage.setItem(WISHES, JSON.stringify({bots: n})); } catch (e) {} }));
-showSetting("solo-bots", wish);
+for (const [key, o] of [["bots", SOLO_BOTS], ["rule", SOLO_RULE]]) {
+  $("solo-options").append(setting(key, o, `solo-${key}`, value => { wish[key] = value; try { localStorage.setItem(WISHES, JSON.stringify(wish)); } catch (e) {} }));
+  showSetting(`solo-${key}`, wish[key]);
+}
 
 function startSolo() {
-  own = Lead.open({people: [{id: 0, name: cleanName($("name").value) || T.you, pet}], bots: wish});
+  own = Lead.open({people: [{id: 0, name: cleanName($("name").value) || T.you, pet}], bots: wish.bots, rule: wish.rule});
   keepTable(); enterSolo();
 }
 function enterSolo() {

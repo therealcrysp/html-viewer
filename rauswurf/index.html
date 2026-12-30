@@ -5,7 +5,7 @@
 <!-- Allein gespielt bleibt alles auf dem Gerät. Nur beim Spielen mit anderen vermittelt der eine erlaubte Server die Verbindung. Namen und Spielstände gehen verschlüsselt von Gerät zu Gerät. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src https://192.168.255.253 https://172.31.255.253 https://10.255.255.253 wss://0.peerjs.com wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2a7f7a">
+<meta name="theme-color" content="#d9b771">
 <title>Rauswurf</title>
 <link rel="icon" href="symbol.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="symbol.png">
@@ -48,7 +48,7 @@
   <form id="join" class="card" novalidate hidden>
     <h2 id="step-title" tabindex="-1"></h2>
     <label class="field">{{yourName}}<input id="name" type="text" maxlength="12" autocomplete="off" enterkeyhint="done"></label>
-    <fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset>
+    <fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset><fieldset class="hueset"><legend>{{yourColor}}</legend><div class="hues"></div></fieldset>
     <div id="code-step"><label class="field" for="code">{{hostCode}}</label>
       <div class="code"><i></i><i></i><i></i><i></i><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="go"></div>
       <button id="enter" class="wide" type="submit">{{join}}</button></div>
@@ -59,7 +59,7 @@
 <div id="path" hidden>
   <div class="bar"><button id="path-back" class="icon" type="button" aria-label="{{back}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>{{solo}}</h1><button class="icon" type="button" data-rules aria-label="{{rules}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .6-1.500 1.200-1.500 2.300M12 18.300v.1"/></svg></button></div>
   <section id="open-game" class="card" hidden><h2 id="open-name"></h2><p id="open-note"></p><button id="solo-resume" class="wide" type="button">{{goOn}}</button></section>
-  <section class="card"><div id="solo-options"></div><p>{{botsNote}}</p><button id="solo-start" class="wide" type="button">{{newGame}}</button></section>
+  <section class="card"><fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset><fieldset class="hueset"><legend>{{yourColor}}</legend><div class="hues"></div></fieldset><div id="solo-options"></div><p>{{botsNote}}</p><button id="solo-start" class="wide" type="button">{{newGame}}</button></section>
 </div>
 <div id="lobby" hidden>
   <h1 id="lobby-title" role="status"></h1>
@@ -67,7 +67,7 @@
   <div id="code-card"><p id="lobby-code" class="tiles"></p><p id="lobby-note"></p></div>
   <div id="requests" aria-live="polite"></div>
   <div id="people-card" class="card"><h2>{{stalls}}</h2><div id="people"></div></div>
-  <div id="pet-card" class="card"><fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset></div>
+  <div id="pet-card" class="card"><fieldset class="petset"><legend>{{yourPet}}</legend><div class="pets"></div></fieldset><fieldset class="hueset"><legend>{{yourColor}}</legend><div class="hues"></div></fieldset></div>
   <div id="options-card" class="card"><h2>{{theRace}}</h2><div id="options"></div><p id="summary"></p></div>
   <button id="start-race" type="button">{{startRace}}</button>
   <button id="ready" type="button" aria-pressed="false" hidden></button>

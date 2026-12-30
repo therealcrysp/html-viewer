@@ -14,13 +14,14 @@
    Danach die version um eins erhöhen, sonst behalten schon hinzugefügte Apps den alten Text:
    in index.html bei STANDARD und in rauswurf/angaben.js, beide Male dieselbe Zahl.
 */
+const withBots = n => n ? `, dazu ${many(n, ["Bot", "Bots"])}` : "";
 Object.assign(T, {
   title: "Rauswurf",
   logo: "RAUSWURF", // Schriftzug aus Steinen
 
   /* ---------- Startseite ---------- */
   solo: "Allein",
-  soloNote: "Gegen Rasante Rita und andere Kegelprofis.",
+  soloNote: "Gegen Rasante Rita und andere Profis.",
   soloOpen: round => `Deine Partie wartet in Zug ${round}.`,
   race: "Zusammen",
   raceNote: "Für 2 bis 4 Personen, alle am eigenen Handy.",
@@ -31,7 +32,7 @@ Object.assign(T, {
   // Diese Texte stehen auch in den anderen Spielen. Hier geht es um eine Partie statt um ein Rennen.
   running: "Deine Partie läuft noch",
   dropRace: "Partie verwerfen",
-  yourPet: "Deine Figur",
+  yourPet: "Dein Tier",
   hostNote: "Du eröffnest die Partie und spielst mit.",
   openRace: "Partie eröffnen",
   dropHost: "Partie verwerfen? Du bist der Spielleiter, ohne dich geht es für die anderen nicht weiter.",
@@ -48,14 +49,13 @@ Object.assign(T, {
   hostStarts: "Der Spielleiter macht die nächste Partie auf.",
   nextRace: "Noch eine Partie",
 
-  // Figuren
+  // Figuren und Farben
+  yourColor: "Deine Farbe",
+  colors: ["Rot", "Blau", "Gelb", "Grün"],
   pets: {
-    brille: "Brille",
-    krone: "Krone",
-    katze: "Katze",
-    pirat: "Pirat",
-    koch: "Koch",
-    hase: "Hase",
+    papagei: "Papagei",
+    krabbe: "Krabbe",
+    schildkroete: "Schildkröte",
   },
   bots: {
     rita: "Rasante Rita",
@@ -66,19 +66,23 @@ Object.assign(T, {
 
   /* ---------- Einstellungen und Allein ---------- */
   botsLabel: "Bots als Gegner",
-  summary: game => game.bots ? `Jede Person hat vier Steine, dazu ${many(game.bots, ["Bot", "Bots"])}.` : "Jede Person hat vier Steine.",
+  ruleLabel: "Regeln",
+  classic: "Klassisch",
+  russian: "Russisch",
+  summary: game => `${game.rule === "russian" ? T.russian : T.classic}: Jede Person hat vier Steine${withBots(game.bots)}.`,
   botsNote: "Mit mehr Gegnern dauert eine Partie länger.",
   newGame: "Neue Partie",
   dropOld: "Neue Partie beginnen? Die offene Partie ist dann weg.",
   goOn: "Weiterspielen",
   openName: "Offene Partie",
-  turnNo: n => `Zug ${n}`,
+  openNote: (rule, n) => `${rule}, Zug ${n}`,
 
   /* ---------- Im Spiel ---------- */
   yourTurn: "Du bist dran",
   turnOf: name => `${name} ist dran`,
   over: "Die Partie ist aus",
   inGoal: n => `${n} im Ziel`,
+  inGoalHeld: (n, held) => `${n} im Ziel, ${held} gefangen`,
   rollDie: "Würfeln",
   rollLeft: left => `Würfeln (noch ${left})`,
   throwNow: "Würfle!",
@@ -93,11 +97,28 @@ Object.assign(T, {
   kicked: (by, victim) => `${by} wirft ${victim} raus!`,
   youKicked: victim => `Du wirfst ${victim} raus!`,
   kickedYou: by => `${by} wirft dich raus!`,
+  captured: (by, victim) => `${by} nimmt ${victim} gefangen!`,
+  youCaptured: victim => `Du nimmst ${victim} gefangen!`,
+  capturedYou: by => `${by} nimmt dich gefangen!`,
+  bought: (name, mine) => mine ? "Du hast einen Stein freigekauft." : `${name} kauft einen Stein frei.`,
+  skipBuy: "Verzichten",
+  openThrow: "Anfangswurf: Würfle!",
+  eyeThrown: (name, value, mine) => mine ? `Du wirfst eine ${value}.` : `${name} wirft eine ${value}.`,
+  tie: "Gleichstand, noch einmal.",
+  starts: (name, mine) => mine ? "Du fängst an. Würfle!" : `${name} fängt an.`,
+  giftYou: "Du bekommst die Sechs. Nutze sie!",
+  giftOther: name => `${name} bekommt die Sechs.`,
+  giftLost: (name, mine) => mine ? "Du kannst die Sechs nicht nutzen." : `${name} kann die Sechs nicht nutzen.`,
+  buyOrSkip: "Freikaufen oder verzichten?",
+  pickTwo: "Tippe einen Stein an. Den Würfel wechselst du per Tipp.",
+  dieLost: "Der andere Würfel verfällt. Tippe einen Stein an.",
   dieLabel: value => `Würfel mit ${value}`,
+  dieUsed: value => `Würfel mit ${value}, genutzt`,
   dieWaiting: "Würfel, noch nicht geworfen",
   dieRolling: "Der Würfel rollt",
   pawnLabel: (name, where) => `Stein von ${name}, ${where}`,
   atHome: "im Haus",
+  heldBy: name => `gefangen bei ${name}`,
   onWay: n => `auf Feld ${n}`,
   atGoalField: n => `im Ziel auf Platz ${n}`,
   standIn: "Bot vertritt",
@@ -137,6 +158,17 @@ Object.assign(T, {
       out: "Nur mit einer 6 kommt ein Stein aus dem Haus. Hast du eine 6 und noch Steine im Haus, musst du einen holen.",
       clear: "Warten noch Steine im Haus, muss dein Stein das Startfeld so bald wie möglich räumen.",
       three: "Ist kein Stein unterwegs und die Steine im Ziel sind aufgerückt, hast du drei Würfe für eine 6.",
+    },
+    russian: {
+      title: "Russisch",
+      open: "Am Anfang wirft jeder einen Würfel, die höchste Zahl beginnt. Bei Gleichstand werfen nur die Höchsten noch einmal.",
+      dice: "Du wirfst zwei Würfel, je Zug nur einmal. Auch nach Sechs oder Pasch gibt es keinen weiteren Wurf.",
+      each: "Jeder Würfel zählt einzeln, für denselben oder zwei Steine. Nutze so viele wie möglich.",
+      out: "Aus dem Haus geht es nur mit einer einzelnen Sechs. Du musst keinen Stein holen.",
+      catch: "Triffst du einen fremden Stein, nimmst du ihn gefangen. Schlagen musst du nicht.",
+      buy: "Eine Sechs kauft einen Gefangenen frei. Der Fänger bekommt diese Sechs und nutzt sie sofort.",
+      may: "Freikaufen ist freiwillig. Geht nichts anderes, darfst du verzichten.",
+      win: "Wer den vierten Stein ins Ziel bringt, gewinnt sofort, auch mit der Sechs im fremden Zug.",
     },
     goal: {
       title: "Ziel",

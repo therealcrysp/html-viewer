@@ -1,25 +1,25 @@
 "use strict";
-/* Die Figuren: Spielkegel mit Gesicht und Beiwerk, im Code gezeichnet. Der Körper trägt die Farbe --p. */
+/* Die Figuren: Papagei, Krabbe und Schildkröte, im Code gezeichnet. Die Farbe eines Spielers ist --p. */
 const PETS = {
-  brille: '<g fill="none" stroke="#16343a" stroke-width="3"><circle cx="38" cy="52" r="10"/><circle cx="62" cy="52" r="10"/><path d="M48 52h4M28 50l-9-4M72 50l9-4"/></g>',
-  krone: '<path d="M28 26l-3-21 13 11 12-14 12 14 13-11-3 21z" fill="#ffd23f" stroke="#16343a" stroke-width="3" stroke-linejoin="round"/>',
-  katze: '<g stroke="#16343a" stroke-width="3" stroke-linejoin="round" fill="var(--p)"><path d="M24 34l2-27 18 16zM76 34l-2-27-18 16z"/></g><path d="M20 62l13 2M20 70l13-2M80 62l-13 2M80 70l-13-2" stroke="#16343a" stroke-width="2.500"/>',
-  pirat: '<path d="M20 32Q50-8 80 32z" fill="#2b2b35" stroke="#16343a" stroke-width="3"/><circle cx="50" cy="18" r="5" fill="#fff"/><path d="M22 38l56 20" stroke="#2b2b35" stroke-width="3"/><circle cx="62" cy="52" r="9" fill="#2b2b35"/>',
-  koch: '<path d="M32 27V18C18 18 22-1 37 5c4-9 22-9 26 0 15-6 19 13 5 13v9z" fill="#fff" stroke="#16343a" stroke-width="3" stroke-linejoin="round"/>',
-  hase: '<g stroke="#16343a" stroke-width="3" fill="var(--p)"><ellipse cx="37" cy="14" rx="8" ry="18" transform="rotate(-10 37 14)"/><ellipse cx="63" cy="14" rx="8" ry="18" transform="rotate(10 63 14)"/></g><path d="M45 74h10v8H45z" fill="#fff" stroke="#16343a" stroke-width="2"/>'
+  papagei: '<path d="M-10 -62q-6 -22 14 -22q-4 12 8 20" fill="var(--p)" stroke="#2b1a08" stroke-width="5"/><ellipse cx="0" cy="-16" rx="37" ry="47" fill="var(--p)" stroke="#2b1a08" stroke-width="6"/><circle cx="-13" cy="-32" r="13" fill="#fff"/><circle cx="15" cy="-32" r="13" fill="#fff"/><g fill="#111"><circle cx="-10" cy="-31" r="7"/><circle cx="12" cy="-31" r="7"/></g><path d="M-16 -14q18 -12 34 0q-4 28 -17 30q-2 -16 -17 -30" fill="#ffb000" stroke="#2b1a08" stroke-width="5"/>',
+  krabbe: '<path d="M-30 4l-18 18M30 4l18 18M-22 16l-8 18M22 16l8 18" fill="none" stroke="#2b1a08" stroke-width="6"/><g fill="var(--p)" stroke="#2b1a08" stroke-width="6"><path d="M-40 -20q-22 -24 -2 -40l4 18l14 -8q6 24 -16 30ZM40 -20q22 -24 2 -40l-4 18l-14 -8q-6 24 16 30Z"/><ellipse cx="0" cy="-2" rx="42" ry="30"/></g><g fill="#fff" stroke="#2b1a08" stroke-width="4"><circle cx="-13" cy="-32" r="11"/><circle cx="13" cy="-32" r="11"/></g><g fill="#111"><circle cx="-11" cy="-31" r="6"/><circle cx="11" cy="-31" r="6"/></g><path d="M-12 2q12 10 24 0" fill="none" stroke="#111" stroke-width="5"/>',
+  schildkroete: '<g fill="#b9d77a" stroke="#2b1a08" stroke-width="5"><ellipse cx="-36" cy="20" rx="13" ry="10"/><ellipse cx="36" cy="20" rx="13" ry="10"/></g><path d="M-49 14Q-50 -68 0 -68Q50 -68 49 14Z" fill="var(--p)" stroke="#2b1a08" stroke-width="6" stroke-linejoin="round"/><path d="M-22 -37l11 -18h22l11 18l-11 18h-22Z" fill="#fff" opacity=".3"/><circle cx="0" cy="12" r="20" fill="#b9d77a" stroke="#2b1a08" stroke-width="5"/><g fill="#fff" stroke="#2b1a08" stroke-width="3"><circle cx="-9" cy="6" r="8"/><circle cx="9" cy="6" r="8"/></g><g fill="#111"><circle cx="-8" cy="7" r="4.500"/><circle cx="8" cy="7" r="4.500"/></g><path d="M-8 20q8 8 16 0" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>'
 };
-/* Welche Figur jeder Bot trägt */
-const BOT_FACE = {rita: "brille", siggi: "pirat", hanne: "hase", kalle: "koch"};
+/* Die gewünschte Farbe reist am Ende der Figur mit („krabbe2“), so bleibt die gemeinsame Lobby unverändert */
+for (const kind of Object.keys(PETS)) for (const tint of [0, 1, 2, 3]) Object.defineProperty(PETS, `${kind}${tint}`, {value: PETS[kind]});
+const animalOf = kind => kind.replace(/[0-3]$/, "");
+/* Figur eines Bots aus alten Ständen ohne eigene Figur */
+const BOT_FACE = {rita: "papagei", siggi: "krabbe", hanne: "schildkroete", kalle: "papagei"};
 const petOf = p => cleanPet(p.pet);
 function face(tint, kind = pet) {
   const box = make("span", `face p${tint % 4}`);
-  box.innerHTML = `<svg viewBox="0 0 100 122" aria-hidden="true"><path d="M33 70Q30 96 15 109Q12 118 24 118H76Q88 118 85 109Q70 96 67 70z" fill="var(--p)" stroke="#16343a" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="50" cy="50" r="31" fill="var(--p)" stroke="#16343a" stroke-width="4"/>
-    <circle cx="38" cy="52" r="5" fill="#16343a"/><circle cx="62" cy="52" r="5" fill="#16343a"/><path d="M36 64q14 13 28 0" fill="none" stroke="#16343a" stroke-width="4" stroke-linecap="round"/>
-    <path d="M28 105q22 7 44 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="31" cy="38" r="4" fill="#fff" opacity=".8"/>${kind === "keine" ? "" : PETS[kind] || PETS.brille}</svg>`;
+  box.innerHTML = `<svg viewBox="-50 -86 100 122" aria-hidden="true"><ellipse cx="0" cy="28" rx="40" ry="13" fill="#000" opacity=".3"/>${PETS[kind] || PETS.papagei}</svg>`;
   return box;
 }
-const faceOf = p => face(p.tint, p.bot ? BOT_FACE[p.bot] : petOf(p));
+const faceOf = p => face(p.tint, p.bot && !PETS[p.pet] ? BOT_FACE[p.bot] : petOf(p));
 const nameOf = p => p.bot ? T.bots[p.bot] : p.name || T.player(p.id + 1);
 const isMe = p => p.id === myId();
 const PET = `${GAME.id}-figur`; let pet = GAME.pet; try { pet = cleanPet(localStorage.getItem(PET)); } catch (e) {}
+/* Die Wunschfarbe, 0 bis 3, ist die Ecke auf dem Brett */
+const HUE = `${GAME.id}-farbe`; let hue = 0; try { const h = +localStorage.getItem(HUE); if ([0, 1, 2, 3].includes(h)) hue = h; } catch (e) {}
+const dressed = kind => `${animalOf(kind)}${hue}`;

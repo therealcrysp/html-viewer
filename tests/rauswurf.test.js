@@ -194,7 +194,7 @@ test("Ganze Spiele der Bots enden", () => {
       assert.ok(x.Rules.valid(t.g), JSON.stringify(t.g));
       assert.ok(t.g.turn < 1000);
     }
-    assert.deepEqual(x.Lead.readLook(copy(t.g)), {...t.g, cast: t.g.cast.map(p => ({...p, pet: "krone"}))});
+    assert.deepEqual(x.Lead.readLook(copy(t.g)), t.g);
     assert.ok(x.Lead.valid(copy(t)));
     assert.equal(x.Lead.winners(t).length, 1);
     assert.equal(x.Lead.tick(t), false);
@@ -635,4 +635,21 @@ test("Russisch: der Bot schlägt zufälliges Ziehen deutlich", () => {
     console.log(`Russisch, ${n} Spieler: Bot gewinnt ${Math.round(wins / 2)} %`);
     assert.ok(wins / 200 >= least, `${n} Spieler: ${wins / 200}`);
   }
+});
+
+test("Farben: der Wunsch zuerst, sonst die nächste freie; die Ecken folgen den Farben, Bots nehmen die übrigen Tiere", () => {
+  const x = load(), who = pets => pets.map((pet, id) => ({id, name: `Person ${id}`, pet}));
+  assert.deepEqual(x.Lead.paint(who(["krabbe2", "papagei2", "krabbe3", "papagei0"])), [2, 1, 3, 0]);
+  assert.deepEqual(x.Lead.paint(who(["krabbe", "krabbe"])), [0, 1]);
+  const t = x.Lead.open({people: who(["krabbe3", "krabbe3"]), bots: 2});
+  assert.deepEqual(t.g.cast.map(p => p.tint).sort(), [0, 1, 2, 3]);
+  const corners = [...t.g.cast].sort((a, b) => a.spot - b.spot);
+  assert.deepEqual(corners.map(p => p.tint), [0, 1, 2, 3]);
+  assert.deepEqual(corners.map(p => p.id).filter(id => id < 10), [1, 0], "Der zweite bekommt die nächste freie Farbe nach seiner");
+  assert.deepEqual(t.g.cast.filter(p => !p.bot).map(p => p.pet), ["krabbe", "krabbe"]);
+  assert.deepEqual(t.g.cast.filter(p => p.bot).map(p => p.pet).sort(), ["papagei", "schildkroete"]);
+  assert.ok(x.Rules.valid(t.g));
+  const all = x.Lead.open({people: who(["papagei0", "krabbe1", "schildkroete2"]), bots: 1});
+  assert.equal(all.g.cast.find(p => p.bot).tint, 3);
+  assert.equal(all.g.cast.find(p => p.bot).pet, "papagei", "Sind alle Tiere vergeben, geht es von vorn los");
 });

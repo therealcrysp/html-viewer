@@ -32,7 +32,7 @@ function rain() {
   const box = $("podium"); if (!$("result").open) return;
   for (let i = 0; i < 40; i++) {
     const s = make("i", "confetti");
-    s.style.cssText = `left:${Math.random() * 100}%;top:-14px;--c:${["#e4463a", "#ffd23f", "#2f9e5b", "#3f8cff", "#ff8fbf", "#a457f0"][i % 6]}`;
+    s.style.cssText = `left:${Math.random() * 100}%;top:-14px;--c:${["#b3261e", "#e9c46a", "#2c6e3f", "#27508f", "#c98a00", "#7a5426"][i % 6]}`;
     box.append(s);
     s.animate([{transform: "none"}, {transform: `translate(${Math.random() * 60 - 30}px,${box.clientHeight + 30}px) rotate(${Math.random() * 700 - 350}deg)`}],
       {duration: 1500 + Math.random() * 1600, delay: Math.random() * 900, easing: "cubic-bezier(.3,.2,.7,1)", fill: "backwards"}).onfinish = () => s.remove();

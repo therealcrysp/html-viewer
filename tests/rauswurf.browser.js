@@ -1,4 +1,4 @@
-/* Rauswurf im echten Browser prüfen: node tests/rauswurf.browser.js [Ordner für Bilder] [allein|aussehen|zusammen]
+/* Rauswurf im echten Browser prüfen: node tests/rauswurf.browser.js [Ordner für Bilder] [allein|russisch|aussehen|zusammen]
    Ohne den zweiten Wert läuft alles nacheinander.
    Braucht Playwright mit Chromium. Der Vermittlungsserver wird nachgebaut, die Verbindung zwischen den Geräten ist echt. */
 const {chromium} = require("playwright"), assert = require("node:assert/strict"), path = require("node:path"), {packOf, serve, read, broker} = require("./laden.js");
@@ -35,13 +35,37 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
     await page.evaluate(([at, more]) => {
       own.g.cast.sort((a, b) => a.id - b.id);
       own.g.cast.forEach((p, i) => { p.spot = own.g.cast.length === 2 ? i * 2 : i; p.at = at[i] || [-1, -1, -1, -1]; });
-      Object.assign(own.g, {turn: 0, phase: "roll", left: 1, die: 1, last: null, runs: 0, n: own.g.n + 1, toss: own.g.toss}, more);
+      Object.assign(own.g, {turn: 0, phase: "roll", last: null, runs: 0, n: own.g.n + 1}, own.g.rule ? {first: 0, dice: [1, 1], used: [false, false], eyes: null, gift: null} : {left: 1, die: 1}, more);
       own.at = Date.now() + 400; openGame(); showGame(own.g);
     }, [at, more]);
     await ready(page);
   }
-  /* Würfelt die gewünschte Zahl */
-  const toss = (page, die) => page.evaluate(die => { const random = Rules.random; Rules.random = () => (die - 1) / 6 + .01; $("roll").click(); Rules.random = random; }, die);
+  /* Würfelt die gewünschten Zahlen */
+  const toss = (page, ...dice) => page.evaluate(dice => { const random = Rules.random; let i = 0; Rules.random = () => (dice[i++ % dice.length] - 1) / 6 + .01; $("roll").click(); Rules.random = random; }, dice);
+  /* Die Zuganzeige: Zielfelder, die des gewählten Würfels kräftig, und Schlagringe */
+  const reach = page => page.evaluate(() => {
+    const mid = e => [+e.getAttribute("cx"), +e.getAttribute("cy")].join(), all = q => [...document.querySelectorAll(q)];
+    return {marks: all("#world .mark").length, main: all("#world .mark:not(.other)").map(mid).sort(), strikes: all("#world .strike").map(e => mid(e.firstChild)), trails: all("#world .reach").length, can: all(".pawn.can").map(e => +e.dataset.i)};
+  });
+  /* Wo Seite oder Brett nicht passen */
+  const bad = page => page.evaluate(() => {
+    const out = [], box = e => e.getBoundingClientRect(), parts = ["field", "mat", "hint", "roll", "who", "settings-open"].map(id => [id, box($(id))]);
+    if (document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight) out.push("Seite rollt");
+    for (const [i, [a, r]] of parts.entries()) {
+      if (r.left < 0 || r.top < 0 || r.right > innerWidth + .5 || r.bottom > innerHeight + .5) out.push(`${a} liegt außerhalb`);
+      for (const [b, s] of parts.slice(i + 1)) if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2) out.push(`${a} überlappt ${b}`);
+    }
+    const field = box($("field")), circles = [...document.querySelectorAll("#world .way, #world .goal, #world .yard")];
+    if (circles.length !== 72) out.push(`${circles.length} Felder`);
+    for (const e of [...circles, ...document.querySelectorAll(".sign:not([hidden])")]) { const r = box(e); if (r.left < field.left - 1 || r.top < field.top - 1 || r.right > field.right + 1 || r.bottom > field.bottom + 1) out.push(`${e.getAttribute("class")} außerhalb des Felds`); }
+    for (const e of document.querySelectorAll(".sign:not([hidden])")) { if (e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow !== "ellipsis") out.push("Name abgeschnitten"); if (box(e).height < 12) out.push("Schild zu klein"); }
+    for (const e of document.querySelectorAll(".pawn:not([hidden])")) if (box(e).top < field.top - .5) out.push("Stein oben abgeschnitten");
+    for (const e of document.querySelectorAll(".pawn.held .hop")) { const r = box(e); if (r.left < field.left || r.right > field.right || r.bottom > field.bottom) out.push("Gefangener außerhalb"); for (const sign of document.querySelectorAll(".sign:not([hidden])")) { const s = box(sign); if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 4) out.push("Gefangener unter Schild"); } }
+    for (const e of document.querySelectorAll(".die:not([hidden])")) if (box(e).width < 48) out.push("Würfel zu klein");
+    if (box($("roll")).height < 63) out.push("Knopf zu niedrig");
+    if ($("roll").scrollWidth > $("roll").clientWidth) out.push("Knopf läuft über");
+    return out;
+  });
   /* Die Zahl, die man wirklich sieht: die Seite, die in der Mitte des Würfels vorne liegt */
   const face = page => page.evaluate(() => { const d = $("die"), r = d.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest(".side"); return hit && d.contains(hit) ? +hit.className.match(/f(\d)/)[1] : null; });
   const pawn = (page, player, k) => page.locator(`.pawn[data-i="${player * 4 + k}"]`);
@@ -83,6 +107,25 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         assert.deepEqual(free, [0, 1]); const n = (await g(page)).n;
         const r = await page.locator("#field").boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
         await tap(page, pawn(page, 2, 0)); await wait(300); assert.equal((await g(page)).n, n);
+      });
+      await step("Zielfelder mit Spur, ein Schlag mit Ring und Zeichen, nur wer handeln muss sieht sie", async () => {
+        await setUp(page, [[3, 20, -1, -1], [38, -1, -1, -1]]);
+        assert.equal((await reach(page)).marks, 0, "vor dem Wurf nichts");
+        await toss(page, 5); await ready(page);
+        const seen = await reach(page);
+        assert.equal(seen.marks, 2); assert.equal(seen.trails, 2); assert.equal(seen.strikes.length, 1); assert.ok(seen.main.includes(seen.strikes[0]));
+        await shot(page, "schlag-moeglich");
+        await page.emulateMedia({reducedMotion: "reduce"});
+        assert.equal((await reach(page)).strikes.length, 1); assert.ok(await page.locator("#world .strike .ring").isVisible()); assert.ok(await page.locator("#world .alarm").isVisible());
+        assert.equal(await page.evaluate(() => $("field").getAnimations({subtree: true}).length), 0);
+        await page.emulateMedia({reducedMotion: "no-preference"});
+        /* Der einzige Zug ist zu sehen, bevor er von selbst läuft */
+        await setUp(page, [[5, -1, -1, -1], [38, -1, -1, -1]]); await toss(page, 3); await ready(page);
+        assert.equal((await reach(page)).marks, 1); assert.equal((await g(page)).runs, 0);
+        await until(async () => (await g(page)).runs === 1, "Zug");
+        /* Bei Bots gibt es keine Anzeige */
+        await setUp(page, [[5, -1, -1, -1], [8, -1, -1, -1]], {turn: 1}); await until(async () => (await g(page)).phase !== "roll", "Bot würfelt"); await ready(page);
+        assert.equal((await reach(page)).marks, 0);
       });
       await step("Die Kamera folgt dem Stein Feld für Feld und kehrt zurück", async () => {
         await setUp(page, [[3, 20, -1, -1]]); await toss(page, 5); await ready(page);
@@ -135,29 +178,112 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
       await page.context().close();
     }
 
+    if (!part || part === "russisch") {
+      let page;
+      const me = () => page.evaluate(() => own.g.cast.find(p => p.id === 0));
+      const hold = () => page.evaluate(() => { own.at = Date.now() + 1e9; });
+      const wants = (name, value) => page.locator(`#path [name^="${name}"][value^="${value}"]`).evaluate(e => e.click());
+      await step("Regel, Tier und Farbe wählen, Neuladen behält alles", async () => {
+        page = await device("Russisch", {viewport: {width: 360, height: 640}, isMobile: true});
+        await page.click("#solo-go"); await wants("solo-rule", "russian"); await wants("solo-bots", "1"); await wants("pet", "krabbe"); await wants("hue", "2");
+        await page.reload(); await loaded(page); await page.click("#solo-go");
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#path input:checked")].map(e => e.value).sort()), ["1", "2", "krabbe2", "russian"]);
+        await shot(page, "auswahl");
+        await page.click("#solo-start"); await page.locator("#game").waitFor();
+        assert.equal((await g(page)).rule, "russian"); const p = await me(); assert.deepEqual([p.pet, p.tint], ["krabbe", 2]);
+        await page.evaluate(() => { own = null; keepTable(); });
+        await page.reload(); await loaded(page); await page.click("#solo-go"); await wants("hue", "0"); await page.click("#solo-start"); await page.locator("#game").waitFor();
+      });
+      await step("Eine gespeicherte klassische Partie aus Version 1 lässt sich fortsetzen", async () => {
+        const context = await browser.newContext({viewport: {width: 360, height: 640}, locale: "de-DE"}), old = watch(await context.newPage(), "Alt");
+        await old.goto(`${url}rauswurf/`); await loaded(old);
+        await old.evaluate(() => {
+          const t = Lead.open({people: [{id: 0, name: "Du", pet: "krone"}], bots: 1});
+          for (const p of t.g.cast) p.pet = p.bot ? "" : "krone";
+          localStorage.setItem("rauswurf-allein", JSON.stringify({version: 1, t}));
+        });
+        await old.reload(); await loaded(old); await old.click("#solo-go");
+        assert.equal(await old.textContent("#open-note"), T.openNote(T.classic, 1));
+        await old.click("#solo-resume"); await old.locator("#game").waitFor(); await ready(old);
+        assert.equal(await old.evaluate(() => own.g.rule), undefined); assert.equal(await old.locator(".pawn:not([hidden])").count(), 8); assert.equal(await old.locator(".pawn:not([hidden]) svg").count(), 8);
+        await context.close();
+      });
+      await step("Anfangswurf: Gleichstand wird gezeigt, dann beginnt der Richtige", async () => {
+        await ready(page); await hold();
+        const bot = value => page.evaluate(value => { const random = Rules.random; Rules.random = () => (value - 1) / 6 + .01; own.at = 0; Lead.tick(own); Rules.random = random; own.at = Date.now() + 1e9; soloMoved(); }, value);
+        const after = async () => { await page.evaluate(() => { own.at = 0; Lead.tick(own); own.at = Date.now() + 1e9; soloMoved(); }); await ready(page); };
+        await toss(page, 4); await ready(page); assert.equal(await face(page), 4); assert.equal(await page.textContent("#hint"), T.eyeThrown("", 4, true)); assert.ok(await page.locator("#die2").isHidden());
+        await after(); await bot(4); await ready(page); assert.equal(await face(page), 4); assert.match(await page.textContent(".sign.q0"), /^4 · /);
+        await after(); assert.equal(await page.textContent("#hint"), T.tie); await shot(page, "gleichstand");
+        await toss(page, 6); await ready(page); await after(); await bot(2); await ready(page); await after();
+        assert.equal(await page.textContent("#hint"), T.starts("", true)); assert.equal((await g(page)).eyes, null); assert.equal((await g(page)).first, 0);
+      });
+      await step("Den Würfel wechseln ändert Ziele und Steine, zwei Steine ziehen mit je einem", async () => {
+        await setUp(page, [[5, 20, -1, -1], [-1, -1, -1, -1]]); await toss(page, 3, 5); await ready(page);
+        const shownDie = () => page.evaluate(() => [...document.querySelectorAll(".die:not([hidden])")].map(e => +e.dataset.value));
+        assert.deepEqual(await shownDie(), (await g(page)).dice);
+        const first = await reach(page), n = (await g(page)).n;
+        assert.equal(first.marks, 4); assert.equal(first.main.length, 2); assert.equal(await page.getAttribute("#die", "aria-pressed"), "true");
+        await shot(page, "zwei-wuerfel");
+        await tap(page, page.locator("#die2")); await wait(200);
+        assert.notDeepEqual((await reach(page)).main, first.main); assert.equal((await g(page)).n, n); assert.equal(await page.getAttribute("#die2", "aria-pressed"), "true");
+        await tap(page, pawn(page, 0, 0)); await until(async () => (await g(page)).runs === 1, "erster Zug"); await until(async () => (await g(page)).phase === "rolled", "Rest"); await ready(page);
+        assert.equal((await me()).at[0], 10);
+        assert.match(await page.getAttribute("#die2", "class"), /used/); assert.equal(await page.getAttribute("#die2", "role"), "img");
+        await tap(page, pawn(page, 0, 1)); await until(async () => (await g(page)).turn === 1, "Zugende");
+        assert.equal((await me()).at[1], 23); await hold();
+      });
+      await step("Schlagen: Der Stein liegt danach sichtbar beim Fänger", async () => {
+        await setUp(page, [[5, -1, -1, -1], [28, -1, -1, -1]]); await toss(page, 3, 1); await ready(page);
+        assert.equal((await reach(page)).strikes.length, 1); await shot(page, "russisch-schlag");
+        await tap(page, pawn(page, 0, 0)); await until(async () => (await g(page)).cast[1].at[0] === -2, "gefangen"); await until(async () => (await g(page)).turn === 1, "Zugende"); await hold(); await ready(page);
+        const held = page.locator('.pawn[data-i="4"]');
+        assert.match(await held.getAttribute("class"), /held/); assert.match(await held.getAttribute("aria-label"), new RegExp(T.heldBy(""))); assert.ok(await held.isVisible());
+        await shot(page, "gefangen");
+      });
+      await step("Freikaufen durch Tippen, der Bot nutzt die 6 sofort, dann geht der eigene Rest", async () => {
+        await setUp(page, [[10, -3, -1, -1], [-1, -1, -1, -1]]); await toss(page, 6, 3); await ready(page);
+        assert.equal(await page.textContent("#roll"), T.rollDie);
+        await tap(page, pawn(page, 0, 1));
+        await page.waitForFunction(() => shown?.gift && $("hint").textContent.startsWith(T.bots[shown.cast[1].bot]));
+        assert.match(await page.getAttribute("#mat", "class"), new RegExp(`p${(await g(page)).cast[1].tint}`)); assert.equal((await reach(page)).marks, 0);
+        await until(async () => (await g(page)).turn === 1, "Zugende"); await hold();
+        const state = await g(page);
+        assert.deepEqual([state.cast[0].at[0], state.cast[0].at[1], state.cast[1].at.filter(a => a === 0).length], [13, -1, 1]);
+      });
+      await step("„Verzichten“ erscheint nur, wenn allein das Freikaufen geht", async () => {
+        await setUp(page, [[-3, 43, 42, 41], [-1, -1, -1, -1]]); await toss(page, 6, 3); await ready(page);
+        assert.equal(await page.textContent("#roll"), T.skipBuy); assert.ok(await page.locator("#roll").isEnabled()); assert.equal(await page.textContent("#hint"), T.buyOrSkip);
+        await shot(page, "verzichten"); await page.click("#roll"); await until(async () => (await g(page)).turn === 1, "verzichtet"); await hold();
+        assert.equal((await me()).at[0], -3);
+      });
+      await step("Reduzierte Bewegung: keine Animation, der Freikauf wird markiert", async () => {
+        await page.emulateMedia({reducedMotion: "reduce"});
+        await setUp(page, [[10, -3, -1, -1], [-1, -1, -1, -1]]); await toss(page, 6, 3); await ready(page); await tap(page, pawn(page, 0, 1));
+        await until(async () => await page.locator("#world .mark:not(.p0)").count() === 1, "Markierung", 3000);
+        assert.equal(await page.evaluate(() => [$("field"), $("mat")].flatMap(e => e.getAnimations({subtree: true})).length), 0); assert.equal((await me()).at[1], -1);
+        await page.context().close();
+      });
+      await step("Zwei Würfel und 12 Gefangene passen in alle Bildschirmgrößen", async () => {
+        for (const [width, height] of [[360, 640], [640, 360], [320, 568]]) {
+          const size = `${width}x${height}`, small = await device(size, {viewport: {width, height}, isMobile: true});
+          await small.click("#solo-go"); await small.locator('[name="solo-rule"][value="russian"]').evaluate(e => e.click()); await small.locator('[name="solo-bots"][value="3"]').evaluate(e => e.click());
+          await small.click("#solo-start"); await small.locator("#game").waitFor();
+          await setUp(small, [[5, 20, -1, -1], [-2, -2, -2, -2], [-2, -2, -2, -2], [-2, -2, -2, -2]]); await wait(400);
+          assert.equal(await small.locator(".pawn.held").count(), 12);
+          await toss(small, 3, 5); await ready(small); assert.deepEqual(await bad(small), [], size); await shot(small, `${size}-russisch`);
+          await small.context().close();
+        }
+      });
+    }
+
     if (!part || part === "aussehen") {
       await step("Passt in alle Bildschirmgrößen", async () => {
         for (const [width, height] of [[360, 640], [640, 360], [320, 568]]) {
           const size = `${width}x${height}`, page = await device(size, {viewport: {width, height}, isMobile: true});
           await solo(page, 3); await setUp(page, [[3, 19, 42, -1], [38, 5, -1, -1], [0, 43, -1, -1], [33, 40, -1, -1]]); await wait(600);
-          const bad = () => page.evaluate(() => {
-            const out = [], box = e => e.getBoundingClientRect(), parts = ["field", "mat", "hint", "roll", "who", "settings-open"].map(id => [id, box($(id))]);
-            if (document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight) out.push("Seite rollt");
-            for (const [i, [a, r]] of parts.entries()) {
-              if (r.left < 0 || r.top < 0 || r.right > innerWidth + .5 || r.bottom > innerHeight + .5) out.push(`${a} liegt außerhalb`);
-              for (const [b, s] of parts.slice(i + 1)) if (Math.min(r.right, s.right) - Math.max(r.left, s.left) > 2 && Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top) > 2) out.push(`${a} überlappt ${b}`);
-            }
-            const field = box($("field")), circles = [...document.querySelectorAll("#world .way, #world .goal, #world .yard")];
-            if (circles.length !== 72) out.push(`${circles.length} Felder`);
-            for (const e of [...circles, ...document.querySelectorAll(".sign:not([hidden])")]) { const r = box(e); if (r.left < field.left - 1 || r.top < field.top - 1 || r.right > field.right + 1 || r.bottom > field.bottom + 1) out.push(`${e.getAttribute("class")} außerhalb des Felds`); }
-            for (const e of document.querySelectorAll(".sign:not([hidden])")) { if (e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow !== "ellipsis") out.push("Name abgeschnitten"); if (box(e).height < 12) out.push("Schild zu klein"); }
-            for (const e of document.querySelectorAll(".pawn:not([hidden])")) if (box(e).top < field.top - .5) out.push("Stein oben abgeschnitten");
-            if (box($("roll")).height < 63) out.push("Knopf zu niedrig");
-            if ($("roll").scrollWidth > $("roll").clientWidth) out.push("Knopf läuft über");
-            return out;
-          });
-          assert.deepEqual(await bad(), [], size); await shot(page, `${size}-brett`);
-          await toss(page, 5); await ready(page); assert.deepEqual(await bad(), [], `${size} gewürfelt`); await shot(page, `${size}-gewuerfelt`);
+          assert.deepEqual(await bad(page), [], size); await shot(page, `${size}-brett`);
+          await toss(page, 5); await ready(page); assert.deepEqual(await bad(page), [], `${size} gewürfelt`); await shot(page, `${size}-gewuerfelt`);
           await tap(page, pawn(page, 0, 0)); await wait(750); await shot(page, `${size}-fahrt`); await ready(page);
           await setUp(page, [[43, 42, 41, 38]]); await toss(page, 2); await page.locator("#result[open]").waitFor(); await wait(1200); await shot(page, `${size}-ende`);
           await page.context().close();
@@ -181,7 +307,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
 
     if (!part || part === "zusammen") {
       let anna, ben;
-      const view = page => page.evaluate(() => shown && JSON.stringify([shown.n, shown.die, shown.cast.map(p => p.at)]));
+      const view = page => page.evaluate(() => shown && JSON.stringify([shown.n, shown.die, shown.dice, shown.cast.map(p => [p.at, p.tint, p.pet])]));
       const together = what => until(async () => { const v = await Promise.all([anna, ben].map(view)); return v[0] && v[0] === v[1]; }, what);
       const table = () => anna.evaluate(() => room.game.table.g);
       await step("Zwei Geräte per Link", async () => {
@@ -190,7 +316,12 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         await anna.click("#invite-open"); await anna.locator("#qr svg").waitFor(); const link = await anna.evaluate(() => inviteLink()); await anna.keyboard.press("Escape");
         ben = await device("Ben", {at: link}); await ben.fill("#name", "Ben"); await ben.click("#enter");
         await until(async () => await ben.locator("#people-card").isVisible() || await anna.locator("#requests .card button:not(.second)").count() && !await anna.locator("#requests .card button:not(.second)").first().click(), "Aufnahme");
-        await ben.locator("#people-card").waitFor(); await ben.click("#ready"); await until(() => anna.locator("#start-race").isEnabled(), "alle bereit"); await anna.click("#start-race");
+        await ben.locator("#people-card").waitFor();
+        /* Beide wollen Rot, der Gast sieht seine wirkliche Farbe */
+        await until(async () => await ben.locator('#pet-card .hues input:checked').getAttribute("value") === "1", "Farbe des Gasts");
+        assert.deepEqual(await ben.locator('#pet-card .hues input:disabled').evaluateAll(list => list.map(e => e.value)), ["0"]);
+        await shot(ben, "lobby-gast");
+        await ben.click("#ready"); await until(() => anna.locator("#start-race").isEnabled(), "alle bereit"); await anna.click("#start-race");
         for (const p of [anna, ben]) await p.locator("#game").waitFor();
         await anna.evaluate(() => { const t = room.game.table; t.g.cast.sort((a, b) => a.id - b.id); t.g.cast[0].at = [3, 20, -1, -1]; t.g.left = 1; t.g.n++; t.at = Date.now() + 500; moved(); }); await together("gleicher Stand");
       });
@@ -198,7 +329,8 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         await ready(anna); await ready(ben);
         assert.ok(await ben.locator("#roll").isDisabled());
         const before = JSON.stringify(await table()); await ben.evaluate(() => net.act({do: "roll", n: seen.n})); await wait(700); assert.equal(JSON.stringify(await table()), before);
-        await toss(anna, 5); await together("Wurf bei beiden"); await ready(anna);
+        await toss(anna, 5); await together("Wurf bei beiden"); await ready(anna); await ready(ben);
+        assert.ok((await reach(anna)).marks > 0); assert.equal((await reach(ben)).marks, 0, "nur wer handeln muss");
         const fly = page => page.waitForFunction(() => $("world").getAnimations().length > 0);
         const both = Promise.all([fly(anna), fly(ben)]); await tap(anna, pawn(anna, 0, 0)); await both; await together("Zug bei beiden");
         assert.equal((await table()).cast[0].at[0], 8);
@@ -235,6 +367,35 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         await together("Endlage"); await ready(anna); await toss(anna, 2);
         for (const p of [anna, ben]) await p.locator("#result[open]").waitFor();
         assert.equal(await ben.locator("#ranking .row").count(), 2);
+      });
+      await step("Gast sieht das Regelwerk, wählt eine Farbe, und so beginnt die Partie", async () => {
+        await anna.click("#again"); await anna.locator("#options-card").waitFor(); await ben.locator("#people-card").waitFor();
+        await anna.locator('[name="rule"][value="russian"]').evaluate(e => e.click());
+        await until(async () => (await ben.textContent("#summary")).startsWith(T.russian), "Regelwerk beim Gast");
+        await ben.locator('#pet-card .hues input[value="3"]').evaluate(e => e.click());
+        await until(() => anna.evaluate(() => room.players[1].pet.endsWith("3")), "Farbwunsch beim Gastgeber");
+        await ben.click("#ready"); await until(() => anna.locator("#start-race").isEnabled(), "alle bereit"); await anna.click("#start-race");
+        for (const p of [anna, ben]) await p.locator("#game").waitFor();
+        await together("gleicher Stand");
+        const state = await table(); assert.equal(state.rule, "russian"); assert.deepEqual(state.cast.map(p => p.tint), [0, 3]);
+      });
+      await step("Gastgeber kauft frei, der Gast bekommt die 6, lädt neu und nutzt sie", async () => {
+        await ready(anna);
+        await anna.evaluate(() => {
+          const t = room.game.table, g = t.g;
+          g.cast[0].at = [10, -3, -1, -1]; g.cast[1].at = [-1, -1, -1, -1];
+          Object.assign(g, {turn: 0, first: 0, phase: "roll", dice: [1, 1], used: [false, false], eyes: null, gift: null, last: null, runs: 0, n: g.n + 1}); t.at = Date.now() + 500; moved();
+        });
+        await together("Lage"); await ready(anna); await toss(anna, 6, 3); await together("Wurf"); await ready(anna);
+        await tap(anna, pawn(anna, 0, 1));
+        await ben.waitForFunction(() => shown?.gift && idle() && $("hint").textContent === T.giftYou);
+        assert.ok((await reach(ben)).marks > 0); assert.equal((await reach(anna)).marks, 0); await shot(ben, "gast-bekommt-sechs");
+        await ben.reload(); await loaded(ben); await ben.click("#resume-go"); await ben.locator("#game").waitFor(); await together("nach dem Neuladen");
+        await ben.waitForFunction(() => shown?.gift && idle() && $("hint").textContent === T.giftYou);
+        await tap(ben, pawn(ben, 1, 0));
+        await until(async () => (await table()).cast[1].at[0] === 0, "Gast ist draußen");
+        await until(async () => (await table()).turn === 1, "Restwürfel"); await together("beide gleich");
+        assert.deepEqual((await table()).cast[0].at.slice(0, 2), [13, -1]);
       });
     }
     console.log("Alles bestanden");

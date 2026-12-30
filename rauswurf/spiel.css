@@ -5,22 +5,39 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 #menu, #leave-game { display: none !important; }
 #game { --side: min(100vw - 8px, 460px, var(--high) - var(--safe-t) - var(--safe-b) - 220px); position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100vw - 8px, 460px); height: calc(var(--high) - var(--safe-t) - var(--safe-b) - 16px); margin: auto; }
 #game > header { flex: none; align-self: stretch; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 4px; }
-#who { flex: 1; min-width: 0; margin: 0; padding: 3px 8px; border-radius: 16px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--ink); text-align: center; line-height: 1.2; }
+#who { flex: 1; min-width: 0; margin: 0; padding: 3px 8px; border-radius: 14px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--rim); text-align: center; line-height: 1.2; }
 #who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; } #who small { display: block; font-size: 13px; color: var(--muted); }
-#net { position: absolute; z-index: 800; left: 50%; top: 58px; width: max-content; max-width: 90%; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fff; box-shadow: var(--edge); font-size: 14px; text-align: center; }
+#net { position: absolute; z-index: 800; left: 50%; top: 58px; width: max-content; max-width: 90%; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fbefca; box-shadow: var(--edge); font-size: 14px; text-align: center; }
 
 /* Brett. #world ist 2,2-mal so groß und in der Gesamtansicht verkleinert, so bleibt es herangezoomt scharf */
-#field { flex: none; position: relative; width: var(--side); height: var(--side); overflow: hidden; overflow: clip; border-radius: 18px; background: #f2e6c4; touch-action: manipulation; isolation: isolate; }
+#field { flex: none; position: relative; width: var(--side); height: var(--side); overflow: hidden; overflow: clip; border-radius: 14px; background: #f3e0ae; touch-action: manipulation; isolation: isolate; }
 #world { --cell: 70px; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #world > svg { display: block; width: 100%; height: 100%; }
-.base { fill: #f2e6c4; stroke: var(--ink); stroke-width: .08; } .trail { fill: none; stroke: #16343a55; stroke-width: .14; }
-.way, .goal, .yard { fill: #fffdf4; stroke: var(--ink); stroke-width: .07; }
-.way.start:not(.free), .goal:not(.free) { fill: var(--p); } .yard:not(.free) { fill: color-mix(in srgb, var(--p) 45%, #fff); }
-.home { fill: color-mix(in srgb, var(--p) 75%, #fff); stroke: var(--ink); stroke-width: .07; }
-.free.home { fill: #c9c6b8; } .way.free, .goal.free, .yard.free { fill: #dedbcf; }
-.mark { fill: #ffd23f88; stroke: var(--ink); stroke-width: .1; stroke-dasharray: .24 .13; }
-.sign { position: absolute; z-index: 200; width: max-content; max-width: calc(var(--cell) * 3.8); height: calc(var(--cell) * .62); margin: 0; padding: 0 calc(var(--cell) * .18); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: calc(var(--cell) * .25); background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); font-size: calc(var(--cell) * .4); font-weight: 700; line-height: calc(var(--cell) * .62); transform: translateX(-50%); }
-.sign.turn { background: var(--p); box-shadow: inset 0 0 0 4px var(--ink), 0 0 calc(var(--cell) * .35) #fff; } .sign.auto { opacity: .5; }
+/* Die Schatzkarte: Pergament, Wellen, gestrichelter Weg, Inseln mit Kreuz */
+.base { fill: #f3e0ae; stroke: var(--rim); stroke-width: .1; } .waves { fill: none; stroke: var(--rim); stroke-opacity: .2; stroke-width: .06; } .star { fill: var(--rim); opacity: .7; }
+.trail { fill: none; stroke: #7a2d1a; stroke-width: .1; stroke-dasharray: .2 .18; }
+.way, .goal, .yard { fill: #fbefca; stroke: var(--rim); stroke-width: .06; }
+.way.start:not(.free), .goal:not(.free), .yard:not(.free) { fill: var(--p); }
+.way.free, .goal.free, .yard.free { fill: #e2cd96; }
+.home { fill: #dcc07a; stroke: var(--rim); stroke-width: .06; } .cross { fill: none; stroke: var(--p); stroke-width: .12; opacity: .55; } .cross.free { stroke: var(--rim); opacity: .25; }
+/* Zuganzeige: Spur und Zielfeld in der Spielerfarbe, der andere Würfel gestrichelt, ein Schlag rot */
+.mark { fill: #ffe25aaa; stroke: var(--ink); stroke-width: .1; stroke-dasharray: .24 .13; }
+.glow { fill: none; stroke: #fff8e0; stroke-width: .2; }
+.mark:is(.p0, .p1, .p2, .p3) { fill: color-mix(in srgb, var(--p) 50%, #0000); stroke: var(--p); stroke-width: .11; stroke-dasharray: none; }
+.mark.other:is(.p0, .p1, .p2, .p3) { fill: color-mix(in srgb, var(--p) 16%, #0000); stroke-dasharray: .18 .11; }
+.mark.hit:is(.p0, .p1, .p2, .p3) { fill: #ff3b1fb0; stroke: #e0240f; stroke-width: .14; }
+.reach { fill: none; stroke: var(--p); stroke-width: .3; stroke-linecap: round; stroke-linejoin: round; opacity: .42; }
+.reach.other { stroke-width: .13; stroke-dasharray: .02 .24; opacity: .85; }
+.reach.buy { stroke-width: .09; stroke-dasharray: .18 .2; opacity: .7; }
+#world > svg.above { position: absolute; z-index: 150; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.strike { transform-box: fill-box; transform-origin: center; animation: throb .55s ease-in-out infinite alternate; }
+@keyframes throb { from { transform: scale(.94); } to { transform: scale(1.14); } }
+.strike .halo { fill: none; stroke: #fff8e0; stroke-width: .26; } .strike .ring { fill: none; stroke: #e0240f; stroke-width: .15; } .strike.other .ring { stroke-dasharray: .24 .11; }
+.alarm path { fill: #ffd23f; stroke: #8d1a13; stroke-width: .06; stroke-linejoin: round; } .alarm path.bang { fill: #8d1a13; stroke: none; }
+.eyes circle { fill: var(--p); stroke: #fff8e0; stroke-width: .06; } .eyes text { fill: #fff8e0; font-size: .36px; font-weight: 700; text-anchor: middle; }
+.eyes.other circle { fill: #fbefca; stroke: var(--p); } .eyes.other text { fill: var(--ink); }
+.sign { position: absolute; z-index: 200; width: max-content; max-width: calc(var(--cell) * 3.8); height: calc(var(--cell) * .62); margin: 0; padding: 0 calc(var(--cell) * .18); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: calc(var(--cell) * .25); background: var(--paper); box-shadow: inset 0 0 0 2px var(--rim); font-size: calc(var(--cell) * .4); font-weight: 700; line-height: calc(var(--cell) * .62); transform: translateX(-50%); }
+.sign.turn { background: var(--p); color: var(--on); box-shadow: inset 0 0 0 3px var(--ink), 0 0 calc(var(--cell) * .35) #fff; } .sign.auto, .sign.out { opacity: .5; }
 .sign.q0 { left: calc(var(--cell) * 2.4); top: calc(var(--cell) * 10.6); } .sign.q1 { left: calc(var(--cell) * 2.4); top: calc(var(--cell) * .22); }
 .sign.q2 { left: calc(var(--cell) * 9.4); top: calc(var(--cell) * .22); } .sign.q3 { left: calc(var(--cell) * 9.4); top: calc(var(--cell) * 10.6); }
 .pawn, .pawn:active, .pawn:disabled { position: absolute; left: 0; top: 0; width: calc(var(--cell) * .99); height: calc(var(--cell) * 1.2); min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; transition: none; }
@@ -29,23 +46,27 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 .pawn.can::before { content: ""; position: absolute; left: -6%; right: -6%; bottom: -8%; height: 40%; border-radius: 50%; background: #fff9; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink); }
 .pawn .hop { position: relative; } .pawn.can .face { animation: wag .8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes wag { from { transform: rotate(-9deg); } to { transform: rotate(9deg) translateY(-6%); } }
+/* Gefangene: kleiner, neben dem Haus des Fängers, hinter einem angedeuteten Gitter */
+.pawn.held .hop { scale: .7; transform-origin: 50% 75%; }
+.pawn.held .hop::after { content: ""; position: absolute; left: 8%; right: 8%; top: 22%; bottom: 8%; border-block: 2px solid var(--ink); background: repeating-linear-gradient(90deg, var(--ink) 0 2px, #fbefca 2px 3px, #0000 3px 31.5%); opacity: .8; pointer-events: none; }
 .boom { position: absolute; z-index: 600; left: 0; top: 0; width: calc(var(--cell) * 1.8); height: calc(var(--cell) * 1.8); transform: scale(0); pointer-events: none; } .boom svg { display: block; width: 100%; height: 100%; }
 
 /* Unten */
 #desk { flex: 1; align-self: stretch; display: grid; grid-template: "mat hint" 1fr "mat roll" auto / auto minmax(0, 1fr); gap: 8px 14px; min-height: 130px; padding: 0 6px 6px; }
-#mat { grid-area: mat; align-self: end; display: grid; place-items: center; width: 108px; height: 108px; border-radius: 26px; background: var(--p, var(--paper)); box-shadow: var(--edge), 0 6px 0 var(--ink); }
-#hint { grid-area: hint; align-self: center; display: grid; place-content: center; min-height: 2.6em; margin: 0; padding: 4px 10px; border-radius: 16px; background: var(--paper); box-shadow: var(--edge); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; }
-#roll { grid-area: roll; min-height: 66px; padding: 6px 8px; color: #fff; font-size: 21px; white-space: nowrap; } #roll:disabled { color: var(--muted); }
+#mat { grid-area: mat; align-self: end; display: flex; align-items: center; justify-content: center; gap: 10px; width: 108px; height: 108px; border-radius: 24px; background: var(--p, var(--paper)); box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 var(--ink); }
+#mat.two { width: 128px; height: 84px; } #mat.two .die { --die: 52px; }
+#hint { grid-area: hint; align-self: center; display: grid; place-content: center; min-height: 2.6em; margin: 0; padding: 4px 10px; border-radius: 14px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--rim); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; }
+#roll { grid-area: roll; min-height: 66px; padding: 6px 8px; font-size: 21px; white-space: nowrap; } #roll:disabled { color: var(--muted); }
 
 /* Würfel */
 .die { --die: 64px; position: relative; width: var(--die); height: var(--die); perspective: 500px; }
-.die.off { opacity: .45; }
+.die.off { opacity: .45; } .die.used { opacity: .3; } .die.can { cursor: pointer; }
+.die.picked::after { content: ""; position: absolute; inset: 1px; border-radius: 13px; box-shadow: 0 0 0 3px #fff8e0, 0 0 0 5px var(--ink); pointer-events: none; }
 .spin { position: absolute; inset: 4px; perspective: 500px; }
 .cube { --half: calc((var(--die) - 8px) / 2); position: absolute; inset: 0; transform-style: preserve-3d; }
-.side { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; border-radius: 10px; background: #fffdf6; box-shadow: inset 0 0 0 3px var(--ink), inset 0 -5px 0 3px #dbe5d0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.side { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; border-radius: 10px; background: #f7e7bd; box-shadow: inset 0 0 0 3px var(--ink), inset 0 -5px 0 3px #dcc07a; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .side b { place-self: center; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
 .f1 { transform: translateZ(var(--half)); } .f2 { transform: rotateY(90deg) translateZ(var(--half)); } .f3 { transform: rotateX(90deg) translateZ(var(--half)); } .f4 { transform: rotateX(-90deg) translateZ(var(--half)); } .f5 { transform: rotateY(-90deg) translateZ(var(--half)); } .f6 { transform: rotateY(180deg) translateZ(var(--half)); }
-.side.f1 b { background: var(--red); }
 /* In Ruhe ohne 3D: nur die gewertete Seite, flach nach vorn */
 .die:not(.falling) .cube { transform: none !important; transform-style: flat; }
 .die:not(.falling) .side { visibility: hidden; transform: none; }
@@ -57,5 +78,5 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
   main > #game > #field { grid-area: field; align-self: center; }
   main > #game > header { grid-area: head; }
   main > #game > #desk { grid-area: desk; grid-template: "hint" auto "mat" 1fr "roll" auto / minmax(0, 1fr); min-height: 0; }
-  #mat { justify-self: center; align-self: center; width: 90px; height: 90px; }
+  #mat { justify-self: center; align-self: center; width: 90px; height: 90px; } #mat.two { width: 128px; height: 84px; }
 }
