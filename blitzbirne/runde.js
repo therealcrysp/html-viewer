@@ -3,7 +3,7 @@
    Eine Serie von Minispielen hintereinander. Geschafft geht es zum nächsten. Nach einem Fehler heißt es kurz warten, dann kommt dasselbe Minispiel mit neuen Werten. Bei der Karte vor jedem Minispiel darf man vortippen.
    run: der eigene Stand. score zählt die geschafften Minispiele, count die Fehler, tries die Fehler beim laufenden Minispiel, streak die Minispiele in Folge ohne Fehler. list sind die Minispiele, only ist beim Üben das eine. endless heißt Ausdauer: Jeder Fehler kostet eins von LIVES Leben, record ist der Bestwert davor.
    Alles, was wartet, prüft danach mit still(), ob es noch gebraucht wird. */
-const READING = 1900, AGAIN = 900, PENALTY = 1500, WORSE = 500, STREAK = 3, LIVES = 3, KEPT = `${GAME.id}-runde`;
+const READING = 2375, AGAIN = 1125, PENALTY = 1500, WORSE = 500, STREAK = 3, LIVES = 3, KEPT = `${GAME.id}-runde`;
 let run = null, stage = null; const rest = ms => new Promise(done => setTimeout(done, ms));
 const newRun = more => ({id: "", seed: 0, goal: 7, score: 0, count: 0, tries: 0, streak: 0, time: 0, throws: 0, aim: 0, prank: 0, step: 0, began: Date.now(), ...more});
 const gameNow = () => run.only || run.list[run.score % run.list.length], saveRun = () => { if (run.endless) keepFar(run.score); if (race) try { localStorage.setItem(KEPT, JSON.stringify(run)); } catch (e) {} report(); };

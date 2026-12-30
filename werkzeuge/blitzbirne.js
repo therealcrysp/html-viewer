@@ -1,11 +1,15 @@
 "use strict";
 /* Die Zeichnungen von Blitzbirne. werkzeuge/kacheln.js macht daraus die Blätter in blitzbirne/tiles/. Das Spiel selbst liest nur die PNGs.
-   Alles im selben Stil: dicke dunkle Umrisse, satte Flächen, ein Glanzlicht. Ein Bild ist 100 × 100 groß, wenn nichts anderes dabeisteht. */
+   Alles im selben Stil: runde Formen, weiche dunkle Umrisse, satte Flächen mit Licht von oben links, ein Glanzlicht. Ein Bild ist 100 × 100 groß, wenn nichts anderes dabeisteht. */
 const STYLE = "";
 /* Was in eine Zelle kommt: das Quadrat ab x, y mit der Seite size, dazu rundum 4 % für Umrisse. tile() in blitzbirne/bilder.js zeigt es mit denselben drei Zahlen an derselben Stelle. */
 const cell = (art, x = 0, y = 0, size = 100) => `<svg viewBox="${x - size * .04} ${y - size * .04} ${size * 1.08} ${size * 1.08}" aria-hidden="true">${art.replaceAll("\n", "")}</svg>`;
-const INK = "#2a1745", LINE = `stroke="${INK}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"`;
-const blob = (d, fill, more = "") => `<path d="${d}" fill="${fill}" ${LINE}${more}/>`, disc = (x, y, rx, fill, ry = rx, more = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${LINE}${more}/>`;
+const INK = "#2a1745", LINE = `stroke="${INK}" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"`;
+/* Jede Fläche bekommt Licht von oben links und Schatten unten rechts, der Umriss liegt darüber */
+const SHADE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="shade" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".34" stop-color="#fff" stop-opacity=".08"/><stop offset=".62" stop-color="#2a1745" stop-opacity="0"/><stop offset="1" stop-color="#2a1745" stop-opacity=".3"/></radialGradient></defs></svg>`;
+if (typeof document !== "undefined") document.body.insertAdjacentHTML("afterbegin", SHADE);
+const shaded = (tag, shape, fill, more) => fill === "none" ? `<${tag} ${shape} fill="none" ${LINE}${more}/>` : `<g${more}><${tag} ${shape} fill="${fill}"/><${tag} ${shape} fill="url(#shade)"/><${tag} ${shape} fill="none" ${LINE}/></g>`;
+const blob = (d, fill, more = "") => shaded("path", `d="${d}"`, fill, more), disc = (x, y, rx, fill, ry = rx, more = "") => shaded("ellipse", `cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"`, fill, more);
 const flat = (d, fill, more = "") => `<path d="${d}" fill="${fill}"${more}/>`, dot = (x, y, r, fill = INK, ry = r, more = "") => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${fill}"${more}/>`, inked = (d, width = 3.6) => nib(d, INK, width);
 const both = draw => draw + `<g transform="matrix(-1 0 0 1 100 0)">${draw}</g>`; // Dasselbe noch einmal gespiegelt: Ohren, Hörner, Backen
 /* Ein Auge. dx, dy: wohin es schaut (−1 bis 1), shut: geschlossen */
