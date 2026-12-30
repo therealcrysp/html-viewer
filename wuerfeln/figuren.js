@@ -17,15 +17,18 @@ function face(id, kind = pet) {
     <path d="M36 86v11h-8M64 86v11h8" fill="none" stroke="#3a2313" stroke-width="5" stroke-linecap="round"/>
     <rect x="17" y="25" width="66" height="64" rx="16" fill="var(--p)" stroke="#3a2313" stroke-width="4"/>
     <circle cx="38" cy="52" r="5" fill="#3a2313"/><circle cx="62" cy="52" r="5" fill="#3a2313"/><path d="M36 68q14 13 28 0" fill="none" stroke="#3a2313" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="28" cy="38" r="3.500" fill="#fff"/><circle cx="72" cy="80" r="3.500" fill="#fff"/><circle cx="28" cy="80" r="3.500" fill="#fff"/>${PETS[kind] || PETS.brille}</svg>`;
+    <circle cx="28" cy="38" r="3.500" fill="#fff"/><circle cx="72" cy="80" r="3.500" fill="#fff"/><circle cx="28" cy="80" r="3.500" fill="#fff"/>${kind === "keine" ? "" : PETS[kind] || PETS.brille}</svg>`;
   return box;
 }
 const faceOf = p => { const box = face(p.id, p.bot ? BOT_FACE[p.bot] : petOf(p)); box.className = `face p${p.id}`; return box; };
-/* Professor Pasch, der Berater: die Brille in Violett mit Doktorhut. Nicht in PETS, sonst wäre er wählbar. */
+/* Nini, die Beraterin: braunes Haar mit geflochtenem Pferdeschwanz und braune runde Brille. Nicht in PETS, sonst wäre sie wählbar. */
 const profFace = () => {
-  const box = face(6, "brille");
-  box.querySelector("svg").insertAdjacentHTML("beforeend", '<g stroke="#3a2313" stroke-width="3" stroke-linejoin="round" fill="#2b2b35">'
-    + '<path d="M33 24v9q17 8 34 0v-9"/><path d="M50 7l36 12-36 12-36-12z"/><path d="M84 20v18" fill="none" stroke="#ffd23f"/></g>');
+  const box = face(6, "keine"), svg = box.querySelector("svg"), hair = 'fill="#8a5230" stroke="#3a2313" stroke-width="3" stroke-linejoin="round"';
+  const plait = [[80, 25, -35], [87, 34, 30], [87, 45, -30], [89, 56, 30], [88, 66, -30]]
+    .map(([x, y, turn]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="8" transform="rotate(${turn} ${x} ${y})"/>`).join("");
+  svg.insertAdjacentHTML("beforeend", `<g ${hair}><path d="M16 45Q11 13 50 13t34 32Q72 40 66 29Q48 43 16 45z"/>${plait}<path d="M87 76q-7 8-4 16 5-4 6-2 7-7 3-15z"/></g>`
+    + '<path d="M83 73l10 2" stroke="#ff7aa8" stroke-width="5" stroke-linecap="round"/>'
+    + '<g fill="none" stroke="#7a431f" stroke-width="3.500"><circle cx="37" cy="53" r="11"/><circle cx="63" cy="53" r="11"/><path d="M48 52q2-3 4 0M26 51l-9-3M74 51l9-3"/></g>');
   return box;
 };
 const nameOf = p => p.bot ? T.bots[p.bot] : p.name || T.player(p.id + 1);

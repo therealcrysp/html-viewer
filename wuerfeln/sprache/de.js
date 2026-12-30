@@ -121,9 +121,9 @@ Object.assign(T, {
   youStruck: field => `Du streichst ${field}`,
   points: n => many(n, ["Punkt", "Punkte"]),
 
-  /* ---------- Der Berater, Professor Pasch ---------- */
-  coach: "Berater",
-  coachName: "Berater Professor Pasch",
+  /* ---------- Die Beraterin Nini ---------- */
+  coach: "Nini",
+  coachName: "Beraterin Nini",
   coachLoading: "Ich rechne noch …",
   coachStuck: "Mein Rechenschieber klemmt auf diesem Gerät.",
   coachWait: "Hmm, mal sehen …",
@@ -175,7 +175,7 @@ Object.assign(T, {
       keep: "Mit „Behalten“ oder nach dem dritten Wurf trägst du in ein freies Feld ein.",
       win: "Nach 13 Runden gewinnt, wer die meisten Punkte hat.",
       coach: paragraph`
-        Der Berater, Professor Pasch, rechnet auf möglichst viele Punkte. Prozent sagt, wie oft ein Feld herauskommt,
+        Die Beraterin Nini rechnet auf möglichst viele Punkte. Prozent sagt, wie oft ein Feld herauskommt,
         Ø, wie viele Punkte es dann im Schnitt sind. Eine Minuszahl heißt: So viele Punkte kostet das im Schnitt bis
         zum Ende. Würfeln bleibt trotzdem Glück.
       `,
@@ -191,7 +191,7 @@ Object.assign(T, {
     multi: {
       title: "Zusammen spielen",
       turn: "Reihum würfelt jeder am eigenen Handy, alle sehen den Block.",
-      watch: "Man sieht den anderen beim Würfeln zu. Den Berater schaltet jeder für sich.",
+      watch: "Man sieht den anderen beim Würfeln zu. Nini schaltet jeder für sich ein.",
       away: "Wer 40 Sekunden weg ist oder 90 Sekunden nichts tut, wird von einem Bot vertreten, bis er wieder selbst etwas tut.",
     },
   },

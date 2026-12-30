@@ -72,7 +72,7 @@ Der Würfelklassiker mit echtem Block, allein gegen Bots oder zusammen für 2 bi
 
 Sind andere dran, sieht man den Würfeltisch: die fallenden Würfel und welche behalten oder zurückgelegt werden. Der Block zeigt breite Spalten, Feldnamen und die eigene Spalte bleiben stehen, die anderen lassen sich wischen, und wer dran ist, kommt von selbst ins Bild.
 
-Auf Wunsch hilft Professor Pasch, der Berater. Er ist anfangs aus und gilt nur für das eigene Gerät. Er sagt, welche Würfel man hält, wohin der Zug dann führt und wo man einträgt. Seine Tipps sind die genau gerechnete beste Strategie bis zum Spielende, im Schnitt rund 246 Punkte.
+Auf Wunsch hilft die Beraterin Nini. Sie ist anfangs aus und gilt nur für das eigene Gerät. Sie sagt, welche Würfel man hält, wohin der Zug dann führt und wo man einträgt. Ihre Tipps sind die genau gerechnete beste Strategie bis zum Spielende, im Schnitt rund 246 Punkte.
 
 ### Um die Ecke (`umdieecke/`)
 

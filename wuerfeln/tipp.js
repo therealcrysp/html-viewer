@@ -1,5 +1,5 @@
 "use strict";
-/* Professor Pasch, der Berater: Schalter, Rat beim Würfeln und empfohlenes Feld. Gerechnet wird in berater.js, nichts davon geht ins Netz. */
+/* Nini, die Beraterin: Schalter, Rat beim Würfeln und empfohlenes Feld. Gerechnet wird in berater.js, nichts davon geht ins Netz. */
 const COACH_KEY = `${GAME.id}-berater`;
 const Coach = (() => {
   const SHOWN = 3, LEAST = 0.01, ALSO = 2;
