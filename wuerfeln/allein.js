@@ -1,7 +1,7 @@
 "use strict";
-/* Allein gegen Bots: Dieses Gerät führt die Partie selbst. Sie bleibt gespeichert, bis sie zu Ende ist oder eine neue beginnt. */
+/* Allein, mit oder ohne Bots: Dieses Gerät führt die Partie selbst. Sie bleibt gespeichert, bis sie zu Ende ist oder eine neue beginnt. */
 const TABLE = `${GAME.id}-allein`, WISHES = `${GAME.id}-auswahl`;
-const SOLO_BOTS = {label: T.botsLabel, start: 2, values: [1, 2, 3, 4, 5].map(n => [n, String(n)])};
+const SOLO_BOTS = {label: T.botsLabel, start: 2, values: [0, 1, 2, 3, 4, 5].map(n => [n, n ? String(n) : T.noBots])};
 let own = null, wish = SOLO_BOTS.start;
 try { const n = parse(localStorage.getItem(WISHES)).bots; if (SOLO_BOTS.values.some(([v]) => v === n)) wish = n; } catch (e) {}
 try { const k = parse(localStorage.getItem(TABLE)); if (k.version === GAME.version && Lead.valid(k.t) && k.t.g.phase !== "over") own = k.t; } catch (e) {}

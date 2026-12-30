@@ -264,3 +264,16 @@ test("Stand das führende Gerät still, zählt das nicht als Untätigkeit; neu v
   run(10);
   assert.equal(person().auto, false);
 });
+
+test("Allein ohne Bots läuft bis zum Ende", () => {
+  const x = load(3), t = x.Lead.open({people: people(1), bots: 0});
+  assert.equal(t.g.cast.length, 1);
+  for (let i = 0; i < 2000 && t.g.phase !== "over"; i++) {
+    const g = t.g, p = x.Rules.active(g);
+    x.clock.at += 2000;
+    if (g.phase === "roll") act(x, t, p.id, g.kept ? {do: "write", f: p.card.indexOf(null)} : g.rolls ? {do: "keep"} : {do: "roll"});
+    x.Lead.tick(t);
+  }
+  assert.equal(t.g.phase, "over");
+  assert.ok(x.Lead.valid(copy(t)));
+});

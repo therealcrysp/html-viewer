@@ -4,7 +4,7 @@ let ended = null; // Für diese Partie gab es den Tusch schon
 function showEnd(g, key) {
   const d = $("result"), ranks = Rules.ranking(g), who = id => g.cast.find(p => p.id === id);
   const won = ranks.filter(r => r.rank === 1).map(r => who(r.id));
-  $("result-title").textContent = won.length > 1 ? T.draw(won.map(nameOf)) : isMe(won[0]) ? T.won : T.hasWon(nameOf(won[0]));
+  $("result-title").textContent = g.cast.length === 1 ? T.soloDone(ranks[0].total) : won.length > 1 ? T.draw(won.map(nameOf)) : isMe(won[0]) ? T.won : T.hasWon(nameOf(won[0]));
   $("result-why").textContent = T.whyEnd;
   redraw("podium", [key, ranks], () => {
     const stairs = ranks.filter(r => r.rank <= 3), line = [2, 1, 3].flatMap(n => stairs.filter(r => r.rank === n));

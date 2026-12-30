@@ -67,8 +67,10 @@ Object.assign(T, {
 
   /* ---------- Einstellungen und Allein ---------- */
   botsLabel: "Bots als Gegner",
+  noBots: "keine",
+  soloDone: points => `Geschafft: ${many(points, ["Punkt", "Punkte"])}!`,
   summary: game => `13 Runden auf einem Block${game.bots ? `, dazu ${many(game.bots, ["Bot", "Bots"])}` : ""}.`,
-  botsNote: "Die Bots würfeln und tragen selbst ein.",
+  botsNote: "Du kannst auch ganz ohne Bots spielen. Bots würfeln und tragen selbst ein.",
   newGame: "Neue Partie",
   dropOld: "Neue Partie beginnen? Die offene Partie ist dann weg.",
   goOn: "Weiterspielen",

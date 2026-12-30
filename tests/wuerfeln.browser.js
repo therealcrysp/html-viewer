@@ -23,7 +23,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
 
   /* Allein: eine neue Partie, in der die eigene Person beginnt */
   async function solo(page, bots) {
-    await page.click("#solo-go"); await page.locator("#solo-options input").nth(bots - 1).evaluate(e => e.click()); await page.click("#solo-start");
+    await page.click("#solo-go"); await page.locator("#solo-options input").nth(bots).evaluate(e => e.click()); await page.click("#solo-start");
     await page.locator("#game").waitFor();
     await page.evaluate(() => { own.g.cast.sort((a, b) => a.id - b.id); own.at = Date.now() + 700; openGame(); showGame(own.g); });
   }
@@ -42,8 +42,8 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
   try {
     if (!part || part === "allein") {
       const page = await device("allein");
-      await step("Start mit 1 und 5 Bots, je Person eine Spalte", async () => {
-        for (const bots of [1, 5]) {
+      await step("Start ohne Bots, mit 1 und 5 Bots, je Person eine Spalte", async () => {
+        for (const bots of [0, 1, 5]) {
           await solo(page, bots); assert.equal(await page.locator("#block thead th").count(), bots + 2, `${bots} Bots`);
           await page.click("#menu"); await page.locator("#path").waitFor(); await page.click("#path-back"); await page.locator("#mode").waitFor();
           await page.evaluate(() => { own = null; keepTable(); });
