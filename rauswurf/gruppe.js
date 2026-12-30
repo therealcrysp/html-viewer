@@ -31,6 +31,9 @@ function seatFace(id, kind) {
 /* In der Lobby zeigen die Farbfelder die eigene vergebene Farbe und sperren die der anderen, sonst den Wunsch */
 function showHues() {
   const seats = room?.phase === "lobby" ? room.players : [], tints = Lead.paint(seats), mine = seats.findIndex(p => p.id === me);
+  /* War der angekommene Wunsch schon vergeben, wird die erhaltene Farbe zum Wunsch, sonst nähme sie ein Späterer weg.
+     Gespeichert bleibt nur die selbst gewählte. */
+  if (net && mine >= 0 && tints[mine] !== hue && seats[mine].pet.endsWith(hue)) { hue = tints[mine]; showPet(); net.pet(); return; }
   for (const input of document.querySelectorAll(".hues input")) {
     const tint = +input.value, lobby = mine >= 0 && !!input.closest("#pet-card");
     input.checked = tint === (lobby ? tints[mine] : hue);

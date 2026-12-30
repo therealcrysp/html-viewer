@@ -65,6 +65,13 @@ const Rules = (() => {
 
   const victim = (g, k) => struck(g, active(g), landing(g, k));
 
+  /* Der Zug, der bei einem Menschen von selbst läuft, weil es nichts zu entscheiden gibt; sonst null */
+  const auto = g => russian(g) ? Russian.auto(g) : single(g) ? options(g)[0] : null;
+  /* Schlägt diese Wahl wirklich? */
+  const strikes = (g, o) => russian(g) ? Russian.strikes(g, o) : o.to >= 0 && !!struck(g, active(g), o.to);
+  /* Ziele, die ein Stein mit beiden Würfeln erreicht */
+  const sums = g => russian(g) ? Russian.sums(g) : [];
+
   const turnOf = (g, id, phase) => g.phase === phase && active(g).id === id;
 
   function roll(g, id) {
@@ -129,8 +136,8 @@ const Rules = (() => {
     return list.map(p => ({id: p.id, total: p.total, rank: 1 + list.filter(q => q.total > p.total).length}));
   }
 
-  /* Plätze und Steine beider Regelwerke; low ist die kleinste erlaubte Position */
-  function seated(g, low) {
+  /* Plätze und Steine beider Regelwerke; low ist die kleinste erlaubte Position, loose ein Stein [Platz, k], der sein Feld teilen darf */
+  function seated(g, low, loose) {
     const list = (a, n, ok) => Array.isArray(a) && a.length === n && [...a].every(ok);
     if (!g || !Array.isArray(g.cast) || !whole(g.cast.length, 2, 4)) return false;
     const n = g.cast.length;
@@ -141,9 +148,9 @@ const Rules = (() => {
     if (["id", "tint", "spot"].some(key => new Set(g.cast.map(p => p[key])).size !== n)) return false;
     /* Eigene Steine nie auf demselben Feld, fremde auch nicht auf dem Rundweg */
     const taken = new Set();
-    for (const p of g.cast) {
-      for (const a of p.at) {
-        if (a < 0) continue;
+    for (const [seat, p] of g.cast.entries()) {
+      for (const [k, a] of p.at.entries()) {
+        if (a < 0 || loose && loose[0] === seat && loose[1] === k) continue;
         const spot = a < TRACK ? field(p, a) : `${p.spot}:${a}`;
         if (taken.has(spot)) return false;
         taken.add(spot);
@@ -178,7 +185,7 @@ const Rules = (() => {
 
   const api = {
     random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296,
-    create, active, moves, options, single, landing, victim, field, roll, go, skip, next, ranking, valid,
+    create, active, moves, options, single, auto, strikes, sums, landing, victim, field, roll, go, skip, next, ranking, valid,
     spots, reach, struck, seated
   };
   return api;

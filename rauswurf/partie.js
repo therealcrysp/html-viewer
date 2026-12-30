@@ -82,11 +82,12 @@ async function work() {
     }
     if (g.runs === shown.runs + 1) {
       Dice.show(diceView(g));
-      draw(T.walking(nameOf(Rules.active(g)), mine(g)));
+      /* Freikauf und Schlag stehen schon während der Fahrt da, danach bleibt oft nur ein Augenblick */
+      const mover = g.cast.find(p => p.id === g.last.id), told = g.last.from < -1 ? T.bought(nameOf(mover), isMe(mover)) : g.last.hit ? kickText(g) : null;
+      if (told) news = {toss: g.toss, text: told};
+      draw(told || T.walking(nameOf(mover), mine(g)));
       await Board.run(g);
       if (take !== my) return;
-      if (g.last.from < -1) news = {toss: g.toss, text: T.bought(nameOf(Rules.active(g)), isMe(Rules.active(g)))};
-      else if (g.last.hit) news = {toss: g.toss, text: kickText(g)};
     }
     shown = g;
     draw();
@@ -100,7 +101,7 @@ async function work() {
 const quiet = () => working || queue.length ? new Promise(done => waiting.push(done)) : Promise.resolve();
 
 function kickText(g) {
-  const by = Rules.active(g), victim = g.cast.find(p => p.id === g.last.hit.id);
+  const by = g.cast.find(p => p.id === g.last.id), victim = g.cast.find(p => p.id === g.last.hit.id);
   if (isRussian(g)) return isMe(by) ? T.youCaptured(nameOf(victim)) : isMe(victim) ? T.capturedYou(nameOf(by)) : T.captured(nameOf(by), nameOf(victim));
   return isMe(by) ? T.youKicked(nameOf(victim)) : isMe(victim) ? T.kickedYou(nameOf(by)) : T.kicked(nameOf(by), nameOf(victim));
 }
@@ -123,31 +124,41 @@ function russianHint(g) {
     if (g.phase === "rolled") return T.eyeThrown(name, g.dice[0], my);
     /* Nach einem Gleichstand sind alle Zahlen wieder weg, obwohl schon geworfen wurde */
     if (g.toss > 0 && !g.eyes.some(v => v > 0)) return T.tie;
-    return my ? T.openThrow : T.turnOf(name);
+    return T.openThrow;
   }
-  if (g.phase === "roll") return g.turn === 0 && g.runs === 0 && g.toss > 0 ? T.starts(name, my) : my ? T.throwNow : T.turnOf(name);
+  /* Dass man würfeln darf, zeigt der leuchtende Knopf */
+  if (g.phase === "roll") return g.turn === 0 && g.runs === 0 && g.toss > 0 ? T.starts(name, my) : "";
   if (g.phase !== "rolled") return T.moved(name, my);
   const {all, dice} = choices(g);
   if (!all.length) return g.gift ? T.giftLost(name, my) : T.noMove(name, my);
   if (!my) return g.gift ? T.giftOther(name) : T.thinking(name);
   if (onlyBuys(all)) return T.buyOrSkip;
   if (g.gift) return T.giftYou;
+  if (Rules.auto(g)) return T.onlyMove;
+  const player = Rules.active(g);
+  if ((g.open ?? null) !== null && Rules.struck(g, player, player.at[g.open])) return T.openHit;
   if (dice.length > 1) return T.pickTwo;
-  if (Rules.single(g)) return T.onlyMove;
   return otherLost(g, all) ? T.dieLost : T.tapPawn;
 }
 
 function hintOf(g) {
   if (g.phase === "over") return T.over;
   const my = mine(g), name = nameOf(Rules.active(g));
-  if (news && news.toss === g.toss && g.phase !== "rolled") return news.text;
+  if (news && news.toss === g.toss && (g.phase !== "rolled" || !my)) return news.text;
   if (isRussian(g)) return russianHint(g);
-  if (g.phase === "roll") return g.die === 6 && g.toss > 0 ? T.again6(name, my) : my ? T.throwNow : T.turnOf(name);
+  if (g.phase === "roll") return g.die === 6 && g.toss > 0 ? T.again6(name, my) : "";
   if (g.phase === "rolled") {
     if (!Rules.moves(g).length) return T.noMove(name, my);
     return my ? Rules.single(g) ? T.onlyMove : T.tapPawn : T.thinking(name);
   }
   return T.moved(name, my);
+}
+
+/* Die Meldung steht in der Kopfzeile, wo sonst der eigene Stand steht */
+function say(text) {
+  $("hint").textContent = text;
+  $("hint").hidden = !text;
+  $("who-round").hidden = !!text;
 }
 
 /* running: Hinweis, solange eine Animation läuft */
@@ -160,10 +171,15 @@ function draw(running) {
   const may = free && my && !locked() && !benched(), choice = choices(g), leave = may && g.phase === "rolled" && onlyBuys(choice.all);
   $("roll").disabled = !(may && (g.phase === "roll" || leave));
   $("roll").textContent = leave ? T.skipBuy : my && g.phase === "roll" && g.left > 1 ? T.rollLeft(g.left) : T.rollDie;
-  if (running !== undefined) $("hint").textContent = running;
+  if (running !== undefined) say(running);
   if (working) return;
-  $("hint").textContent = benched() && g.phase !== "over" ? T.botPlays : hintOf(g);
+  say(benched() && g.phase !== "over" ? T.botPlays : hintOf(g));
   Board.show(g, may && g.phase === "rolled" ? {list: choice.all, die: choice.d} : null);
+  if (plan && may && g.phase === "rolled" && g.used?.includes(true)) {
+    const o = plan.toss === g.toss && choice.all.find(o => o.k === plan.k && o.to >= 0);
+    plan = null;
+    if (o) setTimeout(() => act({do: "go", k: o.k, d: o.d}));
+  }
   Dice.show(diceView(g, choice, may));
   /* Auch wer als Fänger die 6 bekommt, hört den Ton */
   const key = `${g.turn} ${player.id}`;
@@ -173,10 +189,10 @@ function draw(running) {
 
 function closeGame() {
   take++;
-  seen = shown = busy = news = heard = lastN = pick = null;
+  seen = shown = busy = news = heard = lastN = pick = plan = null;
   queue = []; working = false; waiting = []; quietUntil = 0;
   Board.reset(); Dice.reset();
-  $("hint").textContent = "";
+  say("");
   $("roll").disabled = true;
 }
 const openGame = () => closeGame();
@@ -196,9 +212,12 @@ function act(m) {
   if (!net.host) showGame(seen);
 }
 $("roll").onclick = () => act({do: seen?.phase === "rolled" && onlyBuys(Rules.options(seen)) ? "skip" : "roll"});
-Board.onPick = k => {
-  const o = shown && choices(shown).list.find(o => o.k === k);
-  if (o) act({do: "go", k, d: o.d});
+/* Tipp auf ein Summenziel (both): Der Stein zieht gleich auch mit dem zweiten Würfel */
+let plan = null;
+Board.onPick = (k, d, both) => {
+  if (!shown || !Rules.options(shown).some(o => o.k === k && o.d === d)) return;
+  plan = both ? {toss: shown.toss, k} : null;
+  act({do: "go", k, d});
 };
 Dice.onPick = d => {
   if (!shown) return;

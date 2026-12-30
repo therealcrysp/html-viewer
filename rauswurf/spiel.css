@@ -1,16 +1,18 @@
-/* Rauswurf im Spiel: Kopfzeile, quadratisches Brett, darunter Würfel, Hinweis und Knopf. */
+/* Rauswurf im Spiel: Kopfzeile mit Meldung, das Brett, darunter Würfel und Knopf. */
 main:has(> #game:not([hidden])) { padding: calc(var(--safe-t) + 8px) 0 calc(var(--safe-b) + 8px); }
 body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 /* Beendet wird über das Menü */
 #menu, #leave-game { display: none !important; }
-#game { --side: min(100vw - 8px, 460px, var(--high) - var(--safe-t) - var(--safe-b) - 220px); position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100vw - 8px, 460px); height: calc(var(--high) - var(--safe-t) - var(--safe-b) - 16px); margin: auto; }
-#game > header { flex: none; align-self: stretch; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 4px; }
-#who { flex: 1; min-width: 0; margin: 0; padding: 3px 8px; border-radius: 14px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--rim); text-align: center; line-height: 1.2; }
-#who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; } #who small { display: block; font-size: 13px; color: var(--muted); }
-#net { position: absolute; z-index: 800; left: 50%; top: 58px; width: max-content; max-width: 90%; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fbefca; box-shadow: var(--edge); font-size: 14px; text-align: center; }
+#game { --side: min(100vw - 8px, 460px, var(--high) - var(--safe-t) - var(--safe-b) - 190px); position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100vw - 8px, 460px); height: calc(var(--high) - var(--safe-t) - var(--safe-b) - 16px); margin: auto; }
+#game > header { flex: none; align-self: stretch; display: flex; align-items: center; gap: 8px; height: 54px; padding: 0 4px; }
+#who { flex: 1; display: flex; flex-direction: column; justify-content: center; height: 100%; min-width: 0; overflow: hidden; margin: 0; padding: 1px 8px; border-radius: 14px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--rim); text-align: center; line-height: 1.2; }
+#who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; } #who small { display: block; font-size: 13px; color: var(--muted); }
+#who #hint { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text); font-weight: 700; line-height: 1.15; } #who small[hidden] { display: none; }
+#net { position: absolute; z-index: 800; left: 50%; top: 66px; width: max-content; max-width: 90%; transform: translateX(-50%); padding: 6px 14px; border-radius: 16px; background: #fbefca; box-shadow: var(--edge); font-size: 14px; text-align: center; }
 
-/* Brett. #world ist 2,2-mal so groß und in der Gesamtansicht verkleinert, so bleibt es herangezoomt scharf */
-#field { flex: none; position: relative; width: var(--side); height: var(--side); overflow: hidden; overflow: clip; border-radius: 14px; background: #f3e0ae; touch-action: manipulation; isolation: isolate; }
+/* Brett. #world ist 2,2-mal so groß und in der Gesamtansicht verkleinert, so bleibt es herangezoomt scharf.
+   Das Fenster reicht bis zu den Knöpfen: In der Gesamtansicht liegt das Brett oben, gezoomt füllt es die ganze Höhe. */
+#field { flex: 1 1 0; position: relative; width: var(--side); min-height: var(--side); max-height: calc(var(--side) * 2.2); overflow: hidden; overflow: clip; border-radius: 14px; touch-action: manipulation; isolation: isolate; }
 #world { --cell: 70px; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #world > svg { display: block; width: 100%; height: 100%; }
 /* Die Schatzkarte: Pergament, Wellen, gestrichelter Weg, Inseln mit Kreuz */
@@ -26,6 +28,9 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 .mark:is(.p0, .p1, .p2, .p3) { fill: color-mix(in srgb, var(--p) 50%, #0000); stroke: var(--p); stroke-width: .11; stroke-dasharray: none; }
 .mark.other:is(.p0, .p1, .p2, .p3) { fill: color-mix(in srgb, var(--p) 16%, #0000); stroke-dasharray: .18 .11; }
 .mark.hit:is(.p0, .p1, .p2, .p3) { fill: #ff3b1fb0; stroke: #e0240f; stroke-width: .14; }
+/* Ziel mit beiden Würfeln: gepunktet, der Weg dorthin schmal */
+.total { fill: color-mix(in srgb, var(--p) 22%, #0000); stroke: var(--p); stroke-width: .12; stroke-dasharray: .02 .2; stroke-linecap: round; } .onward { fill: none; stroke: var(--p); stroke-width: .09; stroke-dasharray: .14 .2; opacity: .8; }
+.eyes.sum circle { fill: #fbefca; stroke: var(--p); stroke-width: .09; } .eyes.sum text { fill: var(--ink); font-size: .32px; }
 .reach { fill: none; stroke: var(--p); stroke-width: .3; stroke-linecap: round; stroke-linejoin: round; opacity: .42; }
 .reach.other { stroke-width: .13; stroke-dasharray: .02 .24; opacity: .85; }
 .reach.buy { stroke-width: .09; stroke-dasharray: .18 .2; opacity: .7; }
@@ -47,16 +52,34 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 .pawn .hop { position: relative; } .pawn.can .face { animation: wag .8s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 @keyframes wag { from { transform: rotate(-9deg); } to { transform: rotate(9deg) translateY(-6%); } }
 /* Gefangene: kleiner, neben dem Haus des Fängers, hinter einem angedeuteten Gitter */
-.pawn.held .hop { scale: .7; transform-origin: 50% 75%; }
-.pawn.held .hop::after { content: ""; position: absolute; left: 8%; right: 8%; top: 22%; bottom: 8%; border-block: 2px solid var(--ink); background: repeating-linear-gradient(90deg, var(--ink) 0 2px, #fbefca 2px 3px, #0000 3px 31.5%); opacity: .8; pointer-events: none; }
-.boom { position: absolute; z-index: 600; left: 0; top: 0; width: calc(var(--cell) * 1.8); height: calc(var(--cell) * 1.8); transform: scale(0); pointer-events: none; } .boom svg { display: block; width: 100%; height: 100%; }
+/* Gefängnis-Häuschen: Dach in der Farbe des Fängers, Fensterrahmen in der Farbe der Gefangenen, davor dicke Gitterstäbe */
+.jail .wall { fill: #a8916a; stroke: var(--ink); stroke-width: .07; } .jail .roof { fill: var(--p); stroke: var(--ink); stroke-width: .07; stroke-linejoin: round; } .jail .key { fill: var(--ink); }
+.jail .hole { fill: #fbefca; stroke: var(--p); stroke-width: .13; }
+.pawn.held .hop { --high: calc(var(--cell) * var(--win, .82)); position: absolute; left: calc(var(--cell) * -.185); width: calc(var(--cell) * 1.36); top: calc(var(--cell) * .6 - var(--high) / 2); height: var(--high); border-radius: calc(var(--cell) * .12); }
+.pawn.held .face { position: absolute; left: 0; top: calc(var(--high) * -.11); height: calc(var(--high) * 1.2); clip-path: inset(calc(var(--high) * .11) 0 calc(var(--high) * .09)); }
+/* Die Schildkröte trägt ihr Gesicht tiefer als die anderen */
+.pawn.held[data-kind$="schildkroete"] .face { top: calc(var(--high) * -.3); clip-path: inset(calc(var(--high) * .3) 0 0); }
+.pawn.held .hop::after { content: ""; position: absolute; inset: 0; border-block: calc(var(--cell) * .08) solid var(--ink); background: linear-gradient(90deg, #0000 14%, var(--ink) 0 23%, #0000 0 45.5%, var(--ink) 0 54.5%, #0000 0 77%, var(--ink) 0 86%, #0000 0); background-origin: border-box; pointer-events: none; }
+.pawn.held .hop[data-n]::before { content: attr(data-n); position: absolute; z-index: 1; right: calc(var(--cell) * -.08); top: calc(var(--cell) * -.1); width: calc(var(--cell) * .52); height: calc(var(--cell) * .52); border-radius: 50%; background: #fff8e0; box-shadow: 0 0 0 2px var(--ink); color: var(--ink); font-size: calc(var(--cell) * .42); font-weight: 700; line-height: calc(var(--cell) * .52); text-align: center; }
+.pawn.held.can::before { display: none; } .pawn.held.can .hop { box-shadow: 0 0 0 calc(var(--cell) * .09) #fff, 0 0 0 calc(var(--cell) * .17) var(--ink); }
+/* Die Prügelwolke beim Schlagen; bewegt wird sie in brett.js, bei reduzierter Bewegung steht sie kurz still */
+.brawl { position: absolute; z-index: 600; left: 0; top: 0; visibility: hidden; pointer-events: none; } .brawl.still { visibility: visible; }
+.brawl svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.brawl .edge { fill: var(--ink); stroke: var(--ink); stroke-width: 6; } .brawl .puff { fill: #fbefca; } .brawl .swirl { fill: none; stroke: #c29b50; stroke-width: 3; stroke-linecap: round; }
+.brawl .star { fill: #ffd23f; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.brawl text { fill: #b3261e; stroke: #fff8e0; stroke-width: 5; stroke-linejoin: round; paint-order: stroke; font-size: 17px; font-weight: 700; text-anchor: middle; }
+.brawl .star, .brawl .word { opacity: 0; } .brawl.still .star, .brawl.still .word { opacity: 1; }
 
 /* Unten */
-#desk { flex: 1; align-self: stretch; display: grid; grid-template: "mat hint" 1fr "mat roll" auto / auto minmax(0, 1fr); gap: 8px 14px; min-height: 130px; padding: 0 6px 6px; }
-#mat { grid-area: mat; align-self: end; display: flex; align-items: center; justify-content: center; gap: 10px; width: 108px; height: 108px; border-radius: 24px; background: var(--p, var(--paper)); box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 var(--ink); }
+#desk { flex: none; align-self: stretch; display: grid; grid-template: "mat roll" auto / auto minmax(0, 1fr); gap: 8px 14px; align-items: center; margin-top: auto; padding: 4px 6px 8px; }
+#mat { grid-area: mat; display: flex; align-items: center; justify-content: center; gap: 10px; width: 108px; height: 84px; border-radius: 24px; background: var(--p, var(--paper)); box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 var(--ink); }
 #mat.two { width: 128px; height: 84px; } #mat.two .die { --die: 52px; }
-#hint { grid-area: hint; align-self: center; display: grid; place-content: center; min-height: 2.6em; margin: 0; padding: 4px 10px; border-radius: 14px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--rim); text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; }
-#roll { grid-area: roll; min-height: 66px; padding: 6px 8px; font-size: 21px; white-space: nowrap; } #roll:disabled { color: var(--muted); }
+#roll { grid-area: roll; min-height: 66px; padding: 6px 8px; font-size: 21px; white-space: nowrap; }
+/* Darf man würfeln, leuchtet der Knopf, sonst ist er blass */
+#roll:disabled { color: var(--muted); opacity: .4; }
+#roll:enabled { box-shadow: inset 0 0 0 2px var(--ink), 0 4px 0 var(--ink), 0 0 6px 4px #fff3a0, 0 0 20px 10px #ffd23f; animation: glow .7s ease-in-out infinite alternate; }
+@keyframes glow { from { box-shadow: inset 0 0 0 2px var(--ink), 0 4px 0 var(--ink), 0 0 3px 1px #fff3a0, 0 0 6px 2px #ffd23f; } }
+@media (prefers-reduced-motion: reduce) { #roll:enabled { animation: none; } }
 
 /* Würfel */
 .die { --die: 64px; position: relative; width: var(--die); height: var(--die); perspective: 500px; }
@@ -72,11 +95,11 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 .die:not(.falling) .side { visibility: hidden; transform: none; }
 .die[data-value="1"]:not(.falling) .f1, .die[data-value="2"]:not(.falling) .f2, .die[data-value="3"]:not(.falling) .f3, .die[data-value="4"]:not(.falling) .f4, .die[data-value="5"]:not(.falling) .f5, .die[data-value="6"]:not(.falling) .f6 { visibility: visible; }
 
-/* Quer gehalten: links das Brett, rechts Kopf, Hinweis, Würfel, Knopf */
+/* Quer gehalten: links das Brett, rechts Kopf, Würfel, Knopf */
 @media (orientation: landscape) and (max-height: 520px) {
   main > #game:not([hidden]) { --side: min(var(--high) - var(--safe-t) - var(--safe-b) - 16px, 100vw - 220px); display: grid; grid-template: "field head" auto "field desk" minmax(0, 1fr) / auto minmax(0, 1fr); column-gap: 12px; width: min(100vw - 16px, 760px); height: calc(var(--high) - var(--safe-t) - var(--safe-b) - 16px); min-height: 0; margin: auto; }
-  main > #game > #field { grid-area: field; align-self: center; }
+  main > #game > #field { grid-area: field; align-self: center; height: var(--side); min-height: 0; }
   main > #game > header { grid-area: head; }
-  main > #game > #desk { grid-area: desk; grid-template: "hint" auto "mat" 1fr "roll" auto / minmax(0, 1fr); min-height: 0; }
-  #mat { justify-self: center; align-self: center; width: 90px; height: 90px; } #mat.two { width: 128px; height: 84px; }
+  main > #game > #desk { grid-area: desk; grid-template: "mat" 1fr "roll" auto / minmax(0, 1fr); min-height: 0; margin: 0; }
+  #mat { justify-self: center; align-self: center; width: 90px; height: 84px; } #mat.two { width: 128px; height: 84px; }
 }

@@ -4,7 +4,12 @@ const sound = {
   shake: () => { for (let i = 0; i < 6; i++) rush(1800 + i % 2 * 900, 900, {at: i * .055, long: .05, volume: .14}); },
   hit: (at = 0) => { rush(2400, 500, {at, long: .05, volume: .2, type: "lowpass"}); tone(210, {at, to: 130, long: .07, volume: .16, type: "triangle"}); },
   hop: i => tone(420 + i * 55, {to: 520 + i * 55, long: .07, volume: .12, type: "triangle"}),
-  kick: () => { rush(3000, 300, {long: .18, volume: .24, type: "lowpass"}); tone(520, {to: 90, long: .35, volume: .18, type: "square"}); },
+  /* Prügelei: Staubrauschen, Treffer durcheinander und am Ende das Pfeifen des Wegfliegenden */
+  brawl: () => {
+    rush(400, 1600, {long: .95, volume: .08});
+    [0, .12, .23, .37, .49, .62, .74, .87].forEach((at, i) => { rush(i % 2 ? 2600 : 900, 250, {at, long: .09, volume: .2, type: "lowpass"}); tone(i % 3 ? 170 : 270, {at, to: 70, long: .1, volume: .13, type: "square"}); });
+    tone(350, {at: 1, to: 1300, long: .4, volume: .14, type: "triangle"});
+  },
   home: () => [659, 880, 1175].forEach((f, i) => tone(f, {at: i * .07, long: .16, volume: .14, type: "triangle"})),
   out: () => tone(300, {to: 760, long: .18, volume: .14, type: "triangle"}),
   turn: () => [523, 659, 784].forEach((f, i) => tone(f, {at: i * .09, long: .18, volume: .15, type: "triangle"})),

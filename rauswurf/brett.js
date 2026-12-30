@@ -2,18 +2,22 @@
 /* Das Brett: Boden, Schilder, 16 Kegel und die Kamerafahrt, die dem laufenden Stein folgt. */
 const Board = (() => {
   const ZOOM = 2.2, SIZE = 11, REACH = 1.3;
+  /* Beim Schlag prügelt erst die Wolke, den Rest von Lead.PACE.hit läuft der Geschlagene heim oder in den Knast; FADE: so lange verzieht sie sich */
+  const MARCH = 1400, FADE = 220;
   /* Rand rundum, sonst werden die Kegel der obersten Reihe abgeschnitten */
   const RIM = .4, SPAN = SIZE + 2 * RIM;
   /* Viertel 0 liegt unten links, jedes weitere entsteht durch Drehen im Uhrzeigersinn */
   const turned = ([x, y], q) => { for (let i = 0; i < q; i++) [x, y] = [10 - y, x]; return [x, y]; };
   const WAY = [[4, 10], [4, 9], [4, 8], [4, 7], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 5]];
   const PATH = [0, 1, 2, 3].flatMap(q => WAY.map(c => turned(c, q)));
-  const GOAL = [[5, 9], [5, 8], [5, 7], [5, 6]], YARD = [[.9, 7.9], [2.1, 7.9], [.9, 9.1], [2.1, 9.1]];
+  /* Die Häuser sind zur Mitte gerückt, außen daneben ist Platz für die Gefängnisse */
+  const GOAL = [[5, 9], [5, 8], [5, 7], [5, 6]], YARD = [[1.25, 7.55], [2.45, 7.55], [1.25, 8.75], [2.45, 8.75]];
   /* Kompassstern in der Mitte und Wellen auf der Schatzkarte */
   const STAR = "M5.5 5.06l.11 .33l.33 .11l-.33 .11l-.11 .33l-.11 -.33l-.33 -.11l.33 -.11z";
   const WAVES = [...Array(22).keys()].map(i => `M${i * 397 % 1040 / 100} ${i * 233 % 1060 / 100}q.2 -.16 .4 0t.4 0`).join("");
   const field = $("field"), world = $("world");
-  let side = 0, shown = null, marks = null, floorKey = "", running = null, flash = 0, mark = null;
+  /* side: Breite des Bretts, tall: Höhe des Fensters darum; gezoomt nutzt die Kamera die ganze Höhe */
+  let side = 0, tall = 0, shown = null, marks = null, floorKey = "", running = null, flash = 0, mark = null, still = 0;
 
   const floor = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   floor.setAttribute("viewBox", `${-RIM} ${-RIM} ${SPAN} ${SPAN}`); floor.setAttribute("aria-hidden", "true");
@@ -24,20 +28,40 @@ const Board = (() => {
     const e = button("", "pawn"), hop = make("span", "hop");
     e.onclick = null; e.dataset.i = i; e.append(hop); return e;
   });
-  const boom = make("span", "boom");
-  boom.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2l10 30 32-14-20 28 27 14-32 4 8 32-25-23-25 23 8-32-32-4 27-14L8 18l32 14z" fill="#ffd23f" stroke="#16343a" stroke-width="4" stroke-linejoin="round"/></svg>';
-  world.append(floor, ...signs, ...pawns, above, boom);
+  /* Die Prügelwolke: Staub, Sterne und Geschrei. Die Ränder entstehen, indem die Füllung über den Umrissen liegt. */
+  const PUFFS = [[0, 0, 30], [-24, -10, 18], [22, -16, 19], [26, 12, 18], [-20, 16, 20], [2, 25, 17], [-2, -24, 18], [37, -2, 11], [-38, 4, 12]];
+  const WORDS = [[-22, -37], [25, 9], [-11, 42]];
+  const puffs = cls => PUFFS.map(([x, y, r]) => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`).join("");
+  const star = turn => `<g transform="rotate(${turn}) translate(48 0)"><path class="star" d="M0 -9l2.6 6l6.4 .6l-4.8 4.3l1.4 6.3l-5.6 -3.3l-5.6 3.3l1.4 -6.3l-4.8 -4.3l6.4 -.6z"/></g>`;
+  const brawl = make("span", "brawl");
+  brawl.innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true"><g class="dust">${puffs("edge")}${puffs("puff")}<path class="swirl" d="M-30 -6q6 -14 18 -8M10 -22q16 -2 18 12M-20 18q8 12 22 6M14 18q10 0 12 -10M-6 -2q10 -10 16 2q-2 10 -12 6"/></g>${[-78, -18, 45, 118, 172, 222].map(star).join("")}${WORDS.map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="word"><text y="6">${T.brawl[i]}</text></g></g>`).join("")}</svg>`;
+  world.append(floor, ...signs, ...pawns, above, brawl);
 
   /* Eigene Farbe immer unten links */
   const quarter = (g, p) => (p.spot - (g.cast.find(isMe)?.spot ?? 0) + 4) % 4;
-  /* Gefangene stehen neben dem Haus des Fängers: erst die äußere, dann die innere Spalte. Nicht mitgedreht, sonst lägen sie unter den Schildern. */
-  function prison(g, p, h, k) {
-    const n = g.cast.length, q = quarter(g, g.cast[h]), s = ((g.cast.indexOf(p) - h + n) % n - 1) * 4 + k, x = s < 6 ? .4 : 3.6;
-    return [q >= 2 ? 11 - x : x, (q === 0 || q === 3 ? 7.7 : 1.1) + .42 * (s % 6)];
+  /* Das Gefängnis des Fängers g.cast[h] steht außen neben seinem Haus, mit einem Fenster je Besitzer der Gefangenen, so wird es nie eng.
+     Unten wächst es nach oben, oben nach unten. Nicht mitgedreht, sonst läge es unter den Schildern. mine: zählt auch ohne Gefangenen. */
+  function jail(g, h, mine) {
+    const q = quarter(g, g.cast[h]), low = q === 0 || q === 3, x = q < 2 ? .47 : SIZE - .47;
+    /* Bis zu zwei Fenster sind groß, drei müssen niedriger sein */
+    const owners = g.cast.filter(p => p === mine || p.at.includes(-2 - h)), step = owners.length < 3 ? 1.24 : .9, body = owners.length * step + .54;
+    const top = low ? 10.15 - body : .46;
+    return {owners, x, top, bottom: top + body, height: step - .08, window: i => low ? 10.07 - (i + .5) * step : .96 + (i + .5) * step};
   }
-  /* Mitte eines Orts in Feldern; k zählt nur im Haus und in Gefangenschaft */
+  function drawJails(g) {
+    floor.querySelector(".jails").innerHTML = g.cast.map((captor, h) => {
+      const {owners, x, top, bottom, height, window} = jail(g, h), wall = top + .46;
+      if (!owners.length) return "";
+      return `<g class="jail p${captor.tint}"><rect class="wall" x="${x - .76}" y="${wall}" width="1.52" height="${bottom - wall}" rx=".08"/><path class="roof" d="M${x - .81} ${wall + .06}L${x} ${top}L${x + .81} ${wall + .06}z"/><path class="key" d="M${x - .04} ${top + .3}l-.04 .16h.16l-.04 -.16a.11 .11 0 1 0 -.08 0z"/>${owners.map((p, i) => `<rect class="hole p${p.tint}" x="${x - .68}" y="${window(i) - height / 2}" width="1.36" height="${height}" rx=".12"/>`).join("")}</g>`;
+    }).join("");
+  }
+  /* Mitte eines Orts in Feldern; k zählt nur im Haus */
   function cell(g, p, pos, k) {
-    if (pos < -1) return prison(g, p, -2 - pos, k);
+    if (pos < -1) {
+      /* Der Punkt unter dem Fenster, denn ein Stein steht .3 Felder über seinem Punkt mittig */
+      const {owners, x, window} = jail(g, -2 - pos, p);
+      return [x, window(owners.indexOf(p)) + .3];
+    }
     const q = quarter(g, p);
     const [x, y] = pos < 0 ? turned(YARD[k], q) : pos < 40 ? PATH[(q * 10 + pos) % 40] : turned(GOAL[pos - 40], q);
     return [x + .5, y + .5];
@@ -47,12 +71,13 @@ const Board = (() => {
   const overview = () => `translate(0px,0px) scale(${1 / ZOOM})`;
   /* Kamera auf einen Punkt, so begrenzt, dass nie über den Rand hinaus zu sehen ist */
   function camera([x, y], dx = 0, dy = 0) {
-    const c = unit(), limit = v => Math.min(0, Math.max(side - side * ZOOM, v));
-    return `translate(${limit(side / 2 - (x + RIM) * c + dx)}px,${limit(side / 2 - (y + RIM) * c + dy)}px) scale(1)`;
+    const c = unit(), limit = (v, span) => Math.min(0, Math.max(span - side * ZOOM, v));
+    return `translate(${limit(side / 2 - (x + RIM) * c + dx, side)}px,${limit(tall / 2 - (y + RIM) * c + dy, tall)}px) scale(1)`;
   }
 
   function size() {
     side = field.clientWidth;
+    tall = field.clientHeight;
     world.style.width = world.style.height = `${side * ZOOM}px`;
     world.style.setProperty("--cell", `${unit()}px`);
     world.style.transform = overview();
@@ -63,16 +88,23 @@ const Board = (() => {
     const dot = ([x, y], cls, r = .41) => `<circle class="${cls}" cx="${x + .5}" cy="${y + .5}" r="${r}"/>`;
     let out = `<rect class="base" x="-.36" y="-.36" width="11.72" height="11.72" rx=".3"/><path class="waves" d="${WAVES}"/><path class="star" d="${STAR}"/><path class="trail" d="M${PATH.map(([x, y]) => `${x + .5} ${y + .5}`).join("L")}z"/>`;
     for (const q of [0, 1, 2, 3]) {
-      const [x, y] = turned([1.5, 8.5], q).map(v => v + .5);
+      const [x, y] = turned([1.85, 8.15], q).map(v => v + .5);
       out += `<path class="home ${tone(q)}" d="M${x - 1} ${y - .1}q-.1 -.9 .9 -.92q1.1 -.1 1.08 .8q.22 .9 -.84 1.2q-1.16 .14 -1.14 -1.08z"/><path class="cross ${tone(q)}" d="M${x - .3} ${y - .3}l.6 .6m0 -.6l-.6 .6"/>`;
       out += YARD.map(c => dot(turned(c, q), `yard ${tone(q)}`)).join("") + GOAL.map(c => dot(turned(c, q), `goal ${tone(q)}`, .4)).join("");
       out += WAY.map((c, i) => dot(turned(c, q), `way${i ? "" : ` start ${tone(q)}`}`)).join("");
     }
-    floor.innerHTML = `${out}<g class="marks"></g>`;
+    floor.innerHTML = `${out}<g class="jails"></g><g class="marks"></g>`;
     signs.forEach((sign, q) => { sign.hidden = !owner(q); sign.dataset.q = q; });
   }
 
   const ring = ([x, y], cls, r) => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
+  /* Ring mit Warnzeichen über einem Stein, der geschlagen werden kann; side: Seite des Zeichens */
+  const circle = ([x, y], cls) => `<g class="strike${cls}">${ring([x, y], "halo", .6)}${ring([x, y], "ring", .6)}</g>`;
+  const alarm = ([x, y], side = 1) => `<g class="alarm" transform="translate(${x + .5 * side} ${y - .62})"><path d="M0 -.34l.1 .15l.18 -.05l-.04 .18l.16 .1l-.16 .1l.04 .18l-.18 -.04l-.1 .15l-.1 -.15l-.18 .04l.04 -.18l-.16 -.1l.16 -.1l-.04 -.18l.18 .05z"/><path class="bang" d="M-.045 -.16h.09l-.02 .2h-.05zM-.04 .09h.08v.08h-.08z"/></g>`;
+  const threat = (at, cls) => circle(at, cls) + alarm(at);
+  const badge = (x, y, cls, n) => `<g class="eyes ${cls}">${ring([x, y], "", .23)}<text x="${x}" y="${y + .13}">${n}</text></g>`;
+  /* Der Spieler am Zug, dessen Stein noch auf dem Zwischenfeld steht, sonst null */
+  const waiting = g => g.open === undefined || g.open === null ? null : g.cast[(g.first + g.turn) % g.cast.length];
   /* Wohin jeder erlaubte Zug führt: eine Spur vom Stein und das unterlegte Zielfeld, der gewählte Würfel kräftig, der andere gestrichelt.
      Lässt sich dort schlagen, liegt ein Ring mit Warnzeichen über dem fremden Stein, sonst würde er ihn verdecken. */
   function drawMarks(g, me) {
@@ -80,11 +112,25 @@ const Board = (() => {
     const list = marks?.list || [], two = new Set(list.map(o => o.d)).size > 1;
     for (const o of list) {
       const from = me.at[o.k], goal = cell(g, me, o.to, o.k), [x, y] = goal, other = o.d === marks.die ? "" : " other";
-      const hit = o.to >= 0 && !!Rules.struck(g, me, o.to), kind = `p${me.tint}${other}${hit ? " hit" : ""}`;
+      const hit = Rules.strikes(g, o), kind = `p${me.tint}${other}${hit ? " hit" : ""}`;
       const way = from < 0 || o.to < 0 ? [cell(g, me, from, o.k), goal] : [...Array(o.to - from + 1).keys()].map(s => cell(g, me, from + s, o.k));
       under += `<polyline class="reach ${kind}${o.to < 0 ? " buy" : ""}" points="${way.join(" ")}"/>${ring(goal, "glow", .47)}${ring(goal, `mark ${kind}`, .47)}`;
-      if (hit) over += `<g class="strike${other}">${ring(goal, "halo", .6)}${ring(goal, "ring", .6)}</g><g class="alarm" transform="translate(${x + .5} ${y - .62})"><path d="M0 -.34l.1 .15l.18 -.05l-.04 .18l.16 .1l-.16 .1l.04 .18l-.18 -.04l-.1 .15l-.1 -.15l-.18 .04l.04 -.18l-.16 -.1l.16 -.1l-.04 -.18l.18 .05z"/><path class="bang" d="M-.045 -.16h.09l-.02 .2h-.05zM-.04 .09h.08v.08h-.08z"/></g>`;
-      if (two) { const px = x + (o.d ? .38 : -.38); over += `<g class="eyes p${me.tint}${other}">${ring([px, y + .36], "", .23)}<text x="${px}" y="${y + .49}">${g.dice[o.d]}</text></g>`; }
+      if (hit) over += threat(goal, other);
+      if (two) over += badge(x + (o.d ? .38 : -.38), y + .36, `p${me.tint}${other}`, g.dice[o.d]);
+    }
+    /* Wohin derselbe Stein mit beiden Würfeln käme */
+    for (const s of marks?.sums || []) {
+      const goal = cell(g, me, s.to, s.k), [x, y] = goal;
+      under += `<polyline class="onward p${me.tint}" points="${[...Array(s.to - s.via + 1).keys()].map(n => cell(g, me, s.via + n, s.k)).join(" ")}"/>${ring(goal, `total p${me.tint}`, .47)}`;
+      if (Rules.struck(g, me, s.to)) over += threat(goal, "");
+      over += badge(x, y + .44, `p${me.tint} sum`, g.dice[0] + g.dice[1]);
+    }
+    const late = waiting(g);
+    if (late && Rules.struck(g, late, late.at[g.open])) {
+      /* Offener Schlag: der Ring liegt unter beiden Steinen, sonst sähe man den wartenden nicht */
+      const at = cell(g, late, late.at[g.open], g.open);
+      under += circle(at, " other");
+      over += alarm(at, -1);
     }
     floor.querySelector(".marks").innerHTML = under + (mark ? ring(mark, "mark", .47) : "");
     above.innerHTML = over;
@@ -109,23 +155,34 @@ const Board = (() => {
       e.className = `pawn p${p.tint}${can ? " can" : ""}${p.at[k] < -1 ? " held" : ""}`;
       e.disabled = !can;
       e.dataset.at = p.at[k];
+      const inside = p.at[k] < -1 ? p.at.filter(a => a === p.at[k]).length : 0;
+      if (inside) e.style.setProperty("--win", jail(g, -2 - p.at[k]).height);
+      inside > 1 ? e.firstChild.dataset.n = inside : delete e.firstChild.dataset.n;
       e.setAttribute("aria-label", T.pawnLabel(nameOf(p), whereText(g, p.at[k])));
-      stand(e, cell(g, p, p.at[k], k));
+      const at = cell(g, p, p.at[k], k);
+      /* Solange sein Schlag offen ist, steht der Stein versetzt und vor dem getroffenen */
+      const late = p === waiting(g) && k === g.open;
+      stand(e, late ? [at[0] + .36, at[1] - .42] : at);
+      if (late) e.style.zIndex = 300;
     });
     g.cast.forEach((p, i) => {
       const q = quarter(g, p), sign = signs[q], eye = g.eyes?.[i];
       sign.textContent = eye > 0 ? `${eye} · ${nameOf(p)}` : nameOf(p);
       sign.className = `sign q${q} p${p.tint}${p === me && g.phase !== "over" ? " turn" : ""}${p.auto ? " auto" : ""}${eye === -1 ? " out" : ""}`;
     });
+    drawJails(g);
     drawMarks(g, me);
   }
 
   /* Stand ohne Bewegung; allowed: {list: alle Möglichkeiten, die die eigene Person gerade hat, die: gewählter Würfel} */
   function show(g, allowed = null) {
-    shown = g; marks = allowed;
+    shown = g;
+    /* Je Stein und Summenziel nur einmal, mit dem gewählten Würfel zuerst */
+    const sums = allowed ? Rules.sums(g).sort((a, b) => (b.d === allowed.die) - (a.d === allowed.die)) : [];
+    marks = allowed && {...allowed, sums: sums.filter((s, i) => sums.findIndex(t => t.k === s.k && t.to === s.to) === i)};
     const key = JSON.stringify([g.cast.map(p => [p.id, p.spot, p.tint]), g.cast.find(isMe)?.spot ?? 0]);
     if (key !== floorKey) { floorKey = key; drawFloor(g); }
-    if (!side || side !== field.clientWidth) size();
+    if (!side || side !== field.clientWidth || tall !== field.clientHeight) size();
     place();
   }
 
@@ -137,7 +194,7 @@ const Board = (() => {
     place();
   }
 
-  const unflash = () => { clearTimeout(flash); mark = null; };
+  const unflash = () => { clearTimeout(flash); clearTimeout(still); brawl.classList.remove("still"); mark = null; };
   function reset() { stop(); unflash(); shown = marks = null; floorKey = ""; above.innerHTML = ""; }
 
   /* Fertig, wenn alle Animationen durch sind, spätestens kurz danach */
@@ -157,6 +214,39 @@ const Board = (() => {
     return finish(here, long);
   }
 
+  /* Wolke über das Schlagfeld legen, ganz auf dem Brett. In der Gesamtansicht braucht sie mehr Felder, um zu wirken. */
+  function cloudAt([x, y], close) {
+    const wide = close ? 2.8 : 4.4, c = unit(), fit = v => Math.min(SIZE + RIM - wide / 2, Math.max(wide / 2 - RIM, v));
+    brawl.style.width = brawl.style.height = `${wide * c}px`;
+    brawl.style.transform = `translate(${(fit(x) - wide / 2 + RIM) * c}px,${(fit(y - .2) - wide / 2 + RIM) * c}px)`;
+  }
+
+  /* Die Wolke entsteht nach delay, wackelt und verzieht sich nach long; dazwischen Sterne und Wörter */
+  function fight(here, delay, long) {
+    const play = (e, frames, options) => { here.anims.push(e.animate(frames, {delay, duration: long + FADE, ...options})); };
+    const parts = cls => [...brawl.querySelectorAll(`.${cls}`)], late = ms => ({delay: delay + ms});
+    play(brawl, [{visibility: "visible"}, {visibility: "visible"}]);
+    const rock = (turn, size, offset) => ({transform: `scale(${size}) rotate(${turn}deg)`, opacity: 1, offset});
+    play(brawl.firstChild, [rock(0, .2, 0), rock(0, 1.12, .1), rock(-6, .96, .25), rock(6, 1.04, .4), rock(-6, .97, .55), rock(5, 1.05, .68), rock(0, 1, long / (long + FADE)), {transform: "scale(1.35) rotate(0deg)", opacity: 0, offset: 1}]);
+    play(parts("dust")[0], [{transform: "rotate(-9deg)"}, {transform: "rotate(9deg)"}], {duration: long / 6, iterations: 6, direction: "alternate"});
+    parts("star").forEach((e, i) => play(e, [{transform: "translate(-30px,0px) rotate(0deg)", opacity: 1}, {transform: "translate(6px,0px) rotate(220deg)", opacity: 0}], {...late(80 + i * 120), duration: long * .42, easing: "ease-out"}));
+    parts("word").forEach((e, i) => {
+      const [x, y] = WORDS[i];
+      play(e, [{transform: `translate(${-x * .7}px,${-y * .7}px) scale(.3)`, opacity: 1}, {transform: "translate(0px,0px) scale(1.25)", opacity: 1, offset: .3},
+        {transform: "translate(0px,0px) scale(1)", opacity: 1, offset: .8}, {transform: "translate(0px,0px) scale(1.1)", opacity: 0}], {...late(60 + i * long * .26), duration: long * .48});
+    });
+  }
+
+  /* Fußweg eines Geschlagenen: vom Schlagfeld (Nummer from auf dem Rundweg) den kürzeren Weg Feld für Feld bis zum Feld,
+     das dem Ziel am nächsten liegt, von dort hinein */
+  function trudge(from, goal, back) {
+    const far = ([x, y]) => Math.hypot(x + .5 - back[0], y + .5 - back[1]);
+    const door = PATH.reduce((best, at, i) => far(at) < far(PATH[best]) ? i : best, 0);
+    let steps = (door - from + 40) % 40;
+    if (steps > 20) steps -= 40;
+    return [goal, ...[...Array(Math.abs(steps)).keys()].map(s => PATH[(from + Math.sign(steps) * (s + 1) + 40) % 40].map(v => v + .5)), back];
+  }
+
   /* Zug g.last zeigen. Stein und Kamera laufen auf derselben Zeitleiste. */
   function run(g) {
     stop();
@@ -167,12 +257,18 @@ const Board = (() => {
     if (calm.matches || document.hidden || !side) {
       /* Als Zustand gemerkt, sonst löscht das nächste Zeichnen die Markierung sofort */
       mark = goal; place(); flash = setTimeout(() => { mark = null; place(); }, 900);
+      if (last.hit && !document.hidden && side) {
+        cloudAt(goal, false); brawl.classList.add("still"); sound.brawl();
+        still = setTimeout(() => brawl.classList.remove("still"), 900);
+      }
       return Promise.resolve();
     }
     if (last.from < -1) return release(pawnOf(i, last.k), cell(g, p, last.from, last.k), goal);
     const home = cell(g, p, -1, last.k);
     const points = last.from < 0 ? [home, [(home[0] + goal[0]) / 2, (home[1] + goal[1]) / 2], goal]
       : [...Array(last.to - last.from + 1).keys()].map(s => cell(g, p, last.from + s, last.k));
+    /* Fremde Züge sieht man in der Gesamtansicht, außer sie schlagen einen eigenen Stein */
+    const follow = isMe(p) || last.hit?.id === myId();
     const PACE = Lead.PACE, long = Lead.span(last), count = points.length - 1, arrive = PACE.in + count * PACE.step;
     const off = ms => Math.min(1, ms / long), mover = pawnOf(i, last.k), here = running = {timers: [], anims: []};
     const play = (e, frames) => { here.anims.push(e.animate(frames, {duration: long, fill: "backwards"})); };
@@ -196,43 +292,81 @@ const Board = (() => {
     if (last.from < 0) later(PACE.in, sound.out);
     if (last.to >= 40) later(arrive, sound.home);
     if (last.hit) {
-      [[40, 9, -7], [90, -9, 6], [140, 6, -3], [200, 0, 0]].forEach(([ms, x, y]) => cam.push({transform: camera(goal, x, y), offset: off(arrive + ms)}));
-      cam.push({transform: camera(goal), offset: off(arrive + PACE.hit)});
+      const brawling = PACE.hit - MARCH, leave = arrive + brawling;
+      [[40, 9, -7], [90, -9, 6], [140, 6, -3], [200, 0, 0], [480, -6, 4], [540, 5, -3], [620, 0, 0]].forEach(([ms, x, y]) => cam.push({transform: camera(goal, x, y), offset: off(arrive + ms)}));
+      cam.push({transform: camera(goal), offset: off(leave)});
       const v = g.cast.findIndex(q => q.id === last.hit.id), victim = pawnOf(v, last.hit.k), pos = g.cast[v].at[last.hit.k], back = cell(g, g.cast[v], pos, last.hit.k);
-      /* Das Gitter kommt erst bei der Landung */
+      /* Das Gitter kommt erst, wenn er drin ist */
       if (pos < -1) { victim.classList.remove("held"); later(arrive + PACE.hit, () => victim.classList.add("held")); }
-      const flyFrom = off(arrive + 150), flyTo = off(arrive + PACE.hit), middle = [(goal[0] + back[0]) / 2, (goal[1] + back[1]) / 2];
-      play(victim, [{transform: spot(goal), offset: 0}, {transform: spot(goal), offset: flyFrom, easing: "ease-out"},
-        {transform: spot(middle, 2.2), offset: (flyFrom + flyTo) / 2, easing: "ease-in"}, {transform: spot(back), offset: flyTo}, {transform: spot(back), offset: 1}]);
-      play(victim.firstChild, [{transform: "rotate(0deg)", offset: 0}, {transform: "rotate(0deg)", offset: flyFrom}, {transform: "rotate(720deg)", offset: flyTo}, {transform: "rotate(720deg)", offset: 1}]);
-      boom.style.transform = `translate(${(goal[0] - .9 + RIM) * unit()}px,${(goal[1] - 1.2 + RIM) * unit()}px) scale(0)`;
-      play(boom, [{transform: boom.style.transform, offset: 0}, {transform: boom.style.transform, offset: off(arrive)},
-        {transform: boom.style.transform.replace("scale(0)", "scale(1)"), offset: off(arrive + 120)},
-        {transform: boom.style.transform.replace("scale(0)", "scale(1.15) rotate(20deg)"), offset: off(arrive + 360)}, {transform: boom.style.transform, offset: off(arrive + 520)}, {transform: boom.style.transform, offset: 1}]);
-      later(arrive, sound.kick);
+      victim.style.zIndex = 400;
+      const route = trudge((quarter(g, p) * 10 + last.to) % 40, goal, back);
+      const done = [0]; for (let n = 1; n < route.length; n++) done.push(done[n - 1] + Math.hypot(route[n][0] - route[n - 1][0], route[n][1] - route[n - 1][1]));
+      const when = n => off(leave + MARCH * done[n] / done.at(-1));
+      play(victim, [{transform: spot(goal), offset: 0}, ...route.map((at, n) => ({transform: spot(at), offset: when(n)})), {transform: spot(back), offset: 1}]);
+      /* Die Kamera bleibt bis zur Ankunft bei ihm */
+      route.forEach((at, n) => { if (n) cam.push({transform: camera(at), offset: when(n)}); });
+      /* Er hüpft und wackelt beim Laufen, mindestens sechsmal, auch auf kurzem Weg */
+      const paces = Math.max(6, Math.min(route.length - 1, 10)), trot = [{transform: "none", offset: 0}, {transform: "none", offset: off(leave)}];
+      for (let n = 0; n < paces; n++) {
+        trot.push({transform: `translateY(${-unit() * .35}px) rotate(${n % 2 ? 12 : -12}deg)`, offset: off(leave + MARCH * (n + .5) / paces)}, {transform: "none", offset: off(leave + MARCH * (n + 1) / paces)});
+        later(leave + MARCH * (n + 1) / paces, () => sound.hop(n + 1));
+      }
+      play(victim.firstChild, [...trot, {transform: "none", offset: 1}]);
+      cloudAt(goal, follow);
+      fight(here, arrive, brawling);
+      later(arrive, sound.brawl);
     } else cam.push({transform: camera(goal), offset: off(arrive)});
     cam.at(-1).easing = "ease-in-out";
     cam.push({transform: overview(), offset: 1});
-    play(mover, walk); play(mover.firstChild, hops); play(world, cam);
+    play(mover, walk); play(mover.firstChild, hops);
+    if (follow) play(world, cam);
     return finish(here, long);
   }
 
-  /* Ein Tipp irgendwo zählt für den nächsten erlaubten Stein in der Nähe, die Felder sind auf Handys klein */
+  /* Ein Tipp zählt der Reihe nach: für den eigenen Stein genau unter dem Finger, auch wenn er nur mit dem anderen Würfel ziehen kann,
+     dann für das markierte Zielfeld, zuletzt für den nächsten Stein des gewählten Würfels, die Felder sind auf Handys klein */
   field.onclick = e => {
     if (!marks || running) return;
-    const own = e.target.closest?.(".pawn");
-    let best = null, near = REACH * field.clientWidth / SPAN;
-    if (e.detail === 0) best = own && !own.disabled ? own : null;
-    else for (const pawn of pawns) {
-      if (pawn.hidden || pawn.disabled) continue;
-      const r = pawn.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
-      if (d <= near) [best, near] = [pawn, d];
+    const me = Rules.active(shown), first = shown.cast.indexOf(me) * 4, one = field.clientWidth / SPAN;
+    const away = (x, y) => Math.hypot(e.clientX - x, e.clientY - y);
+    const off = r => away(r.left + r.width / 2, r.top + r.height / 2);
+    /* Der nächste Treffer; chosen: Möglichkeiten des gewählten Würfels gehen vor */
+    const best = (list, far, chosen) => list.map(o => [o, far(o)]).filter(([, d]) => d < Infinity)
+      .sort(([a, x], [b, y]) => (chosen && (b.d === marks.die) - (a.d === marks.die)) || x - y)[0]?.[0];
+    const take = o => api.onPick(o.k, o.d);
+    /* Von der Tastatur: nur der bediente Stein */
+    if (e.detail === 0) {
+      const own = e.target.closest?.(".pawn");
+      if (own && !own.disabled) api.onPick(own.dataset.i & 3, marks.die);
+      return;
     }
-    if (best) api.onPick(best.dataset.i & 3);
+    const origin = field.getBoundingClientRect(), screen = (x, y) => [origin.left + (x + RIM) * one, origin.top + (y + RIM) * one];
+    /* Bei Gefangenen zählt das ganze Häuschen */
+    const spotOf = k => {
+      const r = pawns[first + k].getBoundingClientRect(), at = me.at[k];
+      if (at >= -1) return {r, box: r};
+      const j = jail(shown, -2 - at), [left, top] = screen(j.x - .81, j.top), [right, bottom] = screen(j.x + .81, j.bottom);
+      return {r, box: {left, top, right, bottom}};
+    };
+    const under = best(marks.list, o => {
+      const {r, box} = spotOf(o.k);
+      return e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom ? off(r) : Infinity;
+    });
+    if (under) return take(marks.list.find(o => o.k === under.k && o.d === marks.die) || under);
+    const onGoal = o => { const d = away(...screen(...cell(shown, me, o.to, o.k))); return d <= one / 2 ? d : Infinity; };
+    const goal = best(marks.list, onGoal, true);
+    if (goal) return take(goal);
+    const total = best(marks.sums, onGoal, true);
+    if (total) return api.onPick(total.k, total.d, true);
+    const near = best(marks.list.filter(o => o.d === marks.die), o => {
+      const d = off(pawns[first + o.k].getBoundingClientRect());
+      return d <= REACH * one ? d : Infinity;
+    });
+    if (near) take(near);
   };
 
   new ResizeObserver(() => {
-    if (!field.clientWidth || field.clientWidth === side) return;
+    if (!field.clientWidth || field.clientWidth === side && field.clientHeight === tall) return;
     size();
     if (running) stop(); else place();
   }).observe(field);

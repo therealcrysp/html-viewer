@@ -299,8 +299,8 @@ test("Russisch: Möglichkeiten je Lage", () => {
     [[10, -1, -1, -1], [6, 3], [...FREE(6), "3:0"]],
     [[0, -1, 10, 20], [3, 5], ["3:0", "5:0"]],
     [[0, -1, 10, 20], [6, 2], ["2:0", "6:0"]],
-    [[0, 6, -1, 20], [6, 2], ["2:0", "6:1", "6:3"]],
-    [[39, 43, 42, 38], [1, 2], ["2:0", "2:3"]],
+    [[0, 6, -1, 20], [6, 2], ["2:0", "6:0", "6:1", "6:3"]],
+    [[39, 43, 42, 38], [1, 2], ["1:3", "2:0", "2:3"]],
     [[38, 43, 42, -1], [2, 3], ["2:0", "3:0"]],
     [[33, 43, 42, 41], [6, 1], ["1:0", "6:0"]],
     [[-3, 10, 20, 30], [6, 2], ["2:1", "2:2", "2:3", "6:1", "6:2", "6:3", "frei:0"]],
@@ -385,6 +385,7 @@ test("Russisch: Schlagen nimmt gefangen", () => {
     g.cast[1].at = [(13 - g.cast[1].spot * 10 + 40) % 40, -1, -1, -1];
     g.cast[0].at[3] = -3;
     g.cast[1].at[1] = -2;
+    g.used = [false, true];
     sound(x, g);
     go(x, g, 0, 0, 0);
     assert.deepEqual(g.last.hit, {id: 1, k: 0});
@@ -394,6 +395,7 @@ test("Russisch: Schlagen nimmt gefangen", () => {
     h.turn = 1;
     h.cast[1].at = [1, -1, -1, -1];
     h.cast[0].at = [(h.cast[1].spot * 10 + 4) % 40, -3, -1, -1];
+    h.used = [false, true];
     go(x, h, 1, 0, 0);
     assert.deepEqual(h.cast[0].at.slice(0, 2), [-3, -3]);
   }
@@ -614,7 +616,7 @@ test("Russisch: der Bot schlägt zufälliges Ziehen deutlich", () => {
   for (const [n, least] of [[2, 0.7], [4, 0.45]]) {
     const x = load(300 + n);
     let wins = 0;
-    for (let game = 0; game < 200; game++) {
+    for (let game = 0; game < 1000; game++) {
       const g = x.Rules.create(people(n), "russian");
       while (g.phase !== "over") {
         const p = x.Rules.active(g), list = x.Rules.options(g);
@@ -628,13 +630,115 @@ test("Russisch: der Bot schlägt zufälliges Ziehen deutlich", () => {
           }
           assert.equal(choice ? x.Rules.go(g, p.id, choice.k, choice.d) : x.Rules.skip(g, p.id), true);
         } else x.Rules.next(g);
+        sound(x, g);
         assert.ok(g.turn < 3000);
       }
       if (x.Rules.active(g).id === 0) wins++;
     }
-    console.log(`Russisch, ${n} Spieler: Bot gewinnt ${Math.round(wins / 2)} %`);
-    assert.ok(wins / 200 >= least, `${n} Spieler: ${wins / 200}`);
+    console.log(`Russisch, ${n} Spieler: Bot gewinnt ${Math.round(wins / 10)} %`);
+    assert.ok(wins / 1000 >= least, `${n} Spieler: ${wins / 1000}`);
   }
+});
+
+/* Gegner (Platz 1) auf das Feld, das für Platz 0 das Feld n ist */
+const facing = (g, n) => (n - g.cast[1].spot * 10 + 40) % 40;
+function open(x, at, dice, foe = 13) {
+  const g = russian(x, [at, HOUSE], dice);
+  g.cast[1].at = [facing(g, foe), -1, -1, -1];
+  sound(x, g);
+  return g;
+}
+const reload = (x, g) => { const t = x.Lead.open({people: people(2), bots: 0, rule: "russian"}); t.g = g; const back = x.Lead.readLook(copy(x.Lead.look(t))); assert.deepEqual(copy(back), copy(g)); };
+
+test("Russisch: wer weiterzieht, schlägt nur auf dem letzten Feld", () => {
+  const x = load();
+  /* Allein unterwegs: beide Würfel wie eine 8 */
+  const g = open(x, [10, -1, -1, -1], [3, 5]), foe = g.cast[1].at[0];
+  assert.equal(x.Rules.strikes(g, {d: 0, k: 0, to: 13}), false, "er muss weiter");
+  assert.deepEqual(copy(x.Rules.sums(g)), [{k: 0, d: 0, to: 18, via: 13}, {k: 0, d: 1, to: 18, via: 15}]);
+  go(x, g, 0, 0, 0);
+  assert.deepEqual([g.open, g.last.hit, g.cast[1].at[0]], [0, null, foe]);
+  reload(x, g);
+  on(x, g);
+  go(x, g, 0, 0, 1);
+  assert.deepEqual([g.open, g.last.hit, g.cast[0].at[0], g.cast[1].at[0]], [null, null, 18, foe]);
+  /* Auf dem Summenziel wird geschlagen */
+  const end = open(x, [10, -1, -1, -1], [3, 5], 18);
+  go(x, end, 0, 0, 0); on(x, end); go(x, end, 0, 0, 1);
+  assert.deepEqual([end.last.hit, end.cast[1].at[0]], [{id: 1, k: 0}, -2]);
+});
+
+test("Russisch: zieht ein anderer, gilt der offene Schlag zuerst", () => {
+  const x = load(), g = open(x, [10, 20, -1, -1], [3, 5]), foe = g.cast[1].at[0];
+  assert.equal(x.Rules.strikes(g, {d: 0, k: 0, to: 13}), true);
+  go(x, g, 0, 0, 0); on(x, g);
+  go(x, g, 0, 1, 1);
+  assert.deepEqual([g.last.from, g.last.to, g.last.hit, g.then], [13, 13, {id: 1, k: 0}, {k: 1, d: 1}]);
+  assert.deepEqual([g.cast[0].at[1], g.cast[1].at[0]], [20, -2], "erst der Schlag, dann der Zug");
+  assert.notEqual(foe, -2);
+  reload(x, g);
+  on(x, g);
+  assert.deepEqual([g.then, g.cast[0].at[1], g.last.from, g.phase], [null, 25, 20, "moved"]);
+  on(x, g);
+  assert.deepEqual(who(x, g), [1, "roll"]);
+  /* Auch ein Freikauf lässt den Schlag gelten, vor der 6 des Fängers */
+  const buy = open(x, [10, -3, -1, -1], [3, 6]);
+  go(x, buy, 0, 0, 0); on(x, buy); go(x, buy, 0, 1, 1);
+  assert.deepEqual([buy.last.hit, buy.cast[0].at[1], buy.gift], [{id: 1, k: 0}, -3, null]);
+  on(x, buy);
+  assert.equal(buy.cast[0].at[1], -1);
+  on(x, buy);
+  assert.deepEqual([buy.gift, who(x, buy)], [{id: 1, d: 1}, [1, "rolled"]]);
+});
+
+test("Russisch: über eigene Steine hinweg, aber nie zwei auf einem Feld", () => {
+  const x = load(), g = russian(x, [[10, 13, -1, -1], HOUSE], [3, 5]);
+  const through = x.Rules.options(g).filter(o => o.to === 13);
+  assert.deepEqual(copy(through), [{d: 0, k: 0, to: 13}]);
+  go(x, g, 0, 0, 0);
+  assert.equal(g.open, 0);
+  reload(x, g);
+  on(x, g);
+  assert.deepEqual(offered(x, g), ["5:0"], "er muss weiter");
+  go(x, g, 0, 0, 1);
+  assert.deepEqual([g.cast[0].at.slice(0, 2), g.open], [[18, 13], null]);
+  /* Endfeld besetzt: dann geht der Weg auch nicht über den eigenen Stein */
+  assert.ok(!x.Rules.options(russian(x, [[10, 13, 18, -1], HOUSE], [3, 5])).some(o => o.k === 0 && o.to === 13));
+  /* Im Ziel wird weiterhin nicht übersprungen */
+  assert.ok(!x.Rules.options(russian(x, [[38, 40, -1, -1], HOUSE], [2, 1])).some(o => o.k === 0 && o.to === 40));
+  /* Mit der 6 heraus und gleich weiter: auf dem Startfeld wird nicht geschlagen */
+  const out = open(x, HOUSE, [6, 4], 0);
+  go(x, out, 0, 0, 0);
+  assert.equal(out.last.hit, null);
+  on(x, out); go(x, out, 0, 0, 1);
+  assert.deepEqual([out.cast[0].at[0], out.cast[1].at[0] >= 0], [4, true]);
+});
+
+test("Russisch: von selbst läuft nur, was nichts zu entscheiden lässt", () => {
+  const x = load(), idle = [33, -1, -1, -1];
+  for (const [at, dice, runs] of [
+    [[10, -1, -1, -1], [3, 5], true],
+    [[10, -1, -1, -1], [4, 4], true],
+    [HOUSE, [6, 3], true],
+    [HOUSE, [6, 6], true], // erzwungen: heraus, dann muss derselbe das Startfeld räumen
+    [[10, -1, -1, -1], [6, 3], false], // herausholen oder laufen
+    [[10, 20, -1, -1], [3, 5], false],
+    [[38, 43, 42, -1], [2, 3], false], // nur ein Würfel geht
+    [[-3, 10, -1, -1], [3, 6], false], // freikaufen wäre möglich
+    [[-3, 43, 42, 41], [6, 3], false],
+  ]) assert.equal(!!x.Rules.auto(russian(x, [at, at[0] === -3 ? idle : HOUSE], dice)), runs, `${at} / ${dice}`);
+  /* Beim Menschen laufen beide Würfel nacheinander, die erste Station schlägt nicht */
+  const t = x.Lead.open({people: people(2), bots: 0, rule: "russian"});
+  t.g = open(x, [10, -1, -1, -1], [3, 5]);
+  const foe = t.g.cast[1].at[0];
+  t.at = x.clock.at;
+  for (let i = 0; i < 40 && t.g.turn === 0; i++) { x.clock.at += 250; x.Lead.tick(t); sound(x, t.g); }
+  assert.deepEqual([t.g.turn, t.g.cast[0].at[0], t.g.cast[1].at[0]], [1, 18, foe]);
+  /* Mit Wahl wartet die Leitung */
+  t.g = open(x, [10, 20, -1, -1], [3, 5]);
+  t.at = x.clock.at;
+  for (let i = 0; i < 20; i++) { x.clock.at += 250; x.Lead.tick(t); }
+  assert.equal(t.g.runs, 0);
 });
 
 test("Farben: der Wunsch zuerst, sonst die nächste freie; die Ecken folgen den Farben, Bots nehmen die übrigen Tiere", () => {

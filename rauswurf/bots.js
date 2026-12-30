@@ -84,11 +84,18 @@ const Bots = (() => {
     return v;
   }
 
-  const clone = g => ({...g, cast: g.cast.map(p => ({...p, at: [...p.at]})), dice: [...g.dice], used: [...g.used]});
-
   function after(g, o) {
-    const copy = clone(g);
+    const copy = Russian.clone(g);
     Rules.go(copy, Rules.active(g).id, o.k, o.d);
+    /* Galt zuerst ein offener Schlag, folgt die gewählte Tat */
+    if (copy.then) Rules.next(copy);
+    return copy;
+  }
+
+  /* Die Lage, wenn der Stein mit offenem Schlag stehen bleibt */
+  function stay(g) {
+    const copy = Russian.clone(g);
+    if ((copy.open ?? null) !== null) Russian.strike(copy);
     return copy;
   }
 
@@ -97,7 +104,7 @@ const Bots = (() => {
     const start = rate(g, seat, g);
     let top = 0;
     for (const k of Russian.steps(g.cast[seat].at, 6)) {
-      const copy = clone(g), p = copy.cast[seat], to = p.at[k] < 0 ? 0 : p.at[k] + 6, hit = Rules.struck(copy, p, to);
+      const copy = Russian.clone(g), p = copy.cast[seat], to = p.at[k] < 0 ? 0 : p.at[k] + 6, hit = Rules.struck(copy, p, to);
       p.at[k] = to;
       if (hit) copy.cast.find(q => q.id === hit.id).at[hit.k] = -2 - seat;
       top = Math.max(top, rate(copy, seat, g) - start);
@@ -109,7 +116,7 @@ const Bots = (() => {
   function weigh(g, o) {
     const seat = g.cast.indexOf(Rules.active(g)), from = g.cast[seat].at[o.k], first = after(g, o);
     const cost = from < -1 ? reply(first, -2 - from) : 0;
-    let v = rate(first, seat, g);
+    let v = rate(stay(first), seat, g);
     if (!g.gift && first.used.includes(false) && !first.cast[seat].at.every(a => a >= 40)) {
       first.phase = "rolled";
       const rest = Rules.options(first);
@@ -136,7 +143,7 @@ const Bots = (() => {
       if (v > top) [best, top, raw] = [o, v, value];
     }
     if (!best) return null;
-    if (list.every(o => o.to < 0) && raw <= rate(g, g.cast.indexOf(Rules.active(g)), g)) return null;
+    if (list.every(o => o.to < 0) && raw <= rate(stay(g), g.cast.indexOf(Rules.active(g)), g)) return null;
     return {k: best.k, d: best.d};
   }
 

@@ -78,9 +78,9 @@ Auf Wunsch hilft die Beraterin Nini. Sie ist anfangs aus und gilt nur für das e
 
 Das Lauf- und Rauswurfspiel mit vier Steinen je Person, allein gegen Bots oder zusammen für 2 bis 4 Personen, nur auf Deutsch.
 
-- **Brett:** Eine Schatzkarte mit Inseln, gespielt wird mit Papageien, Krabben und Schildkröten. Tier und Farbe wählt jede Person vorher, die eigene Farbe liegt immer unten links. Nach dem Wurf sind die Zielfelder unterlegt, ein möglicher Schlag ist rot markiert. Beim Zug fährt die Kamera an den Stein heran und folgt ihm Feld für Feld.
+- **Brett:** Eine Schatzkarte mit Inseln, gespielt wird mit Papageien, Krabben und Schildkröten. Tier und Farbe wählt jede Person vorher, die eigene Farbe liegt immer unten links. Wer würfeln darf, sieht den Knopf leuchten. Nach dem Wurf sind die Zielfelder unterlegt, ein möglicher Schlag ist rot markiert. Gibt es nichts zu entscheiden, läuft der Stein von selbst. Beim eigenen Zug und wenn ein eigener Stein geschlagen wird, fährt die Kamera heran und folgt Feld für Feld, andere Züge laufen in der Gesamtansicht. Geschlagen wird in einer Staubwolke mit Sternen, danach hüpft der geschlagene Stein zu Fuß ins Haus oder ins Gefängnis, bei eigenen Schlägen folgt ihm die Kamera.
 - **Klassisch:** Mit einer 6 kommt ein Stein aus dem Haus, nach einer 6 ist man noch einmal dran. Wer auf einem fremden Stein landet, schickt ihn ins Haus, muss aber nicht schlagen.
-- **Russisch:** Zwei Würfel und je Zug nur ein Wurf, wer anfängt, entscheidet ein Anfangswurf. Getroffene Steine werden gefangen und mit einer 6 freigekauft, die 6 bekommt der Fänger.
+- **Russisch:** Zwei Würfel und je Zug nur ein Wurf, wer anfängt, entscheidet ein Anfangswurf. Getroffene Steine sitzen im Gefängnis-Häuschen des Fängers und werden mit einer 6 freigekauft, die 6 bekommt der Fänger. Geschlagen wird nur, wo ein Stein seinen Zug beendet: Zieht derselbe Stein beide Würfel, zählt wie bei der Summe nur das letzte Feld.
 - **Allein:** Gegen ein bis drei Bots wie Rasante Rita oder Schubs-Siggi. Die Partie bleibt gespeichert.
 - **Zusammen:** Jede Person am eigenen Handy, freie Plätze füllen auf Wunsch Bots. Wer geht, länger als 40 Sekunden weg ist oder 90 Sekunden nichts tut, wird vom Bot vertreten.
 

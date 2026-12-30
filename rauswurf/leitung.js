@@ -2,7 +2,7 @@
 /* Die Leitung von Rauswurf: führt auf dem eigenen oder dem Gastgebergerät den Stand, die Bots und die Vertretung. */
 const Lead = (() => {
   const KINDS = ["rita", "siggi", "hanne", "kalle"], ANIMALS = ["papagei", "krabbe", "schildkroete"];
-  const PACE = {throw: 900, in: 250, step: 190, hit: 600, out: 320, buy: 900};
+  const PACE = {throw: 900, in: 250, step: 190, hit: 2400, out: 320, buy: 900};
   const AWAY = 40000, IDLE = 90000, GAP = 5000, PAUSE = 700;
   const ACTS = {
     roll: (g, id) => Rules.roll(g, id),
@@ -60,7 +60,7 @@ const Lead = (() => {
     if (t.wait && gap > GAP) t.wait.since += gap;
     if (g.cast.filter(q => !q.bot && !t.gone.includes(q.id)).length < 2) { t.idle = []; t.wait = null; return; }
     t.idle ??= [];
-    const asked = g.phase === "roll" || g.phase === "rolled" && Rules.options(g).length > 0 && !Rules.single(g);
+    const asked = g.phase === "roll" || g.phase === "rolled" && Rules.options(g).length > 0 && !Rules.auto(g);
     if (!asked || p.bot || t.gone.includes(p.id) || !online(p.id)) { t.wait = null; return; }
     /* Die Frist gilt je Zug und Handelndem; alten Ständen fehlt die id */
     if (t.wait?.turn !== g.turn || (t.wait.id ?? p.id) !== p.id) t.wait = {turn: g.turn, id: p.id, since: now};
@@ -71,11 +71,11 @@ const Lead = (() => {
   function pace(t, done, turn) {
     const g = t.g, p = Rules.active(g);
     let ms;
-    const only = () => Rules.single(g) && !p.bot && !p.auto;
+    const only = () => !p.bot && !p.auto && !!Rules.auto(g);
     /* Im Anfangswurf bleibt das Ergebnis der Runde etwas länger stehen */
     if (done === "roll" && g.eyes) ms = PACE.throw + (g.eyes.includes(0) ? 700 : 1500);
     else if (done === "roll") ms = PACE.throw + (!Rules.options(g).length ? 500 : only() ? 1500 : 350);
-    else if (done === "go") ms = span(g.last) + 100;
+    else if (g.phase === "moved") ms = span(g.last) + 100;
     else if (done === "skip") ms = 300;
     else if (g.phase === "rolled") ms = !Rules.options(g).length ? 1000 : only() ? 1500 : 600;
     else ms = g.turn === turn ? 300 : 450;
@@ -110,14 +110,16 @@ const Lead = (() => {
       if (p.auto !== away) { p.auto = away; changed = true; }
     }
     if (now < t.at) return changed;
-    const p = Rules.active(g), turn = g.turn, list = Rules.options(g);
+    const p = Rules.active(g), turn = g.turn, list = Rules.options(g), own = !p.bot && !p.auto;
+    /* Bei Menschen läuft nur, was nichts zu entscheiden lässt; Bots und Vertretung brauchen dafür nicht zu überlegen */
+    const forced = g.phase !== "rolled" ? null : own ? Rules.auto(g) : Rules.single(g) ? list[0] : null;
     if (g.phase === "moved" || g.phase === "rolled" && !list.length) {
       Rules.next(g);
       pace(t, "next", turn);
-    } else if (g.phase === "rolled" && Rules.single(g)) {
-      Rules.go(g, p.id, list[0].k, list[0].d);
+    } else if (forced) {
+      Rules.go(g, p.id, forced.k, forced.d);
       pace(t, "go");
-    } else if (!p.bot && !p.auto) return changed;
+    } else if (own) return changed;
     else if (g.phase === "roll") {
       Rules.roll(g, p.id);
       pace(t, "roll");
@@ -161,7 +163,7 @@ const Lead = (() => {
     const cast = v.cast.map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), bot: p.bot, auto: p.auto, tint: p.tint, spot: p.spot, at: [...p.at]}));
     if (v.rule === "russian") return {
       rule: v.rule, cast, turn: v.turn, first: v.first, phase: v.phase, dice: [...v.dice], used: [...v.used],
-      eyes: v.eyes && [...v.eyes], gift: v.gift && {id: v.gift.id, d: v.gift.d}, n: v.n, toss: v.toss, runs: v.runs,
+      eyes: v.eyes && [...v.eyes], gift: v.gift && {id: v.gift.id, d: v.gift.d}, open: v.open ?? null, then: v.then ? {k: v.then.k, d: v.then.d} : null, n: v.n, toss: v.toss, runs: v.runs,
       last: last && {id: last.id, k: last.k, d: last.d, from: last.from, to: last.to, hit}
     };
     return {
