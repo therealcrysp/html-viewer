@@ -3,7 +3,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), {read} = require("./laden.js");
 function load(seed = 1) {
   const clock = {at: 1e12}, FakeDate = {now: () => clock.at};
-  const x = new Function("Date", "cleanName", "cleanPet", `${["regeln", "bots", "leitung"].map(f => read(`rauswurf/${f}.js`)).join(";\n")}; return {Rules, Bots, Lead}`)(
+  const x = new Function("Date", "cleanName", "cleanPet", `${["regeln", "russisch", "bots", "leitung"].map(f => read(`rauswurf/${f}.js`)).join(";\n")}; return {Rules, Bots, Lead}`)(
     FakeDate, n => String(n ?? "").slice(0, 12), p => typeof p === "string" && p ? p : "krone");
   let s = seed;
   x.Rules.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -272,5 +272,367 @@ test("Der Bot schlägt zufälliges Ziehen deutlich", () => {
     }
     assert.ok(wins / 400 >= least, `${n} Spieler: ${wins / 400}`);
     console.log(`${n} Spieler: Bot gewinnt ${Math.round(wins / 4)} %`);
+  }
+});
+
+/* Regelwerk Russisch */
+/* Gestellte Lage: Platz 0 ist am Zug und hat beide Würfel geworfen */
+function russian(x, ats, dice = [1, 2]) {
+  const g = x.Rules.create(people(ats.length), "russian");
+  ats.forEach((at, i) => g.cast[i].at = [...at]);
+  Object.assign(g, {phase: "rolled", dice: [...dice], eyes: null, n: 1, toss: 1});
+  return g;
+}
+const faces = (x, ...values) => x.Rules.random = () => (values.shift() - 0.5) / 6;
+const offered = (x, g) => x.Rules.options(g).map(o => `${o.to < 0 ? "frei" : g.dice[o.d]}:${o.k}`).sort();
+const sound = (x, g) => assert.ok(x.Rules.valid(g), JSON.stringify(g));
+const go = (x, g, id, k, d) => { assert.equal(x.Rules.go(g, id, k, d), true, `${id} ${k} ${d}`); sound(x, g); };
+const on = (x, g) => { assert.equal(x.Rules.next(g), true); sound(x, g); };
+const who = (x, g) => [x.Rules.active(g).id, g.phase];
+const FREE = (six, k = [0, 1, 2, 3]) => k.map(i => `${six}:${i}`);
+
+test("Russisch: Möglichkeiten je Lage", () => {
+  const x = load(), idle = [33, -1, -1, -1];
+  for (const [at, dice, want] of [
+    [HOUSE, [5, 4], []], [HOUSE, [3, 3], []],
+    [HOUSE, [6, 3], FREE(6)],
+    [[10, -1, -1, -1], [6, 3], [...FREE(6), "3:0"]],
+    [[0, -1, 10, 20], [3, 5], ["3:0", "5:0"]],
+    [[0, -1, 10, 20], [6, 2], ["2:0", "6:0"]],
+    [[0, 6, -1, 20], [6, 2], ["2:0", "6:1", "6:3"]],
+    [[39, 43, 42, 38], [1, 2], ["2:0", "2:3"]],
+    [[38, 43, 42, -1], [2, 3], ["2:0", "3:0"]],
+    [[33, 43, 42, 41], [6, 1], ["1:0", "6:0"]],
+    [[-3, 10, 20, 30], [6, 2], ["2:1", "2:2", "2:3", "6:1", "6:2", "6:3", "frei:0"]],
+    [[-3, 43, 42, 41], [6, 3], ["frei:0"]],
+  ]) {
+    const g = russian(x, [at, at[0] === -3 ? idle : HOUSE], dice);
+    sound(x, g);
+    assert.deepEqual(offered(x, g), want.sort(), `${at} / ${dice}`);
+  }
+  assert.equal(x.Rules.single(russian(x, [HOUSE, HOUSE], [6, 3])), true);
+  const forced = russian(x, [[-3, 10, 20, 30], idle], [6, 2]);
+  refused(forced, () => x.Rules.skip(forced, 0));
+  const only = russian(x, [[-3, 43, 42, 41], idle], [6, 3]);
+  assert.equal(x.Rules.single(only), false);
+  assert.equal(x.Rules.skip(only, 0), true);
+  assert.deepEqual(who(x, only), [1, "roll"]);
+  sound(x, only);
+});
+
+test("Russisch: beide Würfel, Verfall und Sieg", () => {
+  const x = load(), g = russian(x, [[10, 20, 30, 35], HOUSE], [4, 4]);
+  assert.deepEqual(x.Rules.options(g).map(o => [o.d, o.k]), [[0, 0], [0, 1], [0, 2], [0, 3]]);
+  go(x, g, 0, 0, 0);
+  on(x, g);
+  assert.deepEqual(x.Rules.options(g).map(o => o.d), [1, 1, 1, 1]);
+  go(x, g, 0, 0, 1);
+  on(x, g);
+  assert.deepEqual(who(x, g), [1, "roll"]);
+  const lost = russian(x, [[38, 43, 42, -1], HOUSE], [2, 3]);
+  go(x, lost, 0, 0, 0);
+  on(x, lost);
+  assert.deepEqual(who(x, lost), [0, "rolled"]);
+  assert.deepEqual(x.Rules.options(lost), []);
+  on(x, lost);
+  assert.deepEqual(who(x, lost), [1, "roll"]);
+  for (const first of [0, 1]) {
+    const w = russian(x, [[33, 43, 42, 41], HOUSE], [6, 1]);
+    go(x, w, 0, 0, first);
+    on(x, w);
+    go(x, w, 0, 0, 1 - first);
+    on(x, w);
+    assert.equal(w.phase, "over");
+    for (const call of [() => x.Rules.roll(w, 0), () => x.Rules.go(w, 0, 0, 0), () => x.Rules.skip(w, 0), () => x.Rules.next(w)]) refused(w, call);
+  }
+});
+
+test("Russisch: je Zug genau ein Wurf", () => {
+  const x = load(), g = russian(x, [HOUSE, HOUSE]);
+  g.phase = "roll";
+  faces(x, 2, 5);
+  assert.equal(x.Rules.roll(g, 0), true);
+  assert.deepEqual(g.dice, [2, 5]);
+  on(x, g);
+  assert.deepEqual(who(x, g), [1, "roll"]);
+  const six = russian(x, [[10, -1, -1, -1], HOUSE], [6, 6]);
+  go(x, six, 0, 0, 0);
+  on(x, six);
+  go(x, six, 0, 0, 1);
+  on(x, six);
+  assert.deepEqual(who(x, six), [1, "roll"]);
+  /* Freikaufen, der Fänger nutzt die 6, dann mit der zweiten 6 heraus */
+  const buy = russian(x, [[-3, 43, 42, 41], [33, -1, -1, -1]], [6, 6]);
+  go(x, buy, 0, 0, 0);
+  assert.deepEqual(buy.last, {id: 0, k: 0, d: 0, from: -3, to: -1, hit: null});
+  on(x, buy);
+  assert.deepEqual(who(x, buy), [1, "rolled"]);
+  go(x, buy, 1, 0, 0);
+  on(x, buy);
+  assert.deepEqual(who(x, buy), [0, "rolled"]);
+  assert.deepEqual(x.Rules.options(buy), [{d: 1, k: 0, to: 0}]);
+  go(x, buy, 0, 0, 1);
+  on(x, buy);
+  assert.deepEqual(who(x, buy), [1, "roll"]);
+});
+
+test("Russisch: Schlagen nimmt gefangen", () => {
+  for (const n of [2, 4]) {
+    const x = load(), ats = Array.from({length: n}, () => HOUSE);
+    const g = russian(x, ats, [3, 1]);
+    g.cast[0].at = [10, -1, -1, -1];
+    /* Gegner auf Feld 13, mit einem eigenen Gefangenen von Platz 0 */
+    g.cast[1].at = [(13 - g.cast[1].spot * 10 + 40) % 40, -1, -1, -1];
+    g.cast[0].at[3] = -3;
+    g.cast[1].at[1] = -2;
+    sound(x, g);
+    go(x, g, 0, 0, 0);
+    assert.deepEqual(g.last.hit, {id: 1, k: 0});
+    assert.deepEqual(g.cast[1].at.slice(0, 2), [-2, -2]);
+    assert.equal(g.cast[0].at[3], -3, "Gefangene des Schlagenden bleiben");
+    const h = russian(x, ats, [3, 1]);
+    h.turn = 1;
+    h.cast[1].at = [1, -1, -1, -1];
+    h.cast[0].at = [(h.cast[1].spot * 10 + 4) % 40, -3, -1, -1];
+    go(x, h, 1, 0, 0);
+    assert.deepEqual(h.cast[0].at.slice(0, 2), [-3, -3]);
+  }
+});
+
+test("Russisch: die erhaltene 6", () => {
+  const x = load();
+  const paid = (ats, dice = [6, 2]) => { const g = russian(x, ats, dice); go(x, g, 0, 0, 0); on(x, g); return g; };
+  /* Fänger zieht sofort, danach der Zahler mit dem Restwürfel */
+  let g = paid([[-3, 10, -1, -1], [5, -1, -1, -1]]);
+  refused(g, () => x.Rules.go(g, 0, 1, 1));
+  go(x, g, 1, 0, 0);
+  on(x, g);
+  assert.deepEqual(who(x, g), [0, "rolled"]);
+  assert.equal(g.gift, null);
+  go(x, g, 0, 1, 1);
+  on(x, g);
+  assert.deepEqual(who(x, g), [1, "roll"]);
+  /* Kette 0 -> 1 -> 2 */
+  g = paid([[-3, 10, -1, -1], [-4, 5, -1, -1], [8, -1, -1, -1]]);
+  assert.deepEqual(who(x, g), [1, "rolled"]);
+  go(x, g, 1, 0, 0);
+  on(x, g);
+  assert.deepEqual(who(x, g), [2, "rolled"]);
+  go(x, g, 2, 0, 0);
+  on(x, g);
+  assert.deepEqual(who(x, g), [0, "rolled"]);
+  /* Kette zurück zum Zahler */
+  g = paid([[-3, 10, -1, -1], [-2, 25, -1, -1]]);
+  go(x, g, 1, 0, 0);
+  on(x, g);
+  assert.deepEqual(who(x, g), [0, "rolled"]);
+  assert.deepEqual(g.gift, {id: 0, d: 0});
+  go(x, g, 0, 0, 0);
+  on(x, g);
+  assert.deepEqual(who(x, g), [0, "rolled"]);
+  assert.equal(g.gift, null);
+  /* Die 6 verfällt */
+  g = paid([[-3, 10, -1, -1], [43, 42, 40, 38]]);
+  assert.deepEqual(x.Rules.options(g), []);
+  on(x, g);
+  assert.deepEqual([...who(x, g), g.gift], [0, "rolled", null]);
+  /* Der Fänger schlägt den Zahler */
+  g = paid([[-3, 26, -1, -1], [0, -1, -1, -1]]);
+  go(x, g, 1, 0, 0);
+  assert.deepEqual([g.last.hit, g.cast[0].at[1]], [{id: 0, k: 1}, -3]);
+  /* Der Fänger gewinnt damit */
+  g = paid([[-3, 10, -1, -1], [43, 42, 41, 34]]);
+  go(x, g, 1, 3, 0);
+  on(x, g);
+  assert.deepEqual(who(x, g), [1, "over"]);
+  /* Der Fänger verzichtet */
+  g = paid([[-3, 10, -1, -1], [43, 42, 41, -2]]);
+  assert.equal(x.Rules.skip(g, 1), true);
+  sound(x, g);
+  assert.deepEqual([...who(x, g), g.gift], [0, "rolled", null]);
+});
+
+test("Russisch: Anfangswurf", () => {
+  for (const [n, rounds, first] of [[3, [[2, 5, 3]], 1], [3, [[5, 2, 5], [1, 4]], 2], [3, [[4, 4, 4], [6, 2, 3]], 0],
+    [4, [[6, 1, 6, 6], [2, 5, 5], [3, 1]], 2]]) {
+    const x = load(), g = x.Rules.create(people(n), "russian");
+    sound(x, g);
+    assert.equal(g.first, 0);
+    for (const round of rounds) {
+      const seats = g.eyes.flatMap((v, i) => v === 0 ? [i] : []);
+      assert.equal(seats.length, round.length);
+      round.forEach((value, i) => {
+        const id = seats[i];
+        assert.deepEqual(who(x, g), [id, "roll"]);
+        refused(g, () => x.Rules.roll(g, (id + 1) % n));
+        faces(x, value);
+        assert.equal(x.Rules.roll(g, id), true);
+        sound(x, g);
+        assert.deepEqual([...who(x, g), g.dice[0], x.Rules.options(g)], [id, "rolled", value, []]);
+        refused(g, () => x.Rules.skip(g, id));
+        on(x, g);
+      });
+    }
+    assert.deepEqual([g.eyes, g.first, g.turn, g.phase, x.Rules.active(g).id], [null, first, 0, "roll", first]);
+  }
+});
+
+test("Russisch: verbotene, doppelte und fremde Taten ändern nichts", () => {
+  const x = load(), t = x.Lead.open({people: people(2), bots: 0, rule: "russian"});
+  t.g = russian(x, [[-3, 10, -1, -1], [5, -1, -1, -1]], [6, 2]);
+  refused(t, () => act(x, t, 1, {do: "go", k: 0, d: 0}));
+  refused(t, () => act(x, t, 0, {do: "go", k: 1}));
+  refused(t, () => act(x, t, 0, {do: "go", k: 1, d: "0"}));
+  refused(t, () => act(x, t, 0, {do: "go", k: 0, d: 1}));
+  refused(t, () => act(x, t, 0, {do: "go", k: 1, d: 2}));
+  refused(t, () => act(x, t, 0, {do: "skip"}));
+  refused(t, () => act(x, t, 0, {do: "roll"}));
+  const n = t.g.n;
+  assert.equal(act(x, t, 0, {do: "go", k: 0, d: 0}), true);
+  assert.equal(t.at - x.clock.at, 900 + 100);
+  refused(t, () => x.Lead.perform(t, 0, {do: "go", k: 0, d: 0, n}));
+  run(x, t, 1);
+  assert.deepEqual(who(x, t.g), [1, "rolled"]);
+  refused(t, () => act(x, t, 0, {do: "go", k: 1, d: 1}));
+});
+
+test("Russisch: verstümmelte Stände fallen durch, klassische bleiben", () => {
+  const x = load(), g = russian(x, [[-3, 10, -1, -1], [5, -1, -1, -1]], [6, 2]);
+  go(x, g, 0, 0, 0);
+  on(x, g);
+  const seen = x.Lead.readLook({...copy(g), extra: 1});
+  assert.deepEqual(seen, {...g, cast: g.cast.map(p => ({...p, pet: "krone"}))});
+  assert.notEqual(x.Lead.readLook(g).dice, g.dice);
+  const breaks = [s => s.rule = "x", s => delete s.rule, s => s.cast[0].at[1] = -2, s => s.cast[0].at[1] = -4, s => s.cast[0].at[1] = -6,
+    s => s.first = 2, s => s.dice = [6], s => s.dice[1] = 7, s => s.used = [true, 0], s => s.eyes = [0, 0], s => delete s.eyes,
+    s => s.gift.id = 3, s => s.gift.d = 2, s => s.gift.d = 1, s => delete s.gift, s => s.used[0] = false, s => s.phase = "roll",
+    s => s.phase = "over", s => s.phase = "moved", s => s.runs = 9, s => s.toss = 9, s => s.last.d = 2, s => s.last.to = 0,
+    s => s.last.hit = {id: 1, k: 0}, s => s.last = null, s => s.cast[0].at = [40, 41, 42, 43]];
+  for (const spoil of breaks) {
+    const s = copy(g);
+    spoil(s);
+    assert.equal(x.Rules.valid(s), false, String(spoil));
+    assert.equal(x.Lead.readLook(s), null);
+  }
+  const start = x.Rules.create(people(3), "russian");
+  for (const spoil of [s => s.turn = 1, s => s.eyes = [0, -1, -1], s => s.eyes = [1, 2, 3], s => s.phase = "rolled", s => s.cast[0].at[0] = 3, s => s.eyes.pop()]) {
+    const s = copy(start);
+    spoil(s);
+    assert.equal(x.Rules.valid(s), false, String(spoil));
+  }
+  const old = x.Rules.create(people(2));
+  assert.equal("rule" in old, false);
+  assert.deepEqual(x.Lead.readLook(copy(old)), {...old, cast: old.cast.map(p => ({...p, pet: "krone"}))});
+});
+
+/* Leitung mit gestellter Lage für zwei Menschen */
+function table(x, make) {
+  const t = x.Lead.open({people: people(2), bots: 0, rule: "russian"});
+  if (make) t.g = make();
+  t.at = 0;
+  return t;
+}
+
+test("Russisch: Vertretung und Frist im Anfangswurf und beim Fänger", () => {
+  const x = load(3), t = table(x);
+  run(x, t, 89);
+  assert.deepEqual([t.g.toss, t.wait.id], [0, 0]);
+  run(x, t, 2);
+  assert.equal(t.g.cast[0].auto, true);
+  assert.equal(t.g.toss, 1);
+  run(x, t, 3);
+  assert.deepEqual([t.wait.turn, t.wait.id], [0, 1], "neue Frist für den Nächsten");
+  assert.ok(x.clock.at - t.wait.since < 3000);
+  assert.equal(t.g.cast[1].auto, false);
+  assert.ok(x.Lead.valid(copy(t)));
+  const old = copy(t);
+  delete old.wait.id;
+  assert.ok(x.Lead.valid(old));
+
+  const y = load(4), gift = () => {
+    const g = russian(y, [[-3, 10, 21, -1], [5, 8, -1, -1]], [6, 2]);
+    y.Rules.go(g, 0, 0, 0);
+    y.Rules.next(g);
+    return g;
+  };
+  const u = table(y, gift);
+  run(y, u, 89);
+  assert.deepEqual([u.g.gift.id, u.wait.id, u.g.cast[1].auto], [1, 1, false]);
+  run(y, u, 2);
+  assert.equal(u.g.cast[1].auto, true);
+  assert.equal(u.g.last.id, 1, "der Bot nutzt die 6");
+  run(y, u, 3);
+  assert.equal(u.g.gift, null);
+  assert.equal(u.wait.id, 0, "der Zahler bekommt eine eigene Frist");
+  assert.ok(y.clock.at - u.wait.since <= 3000);
+  /* Abriss mit offener 6 */
+  const v = table(y, gift);
+  run(y, v, 46, id => id !== 1);
+  assert.equal(v.g.gift, null);
+  assert.equal(v.g.cast[1].auto, true);
+});
+
+test("Russisch: Wartezeiten der Leitung", () => {
+  const x = load(), t = table(x);
+  const wait = (id, m) => { assert.equal(act(x, t, id, m), true); return t.at - x.clock.at; };
+  faces(x, 3, 5);
+  assert.equal(wait(0, {do: "roll"}), 900 + 700);
+  run(x, t, 2);
+  assert.equal(wait(1, {do: "roll"}), 900 + 1500);
+  t.g = russian(x, [[-3, 43, 42, 41], [5, -1, -1, -1]], [6, 3]);
+  assert.equal(wait(0, {do: "skip"}), 300);
+});
+
+test("Russisch: der Bot verzichtet, wenn der Freikauf zu teuer ist", () => {
+  const x = load();
+  /* Der Fänger auf Feld 38 schlüge mit der 6 nichts, stünde aber vor dem Ziel oder gewänne */
+  assert.equal(x.Bots.choose(russian(x, [[-3, 43, 42, 41], [43, 42, 41, 34]], [6, 3])), null);
+  assert.deepEqual(x.Bots.choose(russian(x, [[-3, 43, 42, 41], [43, 42, 40, 38]], [6, 3])), {k: 0, d: 0});
+  assert.deepEqual(x.Bots.choose(russian(x, [[33, 43, 42, 41], HOUSE], [6, 1])).k, 0);
+});
+
+test("Russisch: ganze Spiele der Bots enden", () => {
+  for (const bots of [2, 3, 4]) {
+    const x = load(200 + bots), turns = [];
+    for (let game = 0; game < 50; game++) {
+      const t = x.Lead.open({people: [], bots, rule: "russian"});
+      while (t.g.phase !== "over") {
+        x.clock.at = Math.max(x.clock.at + 250, t.at);
+        assert.equal(x.Lead.tick(t), true);
+        sound(x, t.g);
+        assert.ok(t.g.turn < 3000);
+      }
+      assert.equal(x.Lead.winners(t).length, 1);
+      assert.ok(x.Lead.valid(copy(t)));
+      turns.push(t.g.turn);
+    }
+    console.log(`Russisch, ${bots} Bots: im Mittel ${Math.round(turns.reduce((a, b) => a + b) / turns.length)} Züge, höchstens ${Math.max(...turns)}`);
+  }
+});
+
+test("Russisch: der Bot schlägt zufälliges Ziehen deutlich", () => {
+  for (const [n, least] of [[2, 0.7], [4, 0.45]]) {
+    const x = load(300 + n);
+    let wins = 0;
+    for (let game = 0; game < 200; game++) {
+      const g = x.Rules.create(people(n), "russian");
+      while (g.phase !== "over") {
+        const p = x.Rules.active(g), list = x.Rules.options(g);
+        if (g.phase === "roll") x.Rules.roll(g, p.id);
+        else if (g.phase === "rolled" && list.length) {
+          let choice;
+          if (p.id === 0) choice = x.Bots.choose(g);
+          else {
+            const pass = list.every(o => o.to < 0) ? 1 : 0, i = Math.floor(x.Rules.random() * (list.length + pass));
+            choice = list[i];
+          }
+          assert.equal(choice ? x.Rules.go(g, p.id, choice.k, choice.d) : x.Rules.skip(g, p.id), true);
+        } else x.Rules.next(g);
+        assert.ok(g.turn < 3000);
+      }
+      if (x.Rules.active(g).id === 0) wins++;
+    }
+    console.log(`Russisch, ${n} Spieler: Bot gewinnt ${Math.round(wins / 2)} %`);
+    assert.ok(wins / 200 >= least, `${n} Spieler: ${wins / 200}`);
   }
 });

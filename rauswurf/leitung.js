@@ -2,19 +2,20 @@
 /* Die Leitung von Rauswurf: führt auf dem eigenen oder dem Gastgebergerät den Stand, die Bots und die Vertretung. */
 const Lead = (() => {
   const KINDS = ["rita", "siggi", "hanne", "kalle"];
-  const PACE = {throw: 900, in: 250, step: 190, hit: 600, out: 320};
+  const PACE = {throw: 900, in: 250, step: 190, hit: 600, out: 320, buy: 900};
   const AWAY = 40000, IDLE = 90000, GAP = 5000, PAUSE = 700;
   const ACTS = {
     roll: (g, id) => Rules.roll(g, id),
-    go: (g, id, m) => Rules.go(g, id, m.k)
+    go: (g, id, m) => Rules.go(g, id, m.k, m.d),
+    skip: (g, id) => Rules.skip(g, id)
   };
   const human = (t, id) => t.g.cast.find(p => p.id === id && !p.bot);
 
   /* Dauer der Fahrt zu einem Zug; das Herausziehen zählt als zwei Schritte */
-  const span = last => PACE.in + (last.from === -1 ? 2 : last.to - last.from) * PACE.step + (last.hit ? PACE.hit : 0) + PACE.out;
+  const span = last => last.from <= -2 ? PACE.buy : PACE.in + (last.from === -1 ? 2 : last.to - last.from) * PACE.step + (last.hit ? PACE.hit : 0) + PACE.out;
 
-  /* people: [{id, name, pet}], bots: gewünschte Zahl der Gegner */
-  function open({people, bots}) {
+  /* people: [{id, name, pet}], bots: gewünschte Zahl der Gegner, rule: "russian" oder klassisch */
+  function open({people, bots, rule}) {
     const pool = [...KINDS], cast = people.map(p => ({id: p.id, name: p.name, pet: p.pet, bot: "", tint: p.id}));
     const tints = [0, 1, 2, 3].filter(tint => !cast.some(p => p.tint === tint));
     const n = Math.max(0, Math.min(bots, 4 - cast.length, pool.length));
@@ -22,7 +23,7 @@ const Lead = (() => {
       const [kind] = pool.splice(Math.floor(Rules.random() * pool.length), 1);
       cast.push({id: 10 + KINDS.indexOf(kind), name: "", pet: "", bot: kind, tint: tints[i]});
     }
-    return {g: Rules.create(cast), at: Date.now() + PAUSE, off: {}, gone: [], idle: [], wait: null};
+    return {g: Rules.create(cast, rule), at: Date.now() + PAUSE, off: {}, gone: [], idle: [], wait: null};
   }
 
   /* Wer untätig vertreten wurde, ist mit seiner nächsten Tat zurück */
@@ -44,9 +45,10 @@ const Lead = (() => {
     if (t.wait && gap > GAP) t.wait.since += gap;
     if (g.cast.filter(q => !q.bot && !t.gone.includes(q.id)).length < 2) { t.idle = []; t.wait = null; return; }
     t.idle ??= [];
-    const asked = g.phase === "roll" || g.phase === "rolled" && Rules.moves(g).length > 0 && !Rules.single(g);
+    const asked = g.phase === "roll" || g.phase === "rolled" && Rules.options(g).length > 0 && !Rules.single(g);
     if (!asked || p.bot || t.gone.includes(p.id) || !online(p.id)) { t.wait = null; return; }
-    if (t.wait?.turn !== g.turn) t.wait = {turn: g.turn, since: now};
+    /* Die Frist gilt je Zug und Handelndem; alten Ständen fehlt die id */
+    if (t.wait?.turn !== g.turn || (t.wait.id ?? p.id) !== p.id) t.wait = {turn: g.turn, id: p.id, since: now};
     else if (now - t.wait.since > IDLE && !t.idle.includes(p.id)) t.idle.push(p.id);
   }
 
@@ -54,8 +56,13 @@ const Lead = (() => {
   function pace(t, done, turn) {
     const g = t.g, p = Rules.active(g);
     let ms;
-    if (done === "roll") ms = PACE.throw + (!Rules.moves(g).length ? 500 : Rules.single(g) && !p.bot && !p.auto ? 1500 : 350);
+    const only = () => Rules.single(g) && !p.bot && !p.auto;
+    /* Im Anfangswurf bleibt das Ergebnis der Runde etwas länger stehen */
+    if (done === "roll" && g.eyes) ms = PACE.throw + (g.eyes.includes(0) ? 700 : 1500);
+    else if (done === "roll") ms = PACE.throw + (!Rules.options(g).length ? 500 : only() ? 1500 : 350);
     else if (done === "go") ms = span(g.last) + 100;
+    else if (done === "skip") ms = 300;
+    else if (g.phase === "rolled") ms = !Rules.options(g).length ? 1000 : only() ? 1500 : 600;
     else ms = g.turn === turn ? 300 : 450;
     t.at = Date.now() + ms;
   }
@@ -88,20 +95,22 @@ const Lead = (() => {
       if (p.auto !== away) { p.auto = away; changed = true; }
     }
     if (now < t.at) return changed;
-    const p = Rules.active(g), turn = g.turn, list = Rules.moves(g);
+    const p = Rules.active(g), turn = g.turn, list = Rules.options(g);
     if (g.phase === "moved" || g.phase === "rolled" && !list.length) {
       Rules.next(g);
       pace(t, "next", turn);
     } else if (g.phase === "rolled" && Rules.single(g)) {
-      Rules.go(g, p.id, list[0]);
+      Rules.go(g, p.id, list[0].k, list[0].d);
       pace(t, "go");
     } else if (!p.bot && !p.auto) return changed;
     else if (g.phase === "roll") {
       Rules.roll(g, p.id);
       pace(t, "roll");
     } else {
-      Rules.go(g, p.id, Bots.pick(g));
-      pace(t, "go");
+      const choice = Bots.choose(g);
+      if (choice) Rules.go(g, p.id, choice.k, choice.d);
+      else Rules.skip(g, p.id);
+      pace(t, choice ? "go" : "skip");
     }
     return true;
   }
@@ -133,11 +142,17 @@ const Lead = (() => {
   /* Empfangenen Stand prüfen und nur Bekanntes übernehmen */
   function readLook(v) {
     if (!Rules.valid(v) || !known(v)) return null;
-    const last = v.last;
+    const last = v.last, hit = last?.hit && {id: last.hit.id, k: last.hit.k};
+    const cast = v.cast.map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), bot: p.bot, auto: p.auto, tint: p.tint, spot: p.spot, at: [...p.at]}));
+    if (v.rule === "russian") return {
+      rule: v.rule, cast, turn: v.turn, first: v.first, phase: v.phase, dice: [...v.dice], used: [...v.used],
+      eyes: v.eyes && [...v.eyes], gift: v.gift && {id: v.gift.id, d: v.gift.d}, n: v.n, toss: v.toss, runs: v.runs,
+      last: last && {id: last.id, k: last.k, d: last.d, from: last.from, to: last.to, hit}
+    };
     return {
-      cast: v.cast.map(p => ({id: p.id, name: cleanName(p.name), pet: cleanPet(p.pet), bot: p.bot, auto: p.auto, tint: p.tint, spot: p.spot, at: [...p.at]})),
+      cast,
       turn: v.turn, phase: v.phase, left: v.left, die: v.die, n: v.n, toss: v.toss, runs: v.runs,
-      last: last && {id: last.id, k: last.k, from: last.from, to: last.to, hit: last.hit && {id: last.hit.id, k: last.hit.k}}
+      last: last && {id: last.id, k: last.k, from: last.from, to: last.to, hit}
     };
   }
 
