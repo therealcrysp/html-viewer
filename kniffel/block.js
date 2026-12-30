@@ -52,7 +52,7 @@ const Block = (() => {
         tr.append(th, ...list.map(p => { const td = make("td", isMe(p) ? "own" : ""); cell(td, p); return td; }));
         body.append(tr);
       };
-      const field = f => line("", T.fields[f], T.notes[f], (td, p) => {
+      const field = f => line(f === 11 ? "kniffel" : "", T.fields[f], T.notes[f], (td, p) => {
         const v = p.card[f]; td.dataset.player = p.id; td.dataset.field = f;
         if (v === 0) { td.append(make("s", "", "0")); }
         else if (v !== null) td.textContent = v;

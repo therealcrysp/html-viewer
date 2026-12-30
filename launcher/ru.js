@@ -47,6 +47,13 @@ Object.assign(T, {
       text: "Карты в общем чате, игра на немецком",
     },
 
+    kniffel: {
+      title: "Kniffel", // Kniffel
+
+      // Der Würfelklassiker mit echtem Block
+      text: "Кости и настоящий блокнот, игра на немецком",
+    },
+
     umdieecke: {
       title: "За углом", // Um die Ecke
 
@@ -180,11 +187,11 @@ Object.assign(T, {
   neverOpened: "ещё не открывали", // noch nicht geöffnet
 
   /* ---------- Wofür ist diese App ---------- */
-  // Hier findest du vier Spiele für zwischendurch, allein oder zusammen mit anderen.
+  // Hier findest du fünf Spiele für zwischendurch, allein oder zusammen mit anderen.
   // Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
   // Sie liegen dann wie Apps auf dieser Seite.
   aboutText: paragraph`
-    Здесь есть четыре игры, чтобы сыграть в свободную минуту, в одиночку или вместе с другими, и приложение, чтобы найти кафе рядом.
+    Здесь есть пять игр, чтобы сыграть в свободную минуту, в одиночку или вместе с другими, и приложение, чтобы найти кафе рядом.
     А ещё сюда можно добавить свои небольшие программы: игру, список или калькулятор.
     Они будут лежать на этой странице, как приложения.
   `,

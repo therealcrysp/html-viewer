@@ -18,7 +18,7 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 #tray { padding: 3px 6px 6px; border-radius: 18px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--ink); } #tray h2 { margin: 0; font-size: 14px; line-height: 1.3; text-align: center; }
 #tray > div { display: grid; grid-template-columns: repeat(5, 1fr); height: calc(var(--die) + 4px); } #tray i { margin: 2px 3px; border-radius: 12px; border: 2px dashed #3a231355; }
 #hint { min-height: 2.6em; margin: 0; display: grid; place-content: center; text-align: center; font-size: 15px; line-height: 1.2; font-weight: 700; color: var(--paper); text-shadow: 0 2px 0 var(--ink); }
-#actions { display: flex; gap: 10px; min-height: 58px; padding-bottom: 5px; } #actions button { flex: 1; min-width: 0; padding: 6px 10px; font-size: 20px; font-weight: 700; } #roll { --face: var(--red); color: #fff; flex: 1.35; font-size: min(20px, 4.8vw); } #keep { --face: var(--sun); } #keep.big { font-size: 26px; } #actions button:disabled { color: var(--muted); }
+#actions { display: flex; gap: 10px; min-height: 58px; padding-bottom: 5px; } #actions button { flex: 1; min-width: 0; padding: 6px 10px; font-size: 20px; font-weight: 700; } #actions #roll { --face: var(--red); color: #fff; flex: 1.6; padding: 6px 4px; white-space: nowrap; font-size: min(20px, 4.6vw); } #keep { --face: var(--sun); } #keep.big { font-size: 26px; } #actions button:disabled { color: var(--muted); }
 
 /* Würfel */
 .die, .die:active, .die:disabled { position: absolute; z-index: 3; left: 0; top: 0; width: var(--die); height: var(--die); min-height: 0; padding: 0; border-radius: 12px; background: none; box-shadow: none; cursor: pointer; perspective: 500px; transition: transform .28s cubic-bezier(.3, 1.3, .5, 1); }
@@ -32,21 +32,24 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 .side.f1 b { background: var(--red); }
 .die[data-place=kept] .side { background: #fff0c2; }
 
-/* Blockseite */
-#card { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: none; box-shadow: none; }
+/* Blockseite. --row teilt die Höhe auf 16 Zeilen auf, ab 360 × 640 ist alles ohne Rollen zu sehen. */
+#card { --row: clamp(25px, (var(--high) - var(--safe-t) - var(--safe-b) - 190px) / 16, 35px); flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: none; box-shadow: none; }
 #strip { flex: none; display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 0 4px; padding: 3px 10px; border-radius: 16px; background: var(--paper); box-shadow: var(--edge), 0 3px 0 var(--ink); } #strip.go { background: var(--sun); }
 #strip .face { flex: none; width: 36px; height: 37px; } #strip .name { flex: 1; min-width: 0; font-weight: 700; line-height: 1.15; }
 .minis { flex: none; display: flex; gap: 3px; } .mini { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 27px; height: 27px; padding: 3px; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 2px var(--ink); } .mini.kept { background: var(--sun); box-shadow: inset 0 0 0 3px var(--red); } .mini.empty { background: none; border: 2px dashed #3a231355; box-shadow: none; }
 #pad { flex: 1; min-height: 0; overflow: auto; overflow-x: hidden; overscroll-behavior: contain; border-radius: 6px; background: #fffdf3; box-shadow: 0 0 0 3px var(--ink), 3px 6px 0 3px #3a231366, -2px 3px 0 3px #f1e4c2; margin: 0 3px 6px; }
 #block { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 17px; line-height: 1.1; } #block col.names { width: 92px; }
-#block th, #block td { height: 35px; padding: 0; border-right: 1.5px solid #3f6fb055; border-bottom: 1.5px solid #3f6fb055; text-align: center; overflow: hidden; }
-#block thead th { position: sticky; top: 0; z-index: 2; height: 54px; background: #fffdf3; border-bottom: 3px solid var(--ink); vertical-align: bottom; }
-#block thead .face { width: 30px; height: 31px; margin: 0 auto; } #block thead .who { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; font-size: 11px; font-weight: 700; } #block thead .own { background: #fff0b8; } #block thead .auto .face { opacity: .45; }
-#block tbody th { padding: 1px 0 1px 5px; text-align: left; } #block tbody th b { display: block; font-size: 12.3px; white-space: nowrap; } #block tbody th small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
-#block td { font-size: 19px; font-weight: 700; color: #1d4a99; rotate: 0deg; } #block td.own { background: #fff6d2; } #block td s { color: #b8281d; text-decoration-thickness: 2px; }
+#block th, #block td { height: var(--row); padding: 0; border-right: 1.5px solid #3f6fb055; border-bottom: 1.5px solid #3f6fb055; text-align: center; overflow: hidden; }
+#block thead th { position: sticky; top: 0; z-index: 2; height: 44px; background: #fffdf3; border-bottom: 3px solid var(--ink); vertical-align: bottom; }
+#block thead .face { width: 26px; height: 27px; margin: 0 auto; } #block thead .who { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; font-size: 11px; font-weight: 700; } #block thead .own { background: #fff0b8; } #block thead .auto .face { opacity: .45; }
+#block tbody th { line-height: 1.05; padding: 0 0 0 5px; text-align: left; } #block tbody th b { display: block; font-size: 12.3px; white-space: nowrap; } #block tbody th small { display: block; font-size: 10.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+#block td { font-size: 18px; font-weight: 700; color: #1d4a99; rotate: 0deg; } #block td.own { background: #fff6d2; } #block td s { color: #b8281d; text-decoration-thickness: 2px; }
 #block tr.sum > * { background: #f3e7c6; font-size: 16px; } #block tr.total > * { background: var(--sun); border-top: 3px solid var(--ink); font-size: 18px; } #block tr.total th b { font-size: 15px; }
-#block .open { --h: 0px; display: block; width: 100%; min-height: 34px; height: 34px; padding: 0; border-radius: 6px; background: #ffdf6b; color: var(--ink); font-size: 17px; box-shadow: inset 0 0 0 1.5px #3a231377; transform: none; }
-#block .open.best { background: #ffb53d; box-shadow: inset 0 0 0 3px var(--ink); font-size: 20px; }
+#block .open { --h: 0px; display: block; width: 100%; min-height: calc(var(--row) - 2px); height: calc(var(--row) - 2px); padding: 0; border-radius: 6px; background: #ffdf6b; color: var(--ink); font-size: 17px; box-shadow: inset 0 0 0 1.5px #3a231377; transform: none; }
+#block .open.best { background: #ffb53d; box-shadow: inset 0 0 0 3px var(--ink); font-size: 19px; }
+/* Der Kniffel fällt auf */
+#block tr.kniffel > * { background: #ffd5cc; border-bottom: 2px solid var(--red); }
+#block tr.kniffel th { box-shadow: inset 4px 0 0 var(--red); } #block tr.kniffel th b { color: #a5231a; font-size: 14px; }
 #shout { position: absolute; z-index: 9; left: 0; right: 0; top: 38%; margin: 0; text-align: center; font-size: min(17vw, 76px); font-weight: 700; color: var(--sun); -webkit-text-stroke: .18em var(--ink); paint-order: stroke fill; pointer-events: none; rotate: -7deg; animation: plop .4s cubic-bezier(.3, 1.6, .5, 1); }
 
 @media (max-width: 340px) { #game { --die: 50px; } #block col.names { width: 80px; } #block tbody th { padding-left: 3px; } #block tbody th b { font-size: 10.5px; } #cup { width: 46px; } .mini { width: 23px; height: 23px; } #actions button { font-size: 17px; } }
@@ -57,5 +60,6 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
   main > #game:not([hidden]) { display: flex; width: min(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right), 780px); min-height: 0; margin: auto; }
   main > #game > #board { grid-area: auto; }
   #board { grid-template: "felt tray" minmax(0, auto) "felt hint" minmax(0, 1fr) "cup actions" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
+  #actions #roll { font-size: 16px; }
   #felt { grid-area: felt; } #cup-row { grid-area: cup; } #tray { grid-area: tray; align-self: start; } #hint { grid-area: hint; } #actions { grid-area: actions; align-items: end; }
 }

@@ -38,6 +38,11 @@ Object.assign(T, {
       text: "Das Kartenspiel als Gruppenchat",
     },
 
+    kniffel: {
+      title: "Kniffel",
+      text: "Der Würfelklassiker mit echtem Block",
+    },
+
     umdieecke: {
       title: "Um die Ecke",
       text: "Restaurants, Cafés und Imbisse zu Fuß finden",
@@ -143,7 +148,7 @@ Object.assign(T, {
 
   /* ---------- Wofür ist diese App ---------- */
   aboutText: paragraph`
-    Hier findest du vier Spiele für zwischendurch, allein oder zusammen mit anderen, und eine App für Lokale in der Nähe.
+    Hier findest du fünf Spiele für zwischendurch, allein oder zusammen mit anderen, und eine App für Lokale in der Nähe.
     Außerdem kannst du eigene kleine Programme hinzufügen, zum Beispiel ein Spiel, eine Liste oder einen Rechner.
     Sie liegen dann wie Apps auf dieser Seite.
   `,

@@ -105,7 +105,7 @@ Object.assign(T, {
     "alle Augen"],
   sumRow: "Summe",
   bonusRow: "Bonus",
-  toBonus: n => `noch ${n} bis 63`,
+  toBonus: n => n < 63 ? `noch ${n} bis Bonus` : "ab 63: +35",
   totalRow: "Gesamt",
   standIn: "Bot vertritt",
   strikeAsk: field => `${field} streichen? Dort steht dann eine 0.`,
