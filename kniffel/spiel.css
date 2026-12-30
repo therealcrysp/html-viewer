@@ -47,9 +47,6 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 #block tr.sum > * { background: #f3e7c6; font-size: 16px; } #block tr.total > * { background: var(--sun); border-top: 3px solid var(--ink); font-size: 18px; } #block tr.total th b { font-size: 15px; }
 #block .open { --h: 0px; display: block; width: 100%; min-height: calc(var(--row) - 2px); height: calc(var(--row) - 2px); padding: 0; border-radius: 6px; background: #ffdf6b; color: var(--ink); font-size: 17px; box-shadow: inset 0 0 0 1.5px #3a231377; transform: none; }
 #block .open.best { background: #ffb53d; box-shadow: inset 0 0 0 3px var(--ink); font-size: 19px; }
-/* Der Kniffel fällt auf */
-#block tr.kniffel > * { background: #ffd5cc; border-bottom: 2px solid var(--red); }
-#block tr.kniffel th { box-shadow: inset 4px 0 0 var(--red); } #block tr.kniffel th b { color: #a5231a; font-size: 14px; }
 #shout { position: absolute; z-index: 9; left: 0; right: 0; top: 38%; margin: 0; text-align: center; font-size: min(17vw, 76px); font-weight: 700; color: var(--sun); -webkit-text-stroke: .18em var(--ink); paint-order: stroke fill; pointer-events: none; rotate: -7deg; animation: plop .4s cubic-bezier(.3, 1.6, .5, 1); }
 
 @media (max-width: 340px) { #game { --die: 50px; } #block col.names { width: 80px; } #block tbody th { padding-left: 3px; } #block tbody th b { font-size: 10.5px; } #cup { width: 46px; } .mini { width: 23px; height: 23px; } #actions button { font-size: 17px; } }
