@@ -11,7 +11,7 @@ async function until(test, what, ms = 15000) { for (const end = Date.now() + ms;
     const context = await browser.newContext({viewport: {width: 390, height: 745}, hasTouch: true, locale: "de-DE", ...more}), page = await context.newPage(); page.setDefaultTimeout(20000);
     page.on("pageerror", e => problems.push(`${name} ${e.message}`)); page.on("console", m => { if (m.type() === "error" && !/favicon|WebSocket|Blocked autofocusing/.test(m.text())) problems.push(`${name} ${m.text()}`); });
     await office.attach(context);
-    await page.goto(`${url}blitzbirne/`); await page.waitForFunction(() => document.querySelector("#crowd").children.length); return page;
+    await page.goto(`${url}blitzbirne/`); await page.waitForFunction(() => document.querySelector("#crowd").children.length && !document.documentElement.matches(".wait, .cutting")); return page;
   }
   const shot = async (page, name) => { if (shots) await page.screenshot({path: path.join(shots, `${name}.png`)}); };
   const text = (page, id) => page.textContent(`#${id}`).then(t => t.replaceAll("\u00a0", " ")), kept = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), `blitzbirne-${key}`);

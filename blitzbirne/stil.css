@@ -5,7 +5,9 @@
   --edge: inset 0 0 0 3px var(--ink); --safe-t: env(safe-area-inset-top); --safe-b: env(safe-area-inset-bottom); --high: 100vh;
 }
 @supports (height: 100dvh) { :root { --high: 100dvh; } }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; } .wait body { visibility: hidden; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; } .wait body, .cutting body { visibility: hidden; }
+#loading { display: none; } .wait #loading, .cutting #loading { visibility: visible; position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #ffd21f; color: #2a1745; font: 900 34px/1 system-ui, sans-serif; }
+#loading > i { width: min(70vw, 300px); height: 22px; padding: 3px; border: 3px solid #2a1745; border-radius: 99px; background: #fff; } #loading > i > i { display: block; width: 100%; height: 100%; border-radius: 99px; background: #ff5c8a; transform-origin: 0 50%; transform: scaleX(var(--done, 0)); transition: transform .15s; }
 html { overflow-x: clip; -webkit-text-size-adjust: 100%; overscroll-behavior: none; background: var(--sun); }
 body { position: relative; overflow: clip; margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text); font: 700 17px/1.35 ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; } body, dialog { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Strahlen und Punktraster hinter allem. Ein stehendes Bild, es kostet keine Rechenzeit */

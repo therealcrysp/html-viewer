@@ -8,10 +8,28 @@ const flat = (d, fill, more = "") => `<path d="${d}" fill="${fill}"${more}/>`, d
 
 /* Ein Bild aus den Blättern als Teil einer Zeichnung: Es füllt das Quadrat ab x, y mit der Seite size, Umrisse dürfen 4 % darüber hinausragen. Die drei Zahlen sind dieselben, mit denen werkzeuge/blitzbirne.js es in die Zelle gelegt hat. */
 const tile = (key, x = 0, y = 0, size = 100) => { const [a, b, s] = [x - size * .04, y - size * .04, size * 1.08].map(n => +n.toFixed(3)); return `<use href="#tile-${key}" x="${a}" y="${b}" width="${s}" height="${s}"/>`; }, tileArt = key => sym(tile(key), 100);
-/* Legt alle Blätter einmal unsichtbar in die Seite, jede Zelle als <symbol>. sheets sind die Adressen aus gemeinsam/kacheln.js. */
+/* Legt jede Zelle einmal unsichtbar als <symbol> in die Seite. sheets sind die Adressen aus gemeinsam/kacheln.js.
+   Zuerst zeigt jedes Symbol seinen Ausschnitt aus dem ganzen Blatt, dann bekommt es sein eigenes kleines Bild. Aus den großen Blättern zu zeichnen ist auf dem iPhone nicht verlässlich:
+   Safari wirft ihre Pixel bei knappem Speicher weg und lädt sie erst später wieder, so lange fehlen die Figuren. Kleine Bilder sind sofort wieder da. */
+const CUT = [];
 function layTiles() {
-  const rows = Object.entries(sheets).map(([name, src]) => { const own = name.replace(/-farbe$/, ""), end = name.slice(own.length), {cell: [side], rows} = TILES[own], rim = side / 32; return `<image id="sheet-${name}" href="${src}" width="${wideOf(rows) * side}" height="${rows.length * side}"/>${rows.flatMap((r, y) => Object.keys(r).map((key, x) => `<symbol id="tile-${key}${end}" viewBox="${x * side + rim} ${y * side + rim} ${side - 2 * rim} ${side - 2 * rim}"><use href="#sheet-${name}"/></symbol>`)).join("")}`; });
-  document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${rows.join("")}</defs></svg>`);
+  const parts = Object.entries(sheets).map(([name, src]) => { const own = name.replace(/-farbe$/, ""), end = name.slice(own.length), {cell: [side], rows} = TILES[own], rim = side / 32, cells = rows.flatMap((r, y) => Object.keys(r).map((key, x) => ({id: `tile-${key}${end}`, x: x * side + rim, y: y * side + rim, size: side - 2 * rim}))); return {name, src, cells, markup: `<image id="sheet-${name}" href="${src}" width="${wideOf(rows) * side}" height="${rows.length * side}"/>${cells.map(c => `<symbol id="${c.id}" viewBox="${c.x} ${c.y} ${c.size} ${c.size}"><use href="#sheet-${name}"/></symbol>`).join("")}`}; });
+  document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${parts.map(p => p.markup).join("")}</defs></svg>`);
+  const root = document.documentElement, show = () => root.classList.remove("cutting"); root.classList.add("cutting"); setTimeout(show, 20000); // So lange steht der Ladebalken vor der Seite
+  cutTiles(parts).then(() => Object.values(pics).forEach(i => i.removeAttribute("src")), () => {}).then(show); // Danach braucht niemand mehr die ganzen Blätter. Ging etwas schief, bleibt es beim Ausschnitt aus dem Blatt
+}
+async function cutTiles(parts) {
+  const all = parts.reduce((n, p) => n + p.cells.length, 0), bar = document.getElementById("loading"); let ready = 0;
+  const step = () => { ready++; if (!bar) return; bar.style.setProperty("--done", ready / all); bar.setAttribute("aria-valuenow", Math.round(ready / all * 100)); };
+  const load = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
+  await Promise.all(parts.map(async ({name, src, cells}) => {
+    const sheet = await load(src), own = await Promise.all(cells.map(async ({id, x, y, size}) => { // Alle Zellen zugleich, nacheinander dauert es um ein Vielfaches länger
+      const canvas = Object.assign(document.createElement("canvas"), {width: size, height: size}); canvas.getContext("2d", {willReadFrequently: true}).drawImage(sheet, x, y, size, size, 0, 0, size, size);
+      const blob = await new Promise(done => canvas.toBlob(done)); canvas.width = canvas.height = 0; const url = URL.createObjectURL(blob); CUT.push(await load(url)); step(); return {id, url, size};
+    }));
+    for (const {id, url, size} of own) { const symbol = document.getElementById(id); symbol.setAttribute("viewBox", `0 0 ${size} ${size}`); symbol.innerHTML = `<image href="${url}" width="${size}" height="${size}"/>`; }
+    document.getElementById(`sheet-${name}`).remove();
+  }));
 }
 
 /* Köpfe von vorn: Mitte und Halbmesser des linken Auges, das rechte liegt gespiegelt. f: {dx, dy, shut} für die Augen (dx, dy: wohin sie schauen, −1 bis 1), open für den Mund */
