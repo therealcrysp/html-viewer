@@ -19,10 +19,10 @@ function inset(key, x, y, size) {
   if (!$(`tile-${key}`)) document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="tile-${key}" viewBox="${column * side + rim} ${row * side + rim} ${side - 2 * rim} ${side - 2 * rim}"><use href="#${id}"/></symbol></defs></svg>`);
   return `<use href="#tile-${key}" x="${x}" y="${y}" width="${size}" height="${size}"/>`;
 }
-/* Ein quadratisches Bild auf eine Leinwand malen */
+/* Ein quadratisches Bild auf eine Leinwand malen. Fehlt sein Blatt, bleibt die Stelle leer: drawImage würde sonst einen Fehler werfen, und der Flug über die Karte bliebe stehen. */
 const pics = Object.fromEntries(Object.entries(sheets).map(([sheet, src]) => [sheet, Object.assign(new Image(), {src})]));
 function drawTile(p, key, x, y, w, h) {
-  const {sheet, x: column, y: row} = SPOTS[key], [side] = TILES[sheet].cell, rim = side / 32;
+  const {sheet, x: column, y: row} = SPOTS[key], [side] = TILES[sheet].cell, rim = side / 32; if (!pics[sheet].naturalWidth) return;
   p.drawImage(pics[sheet], column * side + rim, row * side + rim, side - 2 * rim, side - 2 * rim, x, y, w, h);
 }
 /* Die Seite (html.wait, siehe sprache.js) erscheint erst, wenn alle Blätter bereit sind, damit nirgends eine leere Stelle aufblitzt. Fehlt eines oder dauert es zu lange, geht es ohne weiter. */
