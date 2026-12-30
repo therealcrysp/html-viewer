@@ -1,0 +1,54 @@
+"use strict";
+/* Die Partie auf dem Bildschirm, allein wie zusammen: gezeigter Stand, eigene Auswahl, Seitenwechsel und Kopfzeile. */
+let seen = null, draft = null, busy = null, mode = null;
+const myId = () => solo ? 0 : me;
+const mine = g => g.phase === "roll" && Rules.active(g).id === myId();
+const shownPlace = g => draft && draft.turn === g.turn && draft.toss === g.toss ? draft.place : g.place;
+const keyOf = g => `${g.turn}.${g.toss}.${g.kept}.${g.phase}`;
+const locked = () => !!busy && busy.key === keyOf(seen) && Date.now() < busy.until;
+
+/* Von selbst: Mein Zug beginnt bei den Würfeln, sonst zeigt sich der Block. Von Hand gewechselt gilt bis zum nächsten Mal. */
+function autoSide(g) {
+  if (g.phase !== "roll") return;
+  const next = !mine(g) ? "watch" : g.kept ? `enter ${g.turn}` : `throw ${g.turn}`;
+  if (next === mode) return;
+  mode = next; if (next.startsWith("throw")) sound.turn();
+  setSide(next.startsWith("throw") ? "dice" : "card");
+}
+function setSide(side) {
+  $("game").dataset.side = side;
+  $("side").innerHTML = side === "dice"
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h14v17H5zM9 8h6M9 12h6M9 16h6"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8.500 8.500v.1M15.500 15.500v.1M12 12v.1"/></svg>';
+  $("side").setAttribute("aria-label", side === "dice" ? T.showCard : T.showDice);
+}
+
+function showGame(g) {
+  if (!g) return;
+  seen = g; autoSide(g);
+  if (mine(g) && g.kept) setSide("card");
+  $("side").disabled = mine(g) && g.kept;
+  $("who-name").textContent = g.phase === "over" ? T.over : Rules.active(g).id === myId() ? T.yourTurn : T.turnOf(nameOf(Rules.active(g)));
+  $("who-round").textContent = T.roundOf(Math.min(Rules.FIELDS, Math.floor(g.turn / g.cast.length) + 1), Rules.FIELDS);
+  Dice.render(g); Block.render(g);
+}
+
+function closeGame() {
+  seen = draft = busy = mode = null;
+  Dice.reset(); Block.reset();
+}
+function openGame() { closeGame(); setSide("dice"); }
+
+/* Alles, was man im Spiel tun kann, läuft hier durch */
+function act(m) {
+  if (!seen) return;
+  m = {...m, r: seen.turn, n: seen.toss};
+  if (solo) { if (own && Lead.perform(own, 0, m)) soloMoved(); return; }
+  if (!net || room?.phase !== "race") return;
+  /* Wer nicht Gastgeber ist, wartet auf die Bestätigung. Bleibt sie aus, ist nach 3 Sekunden wieder frei. */
+  if (!net.host && m.do !== "place") { busy = {key: keyOf(seen), until: Date.now() + 3000}; setTimeout(() => { if (seen) showGame(seen); }, 3100); }
+  net.act(m);
+  if (!net.host) showGame(seen);
+}
+$("side").onclick = () => { setSide($("game").dataset.side === "dice" ? "card" : "dice"); if (seen) Dice.render(seen); };
+new ResizeObserver(() => { if (seen) Dice.relayout(); }).observe($("board"));
