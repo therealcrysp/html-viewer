@@ -127,7 +127,7 @@ Object.assign(T, {
   coach: "Nini",
   autoPlay: "Zug spielen",
   autoStop: "Stopp",
-  coachBack: "Zurücklegen:",
+  coachBack: "Zurück",
   endRound: "Runde beenden",
   coachName: "Beraterin Nini",
   coachLoading: "Ich rechne noch …",
@@ -136,7 +136,7 @@ Object.assign(T, {
   coachStart: "Würfle los!",
   coachGoal: n => `Du landest im Schnitt bei ${n} Punkten.`,
   coachHold: "Halte", // davor vor den kleinen Würfeln
-  coachOn: "und würfle weiter!", // danach
+  coachOn: "und würfle!", // danach
   coachNone: "Alles zurück in den Becher!",
   coachStop: (field, points) => `Behalten! ${field}, ${many(points, ["Punkt", "Punkte"])}.`,
   coachTake: (field, points) => `Nimm ${field}, ${many(points, ["Punkt", "Punkte"])}.`,

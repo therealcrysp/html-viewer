@@ -98,13 +98,13 @@ const Coach = (() => {
   }
   function go(a, g) {
     const gone = back(a, g), returns = gone.includes(true);
-    const held = a.hold.some(n => n > 0), out = [held ? head(T.coachHold, small(a.hold), T.coachOn) : head(T.coachNone)];
+    const held = a.hold.some(n => n > 0), out = [held ? head(T.coachHold, small(a.hold)) : head(T.coachNone)];
     if (returns) {
-      const p = make("p", "way undo");
-      p.append(make("span", "", T.coachBack), small(g.dice.filter((d, i) => gone[i]).reduce((n, d) => (n[d - 1]++, n), [0, 0, 0, 0, 0, 0])));
-      out.push(p);
-    }
-    out.push(...a.chances.filter(c => c.chance >= LEAST).slice(0, returns ? SHOWN - 1 : SHOWN).map(c => row(c.field === null ? T.coachCross : T.fields[c.field],
+      const undo = make("span", "undo");
+      undo.append(T.coachBack, small(g.dice.filter((d, i) => gone[i]).reduce((n, d) => (n[d - 1]++, n), [0, 0, 0, 0, 0, 0])));
+      out[0].append(undo);
+    } else if (held) out[0].append(T.coachOn);
+    out.push(...a.chances.filter(c => c.chance >= LEAST).slice(0, SHOWN).map(c => row(c.field === null ? T.coachCross : T.fields[c.field],
       T.coachPercent(Math.round(c.chance * 100)), T.coachAverage(Math.round(c.points)))));
     if (!returns && a.other && a.other.loss < ALSO) {
       const p = make("p", "way also");
