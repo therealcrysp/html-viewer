@@ -45,7 +45,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
       await step("Start ohne Bots, mit 1 und 5 Bots, je Person eine Spalte", async () => {
         for (const bots of [0, 1, 5]) {
           await solo(page, bots); assert.equal(await page.locator("#block thead th").count(), bots + 2, `${bots} Bots`);
-          await page.click("#menu"); await page.locator("#path").waitFor(); await page.click("#path-back"); await page.locator("#mode").waitFor();
+          await page.evaluate(() => $("menu").click()); await page.locator("#path").waitFor(); await page.click("#path-back"); await page.locator("#mode").waitFor();
           await page.evaluate(() => { own = null; keepTable(); });
         }
       });
@@ -62,7 +62,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         assert.equal(await page.evaluate(() => Lead.perform(own, 0, {do: "roll", r: own.g.turn, n: own.g.toss, place: own.g.place})), false, "kein vierter Wurf");
       });
       await step("Behalten nach dem ersten Wurf führt zum Block, nur freie eigene Felder sind Knöpfe, Streichen fragt nach", async () => {
-        await page.evaluate(() => { own = null; keepTable(); }); await page.click("#menu"); await page.click("#path-back"); await solo(page, 2);
+        await page.evaluate(() => { own = null; keepTable(); }); await page.evaluate(() => $("menu").click()); await page.click("#path-back"); await solo(page, 2);
         await throwDice(page); await page.click("#keep"); await page.locator("#block").waitFor();
         const open = () => page.locator("#block button.open").evaluateAll(list => list.map(b => `${b.parentElement.dataset.player}:${b.parentElement.dataset.field}`));
         assert.deepEqual(await open(), Array.from({length: 13}, (_, f) => `0:${f}`)); await shot(page, "eintragen");
@@ -78,7 +78,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         assert.deepEqual((await g(page)).cast.map(p => p.card), before.cast.map(p => p.card));
       });
       await step("Beim Bot-Zug sieht man Würfel, Auswahl und Eintrag, der Block von Hand bleibt", async () => {
-        await page.evaluate(() => { own = null; keepTable(); }); await page.click("#menu"); await page.click("#path-back"); await solo(page, 1);
+        await page.evaluate(() => { own = null; keepTable(); }); await page.evaluate(() => $("menu").click()); await page.click("#path-back"); await solo(page, 1);
         await page.evaluate(() => { Bots.hold = () => [true, true, false, false, false]; });
         const side = () => page.getAttribute("#game", "data-side");
         const myEntry = async () => { await throwDice(page); await page.click("#keep"); await page.locator("#block button.best").first().click(); };
@@ -95,7 +95,7 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         assert.deepEqual(await page.evaluate(() => { spy.disconnect(); return [...sides].filter(s => s !== "card"); }), [], "bleibt beim Block");
       });
       await step("Der Berater: anfangs aus, rät beim Würfeln und Eintragen, verrät nichts im Fall, bleibt gemerkt", async () => {
-        await page.evaluate(() => { own = null; keepTable(); }); await page.click("#menu"); await page.click("#path-back"); await solo(page, 2);
+        await page.evaluate(() => { own = null; keepTable(); }); await page.evaluate(() => $("menu").click()); await page.click("#path-back"); await solo(page, 2);
         const pressed = () => page.getAttribute("#coach-switch", "aria-pressed"), marked = () => page.locator(".die.tip").evaluateAll(list => list.map(d => +d.dataset.i));
         assert.equal(await pressed(), "false"); await throwDice(page); assert.equal(await page.locator("#tip").isVisible(), false); assert.deepEqual(await marked(), []);
         await page.click("#coach-switch"); await page.waitForFunction(() => Advice.loaded);

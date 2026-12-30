@@ -4,8 +4,9 @@ const COACH_KEY = `${GAME.id}-berater`;
 const Coach = (() => {
   const SHOWN = 3, LEAST = 0.01, ALSO = 2;
   const switches = document.querySelectorAll("[data-coach]");
-  const PACE = 900;
-  let on = false, ok = null, known = null, advice = null, playing = null; // playing: dieser Zug läuft von selbst
+  const PACE = 900, HOLD = 2000;
+  let on = false, ok = null, known = null, advice = null, playing = null, endless = false; // playing: dieser Zug läuft von selbst, endless: jeder eigene Zug
+  const stop = () => { playing = null; endless = false; };
   try { on = localStorage.getItem(COACH_KEY) === "an"; } catch (e) {}
 
   const load = () => Advice.ready().then(done => { ok = done; if (seen) showGame(seen); });
@@ -20,7 +21,7 @@ const Coach = (() => {
   function start() {
     $("coach-switch").querySelector(".prof").append(profFace());
     for (const b of switches) b.onclick = toggle;
-    $("auto").onclick = () => { if (!seen) return; playing = playing === seen.turn ? null : seen.turn; showGame(seen); };
+    holdable($("auto"));
     setInterval(follow, PACE);
     press();
     if (on) load();
@@ -43,6 +44,26 @@ const Coach = (() => {
   const head = (...parts) => { const p = make("p", "head"); p.append(...parts); return p; };
   const row = (label, ...values) => { const p = make("p", "way"); p.append(make("span", "", label), ...values.map(v => make("span", "", v))); return p; };
 
+  /* Antippen spielt diesen Zug, zwei Sekunden halten spielt weiter, bis man noch einmal drückt */
+  function holdable(b) {
+    let timer = 0, held = false;
+    const release = () => { clearTimeout(timer); b.classList.remove("holding"); };
+    b.addEventListener("pointerdown", () => {
+      held = false;
+      if (endless || !seen || playing === seen.turn) return;
+      b.classList.add("holding");
+      timer = setTimeout(() => { release(); held = true; endless = true; if (seen) showGame(seen); }, HOLD);
+    });
+    for (const type of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(type, release);
+    b.addEventListener("contextmenu", e => e.preventDefault());
+    b.onclick = () => {
+      if (held) { held = false; return; }
+      if (!seen) return;
+      if (endless || playing === seen.turn) stop(); else playing = seen.turn;
+      showGame(seen);
+    };
+  }
+
   /* Würfel, die gerade behalten sind und laut Rat zurück in den Becher sollen */
   function back(a, g) {
     const place = shownPlace(g), want = Advice.pick(a.hold, g.dice, place);
@@ -52,8 +73,10 @@ const Coach = (() => {
   /* Ein Schritt nach Ninis Rat: würfeln, umlegen, behalten oder eintragen */
   function follow() {
     const g = seen;
-    if (playing === null || !g) return;
-    if (!on || !ok || !mine(g) || g.turn !== playing) { if (!g || !mine(g) || g.turn !== playing || !on) playing = null; return; }
+    if (!g) return;
+    if (!on || g.phase === "over") return stop();
+    if (playing !== null && (!mine(g) || g.turn !== playing)) playing = null;
+    if (!ok || !mine(g) || !endless && playing === null) return;
     if (Dice.rolling() || locked() || $("game").hidden || document.hidden || document.querySelector("dialog[open]")) return;
     const card = Rules.active(g).card, left = Rules.ROLLS - g.rolls, place = shownPlace(g);
     if (g.kept) return act({do: "write", f: Advice.fields(card, g.dice)[0].field});
@@ -97,8 +120,8 @@ const Coach = (() => {
     $("coach").classList.toggle("on", mineNow);
     $("tip").hidden = !mineNow; $("hint").hidden = mineNow;
     for (const e of [...dice, $("roll"), $("keep")]) e.classList.remove("tip", "undo");
-    $("auto").hidden = !mineNow; $("auto").disabled = !ok;
-    const running = mineNow && playing === g.turn;
+    const running = on && (endless || mineNow && playing === g.turn);
+    $("auto").hidden = !mineNow && !(on && endless); $("auto").disabled = !ok;
     $("auto").setAttribute("aria-pressed", running);
     $("auto").textContent = running ? T.autoStop : T.autoPlay;
     if (!mineNow) return;
@@ -122,5 +145,5 @@ const Coach = (() => {
   /* Das empfohlene Feld, sobald eingetragen wird */
   const field = g => on && ok && mine(g) && g.kept ? Advice.fields(Rules.active(g).card, g.dice)[0].field : null;
 
-  return {start, render, field};
+  return {start, render, field, stop};
 })();

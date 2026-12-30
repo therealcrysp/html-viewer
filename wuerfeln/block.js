@@ -111,7 +111,5 @@ const Block = (() => {
   function render(g) { strip(g); table(g); celebrate(g); reveal(g); }
   function reset() { marked = tossed = revealed = null; delete drawn.block; $("shout").hidden = true; }
 
-  /* Waagerechtes Wischen rollt den Block und darf allein nicht aus der Partie führen (gemeinsam/ansichten.js) */
-  $("pad").addEventListener("touchstart", e => { if ($("pad").scrollWidth > $("pad").clientWidth) e.stopPropagation(); }, {passive: true});
   return {render, reset};
 })();

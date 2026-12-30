@@ -20,6 +20,7 @@ $("solo-options").append(setting("bots", SOLO_BOTS, "solo-bots", n => { wish = n
 showSetting("solo-bots", wish);
 
 function startSolo() {
+  Coach.stop();
   own = Lead.open({people: [{id: 0, name: cleanName($("name").value) || T.you, pet}], bots: wish});
   keepTable(); enterSolo();
 }

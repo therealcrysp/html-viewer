@@ -128,6 +128,7 @@ Object.assign(T, {
   autoPlay: "Zug spielen",
   autoStop: "Stopp",
   coachBack: "Zurücklegen:",
+  endRound: "Runde beenden",
   coachName: "Beraterin Nini",
   coachLoading: "Ich rechne noch …",
   coachStuck: "Mein Rechenschieber klemmt auf diesem Gerät.",
