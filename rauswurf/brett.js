@@ -10,8 +10,7 @@ const Board = (() => {
   const turned = ([x, y], q) => { for (let i = 0; i < q; i++) [x, y] = [10 - y, x]; return [x, y]; };
   const WAY = [[4, 10], [4, 9], [4, 8], [4, 7], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 5]];
   const PATH = [0, 1, 2, 3].flatMap(q => WAY.map(c => turned(c, q)));
-  /* Die Häuser sind zur Mitte gerückt, außen daneben ist Platz für die Gefängnisse */
-  const GOAL = [[5, 9], [5, 8], [5, 7], [5, 6]], YARD = [[1.25, 7.55], [2.45, 7.55], [1.25, 8.75], [2.45, 8.75]];
+  const GOAL = [[5, 9], [5, 8], [5, 7], [5, 6]], YARD = [[.9, 7.9], [2.1, 7.9], [.9, 9.1], [2.1, 9.1]];
   /* Kompassstern in der Mitte und Wellen auf der Schatzkarte */
   const STAR = "M5.5 5.06l.11 .33l.33 .11l-.33 .11l-.11 .33l-.11 -.33l-.33 -.11l.33 -.11z";
   const WAVES = [...Array(22).keys()].map(i => `M${i * 397 % 1040 / 100} ${i * 233 % 1060 / 100}q.2 -.16 .4 0t.4 0`).join("");
@@ -39,28 +38,31 @@ const Board = (() => {
 
   /* Eigene Farbe immer unten links */
   const quarter = (g, p) => (p.spot - (g.cast.find(isMe)?.spot ?? 0) + 4) % 4;
-  /* Das Gefängnis des Fängers g.cast[h] steht außen neben seinem Haus, mit einem Fenster je Besitzer der Gefangenen, so wird es nie eng.
-     Unten wächst es nach oben, oben nach unten. Nicht mitgedreht, sonst läge es unter den Schildern. mine: zählt auch ohne Gefangenen. */
+  /* Das Gefängnis des Fängers g.cast[h] steht klein neben seinem Haus, immer gleich groß: je Besitzer der Gefangenen ein Fenster,
+     mehrere Gefangene desselben Besitzers zählt eine Zahl. Nicht mitgedreht, sonst läge es unter den Schildern. mine: zählt auch ohne Gefangenen. */
   function jail(g, h, mine) {
-    const q = quarter(g, g.cast[h]), low = q === 0 || q === 3, x = q < 2 ? .47 : SIZE - .47;
-    /* Bis zu zwei Fenster sind groß, drei müssen niedriger sein */
-    const owners = g.cast.filter(p => p === mine || p.at.includes(-2 - h)), step = owners.length < 3 ? 1.24 : .9, body = owners.length * step + .54;
-    const top = low ? 10.15 - body : .46;
-    return {owners, x, top, bottom: top + body, height: step - .08, window: i => low ? 10.07 - (i + .5) * step : .96 + (i + .5) * step};
+    const q = quarter(g, g.cast[h]), x = q < 2 ? .34 : SIZE - .34, top = (q === 0 || q === 3 ? 9 : 2) - .9;
+    const owners = g.cast.filter(p => p === mine || p.at.includes(-2 - h)), n = owners.length;
+    /* Ein großes Fenster, zwei übereinander oder zwei kleine über einem breiten */
+    const slot = i => n < 2 ? {x, y: top + 1.1, w: 1.04, h: 1.28}
+      : n > 2 && i < 2 ? {x: x + (i ? .27 : -.27), y: top + .77, w: .5, h: .62}
+      : {x, y: top + .77 + Math.min(i, 1) * .66, w: 1.04, h: .62};
+    return {owners, x, top, bottom: top + 1.8, slot};
   }
   function drawJails(g) {
     floor.querySelector(".jails").innerHTML = g.cast.map((captor, h) => {
-      const {owners, x, top, bottom, height, window} = jail(g, h), wall = top + .46;
+      const {owners, x, top, bottom, slot} = jail(g, h), wall = top + .4;
       if (!owners.length) return "";
-      return `<g class="jail p${captor.tint}"><rect class="wall" x="${x - .76}" y="${wall}" width="1.52" height="${bottom - wall}" rx=".08"/><path class="roof" d="M${x - .81} ${wall + .06}L${x} ${top}L${x + .81} ${wall + .06}z"/><path class="key" d="M${x - .04} ${top + .3}l-.04 .16h.16l-.04 -.16a.11 .11 0 1 0 -.08 0z"/>${owners.map((p, i) => `<rect class="hole p${p.tint}" x="${x - .68}" y="${window(i) - height / 2}" width="1.36" height="${height}" rx=".12"/>`).join("")}</g>`;
+      const holes = owners.map((p, i) => { const s = slot(i); return `<rect class="hole p${p.tint}" x="${s.x - s.w / 2}" y="${s.y - s.h / 2}" width="${s.w}" height="${s.h}" rx=".1"/>`; });
+      return `<g class="jail p${captor.tint}"><rect class="wall" x="${x - .6}" y="${wall}" width="1.2" height="${bottom - wall}" rx=".08"/><path class="roof" d="M${x - .66} ${wall + .06}L${x} ${top}L${x + .66} ${wall + .06}z"/><path class="key" d="M${x - .035} ${top + .26}l-.035 .14h.14l-.035 -.14a.095 .095 0 1 0 -.07 0z"/>${holes.join("")}</g>`;
     }).join("");
   }
   /* Mitte eines Orts in Feldern; k zählt nur im Haus */
   function cell(g, p, pos, k) {
     if (pos < -1) {
       /* Der Punkt unter dem Fenster, denn ein Stein steht .3 Felder über seinem Punkt mittig */
-      const {owners, x, window} = jail(g, -2 - pos, p);
-      return [x, window(owners.indexOf(p)) + .3];
+      const {owners, slot} = jail(g, -2 - pos, p), {x, y} = slot(owners.indexOf(p));
+      return [x, y + .3];
     }
     const q = quarter(g, p);
     const [x, y] = pos < 0 ? turned(YARD[k], q) : pos < 40 ? PATH[(q * 10 + pos) % 40] : turned(GOAL[pos - 40], q);
@@ -88,7 +90,7 @@ const Board = (() => {
     const dot = ([x, y], cls, r = .41) => `<circle class="${cls}" cx="${x + .5}" cy="${y + .5}" r="${r}"/>`;
     let out = `<rect class="base" x="-.36" y="-.36" width="11.72" height="11.72" rx=".3"/><path class="waves" d="${WAVES}"/><path class="star" d="${STAR}"/><path class="trail" d="M${PATH.map(([x, y]) => `${x + .5} ${y + .5}`).join("L")}z"/>`;
     for (const q of [0, 1, 2, 3]) {
-      const [x, y] = turned([1.85, 8.15], q).map(v => v + .5);
+      const [x, y] = turned([1.5, 8.5], q).map(v => v + .5);
       out += `<path class="home ${tone(q)}" d="M${x - 1} ${y - .1}q-.1 -.9 .9 -.92q1.1 -.1 1.08 .8q.22 .9 -.84 1.2q-1.16 .14 -1.14 -1.08z"/><path class="cross ${tone(q)}" d="M${x - .3} ${y - .3}l.6 .6m0 -.6l-.6 .6"/>`;
       out += YARD.map(c => dot(turned(c, q), `yard ${tone(q)}`)).join("") + GOAL.map(c => dot(turned(c, q), `goal ${tone(q)}`, .4)).join("");
       out += WAY.map((c, i) => dot(turned(c, q), `way${i ? "" : ` start ${tone(q)}`}`)).join("");
@@ -156,7 +158,11 @@ const Board = (() => {
       e.disabled = !can;
       e.dataset.at = p.at[k];
       const inside = p.at[k] < -1 ? p.at.filter(a => a === p.at[k]).length : 0;
-      if (inside) e.style.setProperty("--win", jail(g, -2 - p.at[k]).height);
+      if (inside) {
+        const {owners, slot} = jail(g, -2 - p.at[k]), {w, h} = slot(owners.indexOf(p));
+        e.style.setProperty("--wid", w); e.style.setProperty("--win", h);
+        e.classList.toggle("narrow", w < 1);
+      }
       inside > 1 ? e.firstChild.dataset.n = inside : delete e.firstChild.dataset.n;
       e.setAttribute("aria-label", T.pawnLabel(nameOf(p), whereText(g, p.at[k])));
       const at = cell(g, p, p.at[k], k);
@@ -345,7 +351,7 @@ const Board = (() => {
     const spotOf = k => {
       const r = pawns[first + k].getBoundingClientRect(), at = me.at[k];
       if (at >= -1) return {r, box: r};
-      const j = jail(shown, -2 - at), [left, top] = screen(j.x - .81, j.top), [right, bottom] = screen(j.x + .81, j.bottom);
+      const j = jail(shown, -2 - at), [left, top] = screen(j.x - .66, j.top), [right, bottom] = screen(j.x + .66, j.bottom);
       return {r, box: {left, top, right, bottom}};
     };
     const under = best(marks.list, o => {

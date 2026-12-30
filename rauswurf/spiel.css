@@ -54,13 +54,17 @@ body:not(.solo) .for-solo, body.solo .for-multi { display: none; }
 /* Gefangene: kleiner, neben dem Haus des Fängers, hinter einem angedeuteten Gitter */
 /* Gefängnis-Häuschen: Dach in der Farbe des Fängers, Fensterrahmen in der Farbe der Gefangenen, davor dicke Gitterstäbe */
 .jail .wall { fill: #a8916a; stroke: var(--ink); stroke-width: .07; } .jail .roof { fill: var(--p); stroke: var(--ink); stroke-width: .07; stroke-linejoin: round; } .jail .key { fill: var(--ink); }
-.jail .hole { fill: #fbefca; stroke: var(--p); stroke-width: .13; }
-.pawn.held .hop { --high: calc(var(--cell) * var(--win, .82)); position: absolute; left: calc(var(--cell) * -.185); width: calc(var(--cell) * 1.36); top: calc(var(--cell) * .6 - var(--high) / 2); height: var(--high); border-radius: calc(var(--cell) * .12); }
+.jail .hole { fill: #fbefca; stroke: var(--p); stroke-width: .1; }
+.pawn.held .hop { --wide: calc(var(--cell) * var(--wid, 1.04)); --high: calc(var(--cell) * var(--win, 1.28)); --bar: calc(var(--cell) * .11); position: absolute; left: calc((var(--cell) * .99 - var(--wide)) / 2); width: var(--wide); top: calc(var(--cell) * .6 - var(--high) / 2); height: var(--high); border-radius: calc(var(--cell) * .1); }
 .pawn.held .face { position: absolute; left: 0; top: calc(var(--high) * -.11); height: calc(var(--high) * 1.2); clip-path: inset(calc(var(--high) * .11) 0 calc(var(--high) * .09)); }
 /* Die Schildkröte trägt ihr Gesicht tiefer als die anderen */
 .pawn.held[data-kind$="schildkroete"] .face { top: calc(var(--high) * -.3); clip-path: inset(calc(var(--high) * .3) 0 0); }
-.pawn.held .hop::after { content: ""; position: absolute; inset: 0; border-block: calc(var(--cell) * .08) solid var(--ink); background: linear-gradient(90deg, #0000 14%, var(--ink) 0 23%, #0000 0 45.5%, var(--ink) 0 54.5%, #0000 0 77%, var(--ink) 0 86%, #0000 0); background-origin: border-box; pointer-events: none; }
-.pawn.held .hop[data-n]::before { content: attr(data-n); position: absolute; z-index: 1; right: calc(var(--cell) * -.08); top: calc(var(--cell) * -.1); width: calc(var(--cell) * .52); height: calc(var(--cell) * .52); border-radius: 50%; background: #fff8e0; box-shadow: 0 0 0 2px var(--ink); color: var(--ink); font-size: calc(var(--cell) * .42); font-weight: 700; line-height: calc(var(--cell) * .52); text-align: center; }
+.pawn.held .hop::after { content: ""; position: absolute; inset: 0; --rod: linear-gradient(var(--ink), var(--ink)); border-block: calc(var(--cell) * .07) solid var(--ink); background: var(--rod) 12% 0, var(--rod) 50% 0, var(--rod) 88% 0; background-size: var(--bar) 100%; background-repeat: no-repeat; pointer-events: none; }
+/* Das schmale Fenster hat nur zwei Stäbe, sonst sieht man nichts mehr */
+.pawn.held.narrow .hop { --bar: calc(var(--cell) * .08); } .pawn.held.narrow .hop::after { background: var(--rod) 18% 0, var(--rod) 82% 0; background-size: var(--bar) 100%; background-repeat: no-repeat; }
+.pawn.held .hop[data-n]::before { content: attr(data-n); position: absolute; z-index: 1; right: calc(var(--cell) * -.12); top: calc(var(--cell) * -.12); width: calc(var(--cell) * .46); height: calc(var(--cell) * .46); border-radius: 50%; background: #fff8e0; box-shadow: 0 0 0 2px var(--ink); color: var(--ink); font-size: calc(var(--cell) * .38); font-weight: 700; line-height: calc(var(--cell) * .46); text-align: center; }
+/* Im schmalen Fenster steht die Zahl darüber, sie würde sonst das Tier verdecken */
+.pawn.held.narrow .hop[data-n]::before { top: calc(var(--cell) * -.38); right: calc(var(--cell) * .03); width: calc(var(--cell) * .4); height: calc(var(--cell) * .4); font-size: calc(var(--cell) * .34); line-height: calc(var(--cell) * .4); }
 .pawn.held.can::before { display: none; } .pawn.held.can .hop { box-shadow: 0 0 0 calc(var(--cell) * .09) #fff, 0 0 0 calc(var(--cell) * .17) var(--ink); }
 /* Die Prügelwolke beim Schlagen; bewegt wird sie in brett.js, bei reduzierter Bewegung steht sie kurz still */
 .brawl { position: absolute; z-index: 600; left: 0; top: 0; visibility: hidden; pointer-events: none; } .brawl.still { visibility: visible; }

@@ -236,18 +236,22 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
         await page.evaluate(() => { own = null; keepTable(); });
         await page.reload(); await loaded(page); await page.click("#solo-go"); await wants("hue", "0"); await page.click("#solo-start"); await page.locator("#game").waitFor();
       });
-      await step("Eine gespeicherte klassische Partie aus Version 1 lässt sich fortsetzen", async () => {
+      await step("Gespeicherte Partien aus Version 1 und 2 lassen sich fortsetzen", async () => {
         const context = await browser.newContext({viewport: {width: 360, height: 640}, locale: "de-DE"}), old = watch(await context.newPage(), "Alt");
         await old.goto(`${url}rauswurf/`); await loaded(old);
-        await old.evaluate(() => {
-          const t = Lead.open({people: [{id: 0, name: "Du", pet: "krone"}], bots: 1});
-          for (const p of t.g.cast) p.pet = p.bot ? "" : "krone";
-          localStorage.setItem("rauswurf-allein", JSON.stringify({version: 1, t}));
-        });
-        await old.reload(); await loaded(old); await old.click("#solo-go");
-        assert.equal(await old.textContent("#open-note"), T.openNote(T.classic, 1));
-        await old.click("#solo-resume"); await old.locator("#game").waitFor(); await ready(old);
-        assert.equal(await old.evaluate(() => own.g.rule), undefined); assert.equal(await old.locator(".pawn:not([hidden])").count(), 8); assert.equal(await old.locator(".pawn:not([hidden]) svg").count(), 8);
+        for (const [version, rule] of [[1, undefined], [2, "russian"]]) {
+          await old.evaluate(([version, rule]) => {
+            const t = Lead.open({people: [{id: 0, name: "Du", pet: version === 1 ? "krone" : "papagei0"}], bots: 1, rule});
+            for (const p of t.g.cast) p.pet = p.bot ? "" : version === 1 ? "krone" : "papagei";
+            /* Diese Felder gibt es erst seit Version 3 */
+            delete t.g.open; delete t.g.then;
+            localStorage.setItem("rauswurf-allein", JSON.stringify({version, t}));
+          }, [version, rule]);
+          await old.reload(); await loaded(old); await old.click("#solo-go");
+          assert.equal(await old.textContent("#open-note"), T.openNote(rule ? T.russian : T.classic, 1), `Version ${version}`);
+          await old.click("#solo-resume"); await old.locator("#game").waitFor(); await ready(old);
+          assert.equal(await old.evaluate(() => own.g.rule), rule); assert.equal(await old.locator(".pawn:not([hidden])").count(), 8); assert.equal(await old.locator(".pawn:not([hidden]) svg").count(), 8);
+        }
         await context.close();
       });
       await step("Anfangswurf: Gleichstand wird gezeigt, dann beginnt der Richtige", async () => {
@@ -344,6 +348,15 @@ async function until(test, what, ms = 20000) { for (const end = Date.now() + ms;
           await small.click("#solo-start"); await small.locator("#game").waitFor();
           await setUp(small, [[5, 20, -1, -1], [-2, -2, -2, -2], [-2, -2, -2, -2], [-2, -2, -2, -2]]); await wait(400);
           assert.equal(await small.locator(".pawn.held").count(), 12);
+          /* Kleine Häuschen: nicht größer als ein Haus und nichts verdeckt */
+          assert.deepEqual(await small.evaluate(() => {
+            const box = e => e.getBoundingClientRect(), all = s => [...document.querySelectorAll(s)];
+            const home = box(document.querySelector("#world .home"));
+            return all("#world .jail").flatMap(j => {
+              const a = box(j), hit = all("#world .way, #world .goal, #world .yard, .sign:not([hidden])").filter(e => { const b = box(e); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1; });
+              return [...hit.map(e => e.getAttribute("class")), ...a.width < home.width && a.height < home.height ? [] : ["zu groß"]];
+            });
+          }), [], size);
           await toss(small, 3, 5); await ready(small); assert.deepEqual(await bad(small), [], size); await shot(small, `${size}-russisch`);
           await small.context().close();
         }

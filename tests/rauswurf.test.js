@@ -691,6 +691,32 @@ test("Russisch: zieht ein anderer, gilt der offene Schlag zuerst", () => {
   assert.deepEqual([buy.gift, who(x, buy)], [{id: 1, d: 1}, [1, "rolled"]]);
 });
 
+test("Russisch: auch mit der zurückgekommenen 6 schlägt nur, wer dort stehen bleibt", () => {
+  const x = load();
+  /* Freikaufkette: Platz 0 kauft frei, Platz 1 kauft mit dessen 6 frei, die 6 kommt zurück */
+  const chain = second => {
+    const g = open(x, [10, -3, second, 43], [6, 3], 16);
+    g.cast[1].at[1] = -2;
+    go(x, g, 0, 1, 0); on(x, g); go(x, g, 1, 1, 0); on(x, g);
+    assert.deepEqual([g.gift, who(x, g)], [{id: 0, d: 0}, [0, "rolled"]]);
+    return g;
+  };
+  const alone = chain(42), foe = alone.cast[1].at[0];
+  assert.equal(x.Rules.strikes(alone, {d: 0, k: 0, to: 16}), false, "er muss weiter");
+  go(x, alone, 0, 0, 0);
+  assert.deepEqual([alone.open, alone.last.hit, alone.cast[1].at[0]], [0, null, foe]);
+  reload(x, alone);
+  on(x, alone);
+  assert.deepEqual([alone.gift, who(x, alone)], [null, [0, "rolled"]]);
+  go(x, alone, 0, 0, 1);
+  assert.deepEqual([alone.cast[0].at[0], alone.cast[1].at[0]], [19, foe]);
+  /* Nimmt ein anderer Stein die 3, gilt der Schlag dann */
+  const other = chain(20);
+  assert.equal(x.Rules.strikes(other, {d: 0, k: 0, to: 16}), true);
+  go(x, other, 0, 0, 0); on(x, other); go(x, other, 0, 2, 1);
+  assert.deepEqual([other.last.hit, other.cast[1].at[0]], [{id: 1, k: 0}, -2]);
+});
+
 test("Russisch: über eigene Steine hinweg, aber nie zwei auf einem Feld", () => {
   const x = load(), g = russian(x, [[10, 13, -1, -1], HOUSE], [3, 5]);
   const through = x.Rules.options(g).filter(o => o.to === 13);

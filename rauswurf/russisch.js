@@ -115,7 +115,8 @@ const Russian = (() => {
     p.at[k] = to;
     let hit = to < 0 ? null : Rules.struck(g, p, to);
     /* Nach dem ersten Würfel ist offen, ob der Stein hier bleibt: Zieht er weiter, wird hier nicht geschlagen */
-    const further = !g.gift && to >= 0 && to < TRACK && [0, 1].some(i => !g.used[i] && steps(p.at, g.dice[i]).includes(k));
+    /* Auch mit der zurückgekommenen 6 zieht, wer am Zug ist, noch weiter */
+    const further = (!g.gift || p === turner(g)) && to >= 0 && to < TRACK && [0, 1].some(i => !g.used[i] && steps(p.at, g.dice[i]).includes(k));
     if (further && (hit || p.at.filter(a => a === to).length > 1)) {
       g.open = k;
       hit = null;
@@ -198,6 +199,7 @@ const Russian = (() => {
     if (o.to < 0 || !Rules.struck(g, p, o.to)) return false;
     const copy = clone(g);
     if (!go(copy, p.id, o.k, o.d) || (copy.open ?? null) === null) return true;
+    copy.gift = null;
     copy.phase = "rolled";
     const rest = options(copy);
     return !rest.length || rest.some(x => x.k !== o.k);
@@ -257,7 +259,9 @@ const Russian = (() => {
     if (!whole(g.n, 0, 1e7) || !whole(g.toss, 0, g.n) || !whole(g.runs, 0, g.n)) return false;
     if (open !== null) {
       const at = turner(g).at, value = g.dice[g.used.indexOf(false)];
-      if (g.eyes !== null || g.gift !== null || then !== null || (g.phase !== "rolled" && g.phase !== "moved")) return false;
+      if (g.eyes !== null || then !== null || (g.phase !== "rolled" && g.phase !== "moved")) return false;
+      /* Eine erhaltene 6 läuft dabei höchstens noch als eigener Zug des Werfers */
+      if (g.gift !== null && (g.phase !== "moved" || g.gift?.id !== turner(g).id)) return false;
       if (g.used[0] === g.used[1] || at[open] < 0 || at[open] >= TRACK) return false;
       if (at.filter(a => a === at[open]).length > 1 && !steps(at, value).includes(open)) return false;
     }
