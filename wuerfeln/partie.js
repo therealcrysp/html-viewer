@@ -1,6 +1,6 @@
 "use strict";
 /* Die Partie auf dem Bildschirm, allein wie zusammen: gezeigter Stand, eigene Auswahl, Seitenwechsel und Kopfzeile. */
-let seen = null, draft = null, busy = null, mode = null, peek = false, benched = false;
+let seen = null, draft = null, busy = null, mode = null, peek = false, benched = false, swipe = null;
 const myId = () => solo ? 0 : me;
 const mine = g => g.phase === "roll" && Rules.active(g).id === myId();
 const shownPlace = g => draft && draft.turn === g.turn && draft.toss === g.toss ? draft.place : g.place;
@@ -21,12 +21,13 @@ function autoSide(g) {
   if (next.startsWith("throw")) sound.turn();
   setSide(next.startsWith("throw") || next.startsWith("watch") && !peek ? "dice" : "card");
 }
-function setSide(side) {
+function setSide(side, still) {
+  if (swipe?.on && $("game").dataset.side !== side) swipe.drop(); // Das Spiel blättert selbst um, der Finger hat dann nichts mehr zu ziehen
   const turned = $("game").dataset.side !== side;
   $("game").dataset.side = side;
   /* Die neue Seite schwenkt herein: der Block von rechts, der Tisch von links */
   const panel = $(side === "dice" ? "board" : "card");
-  if (turned && seen && panel.offsetWidth && !calm.matches)
+  if (turned && !still && seen && panel.offsetWidth && !calm.matches)
     panel.animate([{transform: `translateX(${side === "dice" ? -100 : 100}%)`}, {transform: "none"}], {duration: 280, easing: "cubic-bezier(.3,.7,.2,1)"});
   $("side").innerHTML = side === "dice"
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h14v17H5zM9 8h6M9 12h6M9 16h6"/></svg>'
@@ -66,26 +67,81 @@ function act(m) {
   net.act(m);
   if (!net.host) showGame(seen);
 }
-$("side").onclick = () => {
+/* Von Hand umblättern. still: Die Seite ist schon mit dem Finger herübergezogen. */
+function flip(still) {
   const side = $("game").dataset.side === "dice" ? "card" : "dice";
   peek = side === "card" && !!seen && !mine(seen);
-  setSide(side); if (seen) showGame(seen);
-};
-/* Nach links wischen holt den Block, nach rechts den Tisch zurück. Im Spiel führt Wischen nie hinaus (gemeinsam/ansichten.js). */
+  setSide(side, still); if (seen) showGame(seen);
+}
+$("side").onclick = () => flip();
+
+/* Tisch und Block hängen wie zwei Fotos nebeneinander am Finger: nach links kommt der Block, nach rechts der Tisch zurück.
+   Im Spiel führt Wischen nie hinaus (gemeinsam/ansichten.js). */
 {
-  let start = null;
+  const GAP = 12, FAR = .35, FAST = .35;
+  const panels = () => $("game").dataset.side === "dice" ? [$("board"), $("card"), 1] : [$("card"), $("board"), -1];
+  const place = x => { const [now, next, dir] = swipe.panels; swipe.x = x; now.style.translate = `${x}px`; next.style.translate = `${x + dir * (swipe.width + GAP)}px`; };
+  function clear() {
+    if (!swipe) return;
+    if (swipe.on) {
+      cancelAnimationFrame(swipe.frame);
+      for (const panel of swipe.panels.slice(0, 2)) { panel.getAnimations().forEach(a => a.cancel()); panel.style.cssText = ""; }
+      $("game").classList.remove("swiping");
+      $("board").classList.remove("still");
+    }
+    swipe = null;
+  }
+  /* Die zweite Seite liegt deckungsgleich daneben, bis der Finger loslässt */
+  function lift() {
+    const [now, next] = swipe.panels = panels(), box = {left: now.offsetLeft, top: now.offsetTop, width: now.offsetWidth, height: now.offsetHeight};
+    swipe.on = true; swipe.width = box.width; swipe.drop = clear;
+    $("board").classList.add("still");
+    $("game").classList.add("swiping");
+    Object.assign(next.style, {position: "absolute", left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: "0"});
+    place(0);
+    if (seen) showGame(seen);
+  }
   $("game").addEventListener("touchstart", e => {
     e.stopPropagation();
+    if (swipe?.done) return;
+    clear();
     const t = e.touches[0];
-    start = e.touches.length === 1 ? {x: t.clientX, y: t.clientY, rolled: $("pad").contains(e.target) ? $("pad").scrollLeft : 0} : null;
+    if (e.touches.length === 1) swipe = {x0: t.clientX, y0: t.clientY, rolled: $("pad").contains(e.target) ? $("pad").scrollLeft : 0, trail: [[e.timeStamp, t.clientX]], x: 0};
   }, {passive: true});
-  $("game").addEventListener("touchend", e => {
-    if (!start) return;
-    const t = e.changedTouches[0], dx = t.clientX - start.x, dy = t.clientY - start.y, card = $("game").dataset.side === "card";
-    /* Ein seitlich verschobener Block rollt erst zurück */
-    const turn = Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy) && (card ? dx > 0 && start.rolled < 2 : dx < 0);
-    start = null;
-    if (turn) $("side").click();
-  }, {passive: true});
+  $("game").addEventListener("touchmove", e => {
+    if (!swipe || swipe.done) return;
+    const t = e.touches[0], dx = t.clientX - swipe.x0, dy = t.clientY - swipe.y0;
+    if (!swipe.on) {
+      const card = $("game").dataset.side === "card";
+      /* Ein seitlich verschobener Block rollt erst zurück; nach dem Eintrag-Wurf bleibt der Block stehen */
+      const ours = Math.abs(dx) > Math.abs(dy) * 1.2 && (card ? dx > 0 && swipe.rolled < 2 && !$("side").disabled : dx < 0);
+      if (!ours) { if (Math.abs(dx) > 10 || Math.abs(dy) > 10) swipe = null; return; }
+      if (e.cancelable) e.preventDefault();
+      if (Math.abs(dx) < 8) return;
+      swipe.x0 += dx > 0 ? 8 : -8; // Ohne Sprung anfangen
+      lift();
+    }
+    if (e.cancelable) e.preventDefault();
+    swipe.trail.push([e.timeStamp, t.clientX]);
+    while (swipe.trail.length > 2 && e.timeStamp - swipe.trail[0][0] > 100) swipe.trail.shift();
+    const x = t.clientX - swipe.x0, dir = swipe.panels[2];
+    place(dir > 0 ? Math.max(-swipe.width - GAP, Math.min(0, x)) : Math.min(swipe.width + GAP, Math.max(0, x)));
+  }, {passive: false});
+  const release = e => {
+    if (!swipe || swipe.done) return;
+    if (!swipe.on) { swipe = null; return; }
+    const [now, next, dir] = swipe.panels, first = swipe.trail[0], last = swipe.trail.at(-1);
+    const speed = e.timeStamp - last[0] > 80 ? 0 : (last[1] - first[1]) / Math.max(1, last[0] - first[0]);
+    const go = e.type === "touchend" && -dir * speed > -FAST && (Math.abs(swipe.x) > swipe.width * FAR || -dir * speed > FAST && Math.abs(swipe.x) > 20);
+    const to = go ? -dir * (swipe.width + GAP) : 0, rest = Math.abs(to - swipe.x), mine = swipe;
+    swipe.done = true;
+    const end = () => { if (swipe !== mine) return; clear(); if (go) flip(true); else if (seen) showGame(seen); };
+    if (calm.matches || rest < 1) return end();
+    const how = {duration: Math.round(Math.max(120, Math.min(320, rest / Math.max(Math.abs(speed), 1.1) * 1.6))), easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards"};
+    now.animate([{translate: now.style.translate}, {translate: `${to}px`}], how);
+    next.animate([{translate: next.style.translate}, {translate: `${to + dir * (swipe.width + GAP)}px`}], how).onfinish = end;
+  };
+  $("game").addEventListener("touchend", release, {passive: true});
+  $("game").addEventListener("touchcancel", release, {passive: true});
 }
 new ResizeObserver(() => { if (seen) Dice.relayout(); }).observe($("board"));
